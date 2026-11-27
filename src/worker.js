@@ -6,7 +6,7 @@ import { SRC, fetchAll, when } from "./sources.js";
 import { forCounty, forZip, statewide, ADVICE, UTILITIES, REPORT_SRC } from "./signals.js";
 import { logCall, agentOf, stats } from "./log.js";
 
-export const VERSION = "0.1.1";
+export const VERSION = "0.1.2";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "LocalSig answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
@@ -26,14 +26,14 @@ const TOOLS = [
   { name: "list_counties", title: "Maryland counties and their outage levels",
     description: "All 24 Maryland areas (23 counties and Baltimore City) with the share of customers without power right now and a level: ok, notable or major.",
     inputSchema: { type: "object", properties: {} }, annotations: { readOnlyHint: true, openWorldHint: true } },
-  { name: "what_to_do", title: "General advice for a kind of event",
+  { name: "get_advice", title: "General advice for a kind of event",
     description: "LocalSig's general advice for an event: power (before it goes out), power_out (once yours is out), tornado, flood, wind, winter, heat, cold, water_boil, water_essential, water_out, grid.",
     inputSchema: { type: "object", properties: { event: { type: "string", enum: Object.keys(ADVICE) } }, required: ["event"] },
     annotations: { readOnlyHint: true, openWorldHint: false } },
 ];
 
 export async function run(name, args, snap) {
-  if (name === "what_to_do") {
+  if (name === "get_advice" || name === "what_to_do") {
     const t = ADVICE[String(args.event || "").toLowerCase()];
     return t ? { text: t, data: { event: args.event, what_to_do: t } } : { error: true, text: "Unknown event. Use one of: " + Object.keys(ADVICE).join(", "), data: {} };
   }
@@ -81,7 +81,7 @@ async function mcp(request, snapFn, env, ctx) {
     case "tools/call": {
       if (!TOOLS.some(t => t.name === p.name)) return fail(-32602, "Unknown tool: " + p.name);
       let out;
-      try { out = await run(p.name, p.arguments || {}, p.name === "what_to_do" ? null : await snapFn()); }
+      try { out = await run(p.name, p.arguments || {}, p.name === "get_advice" ? null : await snapFn()); }
       catch (e) { return fail(-32603, "LocalSig hit an internal error answering that. Try again in a minute."); }
       const a = p.arguments || {}, d = out.data || {};
       logCall(env, ctx, { kind: "mcp_call", ua, tool: p.name, county: (d.county && d.county.slug) || a.county, zip: a.zip,
@@ -165,7 +165,7 @@ function aboutPage(origin, snap) {
 <p>The advice is general - follow your utility's and emergency officials' instructions first. In an emergency call 911.</p>
 <p>Privacy: LocalSig counts what was asked - which county, which tool or page, which kind of agent - never who. No IP addresses, no accounts, and a ZIP code is kept only as its first 3 digits.</p>`, snap);
 }
-const llms = origin => `# LocalSig - Local Outage Guidance\n> Local outage guidance for a Maryland county or ZIP code: power outages, weather alerts, water notices and grid alerts right now - each with what to do, its source and link. Public data, Maryland only.\n\n## For agents\n- MCP (Streamable HTTP, no key): ${origin}/mcp - tools: get_signals(county), get_zip(zip), list_counties(), what_to_do(event)\n- JSON: ${origin}/api/signals?county=montgomery · ${origin}/api/zip?zip=21201 · ${origin}/api/counties\n- Pages: ${origin}/county/<slug> (e.g. ${origin}/county/prince-georges) · ${origin}/zip?zip=21201\n\n## Counties\n${COUNTIES.map(c => `- ${c.name}: ${origin}/county/${c.slug}`).join("\n")}\n`;
+const llms = origin => `# LocalSig - Local Outage Guidance\n> Local outage guidance for a Maryland county or ZIP code: power outages, weather alerts, water notices and grid alerts right now - each with what to do, its source and link. Public data, Maryland only.\n\n## For agents\n- MCP (Streamable HTTP, no key): ${origin}/mcp - tools: get_signals(county), get_zip(zip), list_counties(), get_advice(event)\n- JSON: ${origin}/api/signals?county=montgomery · ${origin}/api/zip?zip=21201 · ${origin}/api/counties\n- Pages: ${origin}/county/<slug> (e.g. ${origin}/county/prince-georges) · ${origin}/zip?zip=21201\n\n## Counties\n${COUNTIES.map(c => `- ${c.name}: ${origin}/county/${c.slug}`).join("\n")}\n`;
 
 export default {
   async fetch(request, env, ctx, fetcher) {

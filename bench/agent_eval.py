@@ -17,7 +17,7 @@ TASKS = [
          truth=("/api/signals?county=montgomery", ["outage_count"])),
     dict(id="anything_pg", q="Anything I should know about in Prince George's County today?", want={"get_signals"},
          truth=("/api/signals?county=prince-georges", ["status_match"])),
-    dict(id="power_out_advice", q="My power just went out in Baltimore City. What should I do?", want={"get_signals", "what_to_do"},
+    dict(id="power_out_advice", q="My power just went out in Baltimore City. What should I do?", want={"get_signals", "get_advice"},
          truth=(None, ["power_advice"])),
     dict(id="zip", q="How many homes are without power in ZIP code 21201?", want={"get_zip"}, truth=("/api/zip?zip=21201", ["zip_count"])),
     dict(id="worst", q="Which Maryland county has the biggest share of customers without power right now?", want={"list_counties"},

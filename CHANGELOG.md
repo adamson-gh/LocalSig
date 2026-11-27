@@ -1,4 +1,6 @@
 # Changelog
+## 0.1.2 - 2026-11-27
+- Home page titled Local Outage Guidance, with when it was checked. Tool what_to_do is now get_advice (verb_noun).
 ## 0.1.1 - 2026-11-27
 - One time format everywhere ("Fri Nov 27, 9:00 AM", Maryland time); the JSON says its time zone.
 - What to do once your power is out (ready.gov) and every Maryland power company's outage number (Maryland PSC).

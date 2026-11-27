@@ -32,7 +32,7 @@ check("pages write times one way, Maryland time, no UTC or raw stamps", /checked
 const ag = await call("/agents");
 const agt = await ag.text();
 check("For agents is a page (HTML), with the MCP address, every tool and the JSON links", /text\/html/.test(ag.headers.get("content-type")) && /\/mcp<\/code>/.test(agt) &&
-      ["get_signals", "get_zip", "list_counties", "what_to_do"].every(n => agt.includes(`<code>${n}</code>`)) && /\/api\/signals\?county=montgomery/.test(agt));
+      ["get_signals", "get_zip", "list_counties", "get_advice"].every(n => agt.includes(`<code>${n}</code>`)) && /\/api\/signals\?county=montgomery/.test(agt));
 check("the menu's For agents goes to the page, llms.txt is still there", /href="https:\/\/localsig\.test\/agents">For agents/.test(home) && (await call("/llms.txt")).status === 200);
 check("unknown county: 404 page", (await call("/county/narnia")).status === 200 && /Not found/.test(await (await call("/county/narnia")).text()));
 const zp = await (await call("/zip?zip=21201")).text();
@@ -53,7 +53,7 @@ check("MCP get_signals: text with sources, structured answer", /^Heads up in Mon
 const bad = await rpc("tools/call", { name: "get_signals", arguments: { county: "Fairfax" } });
 check("MCP get_signals: a non-Maryland county is an error that says what to do", bad.result.isError && /list_counties/.test(bad.result.content[0].text));
 check("MCP get_zip and what_to_do", /310 customers/.test((await rpc("tools/call", { name: "get_zip", arguments: { zip: "21201" } })).result.content[0].text) &&
-      /fridge/.test((await rpc("tools/call", { name: "what_to_do", arguments: { event: "power_out" } })).result.content[0].text));
+      /fridge/.test((await rpc("tools/call", { name: "get_advice", arguments: { event: "power_out" } })).result.content[0].text));
 check("MCP unknown tool / method", (await rpc("tools/call", { name: "nope", arguments: {} })).error.code === -32602 && (await rpc("nope", {})).error.code === -32601);
 check("MCP notification gets 202", (await call("/mcp", { method: "POST", body: JSON.stringify({ jsonrpc: "2.0", method: "notifications/initialized" }) })).status === 202);
 // the log: what was asked, never who (fake database)
