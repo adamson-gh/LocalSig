@@ -54,7 +54,8 @@ export function forCounty(q, snap) {
   sig.push({ kind: "power", level: lvl,
     text: lvl === "unknown" ? "Power outage numbers couldn't be read right now." :
       `${fmt(o.out)} of ${fmt(o.customers)} customers without power (${o.percent}%) as of ${clock(o.as_of)}` + (lvl === "ok" ? " - normal." : "."),
-    what_to_do: lvl === "notable" || lvl === "major" ? ADVICE.power : "", source: SRC.outages.name, link: SRC.outages.page, as_of: o ? o.as_of : "" });
+    what_to_do: lvl === "notable" || lvl === "major" ? ADVICE.power : "", source: SRC.outages.name, link: SRC.outages.page, as_of: o ? o.as_of : "",
+    out: o ? o.out : null, customers: o ? o.customers : null, percent: o ? o.percent : null });
   for (const w of (snap.weather.v || []).filter(w => w.same.includes(c.same)).slice(0, 4))
     sig.push({ kind: "weather", level: w.kind === "warning" ? "major" : w.kind === "watch" ? "notable" : "minor",
       text: `${w.event}${w.until ? " until " + w.until.replace("T", " ") : ""}.`, what_to_do: weatherTip(w.event), source: SRC.weather.name, link: w.url, as_of: "" });

@@ -4,4 +4,5 @@
 - Levels: power notable at 1%+ or 1,000+ out, major at 5%+ or 20,000+; weather warning = major, watch = notable, advisory = minor;
   WSSC boil/do-not-drink = major, other notices notable, lifted minor; PJM alerts notable.
 - A source that couldn't be read is never "all clear": the county status is "can't tell".
-- Next: fresh-agent tests (tools and website only), MCP Registry and lists.
+- Fresh-agent tests (bench/agent_eval.py): 10 tasks, connected (MCP) and browsing (website only), graded against LocalSig's own JSON fetched at the same time. Run nightly by LocalBit's bench/nightly.py (other_evals) with the same models.
+- Next: MCP Registry and lists.

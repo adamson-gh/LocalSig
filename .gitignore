@@ -1,3 +1,5 @@
 node_modules/
 .wrangler/
 *.log
+bench/agent_eval.json
+bench/*.log
