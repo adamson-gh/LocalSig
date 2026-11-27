@@ -4,7 +4,7 @@ Local outage guidance for a Maryland county or ZIP code - power outages, weather
 plain advice on what to do, its source and a link. Public data only. LocalSig counts what was asked (county, tool, kind of agent), never who: no IPs, no accounts, ZIP codes cut to 3 digits.
 
 - **Site:** https://localsig.adamson-cf.workers.dev
-- **MCP** (Streamable HTTP, no key): `https://localsig.adamson-cf.workers.dev/mcp` - tools `get_signals(county)`, `get_zip(zip)`, `list_counties()`, `get_advice(event)`
+- **MCP** (Streamable HTTP, no key): `https://localsig.adamson-cf.workers.dev/mcp` - listed in the [MCP Registry](https://registry.modelcontextprotocol.io) as `io.github.adamson-gh/localsig` - tools `get_signals(county)`, `get_zip(zip)`, `list_counties()`, `get_advice(event)`
 - **JSON:** `/api/signals?county=montgomery`, `/api/zip?zip=21201`, `/api/counties`
 
 ## Sources
