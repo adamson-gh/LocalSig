@@ -4,6 +4,7 @@
 import { COUNTIES, findCounty } from "./counties.js";
 import { SRC, fetchAll } from "./sources.js";
 import { forCounty, forZip, statewide, ADVICE } from "./signals.js";
+import { logCall, agentOf, stats } from "./log.js";
 
 export const VERSION = "0.1.0";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
@@ -54,7 +55,8 @@ export async function run(name, args, snap) {
   return null;
 }
 
-async function mcp(request, snapFn) {
+async function mcp(request, snapFn, env, ctx) {
+  const ua = agentOf(request.headers.get("user-agent"));
   if (request.method !== "POST") return new Response("LocalSig's MCP endpoint takes POST requests (Streamable HTTP).", { status: 405, headers: { Allow: "POST" } });
   const raw = await request.text();
   if (raw.length > 16384) return json({ jsonrpc: "2.0", id: null, error: { code: -32600, message: "Request too large" } }, 413);
@@ -68,15 +70,20 @@ async function mcp(request, snapFn) {
   switch (msg.method) {
     case "initialize": {
       const v = PROTOCOLS.includes(p.protocolVersion) ? p.protocolVersion : PROTOCOLS[0];
+      const ci = p.clientInfo || {};
+      logCall(env, ctx, { kind: "mcp_init", client: `${ci.name || "?"} ${ci.version || ""}`.trim(), ua });
       return reply({ protocolVersion: v, capabilities: { tools: { listChanged: false } }, serverInfo: { name: "localsig", title: "LocalSig", version: VERSION }, instructions: INSTRUCTIONS });
     }
     case "ping": return reply({});
-    case "tools/list": return reply({ tools: TOOLS });
+    case "tools/list": logCall(env, ctx, { kind: "mcp_list", ua }); return reply({ tools: TOOLS });
     case "tools/call": {
       if (!TOOLS.some(t => t.name === p.name)) return fail(-32602, "Unknown tool: " + p.name);
       let out;
       try { out = await run(p.name, p.arguments || {}, p.name === "what_to_do" ? null : await snapFn()); }
       catch (e) { return fail(-32603, "LocalSig hit an internal error answering that. Try again in a minute."); }
+      const a = p.arguments || {}, d = out.data || {};
+      logCall(env, ctx, { kind: "mcp_call", ua, tool: p.name, county: (d.county && d.county.slug) || a.county, zip: a.zip,
+                          status: out.error ? "unknown" : d.status || (d.zip ? (d.out ? "outages" : "none") : null) });
       return reply({ content: [{ type: "text", text: out.text }], structuredContent: out.data, isError: !!out.error });
     }
     default: return fail(-32601, "Method not found: " + msg.method);
@@ -136,7 +143,8 @@ function aboutPage(origin, snap) {
 <div class="card"><b>Weather alerts</b> - National Weather Service warnings, watches and advisories, by county. <a href="https://www.weather.gov/">weather.gov</a></div>
 <div class="card"><b>Water notices</b> - WSSC Water's live notices (Montgomery and Prince George's). <a href="${SRC.water.page}">wsscwater.com/news</a></div>
 <div class="card"><b>Grid alerts</b> - PJM, the regional grid operator: hot and cold weather alerts, maximum generation, load management. <a href="${SRC.grid.page}">PJM Inside Lines</a></div>
-<p>The advice is general - follow your utility's and emergency officials' instructions first. In an emergency call 911. LocalSig keeps nothing about the people or agents asking.</p>`, snap);
+<p>The advice is general - follow your utility's and emergency officials' instructions first. In an emergency call 911.</p>
+<p>Privacy: LocalSig counts what was asked - which county, which tool or page, which kind of agent - never who. No IP addresses, no accounts, and a ZIP code is kept only as its first 3 digits.</p>`, snap);
 }
 const llms = origin => `# LocalSig\n> What's going on right now in a Maryland county or ZIP code: power outages, weather alerts, water notices, grid alerts - each with what to do, its source and link. Public data, Maryland only.\n\n## For agents\n- MCP (Streamable HTTP, no key): ${origin}/mcp - tools: get_signals(county), get_zip(zip), list_counties(), what_to_do(event)\n- JSON: ${origin}/api/signals?county=montgomery · ${origin}/api/zip?zip=21201 · ${origin}/api/counties\n- Pages: ${origin}/county/<slug> (e.g. ${origin}/county/prince-georges) · ${origin}/zip?zip=21201\n\n## Counties\n${COUNTIES.map(c => `- ${c.name}: ${origin}/county/${c.slug}`).join("\n")}\n`;
 
@@ -145,27 +153,35 @@ export default {
     const url = new URL(request.url), path = url.pathname.replace(/\/+$/, "") || "/", origin = url.origin;
     let snap = null;
     const snapFn = async () => (snap = snap || await fetchAll(fetcher || fetch));
-    if (path === "/mcp") return mcp(request, snapFn);
+    if (path === "/mcp") return mcp(request, snapFn, env, ctx);
+    if (path === "/stats") return stats(request, env, json);
+    const ua = agentOf(request.headers.get("user-agent"));
+    const log = row => logCall(env, ctx, { ua, ...row });
     if (path === "/health") return json({ ok: true, version: VERSION });
+    if (path === "/llms.txt") log({ kind: "llms_txt" });
     if (path === "/llms.txt") return new Response(llms(origin), { headers: { "content-type": "text/plain; charset=utf-8" } });
-    if (path === "/api/counties") { const s = await snapFn(); return json({ counties: statewide(s), checked: s.fetched, credit: SRC.outages.credit }); }
+    if (path === "/api/counties") { log({ kind: "api", tool: "counties" }); const s = await snapFn(); return json({ counties: statewide(s), checked: s.fetched, credit: SRC.outages.credit }); }
     if (path === "/api/signals") {
       const s = await snapFn(), r = forCounty(url.searchParams.get("county") || "", s);
+      log({ kind: "api", tool: "county", county: r ? r.county.slug : url.searchParams.get("county"), status: r ? r.status : "unknown" });
       return r ? json(r) : json({ error: "Unknown Maryland county. See /api/counties for the names." }, 404);
     }
     if (path === "/api/zip") {
       const s = await snapFn(), r = forZip(url.searchParams.get("zip"), s);
+      log({ kind: "api", tool: "zip", zip: url.searchParams.get("zip"), status: r ? (r.out ? "outages" : "none") : "unknown" });
       return r ? json(r) : json({ error: "Not a Maryland ZIP code (they start 206-219)." }, 400);
     }
-    if (path === "/") return homePage(origin, await snapFn());
+    if (path === "/") { log({ kind: "page", tool: "home" }); return homePage(origin, await snapFn()); }
     if (path === "/about") return aboutPage(origin, await snapFn());
     if (path === "/zip") {
       const s = await snapFn(), r = forZip(url.searchParams.get("zip"), s);
+      log({ kind: "page", tool: "zip", zip: url.searchParams.get("zip"), status: r ? (r.out ? "outages" : "none") : "unknown" });
       return r ? zipPage(origin, r, s) : page(origin, "LocalSig", `<h1>Not a Maryland ZIP code</h1><p>Maryland ZIP codes start 206-219. <a href="${origin}/">Back</a></p>`, s);
     }
     const m = /^\/county\/([a-z-]+)$/.exec(path);
     if (m) {
       const s = await snapFn(), r = forCounty(findCounty(m[1]) || m[1], s);
+      log({ kind: "page", tool: "county", county: r ? r.county.slug : m[1], status: r ? r.status : "unknown" });
       if (r) return countyPage(origin, r, s);
     }
     return page(origin, "Not found - LocalSig", `<h1>Not found</h1><p><a href="${origin}/">Maryland counties</a></p>`, null);

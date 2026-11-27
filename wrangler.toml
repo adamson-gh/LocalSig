@@ -3,3 +3,9 @@ main = "src/worker.js"
 compatibility_date = "2026-11-01"
 workers_dev = true
 preview_urls = false
+
+# The log of what was asked (schema.sql). The owner's key for /stats is a secret: npx wrangler secret put STATS_KEY
+[[d1_databases]]
+binding = "DB"
+database_name = "localsig"
+database_id = "0116e987-19da-4286-9981-00ea33d3ad6c"

@@ -48,6 +48,22 @@ check("MCP get_zip and what_to_do", /310 customers/.test((await rpc("tools/call"
       /fridge/.test((await rpc("tools/call", { name: "what_to_do", arguments: { event: "power" } })).result.content[0].text));
 check("MCP unknown tool / method", (await rpc("tools/call", { name: "nope", arguments: {} })).error.code === -32602 && (await rpc("nope", {})).error.code === -32601);
 check("MCP notification gets 202", (await call("/mcp", { method: "POST", body: JSON.stringify({ jsonrpc: "2.0", method: "notifications/initialized" }) })).status === 202);
+// the log: what was asked, never who (fake database)
+const rows = [];
+const DB = { prepare: sql => ({ bind: (...v) => ({ run: async () => { rows.push({ sql, v }); return {}; }, all: async () => ({ results: [{ n: 3 }] }) }) }) };
+const env = { DB, STATS_KEY: "made-up-key" }, ctx = { waitUntil: () => {} };
+const callE = (path, init) => W.fetch(new Request("https://localsig.test" + path, { ...init, headers: { "user-agent": "Mozilla/5.0 Claude-User", "cf-connecting-ip": "203.0.113.9", ...((init || {}).headers || {}) } }), env, ctx, fake);
+await callE("/api/zip?zip=21201"); await callE("/county/montgomery");
+await callE("/mcp", { method: "POST", body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "get_signals", arguments: { county: "Montgomery" } } }) });
+await new Promise(r => setTimeout(r, 20));
+const flat = JSON.stringify(rows);
+check("log: three asks recorded, the agent named", rows.length === 3 && rows.every(r => r.v[3] === "Claude-User"), rows.map(r => r.v));
+check("log: never the IP; a ZIP only as its first 3 digits", !flat.includes("203.0.113.9") && !flat.includes("21201") && rows[0].v[6] === "212", rows[0].v);
+check("log: the county and status of an answer", rows[2].v[4] === "get_signals" && rows[2].v[5] === "montgomery" && rows[2].v[7] === "heads up", rows[2].v);
+check("stats: not without the key", (await callE("/stats")).status === 403 && (await callE("/stats", { headers: { authorization: "Bearer wrong" } })).status === 403);
+const st = await (await callE("/stats?days=7", { headers: { authorization: "Bearer made-up-key" } })).json();
+check("stats: counts with the key", st.days === 7 && st.real_questions === 3 && Array.isArray(st.top_counties), st);
+check("the About page says what's counted and what isn't", /never who. No IP addresses/.test(await (await call("/about")).text()));
 down = true;
 const dn = await (await call("/api/signals?county=montgomery")).json();
 check("every source down: still answers, saying what couldn't be read (never 'all clear')", dn.status === "can't tell" && /couldn't read power and weather and water data/.test(dn.answer), dn);
