@@ -1,10 +1,11 @@
 // LocalSig core on made-up copies of each source (no network). node test/test_core.mjs
-import { parseOutages, parseZips, parseWeather, parseWater, parseGrid, fetchAll } from "../src/sources.js";
+import { parseOutages, parseZips, parseWeather, parseWater, parseGrid, fetchAll, when } from "../src/sources.js";
 import { forCounty, forZip, statewide, outageLevel } from "../src/signals.js";
 import { COUNTIES, findCounty } from "../src/counties.js";
 let pass = 0, fail = 0;
 const check = (name, ok, got) => { if (ok) { pass++; } else { fail++; console.log("  FAIL", name, got === undefined ? "" : JSON.stringify(got).slice(0, 300)); } };
 
+check("when(): one format", when("2026-11-27T08:31") === "Fri Nov 27, 8:31 AM" && when("2026-11-27T13:05") === "Fri Nov 27, 1:05 PM" && when("2026-11-27T00:10") === "Fri Nov 27, 12:10 AM" && when("2026-11-26", true) === "Thu Nov 26" && when("") === "");
 check("24 areas: 23 counties and Baltimore City", COUNTIES.length === 24 && COUNTIES.every(c => /^024\d{3}$/.test(c.same)));
 check("county names found loosely", findCounty("Prince Georges").slug === "prince-georges" && findCounty("st marys").slug === "st-marys" &&
       findCounty("montgomery").slug === "montgomery" && findCounty("Baltimore").slug === "baltimore-county" && findCounty("baltimore city").slug === "baltimore-city" && !findCounty("narnia"));
@@ -47,7 +48,11 @@ check("grid: a recent alert kept; news and old alerts left out", g.length === 1 
 
 const snap = { outages: { v: o }, zips: { v: z }, weather: { v: w }, water: { v: wa }, grid: { v: g }, fetched: "2026-11-27T13:35" };
 const m = forCounty("montgomery", snap);
-check("Montgomery: heads up, outages first with what to do", m.status === "heads up" && m.signals[0].kind === "power" && /9,847 of 391,084/.test(m.signals[0].text) && /refrigerator|fridge/.test(m.signals[0].what_to_do), m.signals[0]);
+check("Montgomery: heads up, outages first with what to do", m.status === "heads up" && m.signals[0].kind === "power" && /9,847 of 391,084/.test(m.signals[0].text) && /flashlights/.test(m.signals[0].what_to_do), m.signals[0]);
+check("power: what to do once yours is out, and where to report it", /^If your power is out: report it/.test(m.signals[0].if_out) && /20 feet/.test(m.signals[0].if_out) && /40°F/.test(m.signals[0].if_out) &&
+      m.signals[0].report.some(u => u.name === "Pepco" && u.phone === "1-877-737-2662") && m.signals[0].report.length === 7, m.signals[0]);
+check("one time format: county time, weather end, PJM date", /as of Fri Nov 27, 8:31 AM\./.test(m.signals[0].text) &&
+      m.signals.some(s => /^Wind Advisory until Fri Nov 27, 6:00 PM\./.test(s.text)) && m.signals.some(s => /\(Thu Nov 26\)\.$/.test(s.text)), m.signals.map(s => s.text));
 check("Montgomery: the WSSC notice, the wind advisory and the PJM alert are there, with sources and links",
       ["water", "weather", "grid"].every(k => m.signals.some(s => s.kind === k && s.source && s.link)), m.signals.map(s => s.kind));
 check("Montgomery: the answer leads with what matters", /^Heads up in Montgomery County: 9,847 of 391,084 customers without power/.test(m.answer), m.answer);

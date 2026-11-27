@@ -2,11 +2,11 @@
 // Doors: MCP (POST /mcp, Streamable HTTP, stateless JSON responses), a plain JSON API (/api/...), and pages for people.
 // Public data only; nothing about the person asking is stored.
 import { COUNTIES, findCounty } from "./counties.js";
-import { SRC, fetchAll } from "./sources.js";
-import { forCounty, forZip, statewide, ADVICE } from "./signals.js";
+import { SRC, fetchAll, when } from "./sources.js";
+import { forCounty, forZip, statewide, ADVICE, UTILITIES, REPORT_SRC } from "./signals.js";
 import { logCall, agentOf, stats } from "./log.js";
 
-export const VERSION = "0.1.0";
+export const VERSION = "0.1.1";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "LocalSig answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
@@ -41,12 +41,14 @@ export async function run(name, args, snap) {
     const r = forCounty(args.county || "", snap);
     if (!r) return { error: true, text: `LocalSig doesn't know the Maryland county "${String(args.county || "").slice(0, 40)}". Call list_counties for the names.`, data: {} };
     const body = r.signals.map(s => `- [${s.level}] ${s.text}${s.what_to_do ? " What to do: " + s.what_to_do : ""} (${s.source}: ${s.link})`).join("\n");
-    return { text: `${r.answer}\n${body}\n${r.credit}. Checked ${r.checked} UTC.`, data: r };
+    const p = r.signals.find(s => s.kind === "power");
+    const outTip = p && (p.level === "notable" || p.level === "major") ? `\n${ADVICE.power_out} Report lines: ${UTILITIES.map(u => u.name + " " + u.phone).join("; ")} (${REPORT_SRC}).` : "";
+    return { text: `${r.answer}\n${body}${outTip}\n${r.credit}. Times are Maryland time; checked ${when(r.checked)}.`, data: r };
   }
   if (name === "get_zip") {
     const r = forZip(args.zip, snap);
     if (!r) return { error: true, text: "That isn't a Maryland ZIP code (they start 206-219). LocalSig covers Maryland only.", data: {} };
-    return { text: `${r.answer}${r.what_to_do ? " What to do: " + r.what_to_do : ""} (${r.source}: ${r.link}). ${r.credit}.`, data: r };
+    return { text: `${r.answer}${r.what_to_do ? " What to do: " + r.what_to_do + " " + ADVICE.power_out : ""} (${r.source}: ${r.link}). ${r.credit}. Times are Maryland time.`, data: r };
   }
   if (name === "list_counties") {
     const rows = statewide(snap);
@@ -107,14 +109,17 @@ h1{font-size:24px;margin:20px 0 4px}h2{font-size:18px;margin:24px 0 8px}.sub{col
 table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:10px}td,th{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;font-size:15px}
 td a{color:var(--accent);text-decoration:none}form{display:flex;gap:8px;flex-wrap:wrap}input{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;width:9em}
 button{font:inherit;padding:8px 14px;border:0;border-radius:8px;background:var(--accent);color:#fff}code{overflow-wrap:anywhere;font-size:14px}
-footer{color:var(--mute);font-size:13px;margin:28px 0 40px}footer a{color:var(--mute)}`;
+summary{cursor:pointer}details.card p{margin:8px 0 0}footer{color:var(--mute);font-size:13px;margin:28px 0 40px}footer a{color:var(--mute)}`;
 function page(origin, title, body, snap) {
   return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title><meta name="description" content="Power outages, weather alerts, water notices and grid alerts by Maryland county, with what to do."><style>${CSS}</style></head><body>
-<header><div class="in"><a href="${origin}/"><b>LocalSig</b></a><nav><a href="${origin}/">Maryland</a><a href="${origin}/about">About &amp; sources</a><a href="${origin}/llms.txt">For agents</a></nav></div></header>
-<main class="in">${body}</main><footer class="in">LocalSig ${VERSION} · checked ${esc(snap ? snap.fetched.replace("T", " ") + " UTC" : "")} · ${esc(SRC.outages.credit)} · weather: National Weather Service · public data only, nothing about you is kept.</footer></body></html>`,
+<header><div class="in"><a href="${origin}/"><b>LocalSig</b></a><nav><a href="${origin}/">Maryland</a><a href="${origin}/about">About &amp; sources</a><a href="${origin}/agents">For agents</a></nav></div></header>
+<main class="in">${body}</main><footer class="in">LocalSig ${VERSION} · ${snap ? "checked " + esc(when(snap.fetched)) + " (Maryland time)" : ""} · ${esc(SRC.outages.credit)} · weather: National Weather Service · public data only, nothing about you is kept.</footer></body></html>`,
     { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=120" } });
 }
+// (Nov 27) what to do once your own power is out, and where to report it (the power company is on the bill)
+const outBlock = () => `<p class="todo"><b>If your power is out:</b> ${esc(ADVICE.power_out.replace(/^If your power is out: /, ""))}</p>
+<p class="src"><b>Report an outage:</b> ${UTILITIES.map(u => `<a href="${esc(u.link)}" rel="noopener">${esc(u.name)}</a> ${esc(u.phone)}`).join(" · ")} - your power company is on your bill. List: <a href="https://psc.maryland.gov/?p=219">Maryland PSC</a>. Advice: <a href="https://www.ready.gov/power-outages">ready.gov</a>.</p>`;
 const lvl = l => `<span class="lvl ${esc(l)}">${esc({ ok: "normal", notable: "notable", major: "major", minor: "minor", unknown: "unknown" }[l] || l)}</span>`;
 
 function homePage(origin, snap) {
@@ -128,13 +133,26 @@ function homePage(origin, snap) {
 function countyPage(origin, r, snap) {
   return page(origin, `${r.county.name} - LocalSig`, `<h1>${esc(r.county.name)}</h1><p class="sub">${lvl(r.status === "all clear" ? "ok" : r.status === "act now" ? "major" : r.status === "can't tell" ? "unknown" : "notable")} ${esc(r.answer)}</p>
 ${r.signals.map(s => `<div class="card">${lvl(s.level)}<b>${esc({ power: "Power", weather: "Weather", water: "Water", grid: "Grid" }[s.kind])}</b> - ${esc(s.text)}
-${s.what_to_do ? `<p class="todo"><b>What to do:</b> ${esc(s.what_to_do)}</p>` : ""}<div class="src">Source: <a href="${esc(s.link)}" rel="noopener">${esc(s.source)}</a></div></div>`).join("")}
+${s.what_to_do ? `<p class="todo"><b>What to do:</b> ${esc(s.what_to_do)}</p>` : ""}${s.kind === "power" && (s.level === "notable" || s.level === "major") ? outBlock() : ""}<div class="src">Source: <a href="${esc(s.link)}" rel="noopener">${esc(s.source)}</a></div></div>`).join("")}
+${r.signals.some(s => s.kind === "power" && (s.level === "notable" || s.level === "major")) ? "" : `<details class="card"><summary><b>If your power goes out</b></summary>${outBlock()}</details>`}
 <p class="src">${r.county.slug === "montgomery" || r.county.slug === "prince-georges" ? "" : "Water notices: LocalSig reads WSSC Water (Montgomery and Prince George's) only - check your own water utility. "}JSON: <a href="${origin}/api/signals?county=${r.county.slug}">/api/signals?county=${r.county.slug}</a></p>`, snap);
 }
 function zipPage(origin, z, snap) {
   return page(origin, `ZIP ${z.zip} - LocalSig`, `<h1>ZIP ${esc(z.zip)}${z.name ? " · " + esc(z.name) : ""}</h1><div class="card">${lvl(z.out >= 50 ? "notable" : "ok")}${esc(z.answer)}
-${z.what_to_do ? `<p class="todo"><b>What to do:</b> ${esc(z.what_to_do)}</p>` : ""}<div class="src">Source: <a href="${esc(z.link)}" rel="noopener">${esc(z.source)}</a></div></div>
+${z.what_to_do ? `<p class="todo"><b>What to do:</b> ${esc(z.what_to_do)}</p>` : ""}${outBlock()}<div class="src">Source: <a href="${esc(z.link)}" rel="noopener">${esc(z.source)}</a></div></div>
 <p class="sub">For weather and water notices, open your county on the <a href="${origin}/">Maryland page</a>.</p>`, snap);
+}
+// (Nov 27, David: "the 'for agents' nav menu opens a txt file on screen") a page for people setting up an agent; llms.txt stays for agents
+function agentsPage(origin, snap) {
+  const tools = TOOLS.map(t => `<div class="card"><b><code>${esc(t.name)}</code></b>${Object.keys(t.inputSchema.properties || {}).length ? " (" + Object.keys(t.inputSchema.properties).map(esc).join(", ") + ")" : ""} - ${esc(t.description)}</div>`).join("");
+  return page(origin, "For agents - LocalSig", `<h1>For agents</h1>
+<p class="sub">LocalSig answers AI agents and apps the same way it answers people: public data, sources linked, nothing about the asker kept.</p>
+<h2>MCP</h2><div class="card">Endpoint (Streamable HTTP, no key): <code>${origin}/mcp</code><br>Add it as a remote MCP server in your agent or app.</div>
+<h2>Tools</h2>${tools}
+<h2>JSON</h2><div class="card"><a href="${origin}/api/signals?county=montgomery">/api/signals?county=montgomery</a> - one county's signals, status and what to do<br>
+<a href="${origin}/api/zip?zip=21201">/api/zip?zip=21201</a> - customers without power in one ZIP code<br>
+<a href="${origin}/api/counties">/api/counties</a> - every county's share without power<br>Times are Maryland time (America/New_York), written YYYY-MM-DDTHH:MM.</div>
+<h2>Pages</h2><div class="card"><code>/county/&lt;name&gt;</code> (e.g. <a href="${origin}/county/prince-georges">/county/prince-georges</a>) · <code>/zip?zip=&lt;zip&gt;</code> · a plain-text summary for agents: <a href="${origin}/llms.txt">llms.txt</a></div>`, snap);
 }
 function aboutPage(origin, snap) {
   return page(origin, "About LocalSig", `<h1>About &amp; sources</h1>
@@ -160,7 +178,7 @@ export default {
     if (path === "/health") return json({ ok: true, version: VERSION });
     if (path === "/llms.txt") log({ kind: "llms_txt" });
     if (path === "/llms.txt") return new Response(llms(origin), { headers: { "content-type": "text/plain; charset=utf-8" } });
-    if (path === "/api/counties") { log({ kind: "api", tool: "counties" }); const s = await snapFn(); return json({ counties: statewide(s), checked: s.fetched, credit: SRC.outages.credit }); }
+    if (path === "/api/counties") { log({ kind: "api", tool: "counties" }); const s = await snapFn(); return json({ counties: statewide(s), checked: s.fetched, timezone: "America/New_York", credit: SRC.outages.credit }); }
     if (path === "/api/signals") {
       const s = await snapFn(), r = forCounty(url.searchParams.get("county") || "", s);
       log({ kind: "api", tool: "county", county: r ? r.county.slug : url.searchParams.get("county"), status: r ? r.status : "unknown" });
@@ -173,6 +191,7 @@ export default {
     }
     if (path === "/") { log({ kind: "page", tool: "home" }); return homePage(origin, await snapFn()); }
     if (path === "/about") return aboutPage(origin, await snapFn());
+    if (path === "/agents") { log({ kind: "page", tool: "agents" }); return agentsPage(origin, null); }
     if (path === "/zip") {
       const s = await snapFn(), r = forZip(url.searchParams.get("zip"), s);
       log({ kind: "page", tool: "zip", zip: url.searchParams.get("zip"), status: r ? (r.out ? "outages" : "none") : "unknown" });

@@ -27,7 +27,19 @@ export function parseOutages(rows) {
   return by;
 }
 
-// MD iMAP stamps are moments (UTC); the county data's stamps are Maryland clock times - both are shown in Maryland time
+// (Nov 27, David: "inconsistent date and time formats") every time LocalSig keeps is a Maryland clock time, "YYYY-MM-DDTHH:MM";
+// MD iMAP's stamps, the Weather Service's end times and PJM's dates are converted; the county data's stamps already are
+export const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+// "Fri Nov 27, 9:00 AM" (or "Thu Nov 26" with date only) - the one way a time is written on pages and in answers
+export function when(s, dateOnly = false) {
+  const m = /^(\d{4})-(\d\d)-(\d\d)(?:T(\d\d):(\d\d))?/.exec(s || "");
+  if (!m) return "";
+  const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+  const day = `${DAYS[d.getUTCDay()]} ${MONTHS[+m[2] - 1]} ${+m[3]}`;
+  if (dateOnly || m[4] === undefined) return day;
+  const h = +m[4];
+  return `${day}, ${h % 12 || 12}:${m[5]} ${h < 12 ? "AM" : "PM"}`;
+}
 export const eastern = d => isNaN(d) ? "" : d.toLocaleString("sv-SE", { timeZone: "America/New_York", hour12: false }).replace(" ", "T").slice(0, 16);
 
 // ZIP codes with customers out: {"21201": {out, name, as_of}}
@@ -51,7 +63,7 @@ export function parseWeather(d) {
     const ev = String(p.event || "");
     const kind = /warning/i.test(ev) ? "warning" : /watch/i.test(ev) ? "watch" : /advisory|statement/i.test(ev) ? "advisory" : "";
     if (!kind || p.status && p.status !== "Actual") continue;
-    out.push({ event: ev, kind, same: ((p.geocode || {}).SAME || []).map(String), until: String(p.ends || p.expires || "").slice(0, 16),
+    out.push({ event: ev, kind, same: ((p.geocode || {}).SAME || []).map(String), until: p.ends || p.expires ? eastern(new Date(p.ends || p.expires)) : "",
                headline: String(p.headline || "").slice(0, 200), url: p["@id"] || f.id || SRC.weather.page });
   }
   return out;
@@ -83,7 +95,7 @@ export function parseGrid(xml, now = new Date()) {
     const t = unesc(((/<title>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/title>/.exec(it) || [])[1] || "").replace(/\s+/g, " ").trim());
     const d = new Date(((/<pubDate>([\s\S]*?)<\/pubDate>/.exec(it) || [])[1] || "").trim());
     if (isNaN(d) || now - d > 3 * 864e5 || !PJM_ALERT.test(t)) continue;
-    out.push({ title: t.slice(0, 160), url: ((/<link>([\s\S]*?)<\/link>/.exec(it) || [])[1] || SRC.grid.page).trim(), at: d.toISOString().slice(0, 10) });
+    out.push({ title: t.slice(0, 160), url: ((/<link>([\s\S]*?)<\/link>/.exec(it) || [])[1] || SRC.grid.page).trim(), at: eastern(d) });
   }
   return out.slice(0, 3);
 }
@@ -101,5 +113,5 @@ export async function fetchAll(fetcher = fetch) {
   const [o, z, w, wa, g] = await Promise.all([get("outages", "json"), get("zips", "json"), get("weather", "json"), get("water", "text"), get("grid", "text")]);
   const safe = (r, fn) => { if (r.error) return { error: r.error }; try { return { v: fn(r.data) }; } catch (e) { return { error: "unreadable" }; } };
   return { outages: safe(o, parseOutages), zips: safe(z, parseZips), weather: safe(w, parseWeather), water: safe(wa, parseWater), grid: safe(g, parseGrid),
-           fetched: new Date().toISOString().slice(0, 16) };
+           fetched: eastern(new Date()) };
 }

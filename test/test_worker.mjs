@@ -26,6 +26,14 @@ const mc = await (await call("/county/montgomery")).text();
 check("county page: the answer, what to do, sources linked", /Heads up in Montgomery County: 9,847 of 391,084/.test(mc) && /What to do:/.test(mc) && /href="https:\/\/www\.wsscwater\.com\/news\/x"/.test(mc) && /Wind Advisory/.test(mc), mc.slice(0, 400));
 const fr = await (await call("/county/frederick")).text();
 check("a county outside WSSC says to check its own water utility", /check your own water utility/.test(fr));
+check("county page: what to do if your power is out, with every company's report number", /If your power is out:/.test(mc) && /Pepco<\/a> 1-877-737-2662/.test(mc) && /psc\.maryland\.gov/.test(mc));
+check("a quiet county still has the power-out advice, folded away", /<details class="card"><summary><b>If your power goes out/.test(await (await call("/county/prince-georges")).text()));
+check("pages write times one way, Maryland time, no UTC or raw stamps", /checked \w{3} \w{3} \d{1,2}, \d{1,2}:\d\d [AP]M \(Maryland time\)/.test(mc) && !/UTC|\d{4}-\d\d-\d\dT/.test(mc.replace(/href="[^"]*"/g, "")), mc.match(/checked[^·]*/));
+const ag = await call("/agents");
+const agt = await ag.text();
+check("For agents is a page (HTML), with the MCP address, every tool and the JSON links", /text\/html/.test(ag.headers.get("content-type")) && /\/mcp<\/code>/.test(agt) &&
+      ["get_signals", "get_zip", "list_counties", "what_to_do"].every(n => agt.includes(`<code>${n}</code>`)) && /\/api\/signals\?county=montgomery/.test(agt));
+check("the menu's For agents goes to the page, llms.txt is still there", /href="https:\/\/localsig\.test\/agents">For agents/.test(home) && (await call("/llms.txt")).status === 200);
 check("unknown county: 404 page", (await call("/county/narnia")).status === 200 && /Not found/.test(await (await call("/county/narnia")).text()));
 const zp = await (await call("/zip?zip=21201")).text();
 check("ZIP page: count and name", /310 customers without power in ZIP 21201 \(Baltimore\)/.test(zp));
@@ -45,7 +53,7 @@ check("MCP get_signals: text with sources, structured answer", /^Heads up in Mon
 const bad = await rpc("tools/call", { name: "get_signals", arguments: { county: "Fairfax" } });
 check("MCP get_signals: a non-Maryland county is an error that says what to do", bad.result.isError && /list_counties/.test(bad.result.content[0].text));
 check("MCP get_zip and what_to_do", /310 customers/.test((await rpc("tools/call", { name: "get_zip", arguments: { zip: "21201" } })).result.content[0].text) &&
-      /fridge/.test((await rpc("tools/call", { name: "what_to_do", arguments: { event: "power" } })).result.content[0].text));
+      /fridge/.test((await rpc("tools/call", { name: "what_to_do", arguments: { event: "power_out" } })).result.content[0].text));
 check("MCP unknown tool / method", (await rpc("tools/call", { name: "nope", arguments: {} })).error.code === -32602 && (await rpc("nope", {})).error.code === -32601);
 check("MCP notification gets 202", (await call("/mcp", { method: "POST", body: JSON.stringify({ jsonrpc: "2.0", method: "notifications/initialized" }) })).status === 202);
 // the log: what was asked, never who (fake database)

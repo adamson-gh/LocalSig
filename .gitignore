@@ -3,3 +3,4 @@ node_modules/
 *.log
 bench/agent_eval.json
 bench/*.log
+__pycache__/
