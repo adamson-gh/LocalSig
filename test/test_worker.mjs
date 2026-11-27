@@ -1,0 +1,55 @@
+// LocalSig's doors on a fake network (made-up source copies): pages, JSON API, MCP. node test/test_worker.mjs
+import W, { VERSION } from "../src/worker.js";
+let pass = 0, fail = 0;
+const check = (name, ok, got) => { if (ok) pass++; else { fail++; console.log("  FAIL", name, got === undefined ? "" : String(typeof got === "string" ? got : JSON.stringify(got)).slice(0, 300)); } };
+const ROWS = [{ area: "Montgomery", outages: "9847", customers: "391084", percent_out: "2.518", dt_stamp: "2026-11-27T08:31:00.000" },
+              { area: "Prince Georges", outages: "12", customers: "330000", percent_out: "0.004", dt_stamp: "2026-11-27T08:31:00.000" }];
+const W1 = { features: [{ id: "https://api.weather.gov/alerts/x", properties: { event: "Wind Advisory", status: "Actual", ends: "2026-11-27T18:00:00-05:00", geocode: { SAME: ["024031"] } } }] };
+const HTML = `<div class="alert-item alert-8252 color-red"><div><div><a href="/news/x"><div class="message-banner__title">Essential Water Use Only <div class="time">1</div></div></a></div></div></div>`;
+let down = false;
+const fake = async u => {
+  if (down) throw new Error("network");
+  if (u.includes("opendata")) return new Response(JSON.stringify(ROWS));
+  if (u.includes("arcgis")) return new Response(JSON.stringify({ features: [{ attributes: { ZIPCODE1: "21201", ZIPName: "Baltimore", outages: 310, dt_stamp: Date.UTC(2026, 10, 27, 13, 31) } }] }));
+  if (u.includes("weather.gov")) return new Response(JSON.stringify(W1));
+  if (u.includes("wssc")) return new Response(HTML);
+  return new Response("<rss></rss>");
+};
+const call = (path, init) => W.fetch(new Request("https://localsig.test" + path, init), {}, {}, fake);
+const rpc = async (method, params, id = 1) => (await (await call("/mcp", { method: "POST", body: JSON.stringify({ jsonrpc: "2.0", id, method, params }) })).json());
+
+const home = await (await call("/")).text();
+check("home: title, ZIP box, all 24 areas, Montgomery first (highest share out)", /What's going on in Maryland right now/.test(home) && /name="zip"/.test(home) &&
+      (home.match(/href="https:\/\/localsig\.test\/county\//g) || []).length >= 24 && home.indexOf("Montgomery County") < home.indexOf("Allegany County"));
+check("home: real example links for agents reading the page", /<a href="https:\/\/localsig\.test\/api\/signals\?county=montgomery">/.test(home));
+const mc = await (await call("/county/montgomery")).text();
+check("county page: the answer, what to do, sources linked", /Heads up in Montgomery County: 9,847 of 391,084/.test(mc) && /What to do:/.test(mc) && /href="https:\/\/www\.wsscwater\.com\/news\/x"/.test(mc) && /Wind Advisory/.test(mc), mc.slice(0, 400));
+const fr = await (await call("/county/frederick")).text();
+check("a county outside WSSC says to check its own water utility", /check your own water utility/.test(fr));
+check("unknown county: 404 page", (await call("/county/narnia")).status === 200 && /Not found/.test(await (await call("/county/narnia")).text()));
+const zp = await (await call("/zip?zip=21201")).text();
+check("ZIP page: count and name", /310 customers without power in ZIP 21201 \(Baltimore\)/.test(zp));
+check("ZIP page: a non-Maryland ZIP says so", /Not a Maryland ZIP code/.test(await (await call("/zip?zip=90210")).text()));
+const api = await (await call("/api/signals?county=Prince%20George's")).json();
+check("API: a county by its name (Prince George's has the WSSC notice too)", api.county.slug === "prince-georges" && api.status === "heads up" && /WSSC/.test(api.answer) && api.credit, api);
+check("API: unknown county is 404 with a pointer", (await call("/api/signals?county=narnia")).status === 404);
+check("API: counties list", (await (await call("/api/counties")).json()).counties.length === 24);
+check("API: zip", (await (await call("/api/zip?zip=21201")).json()).out === 310);
+check("llms.txt lists the tools and every county", /get_signals\(county\)/.test(await (await call("/llms.txt")).text()));
+const init = await rpc("initialize", { protocolVersion: "2025-06-18", clientInfo: { name: "t" } });
+check("MCP initialize", init.result.serverInfo.name === "localsig" && init.result.protocolVersion === "2025-06-18" && init.result.serverInfo.version === VERSION);
+const tl = await rpc("tools/list", {});
+check("MCP tools/list: 4 tools, read-only", tl.result.tools.length === 4 && tl.result.tools.every(t => t.annotations.readOnlyHint));
+const gs = await rpc("tools/call", { name: "get_signals", arguments: { county: "montgomery" } });
+check("MCP get_signals: text with sources, structured answer", /^Heads up in Montgomery County/.test(gs.result.content[0].text) && /wsscwater/.test(gs.result.content[0].text) && gs.result.structuredContent.status === "heads up" && !gs.result.isError);
+const bad = await rpc("tools/call", { name: "get_signals", arguments: { county: "Fairfax" } });
+check("MCP get_signals: a non-Maryland county is an error that says what to do", bad.result.isError && /list_counties/.test(bad.result.content[0].text));
+check("MCP get_zip and what_to_do", /310 customers/.test((await rpc("tools/call", { name: "get_zip", arguments: { zip: "21201" } })).result.content[0].text) &&
+      /fridge/.test((await rpc("tools/call", { name: "what_to_do", arguments: { event: "power" } })).result.content[0].text));
+check("MCP unknown tool / method", (await rpc("tools/call", { name: "nope", arguments: {} })).error.code === -32602 && (await rpc("nope", {})).error.code === -32601);
+check("MCP notification gets 202", (await call("/mcp", { method: "POST", body: JSON.stringify({ jsonrpc: "2.0", method: "notifications/initialized" }) })).status === 202);
+down = true;
+const dn = await (await call("/api/signals?county=montgomery")).json();
+check("every source down: still answers, saying what couldn't be read (never 'all clear')", dn.status === "can't tell" && /couldn't read power and weather and water data/.test(dn.answer), dn);
+console.log(`${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);

@@ -1,0 +1,25 @@
+# LocalSig
+
+What's going on right now in a Maryland county or ZIP code - power outages, weather alerts, water notices and grid alerts - each with
+plain advice on what to do, its source and a link. Public data only; nothing about the person or agent asking is kept.
+
+- **Site:** https://localsig.adamson-cf.workers.dev
+- **MCP** (Streamable HTTP, no key): `https://localsig.adamson-cf.workers.dev/mcp` - tools `get_signals(county)`, `get_zip(zip)`, `list_counties()`, `what_to_do(event)`
+- **JSON:** `/api/signals?county=montgomery`, `/api/zip?zip=21201`, `/api/counties`
+
+## Sources
+| Signal | Source | Coverage |
+|---|---|---|
+| Power outages | Maryland Department of Emergency Management, via Maryland Open Data and MD iMAP (utilities report every 15 minutes) | every county and ZIP code |
+| Weather alerts | National Weather Service (warnings, watches, advisories) | every county |
+| Water notices | WSSC Water's live notices (linked, not copied) | Montgomery, Prince George's |
+| Grid alerts | PJM Inside Lines | the region |
+
+Power outage data: State of Maryland (MDEM, DoIT). The advice is general - follow your utility's and emergency officials' instructions
+first; in an emergency call 911.
+
+## Develop
+`npm test` (made-up copies of every source, no network) · `npx wrangler deploy`
+
+## License
+Code: MIT (LICENSE). Data comes from its sources: power outage data from the State of Maryland (MDEM, DoIT) - free to share as long as its metadata is kept and the State of Maryland is credited; National Weather Service data is public domain; WSSC Water and PJM are linked, not copied.

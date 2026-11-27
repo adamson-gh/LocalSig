@@ -1,0 +1,98 @@
+// The answer for one county or ZIP code: each signal with its level, what to do, its source and link. General advice only - nothing
+// about the person asking is known or kept.
+import { COUNTIES, findCounty } from "./counties.js";
+import { SRC } from "./sources.js";
+
+const fmt = n => Number(n || 0).toLocaleString("en-US");
+const clock = s => { const m = /T(\d\d):(\d\d)/.exec(s || ""); if (!m) return ""; const h = +m[1]; return (h % 12 || 12) + ":" + m[2] + (h < 12 ? " AM" : " PM"); };
+
+export const ADVICE = {
+  power: "Charge phones and power banks while you have power. Keep the fridge and freezer shut - a closed fridge keeps food cold about 4 hours, a full freezer about 48. If your power goes out, report it to your power company, and stay well away from downed lines.",
+  tornado: "Go to an inside room on the lowest floor, away from windows, now.",
+  flood: "Don't drive or walk through water on the road. Move valuables off the floor in low spots.",
+  wind: "Charge phones and power banks, bring in or tie down loose things outside, and stay away from downed lines.",
+  winter: "Charge devices, fill the gas tank, keep flashlights handy, and let faucets drip if it gets very cold.",
+  heat: "Drink water, stay out of the midday sun, check on older neighbors, and never leave anyone in a parked car.",
+  cold: "Dress in layers, bring pets inside, let faucets drip, and never heat a home with a stove, oven or grill.",
+  weather: "Charge your phone and follow the National Weather Service's instructions for this alert.",
+  water_boil: "Boil tap water for a full minute before drinking, cooking or brushing teeth - or use bottled water. Skip ice made from tap water.",
+  water_essential: "Use water for drinking, cooking and hygiene only. Hold off on laundry, the dishwasher, long showers and watering.",
+  water_out: "Keep some drinking water on hand and hold off on laundry until pressure is back.",
+  water_lifted: "Normal water use is back.",
+  grid: "The grid operator is asking for care: run big loads like the dryer and dishwasher outside the evening peak, and keep devices charged.",
+};
+
+function weatherTip(ev) {
+  const e = ev.toLowerCase();
+  if (/tornado/.test(e)) return ADVICE.tornado;
+  if (/flood/.test(e)) return ADVICE.flood;
+  if (/wind|thunderstorm|hurricane|tropical/.test(e)) return ADVICE.wind;
+  if (/winter|ice|snow|blizzard|freez/.test(e)) return ADVICE.winter;
+  if (/heat/.test(e)) return ADVICE.heat;
+  if (/cold|chill/.test(e)) return ADVICE.cold;
+  return ADVICE.weather;
+}
+function waterTip(t) {
+  if (/lifted|rescinded|ended|resumes?|back to normal/i.test(t)) return ADVICE.water_lifted;
+  if (/boil/i.test(t)) return ADVICE.water_boil;
+  if (/essential|conserv|restriction/i.test(t)) return ADVICE.water_essential;
+  return ADVICE.water_out;
+}
+export function outageLevel(o) {
+  if (!o) return "unknown";
+  if (o.percent >= 5 || o.out >= 20000) return "major";
+  if (o.percent >= 1 || o.out >= 1000) return "notable";
+  return "ok";
+}
+
+export function forCounty(q, snap) {
+  const c = typeof q === "object" ? q : findCounty(q);
+  if (!c) return null;
+  const sig = [];
+  const o = snap.outages.v && snap.outages.v[c.slug];
+  const lvl = snap.outages.error ? "unknown" : outageLevel(o);
+  sig.push({ kind: "power", level: lvl,
+    text: lvl === "unknown" ? "Power outage numbers couldn't be read right now." :
+      `${fmt(o.out)} of ${fmt(o.customers)} customers without power (${o.percent}%) as of ${clock(o.as_of)}` + (lvl === "ok" ? " - normal." : "."),
+    what_to_do: lvl === "notable" || lvl === "major" ? ADVICE.power : "", source: SRC.outages.name, link: SRC.outages.page, as_of: o ? o.as_of : "" });
+  for (const w of (snap.weather.v || []).filter(w => w.same.includes(c.same)).slice(0, 4))
+    sig.push({ kind: "weather", level: w.kind === "warning" ? "major" : w.kind === "watch" ? "notable" : "minor",
+      text: `${w.event}${w.until ? " until " + w.until.replace("T", " ") : ""}.`, what_to_do: weatherTip(w.event), source: SRC.weather.name, link: w.url, as_of: "" });
+  if (snap.weather.error) sig.push({ kind: "weather", level: "unknown", text: "Weather alerts couldn't be read right now.", what_to_do: "", source: SRC.weather.name, link: SRC.weather.page, as_of: "" });
+  if (c.wssc) {
+    for (const w of (snap.water.v || []).slice(0, 2))
+      sig.push({ kind: "water", level: w.lifted ? "minor" : /boil|do not drink/i.test(w.title) ? "major" : "notable",
+        text: `WSSC Water: ${w.title}.`, what_to_do: waterTip(w.title), source: SRC.water.name, link: w.url, as_of: "" });
+    if (snap.water.error) sig.push({ kind: "water", level: "unknown", text: "WSSC Water's notices couldn't be read right now.", what_to_do: "", source: SRC.water.name, link: SRC.water.page, as_of: "" });
+  }
+  for (const g of (snap.grid.v || []).slice(0, 2))
+    sig.push({ kind: "grid", level: "notable", text: `PJM (the regional grid): "${g.title}" (${g.at}).`, what_to_do: ADVICE.grid, source: SRC.grid.name, link: g.url, as_of: g.at });
+  const rank = { major: 3, notable: 2, minor: 1, ok: 0, unknown: 0 };
+  sig.sort((a, b) => rank[b.level] - rank[a.level]);
+  const top = Math.max(0, ...sig.map(s => rank[s.level]));
+  // a source that couldn't be read is never reported as clear: with nothing to act on, the status is "can't tell"
+  const unread = sig.filter(s => s.level === "unknown").map(s => s.kind);
+  const status = top >= 3 ? "act now" : top === 2 ? "heads up" : unread.length ? "can't tell" : "all clear";
+  const lead = sig.filter(s => rank[s.level] >= 2).map(s => s.text.replace(/\.$/, "")).slice(0, 2).join("; ");
+  const quiet = sig.filter(s => s.level !== "unknown");
+  return { county: { slug: c.slug, name: c.name }, status, unread,
+    answer: status === "all clear" ? `All clear in ${c.name}: ${sig[0].text.replace(/\.$/, "")}${sig.length > 1 ? "; no weather alerts or notices that need action" : ""}.`
+          : status === "can't tell" ? `LocalSig can't tell for ${c.name} right now: it couldn't read ${unread.join(" and ")} data${quiet.length ? "; " + quiet.map(s => s.text.replace(/\.$/, "")).join("; ") : ""}. Check the sources linked below.`
+          : `${status === "act now" ? "Act now" : "Heads up"} in ${c.name}: ${lead}.`,
+    signals: sig, checked: snap.fetched, credit: SRC.outages.credit };
+}
+
+export function forZip(z, snap) {
+  const zip = String(z || "").trim();
+  if (!/^2[01]\d{3}$/.test(zip)) return null;   // Maryland ZIP codes start 206-219
+  const r = snap.zips.v && snap.zips.v[zip];
+  return { zip, name: r ? r.name : "", out: r ? r.out : 0, as_of: r ? r.as_of : "",
+    answer: snap.zips.error ? `Outage numbers by ZIP code couldn't be read right now.` :
+      r ? `${fmt(r.out)} customers without power in ZIP ${zip}${r.name ? " (" + r.name + ")" : ""}${r.as_of ? " as of " + clock(r.as_of) : ""}.` :
+          `No customers reported without power in ZIP ${zip} right now.`,
+    what_to_do: r && r.out >= 50 ? ADVICE.power : "", source: SRC.zips.name, link: SRC.zips.page, credit: SRC.zips.credit, checked: snap.fetched };
+}
+
+export function statewide(snap) {
+  return COUNTIES.map(c => { const o = snap.outages.v && snap.outages.v[c.slug]; return { slug: c.slug, name: c.name, level: outageLevel(o), out: o ? o.out : null, percent: o ? o.percent : null }; });
+}
