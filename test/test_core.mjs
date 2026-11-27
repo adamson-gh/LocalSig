@@ -56,6 +56,8 @@ check("Frederick: no WSSC notice (not WSSC's area)", !forCounty("frederick", sna
 const pg = { ...snap, grid: { v: [] }, water: { v: [] } };
 const p = forCounty("prince-georges", pg);
 check("Prince George's on a quiet day: all clear", p.status === "all clear" && /^All clear in Prince George's County: 12 of 330,000 customers without power/.test(p.answer), p.answer);
+check("quiet sources say so plainly (no weather alerts, no WSSC notice, no PJM alert - outages are local)", ["weather", "water", "grid"].every(k => p.signals.some(s => s.kind === k && s.level === "ok")) &&
+      /not a strained grid/.test(p.signals.find(s => s.kind === "grid").text), p.signals.map(s => s.kind + ":" + s.level));
 check("an unknown county is null", forCounty("narnia", snap) === null);
 check("power data down on a quiet day: can't tell, not all clear", forCounty("prince-georges", { ...pg, outages: { error: "HTTP 503" } }).status === "can't tell");
 check("a source that failed says so, it doesn't say all clear for it", /couldn't be read/.test(forCounty("montgomery", { ...snap, outages: { error: "HTTP 503" } }).signals.find(s => s.kind === "power").text));

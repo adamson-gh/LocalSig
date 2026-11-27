@@ -59,15 +59,21 @@ export function forCounty(q, snap) {
   for (const w of (snap.weather.v || []).filter(w => w.same.includes(c.same)).slice(0, 4))
     sig.push({ kind: "weather", level: w.kind === "warning" ? "major" : w.kind === "watch" ? "notable" : "minor",
       text: `${w.event}${w.until ? " until " + w.until.replace("T", " ") : ""}.`, what_to_do: weatherTip(w.event), source: SRC.weather.name, link: w.url, as_of: "" });
+  if (!snap.weather.error && !sig.some(s => s.kind === "weather"))
+    sig.push({ kind: "weather", level: "ok", text: "No weather warnings, watches or advisories for this county.", what_to_do: "", source: SRC.weather.name, link: SRC.weather.page, as_of: "" });
   if (snap.weather.error) sig.push({ kind: "weather", level: "unknown", text: "Weather alerts couldn't be read right now.", what_to_do: "", source: SRC.weather.name, link: SRC.weather.page, as_of: "" });
   if (c.wssc) {
     for (const w of (snap.water.v || []).slice(0, 2))
       sig.push({ kind: "water", level: w.lifted ? "minor" : /boil|do not drink/i.test(w.title) ? "major" : "notable",
         text: `WSSC Water: ${w.title}.`, what_to_do: waterTip(w.title), source: SRC.water.name, link: w.url, as_of: "" });
+    if (!snap.water.error && !sig.some(s => s.kind === "water"))
+      sig.push({ kind: "water", level: "ok", text: "No WSSC Water notices.", what_to_do: "", source: SRC.water.name, link: SRC.water.page, as_of: "" });
     if (snap.water.error) sig.push({ kind: "water", level: "unknown", text: "WSSC Water's notices couldn't be read right now.", what_to_do: "", source: SRC.water.name, link: SRC.water.page, as_of: "" });
   }
   for (const g of (snap.grid.v || []).slice(0, 2))
     sig.push({ kind: "grid", level: "notable", text: `PJM (the regional grid): "${g.title}" (${g.at}).`, what_to_do: ADVICE.grid, source: SRC.grid.name, link: g.url, as_of: g.at });
+  if (!snap.grid.error && !(snap.grid.v || []).length)
+    sig.push({ kind: "grid", level: "ok", text: "No grid alerts from PJM in the last 3 days - outages here are local (lines and equipment), not a strained grid.", what_to_do: "", source: SRC.grid.name, link: SRC.grid.page, as_of: "" });
   const rank = { major: 3, notable: 2, minor: 1, ok: 0, unknown: 0 };
   sig.sort((a, b) => rank[b.level] - rank[a.level]);
   const top = Math.max(0, ...sig.map(s => rank[s.level]));
@@ -77,7 +83,7 @@ export function forCounty(q, snap) {
   const lead = sig.filter(s => rank[s.level] >= 2).map(s => s.text.replace(/\.$/, "")).slice(0, 2).join("; ");
   const quiet = sig.filter(s => s.level !== "unknown");
   return { county: { slug: c.slug, name: c.name }, status, unread,
-    answer: status === "all clear" ? `All clear in ${c.name}: ${sig[0].text.replace(/\.$/, "")}${sig.length > 1 ? "; no weather alerts or notices that need action" : ""}.`
+    answer: status === "all clear" ? `All clear in ${c.name}: ${sig[0].text.replace(/\.$/, "")}; no weather alerts or notices that need action.`
           : status === "can't tell" ? `LocalSig can't tell for ${c.name} right now: it couldn't read ${unread.join(" and ")} data${quiet.length ? "; " + quiet.map(s => s.text.replace(/\.$/, "")).join("; ") : ""}. Check the sources linked below.`
           : `${status === "act now" ? "Act now" : "Heads up"} in ${c.name}: ${lead}.`,
     signals: sig, checked: snap.fetched, credit: SRC.outages.credit };
