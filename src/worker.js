@@ -124,8 +124,9 @@ const lvl = l => `<span class="lvl ${esc(l)}">${esc({ ok: "normal", notable: "no
 
 function homePage(origin, snap) {
   const rows = statewide(snap).sort((a, b) => (b.percent ?? -1) - (a.percent ?? -1));
-  return page(origin, "LocalSig - Maryland outages, weather and water, by county", `<h1>What's going on in Maryland right now</h1>
-<p class="sub">Power outages, weather alerts, water notices and grid alerts by county, with what to do. Public data, checked every few minutes.</p>
+  // (Nov 27, David: title "Local Outage Guidance"; the subtitle ends with when it was checked)
+  return page(origin, "Local Outage Guidance - LocalSig (Maryland)", `<h1>Local Outage Guidance</h1>
+<p class="sub">Power outages, weather alerts, water notices and grid alerts by county, with what to do. Public data, checked ${esc(when(snap.fetched))}.</p>
 <div class="card"><form action="${origin}/zip" method="get"><label>Your ZIP code: <input name="zip" inputmode="numeric" pattern="2[01][0-9]{3}" placeholder="21201" required></label><button>Check</button></form></div>
 <table><tr><th>County</th><th>Without power</th><th></th></tr>${rows.map(r => `<tr><td><a href="${origin}/county/${r.slug}">${esc(r.name)}</a></td><td>${r.percent === null ? "?" : esc(r.percent) + "% (" + esc(Number(r.out).toLocaleString("en-US")) + ")"}</td><td>${lvl(r.level)}</td></tr>`).join("")}</table>
 <p class="src">Ask by URL: <a href="${origin}/county/montgomery">/county/montgomery</a> · JSON: <a href="${origin}/api/signals?county=montgomery">/api/signals?county=montgomery</a>, <a href="${origin}/api/zip?zip=21201">/api/zip?zip=21201</a> · MCP: <code>${origin}/mcp</code></p>`, snap);

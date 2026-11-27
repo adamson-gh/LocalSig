@@ -19,7 +19,7 @@ const call = (path, init) => W.fetch(new Request("https://localsig.test" + path,
 const rpc = async (method, params, id = 1) => (await (await call("/mcp", { method: "POST", body: JSON.stringify({ jsonrpc: "2.0", id, method, params }) })).json());
 
 const home = await (await call("/")).text();
-check("home: title, ZIP box, all 24 areas, Montgomery first (highest share out)", /What's going on in Maryland right now/.test(home) && /name="zip"/.test(home) &&
+check("home: title, ZIP box, all 24 areas, Montgomery first (highest share out)", /<h1>Local Outage Guidance<\/h1>/.test(home) && /Public data, checked \w{3} \w{3} \d{1,2}, \d{1,2}:\d\d [AP]M\.<\/p>/.test(home) && /name="zip"/.test(home) &&
       (home.match(/href="https:\/\/localsig\.test\/county\//g) || []).length >= 24 && home.indexOf("Montgomery County") < home.indexOf("Allegany County"));
 check("home: real example links for agents reading the page", /<a href="https:\/\/localsig\.test\/api\/signals\?county=montgomery">/.test(home));
 const mc = await (await call("/county/montgomery")).text();
