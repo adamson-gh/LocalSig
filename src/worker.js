@@ -14,7 +14,7 @@ const INSTRUCTIONS = "LocalSig answers what is going on right now in a Maryland 
   "or get_zip with a 5-digit Maryland ZIP code. Maryland only.";
 
 const TOOLS = [
-  { name: "get_signals", title: "What's going on in a Maryland county",
+  { name: "get_signals", title: "Local outage guidance for a Maryland county",
     description: "Power outages, weather alerts, water notices and grid alerts for one Maryland county right now, each with what to do, its source and link. " +
       "status is 'all clear', 'heads up', 'act now' or 'can't tell' (a source could not be read). Use this for 'is the power out in X', 'anything I should know in X county', 'is it safe to ...'.",
     inputSchema: { type: "object", properties: { county: { type: "string", description: "A Maryland county or Baltimore City, e.g. 'Montgomery', 'Prince George's', 'Baltimore City'" } }, required: ["county"] },
@@ -27,7 +27,7 @@ const TOOLS = [
     description: "All 24 Maryland areas (23 counties and Baltimore City) with the share of customers without power right now and a level: ok, notable or major.",
     inputSchema: { type: "object", properties: {} }, annotations: { readOnlyHint: true, openWorldHint: true } },
   { name: "what_to_do", title: "General advice for a kind of event",
-    description: "LocalSig's general advice for an event: power, tornado, flood, wind, winter, heat, cold, water_boil, water_essential, water_out, grid.",
+    description: "LocalSig's general advice for an event: power (before it goes out), power_out (once yours is out), tornado, flood, wind, winter, heat, cold, water_boil, water_essential, water_out, grid.",
     inputSchema: { type: "object", properties: { event: { type: "string", enum: Object.keys(ADVICE) } }, required: ["event"] },
     annotations: { readOnlyHint: true, openWorldHint: false } },
 ];
@@ -165,7 +165,7 @@ function aboutPage(origin, snap) {
 <p>The advice is general - follow your utility's and emergency officials' instructions first. In an emergency call 911.</p>
 <p>Privacy: LocalSig counts what was asked - which county, which tool or page, which kind of agent - never who. No IP addresses, no accounts, and a ZIP code is kept only as its first 3 digits.</p>`, snap);
 }
-const llms = origin => `# LocalSig\n> What's going on right now in a Maryland county or ZIP code: power outages, weather alerts, water notices, grid alerts - each with what to do, its source and link. Public data, Maryland only.\n\n## For agents\n- MCP (Streamable HTTP, no key): ${origin}/mcp - tools: get_signals(county), get_zip(zip), list_counties(), what_to_do(event)\n- JSON: ${origin}/api/signals?county=montgomery · ${origin}/api/zip?zip=21201 · ${origin}/api/counties\n- Pages: ${origin}/county/<slug> (e.g. ${origin}/county/prince-georges) · ${origin}/zip?zip=21201\n\n## Counties\n${COUNTIES.map(c => `- ${c.name}: ${origin}/county/${c.slug}`).join("\n")}\n`;
+const llms = origin => `# LocalSig - Local Outage Guidance\n> Local outage guidance for a Maryland county or ZIP code: power outages, weather alerts, water notices and grid alerts right now - each with what to do, its source and link. Public data, Maryland only.\n\n## For agents\n- MCP (Streamable HTTP, no key): ${origin}/mcp - tools: get_signals(county), get_zip(zip), list_counties(), what_to_do(event)\n- JSON: ${origin}/api/signals?county=montgomery · ${origin}/api/zip?zip=21201 · ${origin}/api/counties\n- Pages: ${origin}/county/<slug> (e.g. ${origin}/county/prince-georges) · ${origin}/zip?zip=21201\n\n## Counties\n${COUNTIES.map(c => `- ${c.name}: ${origin}/county/${c.slug}`).join("\n")}\n`;
 
 export default {
   async fetch(request, env, ctx, fetcher) {

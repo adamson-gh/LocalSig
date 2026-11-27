@@ -1,6 +1,6 @@
-# LocalSig
+# LocalSig - Local Outage Guidance
 
-What's going on right now in a Maryland county or ZIP code - power outages, weather alerts, water notices and grid alerts - each with
+Local outage guidance for a Maryland county or ZIP code - power outages, weather alerts, water notices and grid alerts right now - each with
 plain advice on what to do, its source and a link. Public data only. LocalSig counts what was asked (county, tool, kind of agent), never who: no IPs, no accounts, ZIP codes cut to 3 digits.
 
 - **Site:** https://localsig.adamson-cf.workers.dev
