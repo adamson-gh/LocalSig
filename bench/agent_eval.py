@@ -2,7 +2,7 @@
 address ("browsing"), answers plain questions about Maryland, and is graded against LocalSig's own JSON answer fetched at the same
 time - so the grade follows the live data. Writes bench/agent_eval.json: {"runs": {model: {...}}}.
 python bench/agent_eval.py [--model qwen3.8:27b] [--mode connected|browsing|both] [--only id,id]"""
-import argparse, json, os, re, time, urllib.parse, urllib.request
+import argparse, html, json, os, re, time, urllib.parse, urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -102,7 +102,8 @@ def read_page(url):
         return "Could not read %s: %s" % (u, e)
     t = re.sub(r"(?s)<(script|style)\b.*?</\1>", " ", t)
     t = re.sub(r'<a [^>]*href="([^"]+)"[^>]*>(.*?)</a>', r"\2 [\1]", t)
-    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", t)).strip()[:6000]
+    # (Nov 28) codes like &amp; and &lt; read as their characters, as real page readers give them (links included)
+    return html.unescape(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", t)).strip())[:6000]
 
 
 BROWSE_TOOL = [{"type": "function", "function": {"name": "read_page", "description": "Read a web page and return its text (links shown as [url]).",
