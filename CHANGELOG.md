@@ -1,4 +1,6 @@
 # Changelog
+## 0.1.3 - 2026-11-28
+- Power-out advice is a short list, one step per line, and the power companies one per line. A ZIP code with nobody out folds it away under "If your power goes out".
 ## 0.1.2 - 2026-11-27
 - Home page titled Local Outage Guidance, with when it was checked. Tool what_to_do is now get_advice (verb_noun).
 ## 0.1.1 - 2026-11-27

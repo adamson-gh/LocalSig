@@ -37,6 +37,11 @@ check("the menu's For agents goes to the page, llms.txt is still there", /href="
 check("unknown county: 404 page", (await call("/county/narnia")).status === 200 && /Not found/.test(await (await call("/county/narnia")).text()));
 const zp = await (await call("/zip?zip=21201")).text();
 check("ZIP page: count and name", /310 customers without power in ZIP 21201 \(Baltimore\)/.test(zp));
+// (Nov 28, David: "a wall of text") steps one per line, a power company per line; folded away where nobody is out
+check("ZIP page with people out: the steps as a list, each power company on its own line", (zp.match(/<ul class="steps">/g) || []).length === 1 && (zp.split('<ul class="steps">')[1].split("</ul>")[0].match(/<li>/g) || []).length >= 6 &&
+      (zp.split('<ul class="utl">')[1] || "").split("</ul>")[0].match(/<li>/g)?.length === 7 && !/<details/.test(zp), zp.slice(0, 300));
+const zq = await (await call("/zip?zip=21740")).text();
+check("a ZIP with nobody out folds the advice away under one line", /<details class="card"><summary><b>If your power goes out<\/b><\/summary><ul class="steps">/.test(zq) && !/<b>If your power is out:<\/b>/.test(zq), zq.slice(0, 500));
 check("ZIP page: a non-Maryland ZIP says so", /Not a Maryland ZIP code/.test(await (await call("/zip?zip=90210")).text()));
 const api = await (await call("/api/signals?county=Prince%20George's")).json();
 check("API: a county by its name (Prince George's has the WSSC notice too)", api.county.slug === "prince-georges" && api.status === "heads up" && /WSSC/.test(api.answer) && api.credit, api);

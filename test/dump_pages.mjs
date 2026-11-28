@@ -7,6 +7,6 @@ const W1 = { features: [{ id: "https://api.weather.gov/alerts/urn:oid:2.49.0.1.8
 const HTML = `<div class="alert-item alert-8252 color-red"><div><div><a href="/news/2026/november/a-very-long-notice-address-that-could-push-the-page-wider-than-a-phone"><div class="message-banner__title">Essential Water Use Only Request Due to Power Outages at the Potomac Water Filtration Plant <div class="time">1</div></div></a></div></div></div>`;
 const fake = async u => u.includes("opendata") ? new Response(JSON.stringify(ROWS)) : u.includes("arcgis") ? new Response(JSON.stringify({ features: [{ attributes: { ZIPCODE1: "21201", ZIPName: "Baltimore", outages: 310, dt_stamp: 0 } }] }))
   : u.includes("weather.gov") ? new Response(JSON.stringify(W1)) : u.includes("wssc") ? new Response(HTML) : new Response("<rss></rss>");
-const paths = ["/", "/county/montgomery", "/county/frederick", "/zip?zip=21201", "/zip?zip=90210", "/about", "/agents", "/county/prince-georges", "/county/narnia"];
+const paths = ["/", "/county/montgomery", "/county/frederick", "/zip?zip=21201", "/zip?zip=21740", "/zip?zip=90210", "/about", "/agents", "/county/prince-georges", "/county/narnia"];
 let i = 0;
 for (const p of paths) writeFileSync(`${dir}/p${i++}.html`, `<!-- ${p} -->\n` + await (await W.fetch(new Request("https://localsig.adamson-cf.workers.dev" + p), {}, {}, fake)).text());

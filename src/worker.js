@@ -6,7 +6,7 @@ import { SRC, fetchAll, when } from "./sources.js";
 import { forCounty, forZip, statewide, ADVICE, UTILITIES, REPORT_SRC } from "./signals.js";
 import { logCall, agentOf, stats } from "./log.js";
 
-export const VERSION = "0.1.2";
+export const VERSION = "0.1.3";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "LocalSig answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
@@ -109,7 +109,7 @@ h1{font-size:24px;margin:20px 0 4px}h2{font-size:18px;margin:24px 0 8px}.sub{col
 table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:10px}td,th{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;font-size:15px}
 td a{color:var(--accent);text-decoration:none}form{display:flex;gap:8px;flex-wrap:wrap}input{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;width:9em}
 button{font:inherit;padding:8px 14px;border:0;border-radius:8px;background:var(--accent);color:#fff}code{overflow-wrap:anywhere;font-size:14px}
-summary{cursor:pointer}details.card p{margin:8px 0 0}footer{color:var(--mute);font-size:13px;margin:28px 0 40px}footer a{color:var(--mute)}`;
+summary{cursor:pointer}details.card p{margin:8px 0 0}ul.steps,ul.utl{margin:4px 0 8px;padding-left:22px}ul.steps li,ul.utl li{margin:3px 0}ul.utl{font-size:15px}ul.utl a{color:var(--accent)}footer{color:var(--mute);font-size:13px;margin:28px 0 40px}footer a{color:var(--mute)}`;
 function page(origin, title, body, snap) {
   return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title><meta name="description" content="Power outages, weather alerts, water notices and grid alerts by Maryland county, with what to do."><style>${CSS}</style></head><body>
@@ -118,8 +118,11 @@ function page(origin, title, body, snap) {
     { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=120" } });
 }
 // (Nov 27) what to do once your own power is out, and where to report it (the power company is on the bill)
-const outBlock = () => `<p class="todo"><b>If your power is out:</b> ${esc(ADVICE.power_out.replace(/^If your power is out: /, ""))}</p>
-<p class="src"><b>Report an outage:</b> ${UTILITIES.map(u => `<a href="${esc(u.link)}" rel="noopener">${esc(u.name)}</a> ${esc(u.phone)}`).join(" · ")} - your power company is on your bill. List: <a href="https://psc.maryland.gov/?p=219">Maryland PSC</a>. Advice: <a href="https://www.ready.gov/power-outages">ready.gov</a>.</p>`;
+// (Nov 28, David: "looks like a wall of text") one step per line, one power company per line
+const outSteps = () => ADVICE.power_out.replace(/^If your power is out: /, "").replace(/ \(numbers below\)/, " (below)").split(/(?<=\.)\s+(?=[A-Z])/).map(t => t[0].toUpperCase() + t.slice(1));
+const outBlock = (title = "If your power is out") => `${title ? `<p class="todo"><b>${esc(title)}:</b></p>` : ""}<ul class="steps">${outSteps().map(t => `<li>${esc(t)}</li>`).join("")}</ul>
+<p class="todo"><b>Report an outage</b> - your power company is on your bill:</p><ul class="utl">${UTILITIES.map(u => `<li><a href="${esc(u.link)}" rel="noopener">${esc(u.name)}</a> ${esc(u.phone)}</li>`).join("")}</ul>
+<p class="src">Not sure which? List: <a href="https://psc.maryland.gov/?p=219">Maryland PSC</a>. Advice: <a href="https://www.ready.gov/power-outages">ready.gov</a>.</p>`;
 const lvl = l => `<span class="lvl ${esc(l)}">${esc({ ok: "normal", notable: "notable", major: "major", minor: "minor", unknown: "unknown" }[l] || l)}</span>`;
 
 function homePage(origin, snap) {
@@ -135,12 +138,13 @@ function countyPage(origin, r, snap) {
   return page(origin, `${r.county.name} - LocalSig`, `<h1>${esc(r.county.name)}</h1><p class="sub">${lvl(r.status === "all clear" ? "ok" : r.status === "act now" ? "major" : r.status === "can't tell" ? "unknown" : "notable")} ${esc(r.answer)}</p>
 ${r.signals.map(s => `<div class="card">${lvl(s.level)}<b>${esc({ power: "Power", weather: "Weather", water: "Water", grid: "Grid" }[s.kind])}</b> - ${esc(s.text)}
 ${s.what_to_do ? `<p class="todo"><b>What to do:</b> ${esc(s.what_to_do)}</p>` : ""}${s.kind === "power" && (s.level === "notable" || s.level === "major") ? outBlock() : ""}<div class="src">Source: <a href="${esc(s.link)}" rel="noopener">${esc(s.source)}</a></div></div>`).join("")}
-${r.signals.some(s => s.kind === "power" && (s.level === "notable" || s.level === "major")) ? "" : `<details class="card"><summary><b>If your power goes out</b></summary>${outBlock()}</details>`}
+${r.signals.some(s => s.kind === "power" && (s.level === "notable" || s.level === "major")) ? "" : `<details class="card"><summary><b>If your power goes out</b></summary>${outBlock(null)}</details>`}
 <p class="src">${r.county.slug === "montgomery" || r.county.slug === "prince-georges" ? "" : "Water notices: LocalSig reads WSSC Water (Montgomery and Prince George's) only - check your own water utility. "}JSON: <a href="${origin}/api/signals?county=${r.county.slug}">/api/signals?county=${r.county.slug}</a></p>`, snap);
 }
 function zipPage(origin, z, snap) {
   return page(origin, `ZIP ${z.zip} - LocalSig`, `<h1>ZIP ${esc(z.zip)}${z.name ? " · " + esc(z.name) : ""}</h1><div class="card">${lvl(z.out >= 50 ? "notable" : "ok")}${esc(z.answer)}
-${z.what_to_do ? `<p class="todo"><b>What to do:</b> ${esc(z.what_to_do)}</p>` : ""}${outBlock()}<div class="src">Source: <a href="${esc(z.link)}" rel="noopener">${esc(z.source)}</a></div></div>
+${z.what_to_do ? `<p class="todo"><b>What to do:</b> ${esc(z.what_to_do)}</p>` : ""}${z.out > 0 ? outBlock() : ""}<div class="src">Source: <a href="${esc(z.link)}" rel="noopener">${esc(z.source)}</a></div></div>
+${z.out > 0 ? "" : `<details class="card"><summary><b>If your power goes out</b></summary>${outBlock(null)}</details>`}
 <p class="sub">For weather and water notices, open your county on the <a href="${origin}/">Maryland page</a>.</p>`, snap);
 }
 // (Nov 27, David: "the 'for agents' nav menu opens a txt file on screen") a page for people setting up an agent; llms.txt stays for agents
