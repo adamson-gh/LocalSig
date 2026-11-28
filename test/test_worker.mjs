@@ -29,6 +29,8 @@ check("a county outside WSSC says to check its own water utility", /check your o
 check("county page: what to do if your power is out, with every company's report number", /If your power is out:/.test(mc) && /Pepco<\/a> 1-877-737-2662/.test(mc) && /psc\.maryland\.gov/.test(mc));
 check("a quiet county still has the power-out advice, folded away", /<details class="card"><summary><b>If your power goes out/.test(await (await call("/county/prince-georges")).text()));
 check("pages write times one way, Maryland time, no UTC or raw stamps", /checked \w{3} \w{3} \d{1,2}, \d{1,2}:\d\d [AP]M \(Maryland time\)/.test(mc) && !/UTC|\d{4}-\d\d-\d\dT/.test(mc.replace(/href="[^"]*"/g, "")), mc.match(/checked[^·]*/));
+// (Nov 28) agents that only read pages answer from the home page: Maryland only, each county's weather/water alerts, the grid line
+check("home: says Maryland only, lists a county's weather alert in the table, the grid once", /Maryland only\./.test(home) && /Montgomery[\s\S]{0,400}Wind Advisory/.test(home) && /<b>Grid \(PJM/.test(home), home.slice(0, 600));
 const ag = await call("/agents");
 const agt = await ag.text();
 check("For agents is a page (HTML), with the MCP address, every tool and the JSON links", /text\/html/.test(ag.headers.get("content-type")) && /\/mcp<\/code>/.test(agt) &&

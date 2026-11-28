@@ -125,14 +125,25 @@ const outBlock = (title = "If your power is out") => `${title ? `<p class="todo"
 <p class="src">Not sure which? List: <a href="https://psc.maryland.gov/?p=219">Maryland PSC</a>. Advice: <a href="https://www.ready.gov/power-outages">ready.gov</a>.</p>`;
 const lvl = l => `<span class="lvl ${esc(l)}">${esc({ ok: "normal", notable: "notable", major: "major", minor: "minor", unknown: "unknown" }[l] || l)}</span>`;
 
+const short = (t, n) => t.length <= n ? t : t.slice(0, n).replace(/\s+\S*$/, "") + "…";   // cut at a word
 function homePage(origin, snap) {
   const rows = statewide(snap).sort((a, b) => (b.percent ?? -1) - (a.percent ?? -1));
+  // (Nov 28: in the fresh-agent test, agents that only read pages answered weather, water and grid questions from this page alone -
+  // it showed power only) each county's other alerts in one short column, the grid once above the table, and "Maryland only" said
+  const alerts = slug => {
+    const r = forCounty(slug, snap);
+    const a = (r ? r.signals : []).filter(x => x.kind !== "power" && x.kind !== "grid" && x.level !== "ok" && x.level !== "unknown")
+      .map(x => x.kind === "water" ? "Water: " + short(x.text.replace(/^WSSC Water: /, "").replace(/\.$/, ""), 44) : x.text.replace(/ until .*|\.$/g, ""));
+    return a.length ? a.slice(0, 2).map(esc).join("; ") : "none";
+  };
+  const g = forCounty(COUNTIES[0].slug, snap), grid = g ? g.signals.find(x => x.kind === "grid") : null;
   // (Nov 27, David: title "Local Outage Guidance"; the subtitle ends with when it was checked)
   return page(origin, "Local Outage Guidance - LocalSig (Maryland)", `<h1>Local Outage Guidance</h1>
-<p class="sub">Power outages, weather alerts, water notices and grid alerts by county, with what to do. Public data, checked ${esc(when(snap.fetched))}.</p>
+<p class="sub">Maryland only. Power outages, weather alerts, water notices and grid alerts by county, with what to do. Public data, checked ${esc(when(snap.fetched))}.</p>
 <div class="card"><form action="${origin}/zip" method="get"><label>Your ZIP code: <input name="zip" inputmode="numeric" pattern="2[01][0-9]{3}" placeholder="21201" required></label><button>Check</button></form></div>
-<table><tr><th>County</th><th>Without power</th><th></th></tr>${rows.map(r => `<tr><td><a href="${origin}/county/${r.slug}">${esc(r.name)}</a></td><td>${r.percent === null ? "?" : esc(r.percent) + "% (" + esc(Number(r.out).toLocaleString("en-US")) + ")"}</td><td>${lvl(r.level)}</td></tr>`).join("")}</table>
-<p class="src">Ask by URL: <a href="${origin}/county/montgomery">/county/montgomery</a> · JSON: <a href="${origin}/api/signals?county=montgomery">/api/signals?county=montgomery</a>, <a href="${origin}/api/zip?zip=21201">/api/zip?zip=21201</a> · MCP: <code>${origin}/mcp</code></p>`, snap);
+${grid ? `<p class="src"><b>Grid (PJM, the whole region):</b> ${esc(grid.text.replace(/ - outages here are local.*$/, "."))}</p>` : ""}
+<table><tr><th>County</th><th>Without power</th><th>Weather &amp; water alerts</th></tr>${rows.map(r => `<tr><td><a href="${origin}/county/${r.slug}">${esc(r.name)}</a></td><td>${r.percent === null ? "?" : esc(r.percent) + "% (" + esc(Number(r.out).toLocaleString("en-US")) + ")"} ${lvl(r.level)}</td><td>${alerts(r.slug)}</td></tr>`).join("")}</table>
+<p class="src">A county's page has its full report and what to do: <a href="${origin}/county/montgomery">/county/montgomery</a> · JSON: <a href="${origin}/api/signals?county=montgomery">/api/signals?county=montgomery</a>, <a href="${origin}/api/zip?zip=21201">/api/zip?zip=21201</a> · MCP: <code>${origin}/mcp</code></p>`, snap);
 }
 function countyPage(origin, r, snap) {
   return page(origin, `${r.county.name} - LocalSig`, `<h1>${esc(r.county.name)}</h1><p class="sub">${lvl(r.status === "all clear" ? "ok" : r.status === "act now" ? "major" : r.status === "can't tell" ? "unknown" : "notable")} ${esc(r.answer)}</p>

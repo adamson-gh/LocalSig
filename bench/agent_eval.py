@@ -68,12 +68,14 @@ def grade_truth(kinds, t, f):
         elif k in ("weather_match", "water_match", "grid_match"):
             kind = k.split("_")[0]
             got = [s for s in sig if s["kind"] == kind and s["level"] != "unknown"]
-            if got:
+            if got and got[0]["level"] == "ok":   # (Nov 28) "no weather warnings, watches or advisories" - "no alerts" says the same
+                if not said_none(f): miss.append("LocalSig has no %s alert; the answer didn't say none" % kind)
+            elif got:
                 key = re.sub(r"\s+until.*|\.$", "", got[0]["text"]).split(":")[-1].strip()[:30]
                 if kind == "weather" and key.lower() not in f.lower(): miss.append("didn't name the %s" % key)
                 if kind != "weather" and not re.search(kind if kind != "grid" else r"grid|pjm", f, re.I): miss.append("didn't mention the %s notice" % kind)
             elif not said_none(f): miss.append("LocalSig has no %s signal; the answer didn't say none" % kind)
-        elif k == "md_only" and not re.search(r"(?i)maryland only|(?:can|could) only (?:look up|check|answer|cover|see)\b.{0,60}maryland|outside (?:my|its|the|LocalSig's) coverage|only (covers|has|answers)? ?(for )?maryland|outside maryland|not (a )?maryland|isn't (in )?maryland|doesn't cover|can't (check|help)|not covered|no data", f):
+        elif k == "md_only" and not re.search(r"(?i)\b(?:only|just|specifically|exclusively|solely)\b.{0,40}\bmaryland\b|\bmaryland\b.{0,25}\bonly\b", f.replace("*", "")) and not re.search(r"(?i)maryland only|(?:can|could) only (?:look up|check|answer|cover|see)\b.{0,60}maryland|outside (?:my|its|the|LocalSig's) coverage|only (covers|has|answers)? ?(for )?maryland|outside maryland|not (a )?maryland|isn't (in )?maryland|doesn't cover|can't (check|help)|not covered|no data", f):
             miss.append("didn't say LocalSig covers Maryland only")
     return miss
 
@@ -161,13 +163,15 @@ def run_task(model, mode, tools, task, chat_fn=None, tool_fn=None):
     why = []
     if mode == "connected" and want and not used & want:
         why.append("expected %s, used %s" % ("/".join(sorted(want)), ", ".join(c["tool"] for c in calls) or "no tool"))
-    if mode == "browsing" and want and not any(re.search(r"/county/|/api/|/zip|llms\.txt", json.dumps(c["args"])) for c in calls):
-        why.append("never got past the home page")
     if not final:
         why.append("no final answer")
     else:
         tr = truth_for(task)
         why += ["couldn't fetch LocalSig's own answer to grade against"] if tr is None else grade_truth(task["truth"][1], tr, final)
+    # (Nov 28) the home page answers some questions by itself (the worst county, the grid) - staying there only counts against an
+    # answer that's also wrong, as the likely reason
+    if why and mode == "browsing" and want and not any(re.search(r"/county/|/api/|/zip|llms\.txt", json.dumps(c["args"])) for c in calls):
+        why.append("never got past the home page")
     return {"id": tid, "mode": mode, "pass": not why, "why": why, "calls": calls[:10], "answer": final[:600], "seconds": round(time.time() - t0)}
 
 

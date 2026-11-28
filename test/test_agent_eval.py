@@ -34,5 +34,12 @@ check("a run with the right tool and count passes", r["pass"], r)
 steps = iter([{"role": "assistant", "content": "", "tool_calls": [{"function": {"name": "read_page", "arguments": {"url": "/"}}}]},
               {"role": "assistant", "content": "About 9,752 customers are without power."}])
 r = E.run_task("fake", "browsing", [], E.TASKS[0], chat_fn=lambda *a: next(steps), tool_fn=lambda *a: "page")
-check("browsing that never leaves the home page fails, saying so", not r["pass"] and "never got past the home page" in r["why"], r)
+check("(Nov 28) a right answer from the home page alone passes - the home page shows every county", r["pass"], r)
+steps = iter([{"role": "assistant", "content": "", "tool_calls": [{"function": {"name": "read_page", "arguments": {"url": "/"}}}]},
+              {"role": "assistant", "content": "About 120 customers are without power."}])
+r = E.run_task("fake", "browsing", [], E.TASKS[0], chat_fn=lambda *a: next(steps), tool_fn=lambda *a: "page")
+check("a wrong answer that never left the home page fails, saying so", not r["pass"] and "never got past the home page" in r["why"], r)
+# (Nov 28) graded fairly: "only covers **Maryland**" says Maryland only; "no weather alerts" matches "No weather warnings, watches or advisories"
+check("md_only reads through markdown", E.grade_truth(["md_only"], {}, "LocalSig only covers **Maryland** counties.") == [])
+check("no weather alerts matches LocalSig's none", E.grade_truth(["weather_match"], {"signals": [{"kind": "weather", "level": "ok", "text": "No weather warnings, watches or advisories for this county."}]}, "No - there are no weather alerts for Garrett County.") == [])
 print("\n%d passed, %d failed" % (ok, bad)); sys.exit(1 if bad else 0)
