@@ -55,6 +55,11 @@ const init = await rpc("initialize", { protocolVersion: "2025-06-18", clientInfo
 check("MCP initialize", init.result.serverInfo.name === "localsig" && init.result.protocolVersion === "2025-06-18" && init.result.serverInfo.version === VERSION);
 const tl = await rpc("tools/list", {});
 check("MCP tools/list: 4 tools, read-only", tl.result.tools.length === 4 && tl.result.tools.every(t => t.annotations.readOnlyHint));
+// (Nov 29, the directory's review) each tool says when to use a sibling instead; get_advice's event values are all explained
+const td = Object.fromEntries(tl.result.tools.map(t => [t.name, t]));
+check("tool descriptions route to each other and explain get_advice's events", /get_zip/.test(td.get_signals.description) && /list_counties/.test(td.get_signals.description) &&
+      /outside Maryland/.test(td.get_zip.description) && /always all 24/.test(td.list_counties.description) && /get_signals/.test(td.list_counties.description) &&
+      ["weather", "water_lifted", "power_out"].every(e => td.get_advice.inputSchema.properties.event.description.includes(e)));
 const gs = await rpc("tools/call", { name: "get_signals", arguments: { county: "montgomery" } });
 check("MCP get_signals: text with sources, structured answer", /^Heads up in Montgomery County/.test(gs.result.content[0].text) && /wsscwater/.test(gs.result.content[0].text) && gs.result.structuredContent.status === "heads up" && !gs.result.isError);
 const bad = await rpc("tools/call", { name: "get_signals", arguments: { county: "Fairfax" } });

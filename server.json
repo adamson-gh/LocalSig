@@ -3,7 +3,7 @@
   "name": "io.github.adamson-gh/localsig",
   "title": "LocalSig - Local Outage Guidance",
   "description": "Maryland power outages, weather alerts, water notices and grid alerts by county, with what to do.",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "remotes": [
     {
       "type": "streamable-http",

@@ -1,4 +1,6 @@
 # Changelog
+## 0.1.4 - 2026-11-29
+- Tool descriptions (the directory's review): each says when to use another tool instead; get_zip says what it returns and what happens outside Maryland; list_counties says it always lists all 24 and when to use it; get_advice says what comes back and explains every event value, including weather and water_lifted.
 ## 0.1.3 - 2026-11-28
 - Home page: says Maryland only; each county's weather and water alerts in the table; the regional grid status once above it - so an agent that only reads the home page has the whole picture. The fresh-agent test grades a right answer from the home page as right, reads "only covers **Maryland**" through markdown, and takes "no weather alerts" as matching LocalSig's none.
 - Power-out advice is a short list, one step per line, and the power companies one per line. A ZIP code with nobody out folds it away under "If your power goes out".

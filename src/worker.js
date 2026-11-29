@@ -6,7 +6,7 @@ import { SRC, fetchAll, when } from "./sources.js";
 import { forCounty, forZip, statewide, ADVICE, UTILITIES, REPORT_SRC } from "./signals.js";
 import { logCall, agentOf, stats } from "./log.js";
 
-export const VERSION = "0.1.3";
+export const VERSION = "0.1.4";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "LocalSig answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
@@ -16,19 +16,20 @@ const INSTRUCTIONS = "LocalSig answers what is going on right now in a Maryland 
 const TOOLS = [
   { name: "get_signals", title: "Local outage guidance for a Maryland county",
     description: "Power outages, weather alerts, water notices and grid alerts for one Maryland county right now, each with what to do, its source and link. " +
-      "status is 'all clear', 'heads up', 'act now' or 'can't tell' (a source could not be read). Use this for 'is the power out in X', 'anything I should know in X county', 'is it safe to ...'.",
+      "status is 'all clear', 'heads up', 'act now' or 'can't tell' (a source could not be read). Use this for 'is the power out in X', 'anything I should know in X county', 'is it safe to ...'. " +
+      "For one ZIP code's outage count use get_zip; for every county at once, list_counties; for general advice with no place, get_advice. An unknown county name returns an error that points to list_counties.",
     inputSchema: { type: "object", properties: { county: { type: "string", description: "A Maryland county or Baltimore City, e.g. 'Montgomery', 'Prince George's', 'Baltimore City'" } }, required: ["county"] },
     annotations: { readOnlyHint: true, openWorldHint: true } },
   { name: "get_zip", title: "Power outages in a Maryland ZIP code",
-    description: "How many customers are without power in one Maryland ZIP code right now (State of Maryland data). For weather and water, call get_signals with the county.",
+    description: "How many customers are without power in one Maryland ZIP code right now (State of Maryland data): the count, the ZIP's place name when known, what to do when people are out, and the source link. For weather and water, call get_signals with the county. A ZIP outside Maryland (they start 206-219) or a malformed one returns an error saying LocalSig covers Maryland only.",
     inputSchema: { type: "object", properties: { zip: { type: "string", description: "5-digit Maryland ZIP code, e.g. '21201'" } }, required: ["zip"] },
     annotations: { readOnlyHint: true, openWorldHint: true } },
   { name: "list_counties", title: "Maryland counties and their outage levels",
-    description: "All 24 Maryland areas (23 counties and Baltimore City) with the share of customers without power right now and a level: ok, notable or major.",
+    description: "All 24 Maryland areas (23 counties and Baltimore City), always all 24, each with the percent of its customers without power right now, the count, and a level: ok, notable or major ('?' when the state's data couldn't be read). Use this for 'where in Maryland is the power out' or 'which county is worst'; then get_signals for one county's details and advice.",
     inputSchema: { type: "object", properties: {} }, annotations: { readOnlyHint: true, openWorldHint: true } },
   { name: "get_advice", title: "General advice for a kind of event",
-    description: "LocalSig's general advice for an event: power (before it goes out), power_out (once yours is out), tornado, flood, wind, winter, heat, cold, water_boil, water_essential, water_out, grid.",
-    inputSchema: { type: "object", properties: { event: { type: "string", enum: Object.keys(ADVICE) } }, required: ["event"] },
+    description: "Returns LocalSig's general advice for one kind of event as a short paragraph (a few sentences, from ready.gov and the utilities), not tied to any place. Use it when someone asks what to do in general; get_signals already includes advice for whatever is happening in a county now.",
+    inputSchema: { type: "object", properties: { event: { type: "string", enum: Object.keys(ADVICE), description: "power: before the power goes out; power_out: once yours is out; tornado, flood, wind, winter, heat, cold: weather; weather: any other weather alert; water_boil: a boil-water notice; water_essential: essential use only; water_out: no water; water_lifted: a notice was lifted; grid: the regional grid is strained." } }, required: ["event"] },
     annotations: { readOnlyHint: true, openWorldHint: false } },
 ];
 
