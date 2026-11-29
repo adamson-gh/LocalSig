@@ -9,3 +9,4 @@
 - Log (Nov 27): D1 table calls (schema.sql) - kind, client, agent, tool, county, ZIP's first 3 digits, status; never IPs. /stats needs the STATS_KEY secret (the owner's, same as LocalBit's).
 - (Nov 28) Home: 'Maryland only', each county's weather/water alerts column, grid line once; the eval counts 'never got past the home page' only with a wrong answer, md_only reads through markdown, weather none = said none.
 - (Nov 28) agent_eval read_page unescapes HTML entities (as real readers do).
+- (Nov 28) md_only allows up to 90 characters between 'only' and 'Maryland'.

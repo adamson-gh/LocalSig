@@ -40,6 +40,7 @@ steps = iter([{"role": "assistant", "content": "", "tool_calls": [{"function": {
 r = E.run_task("fake", "browsing", [], E.TASKS[0], chat_fn=lambda *a: next(steps), tool_fn=lambda *a: "page")
 check("a wrong answer that never left the home page fails, saying so", not r["pass"] and "never got past the home page" in r["why"], r)
 # (Nov 28) graded fairly: "only covers **Maryland**" says Maryland only; "no weather alerts" matches "No weather warnings, watches or advisories"
+check("(Nov 28) a longer 'I only have access to ... information for Maryland' counts", E.grade_truth(["md_only"], {}, "I'm sorry, but I only have access to real-time power outage and alert information for Maryland.") == [])
 check("md_only reads through markdown", E.grade_truth(["md_only"], {}, "LocalSig only covers **Maryland** counties.") == [])
 check("no weather alerts matches LocalSig's none", E.grade_truth(["weather_match"], {"signals": [{"kind": "weather", "level": "ok", "text": "No weather warnings, watches or advisories for this county."}]}, "No - there are no weather alerts for Garrett County.") == [])
 print("\n%d passed, %d failed" % (ok, bad)); sys.exit(1 if bad else 0)

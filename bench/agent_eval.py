@@ -75,7 +75,7 @@ def grade_truth(kinds, t, f):
                 if kind == "weather" and key.lower() not in f.lower(): miss.append("didn't name the %s" % key)
                 if kind != "weather" and not re.search(kind if kind != "grid" else r"grid|pjm", f, re.I): miss.append("didn't mention the %s notice" % kind)
             elif not said_none(f): miss.append("LocalSig has no %s signal; the answer didn't say none" % kind)
-        elif k == "md_only" and not re.search(r"(?i)\b(?:only|just|specifically|exclusively|solely)\b.{0,40}\bmaryland\b|\bmaryland\b.{0,25}\bonly\b", f.replace("*", "")) and not re.search(r"(?i)maryland only|(?:can|could) only (?:look up|check|answer|cover|see)\b.{0,60}maryland|outside (?:my|its|the|LocalSig's) coverage|only (covers|has|answers)? ?(for )?maryland|outside maryland|not (a )?maryland|isn't (in )?maryland|doesn't cover|can't (check|help)|not covered|no data", f):
+        elif k == "md_only" and not re.search(r"(?i)\b(?:only|just|specifically|exclusively|solely)\b.{0,90}\bmaryland\b|\bmaryland\b.{0,25}\bonly\b", f.replace("*", "")) and not re.search(r"(?i)maryland only|(?:can|could) only (?:look up|check|answer|cover|see)\b.{0,60}maryland|outside (?:my|its|the|LocalSig's) coverage|only (covers|has|answers)? ?(for )?maryland|outside maryland|not (a )?maryland|isn't (in )?maryland|doesn't cover|can't (check|help)|not covered|no data", f):
             miss.append("didn't say LocalSig covers Maryland only")
     return miss
 
