@@ -1,5 +1,6 @@
 # Changelog
 ## 0.1.5 - 2026-12-03
+- stdio launcher (`bin/localsig-stdio.mjs`) and a Dockerfile, for local MCP clients and registry build checks; CI, CodeQL and Dependabot on GitHub.
 - Outage archive: every 15-minute reading of Maryland's public county and ZIP outage feeds is kept (they hold only 3 weeks), with implied zeros for ZIPs, UTC and source times, and a log of later corrections. Hourly pull; owner-only `/archive/status`; a backfill script for the PC.
 
 ## 0.1.4 - 2026-11-29
