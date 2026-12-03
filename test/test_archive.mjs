@@ -79,8 +79,12 @@ r = await collect(env, { fetcher });
 // note: the newest complete reading is still T[1], so T[2] is re-read and completed
 check("late ZIPs complete the reading without logging a change", sql.prepare("SELECT status FROM outage_time WHERE ts_src = ?").get(T[2].slice(0, 19)).status === "ok" &&
       count("outage_fix") === fixesBefore && sql.prepare("SELECT outages FROM outage_zip WHERE ts_utc=? AND zip='20901'").get(utcOf(T[2])).outages === 5, sql.prepare("SELECT * FROM outage_fix").all());
+// (Dec 3: the account hit D1's free daily write limit) an unchanged re-read reading is not written again
+let writes = 0; const realBatch = DB.batch; DB.batch = async list => { writes += list.length; return realBatch(list); };
 r = await collect(env, { fetcher });
+DB.batch = realBatch;
 check("nothing new: no rows added, nothing logged as changed", r.status === "ok" && count("outage_time") === 3 && count("outage_fix") === fixesBefore, r);
+check("an unchanged re-read writes nothing", writes === 0, writes);
 // the state's feed is down: logged as failed, nothing lost
 r = await collect(env, { fetcher: async () => new Response("err", { status: 503 }) });
 check("a failed pull is recorded and keeps what was stored", r.status === "failed" && count("outage_time") === 3 &&

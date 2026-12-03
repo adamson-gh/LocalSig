@@ -17,3 +17,4 @@
   until the PC backfill has loaded something. Backfill: scripts/archive_backfill.mjs download, then load (newest days first, 60k rows
   a run for D1's free write limit); raw downloads kept gzipped in archive_raw/ (not in git). Owner-only /archive/status (STATS_KEY):
   span, gaps > 20 min, hours behind, recent runs. Nothing public is built on it until people ask.
+- (Dec 3) Hit the account's D1 free limit (100k row writes a day, all databases, index writes count): the hourly pull now rewrites a re-read reading only if it was partial or changed; the backfill loads 25k rows a night (~10 nights).

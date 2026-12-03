@@ -1,7 +1,8 @@
 // (Dec 3, plan #315) Backfill LocalSig's outage archive from Maryland's public feeds (they keep 3 weeks), run on the owner's PC.
 //   node scripts/archive_backfill.mjs download   - fetch both feeds whole, keep them gzipped in archive_raw/ (not in git)
 //   node scripts/archive_backfill.mjs load [max]  - write the newest download to D1 a day at a time, newest first, up to max rows
-//                                                   per run (default 60000 - D1's free plan allows 100k row writes a day);
+//                                                   per run (default 25000 - D1's free plan allows 100k row writes a day for the whole account, index
+//                                                   writes count too, and the hourly pull and the logs need room);
 //                                                   days already loaded are skipped (archive_raw/loaded.json), so run it again tomorrow
 // Uses the same shape() as the Worker's hourly pull, so both write identical rows. Prints counts only.
 import { mkdirSync, writeFileSync, readFileSync, readdirSync, existsSync } from "node:fs";
@@ -58,5 +59,5 @@ function load(max) {
   console.log(`AT backfill load: ${loaded} days, ${rows} rows written; ${left} days left${left ? " - run load again tomorrow" : ""}; newest day ${days[days.length - 1] || "-"} left to the hourly pull`);
 }
 if (cmd === "download") await download();
-else if (cmd === "load") load(+maxArg || 60000);
+else if (cmd === "load") load(+maxArg || 25000);
 else console.log("usage: node scripts/archive_backfill.mjs download | load [max rows]");

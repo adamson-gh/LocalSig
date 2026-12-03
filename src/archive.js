@@ -120,7 +120,7 @@ export async function collect(env, { fetcher = fetch } = {}) {
     if (!cur.times.length) { await run(env, "ok", "no new readings"); return { status: "ok", readings: 0 }; }
     const stamps = cur.times.map(t => t.ts_utc), ph = stamps.map(() => "?").join(",");
     const q = sql => env.DB.prepare(sql).bind(...stamps).all().then(r => r.results || []);
-    const old = { times: await q(`SELECT ts_utc, set_id FROM outage_time WHERE ts_utc IN (${ph})`),
+    const old = { times: await q(`SELECT ts_utc, set_id, status FROM outage_time WHERE ts_utc IN (${ph})`),
                   county: await q(`SELECT ts_utc, area, outages, customers FROM outage_county WHERE ts_utc IN (${ph})`),
                   zip: await q(`SELECT ts_utc, zip, outages FROM outage_zip WHERE ts_utc IN (${ph})`) };
     const had = new Set(old.times.map(t => t.ts_utc)), oldSet = Object.fromEntries(old.times.map(t => [t.ts_utc, t.set_id]));
@@ -130,10 +130,13 @@ export async function collect(env, { fetcher = fetch } = {}) {
     const cmpZ = new Set(cur.times.filter(t => had.has(t.ts_utc) && t.set_id && oldSet[t.ts_utc]).map(t => t.ts_utc));
     const fixes = changes({ times: old.times.filter(t => cmpZ.has(t.ts_utc)), county: old.county.filter(r => cmpC.has(r.ts_utc)), zip: old.zip.filter(r => cmpZ.has(r.ts_utc)) },
                           { times: cur.times.filter(t => cmpZ.has(t.ts_utc)), county: cur.county.filter(r => cmpC.has(r.ts_utc)), zip: cur.zip.filter(r => cmpZ.has(r.ts_utc)) });
-    // a stored reading is never downgraded: one the new pull has only partly is left as it was
-    const keep = cur.times.filter(t => !had.has(t.ts_utc) || t.status === "ok");
+    // a stored reading is never downgraded: one the new pull has only partly is left as it was. (Dec 3: the free plan allows
+    // 100k row writes a day for the whole account) a re-read reading is written again only if it was partial or changed
+    const changed = new Set(fixes.map(f => f.ts_utc));
+    const oldStatus = Object.fromEntries(old.times.map(t => [t.ts_utc, t.status]));
+    const keep = cur.times.filter(t => !had.has(t.ts_utc) || (t.status === "ok" && (oldStatus[t.ts_utc] !== "ok" || changed.has(t.ts_utc))));
     const k = new Set(keep.map(t => t.ts_utc));
-    const write = { times: keep, sets: cur.sets, county: cur.county.filter(r => k.has(r.ts_utc)), zip: cur.zip.filter(r => k.has(r.ts_utc)) };
+    const write = { times: keep, sets: Object.fromEntries(Object.entries(cur.sets).filter(([id]) => keep.some(t => t.set_id === id))), county: cur.county.filter(r => k.has(r.ts_utc)), zip: cur.zip.filter(r => k.has(r.ts_utc)) };
     const seen = new Date().toISOString();
     const stmts = [
       ...keep.filter(t => had.has(t.ts_utc) && t.set_id).map(t => ["DELETE FROM outage_zip WHERE ts_utc = ?", [t.ts_utc]]),
