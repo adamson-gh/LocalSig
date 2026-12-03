@@ -1,4 +1,7 @@
 # Changelog
+## 0.1.5 - 2026-12-03
+- Outage archive: every 15-minute reading of Maryland's public county and ZIP outage feeds is kept (they hold only 3 weeks), with implied zeros for ZIPs, UTC and source times, and a log of later corrections. Hourly pull; owner-only `/archive/status`; a backfill script for the PC.
+
 ## 0.1.4 - 2026-11-29
 - Tool descriptions (the directory's review): each says when to use another tool instead; get_zip says what it returns and what happens outside Maryland; list_counties says it always lists all 24 and when to use it; get_advice says what comes back and explains every event value, including weather and water_lifted.
 ## 0.1.3 - 2026-11-28

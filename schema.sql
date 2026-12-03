@@ -11,3 +11,32 @@ CREATE TABLE IF NOT EXISTS calls (
   status TEXT            -- the answer's status: all clear / heads up / act now / can't tell / unknown
 );
 CREATE INDEX IF NOT EXISTS calls_ts ON calls (ts);
+
+-- (Dec 3, 2026) the outage archive (src/archive.js): every 15-minute reading of Maryland's public outage feeds, which keep only 3 weeks.
+-- ZIPs use implied zeros: outage_zip holds only ZIPs with outages; a ZIP in the reading's zip_set with no row had 0.
+CREATE TABLE IF NOT EXISTS outage_time (
+  ts_utc TEXT PRIMARY KEY,     -- the reading's time in UTC
+  ts_src TEXT NOT NULL,        -- the same time as the state wrote it (Maryland clock time)
+  set_id TEXT,                 -- the ZIPs the state listed in this reading (zip_set); null if the ZIP feed lacked it
+  status TEXT NOT NULL         -- ok / county_only / zip_only
+);
+CREATE TABLE IF NOT EXISTS outage_county (
+  ts_utc TEXT NOT NULL, area TEXT NOT NULL, outages INTEGER NOT NULL, customers INTEGER NOT NULL,
+  PRIMARY KEY (ts_utc, area)
+);
+CREATE TABLE IF NOT EXISTS outage_zip (
+  ts_utc TEXT NOT NULL, zip TEXT NOT NULL, outages INTEGER NOT NULL,   -- outages > 0 only
+  PRIMARY KEY (ts_utc, zip)
+);
+CREATE TABLE IF NOT EXISTS zip_set (
+  set_id TEXT PRIMARY KEY,     -- short hash + count
+  zips TEXT NOT NULL           -- the listed ZIPs, sorted, comma-separated
+);
+CREATE TABLE IF NOT EXISTS outage_fix (
+  ts_utc TEXT NOT NULL, what TEXT NOT NULL, key TEXT, old TEXT, new TEXT,   -- a stored reading the state later changed (newest kept)
+  seen TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS collector_runs (
+  ts TEXT NOT NULL, name TEXT NOT NULL, status TEXT NOT NULL, detail TEXT
+);
+CREATE INDEX IF NOT EXISTS collector_runs_ts ON collector_runs (ts);

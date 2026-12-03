@@ -10,3 +10,10 @@
 - (Nov 28) Home: 'Maryland only', each county's weather/water alerts column, grid line once; the eval counts 'never got past the home page' only with a wrong answer, md_only reads through markdown, weather none = said none.
 - (Nov 28) agent_eval read_page unescapes HTML entities (as real readers do).
 - (Nov 28) md_only allows up to 90 characters between 'only' and 'Maryland'.
+- (Dec 3, v0.1.5) Outage archive (src/archive.js): the state's county and ZIP outage feeds keep only 3 weeks, so every 15-minute reading
+  is kept - outage_county (all 24 areas), outage_zip (only ZIPs with outages; a ZIP in the reading's zip_set with no row had 0),
+  outage_time (UTC + the state's own clock time, status ok/county_only/zip_only), outage_fix (a stored reading the state changed later;
+  newest kept). The Worker pulls hourly (cron 17 * * * *) from the newest complete reading on, so a late change is caught; it waits
+  until the PC backfill has loaded something. Backfill: scripts/archive_backfill.mjs download, then load (newest days first, 60k rows
+  a run for D1's free write limit); raw downloads kept gzipped in archive_raw/ (not in git). Owner-only /archive/status (STATS_KEY):
+  span, gaps > 20 min, hours behind, recent runs. Nothing public is built on it until people ask.

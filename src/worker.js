@@ -5,8 +5,9 @@ import { COUNTIES, findCounty } from "./counties.js";
 import { SRC, fetchAll, when } from "./sources.js";
 import { forCounty, forZip, statewide, ADVICE, UTILITIES, REPORT_SRC } from "./signals.js";
 import { logCall, agentOf, stats } from "./log.js";
+import { collect, status as archiveStatus } from "./archive.js";
 
-export const VERSION = "0.1.4";
+export const VERSION = "0.1.5";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "LocalSig answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
@@ -184,12 +185,20 @@ function aboutPage(origin, snap) {
 const llms = origin => `# LocalSig - Local Outage Guidance\n> Local outage guidance for a Maryland county or ZIP code: power outages, weather alerts, water notices and grid alerts right now - each with what to do, its source and link. Public data, Maryland only.\n\n## For agents\n- MCP (Streamable HTTP, no key): ${origin}/mcp - tools: get_signals(county), get_zip(zip), list_counties(), get_advice(event)\n- JSON: ${origin}/api/signals?county=montgomery · ${origin}/api/zip?zip=21201 · ${origin}/api/counties\n- Pages: ${origin}/county/<slug> (e.g. ${origin}/county/prince-georges) · ${origin}/zip?zip=21201\n\n## Counties\n${COUNTIES.map(c => `- ${c.name}: ${origin}/county/${c.slug}`).join("\n")}\n`;
 
 export default {
+  // (Dec 3) hourly: keep every reading of the state's outage feeds, which only hold 3 weeks (src/archive.js)
+  async scheduled(event, env, ctx, fetcher) { ctx.waitUntil(collect(env, { fetcher: fetcher || fetch })); },
   async fetch(request, env, ctx, fetcher) {
     const url = new URL(request.url), path = url.pathname.replace(/\/+$/, "") || "/", origin = url.origin;
     let snap = null;
     const snapFn = async () => (snap = snap || await fetchAll(fetcher || fetch));
     if (path === "/mcp") return mcp(request, snapFn, env, ctx);
     if (path === "/stats") return stats(request, env, json);
+    if (path === "/archive/status") {   // (Dec 3) the owner's view of the outage archive - same key as /stats
+      const key = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+      if (!env.STATS_KEY || key !== env.STATS_KEY) return json({ error: "not allowed" }, 403);
+      if (!env.DB) return json({ error: "no database bound" }, 500);
+      return json(await archiveStatus(env));
+    }
     const ua = agentOf(request.headers.get("user-agent"));
     const log = row => logCall(env, ctx, { ua, ...row });
     if (path === "/health") return json({ ok: true, version: VERSION });

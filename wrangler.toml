@@ -9,3 +9,7 @@ preview_urls = false
 binding = "DB"
 database_name = "localsig"
 database_id = "0116e987-19da-4286-9981-00ea33d3ad6c"
+
+# (Dec 3) hourly pull of the state's outage feeds into the archive (src/archive.js)
+[triggers]
+crons = ["17 * * * *"]
