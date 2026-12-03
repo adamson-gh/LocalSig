@@ -6,7 +6,7 @@ import { SRC, when } from "./sources.js";
 const fmt = n => Number(n || 0).toLocaleString("en-US");
 
 export const ADVICE = {
-  // (Nov 27, David: "is there advice to give when power is already out?") before and after it goes out - from ready.gov (FEMA)
+  // (Nov 27, owner: "is there advice to give when power is already out?") before and after it goes out - from ready.gov (FEMA)
   power: "If you still have power: charge phones and power banks, fill a few water containers, and find flashlights. Stay well away from downed lines and report them.",
   power_out: "If your power is out: report it to your power company (numbers below). Keep the fridge and freezer shut - a fridge keeps food cold about 4 hours, a full freezer about 48. Unplug electronics and appliances, since power can come back with surges. Use flashlights, not candles. Run a generator, camp stove or grill only outdoors, at least 20 feet from the house. If someone relies on power for a medical device or refrigerated medicine, follow its plan. Check on neighbors if it's safe. When power is back, throw out refrigerated food that sat at 40°F or warmer for more than 4 hours.",
   tornado: "Go to an inside room on the lowest floor, away from windows, now.",

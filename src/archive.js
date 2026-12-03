@@ -1,7 +1,7 @@
 // (Dec 3, plan #315) LocalSig's outage archive: Maryland's public outage feeds keep only 3 weeks, so LocalSig keeps every
 // 15-minute reading. Minimal on purpose - nothing public is built on it until people ask.
 //   outage_county(ts_utc, area, outages, customers)  - all 24 areas every reading (zeros included: 24 rows is small)
-//   outage_zip(ts_utc, zip, outages)                   - only ZIPs with outages > 0 (David: "Use implied zeros")
+//   outage_zip(ts_utc, zip, outages)                   - only ZIPs with outages > 0 (owner: "Use implied zeros")
 //   zip_set(set_id, zips)                              - the ZIPs the state listed, stored once per change
 //   outage_time(ts_utc, ts_src, set_id, status)        - one row per reading: a listed ZIP with no outage_zip row had 0
 //   outage_fix(...)                                    - a reading the state changed after we stored it (newest kept)

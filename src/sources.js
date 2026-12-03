@@ -27,7 +27,7 @@ export function parseOutages(rows) {
   return by;
 }
 
-// (Nov 27, David: "inconsistent date and time formats") every time LocalSig keeps is a Maryland clock time, "YYYY-MM-DDTHH:MM";
+// (Nov 27, owner: "inconsistent date and time formats") every time LocalSig keeps is a Maryland clock time, "YYYY-MM-DDTHH:MM";
 // MD iMAP's stamps, the Weather Service's end times and PJM's dates are converted; the county data's stamps already are
 export const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 // "Fri Nov 27, 9:00 AM" (or "Thu Nov 26" with date only) - the one way a time is written on pages and in answers

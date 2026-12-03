@@ -120,7 +120,7 @@ function page(origin, title, body, snap) {
     { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=120" } });
 }
 // (Nov 27) what to do once your own power is out, and where to report it (the power company is on the bill)
-// (Nov 28, David: "looks like a wall of text") one step per line, one power company per line
+// (Nov 28, owner: "looks like a wall of text") one step per line, one power company per line
 const outSteps = () => ADVICE.power_out.replace(/^If your power is out: /, "").replace(/ \(numbers below\)/, " (below)").split(/(?<=\.)\s+(?=[A-Z])/).map(t => t[0].toUpperCase() + t.slice(1));
 const outBlock = (title = "If your power is out") => `${title ? `<p class="todo"><b>${esc(title)}:</b></p>` : ""}<ul class="steps">${outSteps().map(t => `<li>${esc(t)}</li>`).join("")}</ul>
 <p class="todo"><b>Report an outage</b> - your power company is on your bill:</p><ul class="utl">${UTILITIES.map(u => `<li><a href="${esc(u.link)}" rel="noopener">${esc(u.name)}</a> ${esc(u.phone)}</li>`).join("")}</ul>
@@ -139,7 +139,7 @@ function homePage(origin, snap) {
     return a.length ? a.slice(0, 2).map(esc).join("; ") : "none";
   };
   const g = forCounty(COUNTIES[0].slug, snap), grid = g ? g.signals.find(x => x.kind === "grid") : null;
-  // (Nov 27, David: title "Local Outage Guidance"; the subtitle ends with when it was checked)
+  // (Nov 27, owner: title "Local Outage Guidance"; the subtitle ends with when it was checked)
   return page(origin, "Local Outage Guidance - LocalSig (Maryland)", `<h1>Local Outage Guidance</h1>
 <p class="sub">Maryland only. Power outages, weather alerts, water notices and grid alerts by county, with what to do. Public data, checked ${esc(when(snap.fetched))}.</p>
 <div class="card"><form action="${origin}/zip" method="get"><label>Your ZIP code: <input name="zip" inputmode="numeric" pattern="2[01][0-9]{3}" placeholder="21201" required></label><button>Check</button></form></div>
@@ -160,7 +160,7 @@ ${z.what_to_do ? `<p class="todo"><b>What to do:</b> ${esc(z.what_to_do)}</p>` :
 ${z.out > 0 ? "" : `<details class="card"><summary><b>If your power goes out</b></summary>${outBlock(null)}</details>`}
 <p class="sub">For weather and water notices, open your county on the <a href="${origin}/">Maryland page</a>.</p>`, snap);
 }
-// (Nov 27, David: "the 'for agents' nav menu opens a txt file on screen") a page for people setting up an agent; llms.txt stays for agents
+// (Nov 27, owner: "the 'for agents' nav menu opens a txt file on screen") a page for people setting up an agent; llms.txt stays for agents
 function agentsPage(origin, snap) {
   const tools = TOOLS.map(t => `<div class="card"><b><code>${esc(t.name)}</code></b>${Object.keys(t.inputSchema.properties || {}).length ? " (" + Object.keys(t.inputSchema.properties).map(esc).join(", ") + ")" : ""} - ${esc(t.description)}</div>`).join("");
   return page(origin, "For agents - LocalSig", `<h1>For agents</h1>
