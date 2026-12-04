@@ -20,6 +20,7 @@ for (let i = 0; i < 40 * 96; i++) {
 }
 const st = (q, a) => ({ run: async () => sql.prepare(q).run(...a), first: async () => sql.prepare(q).get(...a) ?? null, all: async () => ({ results: sql.prepare(q).all(...a) }) });
 const env = { DB: { prepare: q => ({ bind: (...a) => st(q, a), first: async () => sql.prepare(q).get() ?? null, all: async () => ({ results: sql.prepare(q).all() }), run: async () => sql.prepare(q).run() }) } };
-paths.push("/history/21201", "/history", "/history/20601", "/access?zip=21201");
+for (let i = 0; i < 40 * 96; i++) { const t = new Date(t0 + i * 9e5).toISOString().slice(0, 19) + "Z"; sql.prepare("INSERT INTO outage_county (ts_utc, area, outages, customers) VALUES (?, 'Montgomery', ?, 391084)").run(t, i % 700 < 8 ? 6000 + i : 250); }
+paths.push("/history/21201", "/history", "/history/20601", "/access?zip=21201", "/history/county/montgomery");
 let i = 0;
 for (const p of paths) writeFileSync(`${dir}/p${i++}.html`, `<!-- ${p} -->\n` + await (await W.fetch(new Request("https://localsig.adamson-cf.workers.dev" + p), env, { waitUntil: () => {} }, fake)).text());

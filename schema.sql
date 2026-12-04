@@ -50,3 +50,4 @@ CREATE TABLE IF NOT EXISTS access_requests (
   zip3 TEXT                -- the first 3 digits of the ZIP page they signed up from, if any
 );
 CREATE INDEX IF NOT EXISTS access_requests_ts ON access_requests (ts);
+CREATE INDEX IF NOT EXISTS outage_county_area ON outage_county (area, ts_utc);   -- (Dec 4) a county's history (migrations_2026-12-04_county_index.sql)

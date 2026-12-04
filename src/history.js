@@ -2,6 +2,8 @@
 // back as a ZIP code's history: how often it lost power, for how long, its worst readings. Free; the sign-up asks who'd want more.
 // Readings are every 15 minutes; a ZIP with no row in a reading had 0 outages (implied zeros, see schema.sql).
 
+import { key } from "./counties.js";
+
 const STEP_MS = 15 * 60 * 1000;
 const GAP_MS = 50 * 60 * 1000;          // readings further apart than this break an outage (the archive had a gap)
 export const isZip = z => /^2[01]\d{3}$/.test(String(z || "")) && +String(z).slice(0, 3) >= 206 && +String(z).slice(0, 3) <= 219;
@@ -76,4 +78,73 @@ export async function saveSignup(env, s) {
   await env.DB.prepare("INSERT INTO access_requests (ts, email, use, zip3) VALUES (?, ?, ?, ?)")
     .bind(new Date().toISOString(), s.email, s.use, s.zip3).run();
   return { ok: true };
+}
+
+// ---- (Dec 4, owner: "yes") a county's outage history. A county always has a few customers out somewhere, so an "outage" here is a
+// stretch at the site's notable level or worse - 1% of the county's customers or 1,000 customers out (src/signals.js outageLevel).
+export const NOTABLE = r => r.customers > 0 && (100 * r.outages / r.customers >= 1 || r.outages >= 1000);
+
+/** Pure: one county's readings [{ts_utc, outages, customers}] (sorted) -> the summary. Exported for tests. */
+export function countySummary(slug, name, rows) {
+  const res = { county: slug, name, readings: rows.length, from: rows[0] ? rows[0].ts_utc : null, to: rows.length ? rows[rows.length - 1].ts_utc : null,
+                days: 0, customers: 0, typical_out: 0, outages: 0, hours_out: 0, longest: null, worst: null, recent: [], daily: [] };
+  if (!rows.length) return res;
+  res.days = Math.max(1, Math.round((Date.parse(res.to) - Date.parse(res.from)) / 864e5));
+  res.customers = rows[rows.length - 1].customers || Math.max(...rows.map(r => r.customers || 0));
+  const outs = rows.map(r => r.outages || 0).sort((a, b) => a - b);
+  res.typical_out = outs[Math.floor(outs.length / 2)];
+  const events = [], daily = new Map();
+  let cur = null, prevT = null, notable = 0;
+  const pct = r => r.customers ? Math.round(1000 * r.outages / r.customers) / 10 : 0;
+  const close = () => { if (cur) { cur.hours = Math.round(((Date.parse(cur.end) - Date.parse(cur.start)) + STEP_MS) / 36e5 * 10) / 10; events.push(cur); cur = null; } };
+  for (const r of rows) {
+    const tm = Date.parse(r.ts_utc), d = mdDay(r.ts_utc), v = r.outages || 0;
+    daily.set(d, Math.max(daily.get(d) || 0, v));
+    if (prevT !== null && tm - prevT > GAP_MS) close();
+    if (!res.worst || v > res.worst.outages) res.worst = { ts: r.ts_utc, outages: v, percent: pct(r) };
+    if (NOTABLE(r)) {
+      notable++;
+      if (!cur) cur = { start: r.ts_utc, end: r.ts_utc, peak: v, peak_percent: pct(r) };
+      else { cur.end = r.ts_utc; if (v > cur.peak) { cur.peak = v; cur.peak_percent = pct(r); } }
+    } else close();
+    prevT = tm;
+  }
+  close();
+  res.outages = events.length;
+  res.hours_out = Math.round(notable * STEP_MS / 36e5 * 10) / 10;
+  res.longest = events.reduce((a, e) => (!a || e.hours > a.hours ? e : a), null);
+  res.recent = events.slice(-5).reverse();
+  res.daily = [...daily.entries()].sort((a, b) => a[0] < b[0] ? -1 : 1).map(([d, max]) => ({ d, max }));
+  return res;
+}
+
+/** A county's history from D1 over the last `days` days; `areaOf(slug)` -> the state's own area names for that county. */
+export async function countyHistory(env, county, days = 90) {
+  if (!env || !env.DB) return null;
+  const since = new Date(Date.now() - days * 864e5).toISOString().slice(0, 19) + "Z";
+  // the state's spelling of the area: read from recent rows, matched loosely (counties.js key)
+  const recent = new Date(Date.now() - 3 * 864e5).toISOString().slice(0, 19) + "Z";
+  const areas = ((await env.DB.prepare("SELECT DISTINCT area FROM outage_county WHERE ts_utc >= ?").bind(recent).all()).results || []).map(r => r.area);
+  const want = county.slug === "baltimore-county" ? a => key(a) === "baltimore" || key(a) === key(county.name) : a => key(a) === key(county.name);
+  const area = areas.find(want);
+  if (!area) return countySummary(county.slug, county.name, []);
+  const rows = (await env.DB.prepare("SELECT ts_utc, outages, customers FROM outage_county WHERE area = ? AND ts_utc >= ? ORDER BY ts_utc")
+    .bind(area, since).all()).results || [];
+  return countySummary(county.slug, county.name, rows);
+}
+
+/** (Dec 4) history answers are cached an hour at Cloudflare's edge, so page views don't each read the database. */
+export async function cached(request, ctx, make) {
+  const c = typeof caches !== "undefined" && caches.default;
+  if (!c || request.method !== "GET") return make();
+  const hit = await c.match(request);
+  if (hit) return hit;
+  const r = await make();
+  if (r.status === 200) {
+    const keep = new Response(r.body, r);
+    keep.headers.set("cache-control", "public, max-age=3600");
+    if (ctx && ctx.waitUntil) ctx.waitUntil(c.put(request, keep.clone()));
+    return keep;
+  }
+  return r;
 }

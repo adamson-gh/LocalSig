@@ -25,3 +25,8 @@
   access_requests: ts, email, use, zip3) - the owner's demand test; `/access/list` and `/archive/status` (signups count) need the
   key. Honeypot field + 30 an hour. access_requests is never in the public snapshots (Morty's scripts/public_snapshot.py names its
   tables). The raw monthly snapshots ARE public on GitHub - a paid offer has to be the convenience/analysis, or those stop (owner's call).
+- (Dec 4, owner: "yes") County history (countySummary/countyHistory in src/history.js): outage = readings at the notable level (1% or
+  1,000 customers out, signals.js outageLevel), typical = median customers out. Every county page has a history box (county link +
+  ZIP form). History pages/JSON go through cached() - Cloudflare's edge cache, 1 h - so crawlers don't each read D1 (5M reads/day free).
+  outage_county got an (area, ts_utc) index; outage_zip's ZIP query still scans the range's rows - index it once the daily write room
+  is checked (one write per existing row).

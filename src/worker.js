@@ -6,7 +6,7 @@ import { SRC, fetchAll, when } from "./sources.js";
 import { forCounty, forZip, statewide, ADVICE, UTILITIES, REPORT_SRC } from "./signals.js";
 import { logCall, agentOf, stats } from "./log.js";
 import { collect, status as archiveStatus } from "./archive.js";
-import { zipHistory, isZip, mdWhen, readSignup, saveSignup } from "./history.js";
+import { zipHistory, countyHistory, cached, isZip, mdWhen, readSignup, saveSignup } from "./history.js";
 
 export const VERSION = "0.1.6";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
@@ -154,6 +154,7 @@ function countyPage(origin, r, snap) {
 ${r.signals.map(s => `<div class="card">${lvl(s.level)}<b>${esc({ power: "Power", weather: "Weather", water: "Water", grid: "Grid" }[s.kind])}</b> - ${esc(s.text)}
 ${s.what_to_do ? `<p class="todo"><b>What to do:</b> ${esc(s.what_to_do)}</p>` : ""}${s.kind === "power" && (s.level === "notable" || s.level === "major") ? outBlock() : ""}<div class="src">Source: <a href="${esc(s.link)}" rel="noopener">${esc(s.source)}</a></div></div>`).join("")}
 ${r.signals.some(s => s.kind === "power" && (s.level === "notable" || s.level === "major")) ? "" : `<details class="card"><summary><b>If your power goes out</b></summary>${outBlock(null)}</details>`}
+${historyBox(origin, r.county)}
 <p class="src">${r.county.slug === "montgomery" || r.county.slug === "prince-georges" ? "" : "Water notices: LocalSig reads WSSC Water (Montgomery and Prince George's) only - check your own water utility. "}JSON: <a href="${origin}/api/signals?county=${r.county.slug}">/api/signals?county=${r.county.slug}</a></p>`, snap);
 }
 function zipPage(origin, z, snap) {
@@ -202,10 +203,32 @@ ${young ? `<p class="sub" style="margin-top:12px"><b>The history is new.</b> It 
 ${signupCard(origin, h.zip)}
 <p class="src">An outage here is a stretch of readings with any customers out in this ZIP, as the utilities reported them to the state. JSON: <a href="${origin}/api/history?zip=${z}">/api/history?zip=${z}</a> · <a href="${origin}/zip?zip=${z}">Right now in ${z}</a></p>`, null);
 }
+function countyHistoryPage(origin, h) {
+  if (!h) return page(origin, "Outage history - LocalSig", `<h1>Outage history</h1><p class="sub">The archive isn't available right now - try again later.</p>`, null);
+  const n = esc(h.name), stat = (big, small) => `<div class="card" style="flex:1 1 150px;margin:0"><div style="font-size:24px;font-weight:700">${big}</div><div class="src" style="margin:0">${small}</div></div>`;
+  if (!h.readings) return page(origin, `${h.name} outage history - LocalSig`, `<h1>Power outage history · ${n}</h1><p class="sub">No readings kept yet - the archive adds one every 15 minutes.</p>${signupCard(origin, "")}`, null);
+  return page(origin, `${h.name} power outage history - LocalSig`, `<h1>Power outage history · ${n}</h1>
+<p class="sub">Since ${esc(mdDate(h.from))} - ${fmtN(h.days)} days of readings, every 15 minutes, for ${fmtN(h.customers)} customers. An outage here means 1% of the county's customers or 1,000 customers out, or more; a few out somewhere is normal.</p>
+<div style="display:flex;flex-wrap:wrap;gap:10px;margin:12px 0">
+${stat(fmtN(h.outages), h.outages === 1 ? "outage" : "outages")}
+${stat(fmtN(h.hours_out) + " h", "at that level in all")}
+${stat(h.worst ? fmtN(h.worst.outages) : "0", (h.worst && h.worst.outages === 1 ? "customer" : "customers") + " out at the worst reading" + (h.worst ? " (" + esc(h.worst.percent) + "%), " + esc(mdDate(h.worst.ts)) : ""))}
+${stat(fmtN(h.typical_out), (h.typical_out === 1 ? "customer" : "customers") + " out on a typical reading")}
+</div>
+<h2>Each day's worst reading</h2><div class="card">${dailyChart(h.daily)}</div>
+${h.recent.length ? `<h2>Recent outages</h2><table><tr><th>Started</th><th>Lasted</th><th>Most customers out</th></tr>${h.recent.map(e => `<tr><td>${esc(mdWhen(e.start))}</td><td>${fmtN(e.hours)} h</td><td>${fmtN(e.peak)} (${esc(e.peak_percent)}%)</td></tr>`).join("")}</table>` : `<p class="sub">No outage at that level since the archive began.</p>`}
+${h.days < 60 ? `<p class="sub" style="margin-top:12px"><b>The history is new.</b> It grows every hour - storms and seasons show up as it fills in.</p>` : ""}
+<div class="card"><form action="${origin}/history" method="get"><label>A ZIP code in ${n}: <input name="zip" inputmode="numeric" pattern="2[01][0-9]{3}" placeholder="ZIP" required></label><button>Show its history</button></form></div>
+${signupCard(origin, "")}
+<p class="src">JSON: <a href="${origin}/api/history?county=${esc(h.county)}">/api/history?county=${esc(h.county)}</a> · <a href="${origin}/county/${esc(h.county)}">Right now in ${n}</a></p>`, null);
+}
+const historyBox = (origin, c) => `<div class="card"><b>Outage history</b> - how often ${esc(c.name)} loses power, and for how long: <a href="${origin}/history/county/${c.slug}">county history</a>
+<form action="${origin}/history" method="get" style="margin-top:8px"><label>Or a ZIP code: <input name="zip" inputmode="numeric" pattern="2[01][0-9]{3}" placeholder="ZIP" required></label><button>Show its history</button></form></div>`;
 function historyAsk(origin, zip) {
   return page(origin, "Outage history - LocalSig", `<h1>Power outage history</h1><p class="sub">How often a Maryland ZIP code loses power, and for how long.</p>
 ${zip ? `<p class="sub">"${esc(zip)}" isn't a Maryland ZIP code - they start 206-219.</p>` : ""}
-<div class="card"><form action="${origin}/history" method="get"><label>ZIP code: <input name="zip" inputmode="numeric" pattern="2[01][0-9]{3}" placeholder="21201" required></label><button>Show history</button></form></div>`, null);
+<div class="card"><form action="${origin}/history" method="get"><label>ZIP code: <input name="zip" inputmode="numeric" pattern="2[01][0-9]{3}" placeholder="21201" required></label><button>Show history</button></form></div>
+<h2>By county</h2><p>${COUNTIES.map(c => `<a href="${origin}/history/county/${c.slug}">${esc(c.name)}</a>`).join(" · ")}</p>`, null);
 }
 function accessPage(origin, zip, error, code = 200, thanks = false) {
   const body = thanks ? `<h1>Thanks</h1><p class="sub">We'll let you know when the full history is available. Your email is used only for that.</p><p><a href="${origin}/">Back to Maryland</a></p>`
@@ -280,20 +303,35 @@ export default {
       return r ? json(r) : json({ error: "Not a Maryland ZIP code (they start 206-219)." }, 400);
     }
     // (Dec 4, owner: "Yes") a ZIP's outage history from the archive, and the "get access" sign-up
+    const hc = /^\/history\/county\/([a-z-]+)$/.exec(path);
+    if (hc) {   // (Dec 4, owner: "yes") a county's outage history
+      const c = findCounty(hc[1]);
+      log({ kind: "page", tool: "history", county: c ? c.slug : hc[1], status: c ? "ok" : "unknown" });
+      if (!c) return historyAsk(origin, "");
+      return cached(request, ctx, async () => countyHistoryPage(origin, await countyHistory(env, c)));
+    }
     const hm = /^\/history(?:\/(\d{5}))?$/.exec(path);
     if (hm) {
       const zip = hm[1] || url.searchParams.get("zip") || "";
       log({ kind: "page", tool: "history", zip, status: isZip(zip) ? "ok" : "unknown" });
       if (!isZip(zip)) return historyAsk(origin, zip);
-      return historyPage(origin, await zipHistory(env, zip));
+      return cached(request, ctx, async () => historyPage(origin, await zipHistory(env, zip)));
+    }
+    if (path === "/api/history" && url.searchParams.get("county")) {
+      const c = findCounty(url.searchParams.get("county"));
+      log({ kind: "api", tool: "history", county: c ? c.slug : url.searchParams.get("county"), status: c ? "ok" : "unknown" });
+      if (!c) return json({ error: "Unknown Maryland county. See /api/counties for the names." }, 404);
+      return cached(request, ctx, async () => { const h = await countyHistory(env, c);
+        return h ? json({ ...h, unit: "customers without power", outage_means: "1% of the county's customers or 1,000 customers out, or more", every: "15 minutes", timezone: "UTC (ts) / America/New_York (d)", credit: SRC.outages.credit })
+                 : json({ error: "The archive isn't available right now." }, 503); });
     }
     if (path === "/api/history") {
       const zip = url.searchParams.get("zip") || "";
       log({ kind: "api", tool: "history", zip, status: isZip(zip) ? "ok" : "unknown" });
       if (!isZip(zip)) return json({ error: "Not a Maryland ZIP code (they start 206-219)." }, 400);
-      const h = await zipHistory(env, zip);
-      return h ? json({ ...h, unit: "customers without power", every: "15 minutes", timezone: "UTC (ts) / America/New_York (d)", credit: SRC.outages.credit })
-               : json({ error: "The archive isn't available right now." }, 503);
+      return cached(request, ctx, async () => { const h = await zipHistory(env, zip);
+        return h ? json({ ...h, unit: "customers without power", every: "15 minutes", timezone: "UTC (ts) / America/New_York (d)", credit: SRC.outages.credit })
+                 : json({ error: "The archive isn't available right now." }, 503); });
     }
     if (path === "/access") {
       if (request.method === "POST") {

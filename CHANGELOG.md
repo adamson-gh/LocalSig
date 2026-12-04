@@ -1,5 +1,6 @@
 # Changelog
 ## 0.1.6 - 2026-12-04
+- County outage history (`/history/county/<name>`, `/api/history?county=`): an outage is 1% of the county's customers or 1,000 out, or more (the site's notable level); every county page links it and has a ZIP history box. History answers are cached an hour at the edge; an index on outage_county (area, ts_utc) keeps a county read small.
 - "1 customer" (not "1 customers"); no doubled dot in the footer on pages without a live check.
 - Outage history per ZIP code (`/history/<zip>`, `/api/history?zip=`): outages, hours without power, the longest and the worst reading, each day's worst reading, recent outages - read back from the archive. Linked from each ZIP page and the home page.
 - "Get access" sign-up (`/access`): the one thing LocalSig keeps that a person typed - an email they choose to give, only to reply about access. Never in the public snapshots or the repo; the owner reads it at `/access/list` (key). A hidden field turns bots away; 30 sign-ups an hour at most.
