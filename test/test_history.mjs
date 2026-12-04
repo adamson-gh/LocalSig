@@ -41,6 +41,10 @@ const get = async (path, init) => W.fetch(new Request("https://ls.test" + path, 
 let r = await get("/history/21201"), body = await r.text();
 check("history page: title, numbers, chart, sign-up", r.status === 200 && body.includes("Power outage history · ZIP 21201") && body.includes("<svg") && body.includes('action="https://ls.test/access"') && body.includes(">4<"), body.slice(0, 200));
 check("history page: says it's new and credits the state", body.includes("The history is new") && body.includes("State of Maryland"));
+check("no doubled dot in the footer when there's no live check", !body.includes("· ·"));
+sql.prepare("INSERT INTO outage_zip (ts_utc, zip, outages) VALUES (?, '20871', 1)").run(T[20]);
+const one = await (await get("/history/20871")).text();
+check("one customer is 'customer', not 'customers'", one.includes("1 customer") && !one.includes("1 customers"), one.match(/1 customers?[^<]{0,30}/g));
 check("?zip= works too", (await (await get("/history?zip=21201")).text()).includes("ZIP 21201"));
 check("not a Maryland ZIP -> the ask form", (await (await get("/history/20001")).text()).includes("isn't a Maryland ZIP code"));
 r = await get("/api/history?zip=21201"); const j = await r.json();

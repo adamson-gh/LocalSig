@@ -117,7 +117,7 @@ function page(origin, title, body, snap) {
   return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title><meta name="description" content="Power outages, weather alerts, water notices and grid alerts by Maryland county, with what to do."><style>${CSS}</style></head><body>
 <header><div class="in"><a href="${origin}/"><b>LocalSig</b></a><nav><a href="${origin}/">Maryland</a><a href="${origin}/about">About &amp; sources</a><a href="${origin}/agents">For agents</a></nav></div></header>
-<main class="in">${body}</main><footer class="in">LocalSig ${VERSION} · ${snap ? "checked " + esc(when(snap.fetched)) + " (Maryland time)" : ""} · ${esc(SRC.outages.credit)} · weather: National Weather Service · public data only, nothing about you is kept (unless you sign up for access).</footer></body></html>`,
+<main class="in">${body}</main><footer class="in">LocalSig ${VERSION} · ${snap ? "checked " + esc(when(snap.fetched)) + " (Maryland time) · " : ""}${esc(SRC.outages.credit)} · weather: National Weather Service · public data only, nothing about you is kept (unless you sign up for access).</footer></body></html>`,
     { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=120" } });
 }
 // (Nov 27) what to do once your own power is out, and where to report it (the power company is on the bill)
@@ -164,13 +164,14 @@ ${z.out > 0 ? "" : `<details class="card"><summary><b>If your power goes out</b>
 }
 // (Dec 4) the outage history pages and the sign-up
 const fmtN = n => Number(n || 0).toLocaleString("en-US");
+const cust = n => fmtN(n) + (Number(n) === 1 ? " customer" : " customers");   // (Dec 4, owner's page: "1 customers")
 const mdDate = ts => mdWhen(ts).replace(/, \d{1,2}:\d{2}\s?[AP]M$/, "");
 function dailyChart(daily) {
   const d = daily.slice(-90), W = 720, H = 110, top = Math.max(1, ...d.map(x => x.max)), bw = W / Math.max(d.length, 1);
   const bars = d.map((x, i) => { const h = x.max ? Math.max(2, Math.round((H - 4) * x.max / top)) : 1;
-    return `<rect x="${(i * bw + 0.5).toFixed(1)}" y="${H - h}" width="${Math.max(1, bw - 1).toFixed(1)}" height="${h}" fill="${x.max ? "#2457d6" : "#d9dbe0"}"><title>${esc(x.d)}: ${x.max ? fmtN(x.max) + " customers without power at the worst reading" : "no outage"}</title></rect>`; }).join("");
+    return `<rect x="${(i * bw + 0.5).toFixed(1)}" y="${H - h}" width="${Math.max(1, bw - 1).toFixed(1)}" height="${h}" fill="${x.max ? "#2457d6" : "#d9dbe0"}"><title>${esc(x.d)}: ${x.max ? cust(x.max) + " without power at the worst reading" : "no outage"}</title></rect>`; }).join("");
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Worst reading each day, customers without power"><g>${bars}</g>
-</svg><div class="src" style="display:flex;justify-content:space-between;margin:2px 0 0"><span>${esc(d.length ? d[0].d : "")}</span><span>tallest bar: ${fmtN(top)} customers</span><span>${esc(d.length ? d[d.length - 1].d : "")}</span></div>`;   // labels as page text, readable on a phone
+</svg><div class="src" style="display:flex;justify-content:space-between;margin:2px 0 0"><span>${esc(d.length ? d[0].d : "")}</span><span>tallest bar: ${cust(top)}</span><span>${esc(d.length ? d[d.length - 1].d : "")}</span></div>`;   // labels as page text, readable on a phone
 }
 const signupCard = (origin, zip) => `<div class="card" id="access"><b>Need more than this?</b> The full history for every Maryland ZIP code and county, as a download or an API, is being planned.
 Tell us what you'd use it for and we'll let you know.
@@ -193,7 +194,7 @@ function historyPage(origin, h) {
 ${stat(fmtN(h.outages), h.outages === 1 ? "outage" : "outages")}
 ${stat(fmtN(h.hours_out) + " h", "without power in all")}
 ${stat(h.longest ? fmtN(h.longest.hours) + " h" : "-", h.longest ? "longest, " + esc(mdDate(h.longest.start)) : "longest")}
-${stat(h.worst ? fmtN(h.worst.outages) : "0", h.worst ? "customers out at the worst reading, " + esc(mdDate(h.worst.ts)) : "customers out at the worst reading")}
+${stat(h.worst ? fmtN(h.worst.outages) : "0", h.worst ? (h.worst.outages === 1 ? "customer" : "customers") + " out at the worst reading, " + esc(mdDate(h.worst.ts)) : "customers out at the worst reading")}
 </div>
 <h2>Each day's worst reading</h2><div class="card">${dailyChart(h.daily)}</div>
 ${h.recent.length ? `<h2>Recent outages</h2><table><tr><th>Started</th><th>Lasted</th><th>Most customers out</th></tr>${h.recent.map(e => `<tr><td>${esc(mdWhen(e.start))}</td><td>${fmtN(e.hours)} h</td><td>${fmtN(e.peak)}</td></tr>`).join("")}</table>` : `<p class="sub">No outages reported in this ZIP since the archive began.</p>`}
