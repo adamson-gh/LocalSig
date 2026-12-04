@@ -18,3 +18,10 @@
   a run for D1's free write limit); raw downloads kept gzipped in archive_raw/ (not in git). Owner-only /archive/status (STATS_KEY):
   span, gaps > 20 min, hours behind, recent runs. Nothing public is built on it until people ask.
 - (Dec 3) Hit the account's D1 free limit (100k row writes a day, all databases, index writes count): the hourly pull now rewrites a re-read reading only if it was partial or changed; the backfill loads 25k rows a night (~10 nights).
+- (Dec 4, owner: "Yes") Outage history per ZIP (src/history.js): `/history/<zip>` and `/api/history?zip=` read the archive back -
+  outages = stretches of readings with any customers out (a gap over 50 min in the archive splits one), hours without power =
+  readings with an outage x 15 min, longest, worst reading, each Maryland day's worst reading (chart), recent 5. Free; it's the
+  storefront for a paid full-history download/API later. The page carries a "get access" sign-up (`/access`, table
+  access_requests: ts, email, use, zip3) - the owner's demand test; `/access/list` and `/archive/status` (signups count) need the
+  key. Honeypot field + 30 an hour. access_requests is never in the public snapshots (Morty's scripts/public_snapshot.py names its
+  tables). The raw monthly snapshots ARE public on GitHub - a paid offer has to be the convenience/analysis, or those stop (owner's call).

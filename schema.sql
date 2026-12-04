@@ -40,3 +40,13 @@ CREATE TABLE IF NOT EXISTS collector_runs (
   ts TEXT NOT NULL, name TEXT NOT NULL, status TEXT NOT NULL, detail TEXT
 );
 CREATE INDEX IF NOT EXISTS collector_runs_ts ON collector_runs (ts);
+
+-- (Dec 4, 2026) the "get access" sign-up (src/history.js): the one place LocalSig keeps something a person typed - the email they
+-- chose to give, only to reply about access. Never in the public snapshots or the repo.
+CREATE TABLE IF NOT EXISTS access_requests (
+  ts TEXT NOT NULL,        -- UTC time
+  email TEXT NOT NULL,     -- lowercased
+  use TEXT,                -- what they'd use it for, in their words (400 characters at most)
+  zip3 TEXT                -- the first 3 digits of the ZIP page they signed up from, if any
+);
+CREATE INDEX IF NOT EXISTS access_requests_ts ON access_requests (ts);

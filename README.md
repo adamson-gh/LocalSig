@@ -7,7 +7,8 @@ plain advice on what to do, its source and a link. Public data only. LocalSig co
 
 - **Site:** https://localsig.adamson-cf.workers.dev
 - **MCP** (Streamable HTTP, no key): `https://localsig.adamson-cf.workers.dev/mcp` - listed in the [MCP Registry](https://registry.modelcontextprotocol.io) as `io.github.adamson-gh/localsig` - tools `get_signals(county)`, `get_zip(zip)`, `list_counties()`, `get_advice(event)`
-- **JSON:** `/api/signals?county=montgomery`, `/api/zip?zip=21201`, `/api/counties`
+- **JSON:** `/api/signals?county=montgomery`, `/api/zip?zip=21201`, `/api/counties`, `/api/history?zip=21201` (a ZIP's outage history from the archive)
+- **Outage history:** `/history/21201` - how often a ZIP loses power and for how long; it has an optional "get access" sign-up (the only place LocalSig keeps something you type: the email you give, only to reply)
 - **stdio** (local MCP clients): `node bin/localsig-stdio.mjs`, or the Dockerfile - the same tools, run in your process; no keys, nothing logged
 
 ## Sources

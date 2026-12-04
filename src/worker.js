@@ -6,8 +6,9 @@ import { SRC, fetchAll, when } from "./sources.js";
 import { forCounty, forZip, statewide, ADVICE, UTILITIES, REPORT_SRC } from "./signals.js";
 import { logCall, agentOf, stats } from "./log.js";
 import { collect, status as archiveStatus } from "./archive.js";
+import { zipHistory, isZip, mdWhen, readSignup, saveSignup } from "./history.js";
 
-export const VERSION = "0.1.5";
+export const VERSION = "0.1.6";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "LocalSig answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
@@ -116,7 +117,7 @@ function page(origin, title, body, snap) {
   return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title><meta name="description" content="Power outages, weather alerts, water notices and grid alerts by Maryland county, with what to do."><style>${CSS}</style></head><body>
 <header><div class="in"><a href="${origin}/"><b>LocalSig</b></a><nav><a href="${origin}/">Maryland</a><a href="${origin}/about">About &amp; sources</a><a href="${origin}/agents">For agents</a></nav></div></header>
-<main class="in">${body}</main><footer class="in">LocalSig ${VERSION} · ${snap ? "checked " + esc(when(snap.fetched)) + " (Maryland time)" : ""} · ${esc(SRC.outages.credit)} · weather: National Weather Service · public data only, nothing about you is kept.</footer></body></html>`,
+<main class="in">${body}</main><footer class="in">LocalSig ${VERSION} · ${snap ? "checked " + esc(when(snap.fetched)) + " (Maryland time)" : ""} · ${esc(SRC.outages.credit)} · weather: National Weather Service · public data only, nothing about you is kept (unless you sign up for access).</footer></body></html>`,
     { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=120" } });
 }
 // (Nov 27) what to do once your own power is out, and where to report it (the power company is on the bill)
@@ -142,7 +143,8 @@ function homePage(origin, snap) {
   // (Nov 27, owner: title "Local Outage Guidance"; the subtitle ends with when it was checked)
   return page(origin, "Local Outage Guidance - LocalSig (Maryland)", `<h1>Local Outage Guidance</h1>
 <p class="sub">Maryland only. Power outages, weather alerts, water notices and grid alerts by county, with what to do. Public data, checked ${esc(when(snap.fetched))}.</p>
-<div class="card"><form action="${origin}/zip" method="get"><label>Your ZIP code: <input name="zip" inputmode="numeric" pattern="2[01][0-9]{3}" placeholder="21201" required></label><button>Check</button></form></div>
+<div class="card"><form action="${origin}/zip" method="get"><label>Your ZIP code: <input name="zip" inputmode="numeric" pattern="2[01][0-9]{3}" placeholder="21201" required></label><button>Check</button></form>
+<p class="src">Or see a ZIP's <a href="${origin}/history">outage history</a> - how often it loses power, and for how long.</p></div>
 ${grid ? `<p class="src"><b>Grid (PJM, the whole region):</b> ${esc(grid.text.replace(/ - outages here are local.*$/, "."))}</p>` : ""}
 <table><tr><th>County</th><th>Without power</th><th>Weather &amp; water alerts</th></tr>${rows.map(r => `<tr><td><a href="${origin}/county/${r.slug}">${esc(r.name)}</a></td><td>${r.percent === null ? "?" : esc(r.percent) + "% (" + esc(Number(r.out).toLocaleString("en-US")) + ")"} ${lvl(r.level)}</td><td>${alerts(r.slug)}</td></tr>`).join("")}</table>
 <p class="src">A county's page has its full report and what to do: <a href="${origin}/county/montgomery">/county/montgomery</a> · JSON: <a href="${origin}/api/signals?county=montgomery">/api/signals?county=montgomery</a>, <a href="${origin}/api/zip?zip=21201">/api/zip?zip=21201</a> · MCP: <code>${origin}/mcp</code></p>`, snap);
@@ -158,7 +160,57 @@ function zipPage(origin, z, snap) {
   return page(origin, `ZIP ${z.zip} - LocalSig`, `<h1>ZIP ${esc(z.zip)}${z.name ? " · " + esc(z.name) : ""}</h1><div class="card">${lvl(z.out >= 50 ? "notable" : "ok")}${esc(z.answer)}
 ${z.what_to_do ? `<p class="todo"><b>What to do:</b> ${esc(z.what_to_do)}</p>` : ""}${z.out > 0 ? outBlock() : ""}<div class="src">Source: <a href="${esc(z.link)}" rel="noopener">${esc(z.source)}</a></div></div>
 ${z.out > 0 ? "" : `<details class="card"><summary><b>If your power goes out</b></summary>${outBlock(null)}</details>`}
-<p class="sub">For weather and water notices, open your county on the <a href="${origin}/">Maryland page</a>.</p>`, snap);
+<p class="sub"><a href="${origin}/history/${esc(z.zip)}"><b>Outage history for ZIP ${esc(z.zip)}</b></a> - how often it loses power and for how long. For weather and water notices, open your county on the <a href="${origin}/">Maryland page</a>.</p>`, snap);
+}
+// (Dec 4) the outage history pages and the sign-up
+const fmtN = n => Number(n || 0).toLocaleString("en-US");
+const mdDate = ts => mdWhen(ts).replace(/, \d{1,2}:\d{2}\s?[AP]M$/, "");
+function dailyChart(daily) {
+  const d = daily.slice(-90), W = 720, H = 110, top = Math.max(1, ...d.map(x => x.max)), bw = W / Math.max(d.length, 1);
+  const bars = d.map((x, i) => { const h = x.max ? Math.max(2, Math.round((H - 4) * x.max / top)) : 1;
+    return `<rect x="${(i * bw + 0.5).toFixed(1)}" y="${H - h}" width="${Math.max(1, bw - 1).toFixed(1)}" height="${h}" fill="${x.max ? "#2457d6" : "#d9dbe0"}"><title>${esc(x.d)}: ${x.max ? fmtN(x.max) + " customers without power at the worst reading" : "no outage"}</title></rect>`; }).join("");
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Worst reading each day, customers without power"><g>${bars}</g>
+</svg><div class="src" style="display:flex;justify-content:space-between;margin:2px 0 0"><span>${esc(d.length ? d[0].d : "")}</span><span>tallest bar: ${fmtN(top)} customers</span><span>${esc(d.length ? d[d.length - 1].d : "")}</span></div>`;   // labels as page text, readable on a phone
+}
+const signupCard = (origin, zip) => `<div class="card" id="access"><b>Need more than this?</b> The full history for every Maryland ZIP code and county, as a download or an API, is being planned.
+Tell us what you'd use it for and we'll let you know.
+<form action="${origin}/access" method="post" style="margin-top:10px">
+<input type="hidden" name="zip" value="${esc(zip)}"><input name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+<label style="flex:1 1 220px">Email <input name="email" type="email" required style="width:100%"></label>
+<label style="flex:2 1 300px">What would you use it for? <input name="use" maxlength="400" style="width:100%" placeholder="e.g. generator installs, insurance, research"></label>
+<button>Request access</button></form>
+<p class="src">Your email is used only to reply about access - never shared or published.</p></div>`;
+function historyPage(origin, h) {
+  if (!h) return page(origin, "Outage history - LocalSig", `<h1>Outage history</h1><p class="sub">The archive isn't available right now - try again later.</p>`, null);
+  const z = esc(h.zip);
+  if (!h.readings) return page(origin, `ZIP ${h.zip} outage history - LocalSig`, `<h1>Power outage history · ZIP ${z}</h1>
+<p class="sub">No readings kept yet - the archive is just starting. It adds a reading every 15 minutes.</p>${signupCard(origin, h.zip)}`, null);
+  const young = h.days < 60;
+  const stat = (big, small) => `<div class="card" style="flex:1 1 150px;margin:0"><div style="font-size:24px;font-weight:700">${big}</div><div class="src" style="margin:0">${small}</div></div>`;
+  return page(origin, `ZIP ${h.zip} power outage history - LocalSig`, `<h1>Power outage history · ZIP ${z}</h1>
+<p class="sub">Since ${esc(mdDate(h.from))} - ${fmtN(h.days)} days of readings, every 15 minutes. The state's own feed keeps about 3 weeks; LocalSig keeps every reading.</p>
+<div style="display:flex;flex-wrap:wrap;gap:10px;margin:12px 0">
+${stat(fmtN(h.outages), h.outages === 1 ? "outage" : "outages")}
+${stat(fmtN(h.hours_out) + " h", "without power in all")}
+${stat(h.longest ? fmtN(h.longest.hours) + " h" : "-", h.longest ? "longest, " + esc(mdDate(h.longest.start)) : "longest")}
+${stat(h.worst ? fmtN(h.worst.outages) : "0", h.worst ? "customers out at the worst reading, " + esc(mdDate(h.worst.ts)) : "customers out at the worst reading")}
+</div>
+<h2>Each day's worst reading</h2><div class="card">${dailyChart(h.daily)}</div>
+${h.recent.length ? `<h2>Recent outages</h2><table><tr><th>Started</th><th>Lasted</th><th>Most customers out</th></tr>${h.recent.map(e => `<tr><td>${esc(mdWhen(e.start))}</td><td>${fmtN(e.hours)} h</td><td>${fmtN(e.peak)}</td></tr>`).join("")}</table>` : `<p class="sub">No outages reported in this ZIP since the archive began.</p>`}
+${young ? `<p class="sub" style="margin-top:12px"><b>The history is new.</b> It grows every hour - storms and seasons show up as it fills in.</p>` : ""}
+${signupCard(origin, h.zip)}
+<p class="src">An outage here is a stretch of readings with any customers out in this ZIP, as the utilities reported them to the state. JSON: <a href="${origin}/api/history?zip=${z}">/api/history?zip=${z}</a> · <a href="${origin}/zip?zip=${z}">Right now in ${z}</a></p>`, null);
+}
+function historyAsk(origin, zip) {
+  return page(origin, "Outage history - LocalSig", `<h1>Power outage history</h1><p class="sub">How often a Maryland ZIP code loses power, and for how long.</p>
+${zip ? `<p class="sub">"${esc(zip)}" isn't a Maryland ZIP code - they start 206-219.</p>` : ""}
+<div class="card"><form action="${origin}/history" method="get"><label>ZIP code: <input name="zip" inputmode="numeric" pattern="2[01][0-9]{3}" placeholder="21201" required></label><button>Show history</button></form></div>`, null);
+}
+function accessPage(origin, zip, error, code = 200, thanks = false) {
+  const body = thanks ? `<h1>Thanks</h1><p class="sub">We'll let you know when the full history is available. Your email is used only for that.</p><p><a href="${origin}/">Back to Maryland</a></p>`
+    : `<h1>Get access</h1><p class="sub">The full outage history for every Maryland ZIP code and county, as a download or an API.</p>${error ? `<p class="sub" style="color:var(--bad)">${esc(error)}</p>` : ""}${signupCard(origin, isZip(zip) ? zip : "")}`;
+  const r = page(origin, "Get access - LocalSig", body, null);
+  return new Response(r.body, { status: code, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
 }
 // (Nov 27, owner: "the 'for agents' nav menu opens a txt file on screen") a page for people setting up an agent; llms.txt stays for agents
 function agentsPage(origin, snap) {
@@ -180,7 +232,7 @@ function aboutPage(origin, snap) {
 <div class="card"><b>Water notices</b> - WSSC Water's live notices (Montgomery and Prince George's). <a href="${SRC.water.page}">wsscwater.com/news</a></div>
 <div class="card"><b>Grid alerts</b> - PJM, the regional grid operator: hot and cold weather alerts, maximum generation, load management. <a href="${SRC.grid.page}">PJM Inside Lines</a></div>
 <p>The advice is general - follow your utility's and emergency officials' instructions first. In an emergency call 911.</p>
-<p>Privacy: LocalSig counts what was asked - which county, which tool or page, which kind of agent - never who. No IP addresses, no accounts, and a ZIP code is kept only as its first 3 digits.</p>`, snap);
+<p>Privacy: LocalSig counts what was asked - which county, which tool or page, which kind of agent - never who. No IP addresses, no accounts, and a ZIP code is kept only as its first 3 digits. The one exception is the optional <a href="${origin}/access">get access</a> form: it keeps the email you give it, only to reply to you.</p>`, snap);
 }
 const llms = origin => `# LocalSig - Local Outage Guidance\n> Local outage guidance for a Maryland county or ZIP code: power outages, weather alerts, water notices and grid alerts right now - each with what to do, its source and link. Public data, Maryland only.\n\n## For agents\n- MCP (Streamable HTTP, no key): ${origin}/mcp - tools: get_signals(county), get_zip(zip), list_counties(), get_advice(event)\n- JSON: ${origin}/api/signals?county=montgomery · ${origin}/api/zip?zip=21201 · ${origin}/api/counties\n- Pages: ${origin}/county/<slug> (e.g. ${origin}/county/prince-georges) · ${origin}/zip?zip=21201\n\n## Counties\n${COUNTIES.map(c => `- ${c.name}: ${origin}/county/${c.slug}`).join("\n")}\n`;
 
@@ -197,10 +249,21 @@ export default {
       const key = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
       if (!env.STATS_KEY || key !== env.STATS_KEY) return json({ error: "not allowed" }, 403);
       if (!env.DB) return json({ error: "no database bound" }, 500);
-      return json(await archiveStatus(env));
+      const st = await archiveStatus(env);
+      try {   // (Dec 4) how many asked for access - the owner's demand test (the emails are at /access/list)
+        const a = (await env.DB.prepare("SELECT count(*) n, max(ts) newest FROM access_requests").first()) || {};
+        st.signups = { count: a.n || 0, newest: a.newest || null };
+      } catch (e) { st.signups = null; }
+      return json(st);
     }
     const ua = agentOf(request.headers.get("user-agent"));
     const log = row => logCall(env, ctx, { ua, ...row });
+    if (path === "/access/list") {   // (Dec 4) the owner's view of the "get access" sign-ups - same key as /stats
+      const key = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+      if (!env.STATS_KEY || key !== env.STATS_KEY) return json({ error: "not allowed" }, 403);
+      if (!env.DB) return json({ error: "no database bound" }, 500);
+      return json({ signups: (await env.DB.prepare("SELECT ts, email, use, zip3 FROM access_requests ORDER BY ts DESC LIMIT 500").all()).results || [] });
+    }
     if (path === "/health") return json({ ok: true, version: VERSION });
     if (path === "/llms.txt") log({ kind: "llms_txt" });
     if (path === "/llms.txt") return new Response(llms(origin), { headers: { "content-type": "text/plain; charset=utf-8" } });
@@ -214,6 +277,36 @@ export default {
       const s = await snapFn(), r = forZip(url.searchParams.get("zip"), s);
       log({ kind: "api", tool: "zip", zip: url.searchParams.get("zip"), status: r ? (r.out ? "outages" : "none") : "unknown" });
       return r ? json(r) : json({ error: "Not a Maryland ZIP code (they start 206-219)." }, 400);
+    }
+    // (Dec 4, owner: "Yes") a ZIP's outage history from the archive, and the "get access" sign-up
+    const hm = /^\/history(?:\/(\d{5}))?$/.exec(path);
+    if (hm) {
+      const zip = hm[1] || url.searchParams.get("zip") || "";
+      log({ kind: "page", tool: "history", zip, status: isZip(zip) ? "ok" : "unknown" });
+      if (!isZip(zip)) return historyAsk(origin, zip);
+      return historyPage(origin, await zipHistory(env, zip));
+    }
+    if (path === "/api/history") {
+      const zip = url.searchParams.get("zip") || "";
+      log({ kind: "api", tool: "history", zip, status: isZip(zip) ? "ok" : "unknown" });
+      if (!isZip(zip)) return json({ error: "Not a Maryland ZIP code (they start 206-219)." }, 400);
+      const h = await zipHistory(env, zip);
+      return h ? json({ ...h, unit: "customers without power", every: "15 minutes", timezone: "UTC (ts) / America/New_York (d)", credit: SRC.outages.credit })
+               : json({ error: "The archive isn't available right now." }, 503);
+    }
+    if (path === "/access") {
+      if (request.method === "POST") {
+        let f;
+        try { f = await request.formData(); } catch (e) { return accessPage(origin, "", "Please fill in the form.", 400); }
+        const s = readSignup(f);
+        if (s.spam) return accessPage(origin, "", null, 200, true);   // a bot filled the hidden field: thank it, keep nothing
+        if (s.error) return accessPage(origin, String(f.get("zip") || ""), s.error, 400);
+        const r = await saveSignup(env, s);
+        if (r.error) return accessPage(origin, String(f.get("zip") || ""), r.error, 429);
+        log({ kind: "page", tool: "access", zip: String(f.get("zip") || ""), status: r.again ? "again" : "new" });
+        return accessPage(origin, "", null, 200, true);
+      }
+      return accessPage(origin, url.searchParams.get("zip") || "", null);
     }
     if (path === "/") { log({ kind: "page", tool: "home" }); return homePage(origin, await snapFn()); }
     if (path === "/about") return aboutPage(origin, await snapFn());
