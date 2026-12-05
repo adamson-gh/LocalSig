@@ -11,6 +11,7 @@ plain advice on what to do, its source and a link. Public data only. LocalSig co
 - **Outage history:** `/history/21201` - how often a ZIP loses power and for how long; it has an optional "get access" sign-up (the only place LocalSig keeps something you type: the email you give, only to reply)
 - **Outage records:** `/evidence/21201?from=2026-11-01&to=2026-11-30` - a printable, citable record of what the State reported for a ZIP code or county: every outage, any gaps, the source, a SHA-256 fingerprint of the readings (`&format=csv`) and a citation. `&format=json` too; MCP tool `get_outage_record`.
 - **Reliability:** `/reliability` - how often each county and ZIP code has outages and for how long, ranked against the rest of Maryland (no grades; marked early until 6 months of data). JSON: `/api/reliability?zip=21201`.
+- **Bulk archive:** every 15-minute reading, as monthly gzipped CSVs in `data/archive/`, published 12 months after each month ends. For recent history use the pages, the API or `/access`.
 - **stdio** (local MCP clients): `node bin/localsig-stdio.mjs`, or the Dockerfile - the same tools, run in your process; no keys, nothing logged
 
 ## Sources
