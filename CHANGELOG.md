@@ -1,4 +1,7 @@
 # Changelog
+## 0.2.4 - 2026-12-05
+- Possibly stale reports (owner's rule): an outage whose customer count stays exactly the same for 24 hours or more - often a utility's outage ticket left open - is marked "possibly a stale report". It's left out of reliability numbers and rankings, still shown in history, the ZIP page and records with that note (`possibly_stale` in record JSON), and never deleted. Stored outages carry `flat`, their longest run of the same count.
+
 ## 0.2.3 - 2026-12-05
 - A map of Maryland's counties on the home page, shaded by the share of customers without power (one blue, light to dark; the notable 1% and major 5% levels are the two darkest steps; gray = the State's numbers couldn't be read). Each county links to its page; a legend under it; the table stays below. Outlines: US Census county boundaries via us-atlas 3 (ISC - docs/us-atlas-LICENSE.txt), drawn once into src/mdmap.js by scripts/make_mdmap.mjs (7 KB, no map service).
 

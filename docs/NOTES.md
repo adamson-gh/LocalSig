@@ -78,3 +78,6 @@ Dec 5 the account hit the free 5M rows-read day. Rules now: page views never sca
 are capped at 31 days (MAX_DAYS) - the raw scan is the price - until a (zip, ts_utc) index exists, which costs ~1 write per stored
 ZIP row to build (over the free 100k/day). Every D1 read in history/evidence/reliability is caught: pages degrade, never 500.
 Dec 5 later: the owner moved the account to Workers Paid; outage_zip_zip (zip, ts_utc) built (~1 write per stored ZIP row, once), MAX_DAYS back to 92. The stored-outages pages stay - still the cheapest path.
+
+## Possibly stale reports (0.2.4, Dec 5)
+Owner's rule: the same count for 24 h or more (96 readings) = "possibly a stale report" - out of reliability (buildReliability filters flat < 96), noted in history/ZIP page/records, never deleted. flat = longest run of identical readings within an outage (SQL: a second gaps-and-islands on the value; JS: summarize tracks run/last). Prompted by a ZIP that showed 19 customers out for ~4 days with nobody aware of an outage.

@@ -6,6 +6,9 @@ import { key } from "./counties.js";
 import { ZIPS_BY_COUNTY } from "./zipcounty.js";
 
 export const STEP_MS = 15 * 60 * 1000;
+export const STALE_READINGS = 96;   // (Dec 5, owner: "Yes") the same count for 24 hours of readings or more: possibly a stale report
+export const isStale = e => !!e && (e.flat || 0) >= STALE_READINGS;
+const tidyEv = e => { delete e.last; delete e.run; return e; };
 export const GAP_MS = 50 * 60 * 1000;          // readings further apart than this break an outage (the archive had a gap)
 const median = xs => { const v = xs.slice().sort((a, b) => a - b); return v.length ? (v.length % 2 ? v[(v.length - 1) / 2] : Math.round((v[v.length / 2 - 1] + v[v.length / 2]) / 2 * 10) / 10) : 0; };
 export const isZip = z => /^2[01]\d{3}$/.test(String(z || "")) && +String(z).slice(0, 3) >= 206 && +String(z).slice(0, 3) <= 219;
@@ -25,7 +28,7 @@ export function summarize(zip, times, rows, now = Date.now(), all = false) {
   res.days = Math.max(1, Math.round((Date.parse(res.to) - Date.parse(res.from)) / 864e5));
   const events = [];
   let cur = null, prevT = null;
-  const close = () => { if (cur) { cur.hours = Math.round(((Date.parse(cur.end) - Date.parse(cur.start)) + STEP_MS) / 36e5 * 10) / 10; events.push(cur); cur = null; } };
+  const close = () => { if (cur) { cur.hours = Math.round(((Date.parse(cur.end) - Date.parse(cur.start)) + STEP_MS) / 36e5 * 10) / 10; events.push(tidyEv(cur)); cur = null; } };
   const daily = new Map();
   for (const t of times) {
     const v = out.get(t) || 0, tm = Date.parse(t), d = mdDay(t);
@@ -35,8 +38,8 @@ export function summarize(zip, times, rows, now = Date.now(), all = false) {
       res.readings_out++;
       daily.set(d, Math.max(daily.get(d), v));
       if (!res.worst || v > res.worst.outages) res.worst = { ts: t, outages: v };
-      if (!cur) cur = { start: t, end: t, peak: v };
-      else { cur.end = t; cur.peak = Math.max(cur.peak, v); }
+      if (!cur) cur = { start: t, end: t, peak: v, flat: 1, last: v, run: 1 };
+      else { cur.end = t; cur.peak = Math.max(cur.peak, v); cur.run = v === cur.last ? cur.run + 1 : 1; cur.last = v; cur.flat = Math.max(cur.flat, cur.run); }
     } else close();
     prevT = tm;
   }
@@ -69,12 +72,12 @@ export async function zipHistory(env, zip, days = 90, now = Date.now()) {
     const tail = summarize(String(zip), times, rows, now, true);
     if (tailFrom === since) return tail;
     const span = (await env.DB.prepare("SELECT COUNT(*) n, MIN(ts_utc) a, MAX(ts_utc) b FROM outage_time WHERE status IN ('ok','zip_only') AND ts_utc >= ? AND ts_utc < ?").bind(since, tailFrom).first()) || {};
-    let ev = ((await env.DB.prepare("SELECT start, end, hours, peak FROM outage_event WHERE kind = 'zip' AND k = ? AND start >= ? AND start < ? ORDER BY start")
-      .bind(String(zip), since, tailFrom).all()).results || []).map(e => ({ start: e.start, end: e.end, hours: e.hours, peak: e.peak }));
+    let ev = ((await env.DB.prepare("SELECT start, end, hours, peak, flat FROM outage_event WHERE kind = 'zip' AND k = ? AND start >= ? AND start < ? ORDER BY start")
+      .bind(String(zip), since, tailFrom).all()).results || []).map(e => ({ start: e.start, end: e.end, hours: e.hours, peak: e.peak, flat: e.flat || 0 }));
     const te = (tail.events || []).slice();
     const last = ev[ev.length - 1], first = te[0];   // an outage running across the daily run: one outage, not two
     if (last && first && Date.parse(first.start) - Date.parse(last.end) <= 20 * 6e4) {
-      last.end = first.end; last.peak = Math.max(last.peak, first.peak);
+      last.end = first.end; last.peak = Math.max(last.peak, first.peak); last.flat = Math.max(last.flat || 0, first.flat || 0);
       last.hours = Math.round(((Date.parse(last.end) - Date.parse(last.start)) / 36e5 + 0.25) * 10) / 10; te.shift();
     }
     return fromEvents(String(zip), ev.concat(te), (span.n || 0) + times.length, span.a || times[0] || null, times[times.length - 1] || span.b || null);
@@ -138,7 +141,7 @@ export function countySummary(slug, name, rows, all = false) {
   const events = [], daily = new Map();
   let cur = null, prevT = null, notable = 0;
   const pct = r => r.customers ? Math.round(1000 * r.outages / r.customers) / 10 : 0;
-  const close = () => { if (cur) { cur.hours = Math.round(((Date.parse(cur.end) - Date.parse(cur.start)) + STEP_MS) / 36e5 * 10) / 10; events.push(cur); cur = null; } };
+  const close = () => { if (cur) { cur.hours = Math.round(((Date.parse(cur.end) - Date.parse(cur.start)) + STEP_MS) / 36e5 * 10) / 10; events.push(tidyEv(cur)); cur = null; } };
   for (const r of rows) {
     const tm = Date.parse(r.ts_utc), d = mdDay(r.ts_utc), v = r.outages || 0;
     daily.set(d, Math.max(daily.get(d) || 0, v));
@@ -146,8 +149,8 @@ export function countySummary(slug, name, rows, all = false) {
     if (!res.worst || v > res.worst.outages) res.worst = { ts: r.ts_utc, outages: v, percent: pct(r) };
     if (NOTABLE(r)) {
       notable++;
-      if (!cur) cur = { start: r.ts_utc, end: r.ts_utc, peak: v, peak_percent: pct(r) };
-      else { cur.end = r.ts_utc; if (v > cur.peak) { cur.peak = v; cur.peak_percent = pct(r); } }
+      if (!cur) cur = { start: r.ts_utc, end: r.ts_utc, peak: v, peak_percent: pct(r), flat: 1, last: v, run: 1 };
+      else { cur.end = r.ts_utc; if (v > cur.peak) { cur.peak = v; cur.peak_percent = pct(r); } cur.run = v === cur.last ? cur.run + 1 : 1; cur.last = v; cur.flat = Math.max(cur.flat, cur.run); }
     } else close();
     prevT = tm;
   }

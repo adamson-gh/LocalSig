@@ -107,5 +107,21 @@ const { hourly, lastEvents } = await import("../src/reliability.js");
 out("21205", T.length - 3, 3, 9);   // an outage in the last hour
 const hr = await hourly(env, NOW + 6e4);
 check("hourly: the new outage stored, the run marked; the ZIP page sees it", hr.events >= 1 && sql.prepare("SELECT count(*) n FROM outage_event WHERE k='21205'").get().n === 1 && Date.parse(await lastEvents(env)) >= NOW + 6e4 && sql.prepare("SELECT count(*) n FROM collector_runs WHERE name='outage_events'").get().n >= 2, hr);
+// (Dec 5, owner: "Yes") the same count for 24 hours or more: possibly a stale report - out of reliability, noted, never deleted
+out("21202", 120, 110, 7);   // 110 readings (27.5 h) at exactly 7
+await storeEvents(env, iso(t0), iso(NOW + 6e4), { rebuild: true }); await buildReliability(env, NOW);
+const stl = sql.prepare("SELECT flat, hours FROM outage_event WHERE kind='zip' AND k='21202' ORDER BY start").all();
+check("stored outages carry their longest same-count run; the long flat one is 110 readings", stl.length === 2 && stl[0].flat === 2 && stl[1].flat === 110, stl);
+const r2 = sql.prepare("SELECT outages, hours FROM reliability WHERE kind='zip' AND k='21202'").get();
+check("reliability leaves the possibly stale outage out (1 outage, 0.5 h - not 28 h)", r2.outages === 1 && r2.hours === 0.5, r2);
+check("...and keeps it stored (never deleted)", sql.prepare("SELECT count(*) n FROM outage_event WHERE k='21202'").get().n === 2);
+const hz = await (await get("/history/21202")).text();
+check("the history page shows it, marked possibly a stale report, with the explanation", hz.includes("possibly a stale report") && hz.includes("left out of the reliability numbers"), hz.match(/Recent outages[\s\S]{0,400}/));
+const { mdDay: mdd } = await import("../src/history.js");
+const ejd = await (await get("/evidence/21202?from=" + mdd(t0 - 864e5) + "&to=" + mdd(Date.now()) + "&format=json")).json();
+check("the record keeps it, flagged possibly_stale", (ejd.outages || []).some(o => o.possibly_stale && o.flat >= 96) && (ejd.outages || []).some(o => !o.possibly_stale), (ejd.outages || []).map(o => [o.flat, o.possibly_stale]));
+const { summarize: sz } = await import("../src/history.js");
+const fl = sz("x", ["2026-11-01T04:00:00Z", "2026-11-01T04:15:00Z", "2026-11-01T04:30:00Z", "2026-11-01T04:45:00Z"], [{ ts_utc: "2026-11-01T04:00:00Z", outages: 3 }, { ts_utc: "2026-11-01T04:15:00Z", outages: 5 }, { ts_utc: "2026-11-01T04:30:00Z", outages: 5 }, { ts_utc: "2026-11-01T04:45:00Z", outages: 5 }], Date.now(), true);
+check("from raw readings too: the longest same-count run", fl.events[0].flat === 3 && !("last" in fl.events[0]) && !("run" in fl.events[0]), fl.events);
 console.log(`${pass}/${pass + fail} pass`);
 if (fail) { console.log("RELIABILITY TESTS FAILED"); process.exit(1); }

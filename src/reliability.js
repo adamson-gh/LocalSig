@@ -1,6 +1,8 @@
 // (Dec 4, owner: "Yes") Reliability: outages per year, hours out per year and the typical outage length for each Maryland ZIP code
 // and county, ranked against the others. The rule: no letter grades and no blended score - the plain numbers and a rank - and
-// marked early until there are 6 months of data (a few storm-free weeks shouldn't make a place look reliable).
+// marked early until there are 6 months of data (a few storm-free weeks shouldn't make a place look reliable). (Dec 5, owner: "Yes")
+// An outage whose count stays exactly the same for 24 hours or more is possibly a stale report: left out of the numbers and ranks,
+// still shown (with a note) in history and records, never deleted.
 // How: once a day (the :17 run at 10 UTC) the last week's new or changed readings become outage events (one row each, outage_event), then every
 // place's numbers are worked out from the events of the last 365 days into the reliability table. Pages read one row.
 // An outage ends at the first reading with nobody out (ZIP) or below the notable level (county), or at a missing reading.
@@ -8,10 +10,16 @@ import { COUNTIES, key } from "./counties.js";
 
 export const EARLY_DAYS = 182, YEAR = 365;
 const iso = t => new Date(t).toISOString().slice(0, 19) + "Z";
+// an outage: a run of readings with someone out (no missing reading, no reading with nobody out between); flat = its longest run of the
+// exact same count, in readings - (Dec 5, owner: "Yes") 96 or more (24 hours) marks it possibly a stale report
 const EV = (table, kcol, where) => `WITH r AS (SELECT ${kcol} AS k, ts_utc, outages, CASE WHEN (julianday(ts_utc) - julianday(LAG(ts_utc) OVER (PARTITION BY ${kcol} ORDER BY ts_utc))) * 1440 <= 20 THEN 0 ELSE 1 END AS brk
   FROM ${table} WHERE ts_utc >= ? AND ts_utc < ?${where}),
-g AS (SELECT k, ts_utc, outages, SUM(brk) OVER (PARTITION BY k ORDER BY ts_utc ROWS UNBOUNDED PRECEDING) AS grp FROM r)
-SELECT k, MIN(ts_utc) AS start, MAX(ts_utc) AS end, MAX(outages) AS peak FROM g GROUP BY k, grp`;
+g AS (SELECT k, ts_utc, outages, SUM(brk) OVER (PARTITION BY k ORDER BY ts_utc ROWS UNBOUNDED PRECEDING) AS grp FROM r),
+v AS (SELECT k, ts_utc, outages, grp, CASE WHEN outages = LAG(outages) OVER (PARTITION BY k, grp ORDER BY ts_utc) THEN 0 ELSE 1 END AS vb FROM g),
+w AS (SELECT k, grp, SUM(vb) OVER (PARTITION BY k, grp ORDER BY ts_utc ROWS UNBOUNDED PRECEDING) AS vg FROM v),
+runs AS (SELECT k, grp, MAX(n) AS flat FROM (SELECT k, grp, vg, COUNT(*) AS n FROM w GROUP BY k, grp, vg) GROUP BY k, grp)
+SELECT g.k AS k, MIN(g.ts_utc) AS start, MAX(g.ts_utc) AS end, MAX(g.outages) AS peak, MAX(runs.flat) AS flat FROM g JOIN runs ON runs.k = g.k AND runs.grp = g.grp GROUP BY g.k, g.grp`;
+export const STALE = 96;
 export const ZIP_EVENTS = EV("outage_zip", "zip", "");
 export const COUNTY_EVENTS = EV("outage_county", "area", " AND customers > 0 AND (outages * 100.0 / customers >= 1 OR outages >= 1000)");
 export const slugOfArea = a => (COUNTIES.find(c => c.slug === "baltimore-county" ? key(a) === "baltimore" || key(a) === key(c.name) : key(a) === key(c.name)) || {}).slug || null;
@@ -27,11 +35,11 @@ export async function storeEvents(env, since, until, { rebuild = false, changedA
     for (const r of (await env.DB.prepare(q).bind(a, b).all()).results || []) {
       const k = kind === "zip" ? r.k : slugOfArea(r.k);
       if (!k || r.start < since || r.start >= until || (changedAfter && r.end < changedAfter)) continue;
-      out.push([kind, k, r.start, r.end, hoursOf(r), r.peak]);
+      out.push([kind, k, r.start, r.end, hoursOf(r), r.peak, r.flat || 0]);
     }
   }
   for (let i = 0; i < out.length; i += 100)
-    await env.DB.batch(out.slice(i, i + 100).map(e => env.DB.prepare("INSERT OR REPLACE INTO outage_event (kind, k, start, end, hours, peak) VALUES (?, ?, ?, ?, ?, ?)").bind(...e)));
+    await env.DB.batch(out.slice(i, i + 100).map(e => env.DB.prepare("INSERT OR REPLACE INTO outage_event (kind, k, start, end, hours, peak, flat) VALUES (?, ?, ?, ?, ?, ?, ?)").bind(...e)));
   return out.length;
 }
 
@@ -51,11 +59,11 @@ export async function buildReliability(env, now = Date.now()) {
   if (!first.m) return 0;
   const days = Math.max(1, Math.min(YEAR, Math.round((now - Date.parse(first.m)) / 864e5)));
   const stats = { zip: {}, county: {} };
-  for (const r of (await env.DB.prepare("SELECT kind, k, COUNT(*) n, SUM(hours) h FROM outage_event WHERE start >= ? GROUP BY kind, k").bind(since).all()).results || [])
+  for (const r of (await env.DB.prepare("SELECT kind, k, COUNT(*) n, SUM(hours) h FROM outage_event WHERE start >= ? AND COALESCE(flat, 0) < " + STALE + " GROUP BY kind, k").bind(since).all()).results || [])
     if (stats[r.kind]) stats[r.kind][r.k] = { outages: r.n, hours: Math.round(r.h * 10) / 10, typical: 0 };
   const mid = {};
   for (const r of (await env.DB.prepare(`SELECT kind, k, hours FROM (SELECT kind, k, hours, ROW_NUMBER() OVER (PARTITION BY kind, k ORDER BY hours) rn, COUNT(*) OVER (PARTITION BY kind, k) c
-      FROM outage_event WHERE start >= ?) WHERE rn = (c + 1) / 2 OR rn = (c + 2) / 2`).bind(since).all()).results || [])
+      FROM outage_event WHERE start >= ? AND COALESCE(flat, 0) < ${STALE}) WHERE rn = (c + 1) / 2 OR rn = (c + 2) / 2`).bind(since).all()).results || [])
     (mid[r.kind + ":" + r.k] = mid[r.kind + ":" + r.k] || []).push(r.hours);
   for (const kind of ["zip", "county"]) for (const [k, s] of Object.entries(stats[kind])) {
     const m = mid[kind + ":" + k] || [];

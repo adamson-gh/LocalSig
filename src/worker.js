@@ -8,14 +8,14 @@ import { logCall, agentOf, stats } from "./log.js";
 import { collect, status as archiveStatus } from "./archive.js";
 import { publicKey } from "./push.js";
 import { subscribe as alertSubscribe, unsubscribe as alertStop, mine as alertMine, check as alertCheck, MANIFEST, ICON, SW, PAGE_JS, MAX_PLACES } from "./alerts.js";
-import { zipHistory, countyHistory, countyZips, cached, isZip, mdWhen, mdDay, readSignup, saveSignup } from "./history.js";
+import { zipHistory, countyHistory, countyZips, cached, isZip, mdWhen, mdDay, readSignup, saveSignup, isStale } from "./history.js";
 import { parseRange, zipRecord, countyRecord, MAX_DAYS } from "./evidence.js";
 import { PUBLIC_SANS_WOFF2 } from "./font.js";
 import { MD_PATHS, MAP_W, MAP_H } from "./mdmap.js";
 import { ZIPS_BY_COUNTY } from "./zipcounty.js";
 import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText } from "./reliability.js";
 
-export const VERSION = "0.2.3";
+export const VERSION = "0.2.4";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "LocalSig answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
@@ -293,10 +293,10 @@ ${d ? `<h2>How reliable is power here?</h2>
 <div class="stats num"><div><b>${fmtN(d.outages)}</b><span>${d.outages === 1 ? "outage" : "outages"}</span></div><div><b>${esc(dur(d.hours))}</b><span>with an outage</span></div><div><b>${rel.outages ? esc(dur(d.typical)) : "-"}</b><span>typical length</span></div></div>
 <p style="margin:12px 0 0">Fewer outage hours than <b>${esc(rel.better_hours_pct)}%</b> of Maryland ZIP codes.</p>
 <div class="rank" role="img" aria-label="${esc(rel.better_hours_pct)}% of Maryland ZIP codes had more outage hours"><i style="width:${Math.max(1, Math.min(100, +rel.better_hours_pct || 0))}%"></i></div><div class="ends"><span>Most outage hours</span><span>Fewest</span></div>
-<p class="src">${d.early ? "It needs 6 months before storms and seasons are in it. " : ""}No grades, just the numbers and how they compare. <a href="${origin}/reliability">Compare with other places</a></p>` : ""}
+<p class="src">${d.early ? "It needs 6 months before storms and seasons are in it. " : ""}No grades, just the numbers and how they compare. Outages that look like stale reports (the same count for 24 hours or more) are left out. <a href="${origin}/reliability">Compare with other places</a></p>` : ""}
 ${h && h.readings ? `<h2>Last 30 days</h2><div>${dailyChart(h.daily)}</div>
 ${worst && worst.max ? `<p class="src">Worst day: ${esc(mdDate(worst.d + "T12:00:00Z"))}, ${esc(cust(worst.max))} out at once.</p>` : ""}
-${recent.length ? `<table><tr><th>Started</th><th>Lasted</th><th style="text-align:right">Most out</th></tr>${recent.map(e => `<tr><td>${esc(mdWhen(e.start).replace(/, \d{4},/, ","))}</td><td>${ongoing && e.start === ongoing.start ? "ongoing" : esc(dur(e.hours))}</td><td style="text-align:right">${fmtN(e.peak)}</td></tr>`).join("")}</table>`
+${recent.length ? `<table><tr><th>Started</th><th>Lasted</th><th style="text-align:right">Most out</th></tr>${recent.map(e => `<tr><td>${esc(mdWhen(e.start).replace(/, \d{4},/, ","))}</td><td>${ongoing && e.start === ongoing.start ? "ongoing" : esc(dur(e.hours))}${staleTag(e)}</td><td style="text-align:right">${fmtN(e.peak)}</td></tr>`).join("")}</table>${staleNote(recent)}`
   : `<p>No outages in this ZIP in the last 30 days.</p>`}
 <p><a href="${origin}/history/${zip}">Outage history for ZIP ${zip}</a></p>` : `<p><a href="${origin}/history/${zip}">Outage history for ZIP ${zip}</a></p>`}
 <h2 style="margin-bottom:0">More for ${zip}</h2>
@@ -349,7 +349,7 @@ ${stat(h.longest ? dur(h.longest.hours) : "-", h.longest ? "longest, " + esc(mdD
 ${stat(h.worst ? fmtN(h.worst.outages) : "0", h.worst ? (h.worst.outages === 1 ? "customer" : "customers") + " out at the worst reading, " + esc(mdDate(h.worst.ts)) : "customers out at the worst reading")}
 </div>
 <h2>Each day's worst reading</h2><div class="card">${dailyChart(h.daily)}</div>
-${h.recent.length ? `<h2>Recent outages</h2><table><tr><th>Started</th><th>Lasted</th><th>Most customers out</th></tr>${h.recent.map(e => `<tr><td>${esc(mdWhen(e.start))}</td><td>${dur(e.hours)}</td><td>${fmtN(e.peak)}</td></tr>`).join("")}</table>` : `<p class="sub">No outages reported in this ZIP since the archive began.</p>`}
+${h.recent.length ? `<h2>Recent outages</h2><table><tr><th>Started</th><th>Lasted</th><th>Most customers out</th></tr>${h.recent.map(e => `<tr><td>${esc(mdWhen(e.start))}</td><td>${dur(e.hours)}${staleTag(e)}</td><td>${fmtN(e.peak)}</td></tr>`).join("")}</table>${staleNote(h.recent)}` : `<p class="sub">No outages reported in this ZIP since the archive began.</p>`}
 ${young ? `<p class="sub" style="margin-top:12px"><b>The history is new.</b> It grows every hour - storms and seasons show up as it fills in.</p>` : ""}
 ${signupCard(origin, h.zip)}
 <p class="src">An outage here is a stretch of readings with any customers out in this ZIP, as the utilities reported them to the state. <a rel="nofollow" href="${origin}/evidence/${z}">Printable outage record</a> (with source and fingerprint) · JSON: <a href="${origin}/api/history?zip=${z}">/api/history?zip=${z}</a> · <a href="${origin}/zip?zip=${z}">Right now in ${z}</a></p>`, null);
@@ -369,7 +369,7 @@ ${stat(h.worst ? fmtN(h.worst.outages) : "0", (h.worst && h.worst.outages === 1 
 ${stat(fmtN(h.typical_out), (h.typical_out === 1 ? "customer" : "customers") + " out on a typical reading")}
 </div>
 <h2>Each day's worst reading</h2><div class="card">${dailyChart(h.daily)}</div>
-${h.recent.length ? `<h2>Recent outages</h2><table><tr><th>Started</th><th>Lasted</th><th>Most customers out</th></tr>${h.recent.map(e => `<tr><td>${esc(mdWhen(e.start))}</td><td>${dur(e.hours)}</td><td>${fmtN(e.peak)} (${esc(e.peak_percent)}%)</td></tr>`).join("")}</table>` : `<p class="sub">No outage at that level since the archive began.</p>`}
+${h.recent.length ? `<h2>Recent outages</h2><table><tr><th>Started</th><th>Lasted</th><th>Most customers out</th></tr>${h.recent.map(e => `<tr><td>${esc(mdWhen(e.start))}</td><td>${dur(e.hours)}${staleTag(e)}</td><td>${fmtN(e.peak)} (${esc(e.peak_percent)}%)</td></tr>`).join("")}</table>${staleNote(h.recent)}` : `<p class="sub">No outage at that level since the archive began.</p>`}
 ${h.days < 60 ? `<p class="sub" style="margin-top:12px"><b>The history is new.</b> It grows every hour - storms and seasons show up as it fills in.</p>` : ""}
 ${zipTable(origin, h, zips)}
 <div class="card"><form action="${origin}/history" method="get"><label>A ZIP code in ${n}: <input name="zip" inputmode="numeric" pattern="2[01][0-9]{3}" placeholder="ZIP" required></label><button>Show its history</button></form></div>
@@ -389,6 +389,9 @@ function zipTable(origin, h, zips) {
 ${hit.length > 15 ? `<details class="card"><summary>All ${fmtN(hit.length)} ZIPs with outages</summary><div style="overflow-x:auto"><table>${head}${hit.slice(15).map(row).join("")}</table></div></details>` : ""}
 ${quiet ? `<p class="src">${fmtN(quiet)} more ZIP code${quiet === 1 ? "" : "s"} in ${esc(h.name)} had no outages. Place names: the State's outage map, or the Census where it has none.</p>` : ""}`;
 }
+// (Dec 5, owner: "Yes") an outage whose count stayed exactly the same for 24 hours or more: possibly a utility ticket left open
+const staleTag = e => isStale(e) ? `<span class="src" style="display:block;margin:0">possibly a stale report</span>` : "";
+const staleNote = list => (list || []).some(isStale) ? `<p class="src"><b>Possibly a stale report:</b> the count stayed exactly the same for 24 hours or more - often a utility's outage ticket left open. Shown as the State published it; left out of the reliability numbers.</p>` : "";
 // (Dec 4, owner: "Yes") reliability - plain numbers and a rank, no grade, marked early until 6 months of data
 function relCard(origin, r, what) {
   const d = describe(r, what);
@@ -411,7 +414,7 @@ ${d0.early ? `<p class="sub"><span class="lvl notable">early</span> Based on ${f
 <h2>ZIP codes with the most outage hours</h2><p class="src">An outage here is any customers out in the ZIP code. ${fmtN(zips.length ? zips[0].peers : 0)} ZIP codes compared; your ZIP's page shows where it stands.</p>
 <table>${head}${zips.slice(0, 25).map(r => row(`${origin}/history/${esc(r.k)}`, r.k, r, "ZIP codes")).join("")}</table>
 <div class="card" style="margin-top:14px"><form action="${origin}/history" method="get"><label>Your ZIP code: <input name="zip" inputmode="numeric" pattern="2[01][0-9]{3}" placeholder="21201" required></label><button>Show</button></form></div>
-<p class="src">No grades or blended scores: outages, hours with an outage and the typical (median) length, ranked. ${d0.early ? "Counts are for the days so far; per-year figures start at 6 months." : "Figures are per year."} Utility-reported data, by area - not any one address. JSON: <a href="${origin}/api/reliability">/api/reliability</a></p>`, null);
+<p class="src">No grades or blended scores: outages, hours with an outage and the typical (median) length, ranked. An outage whose count stayed exactly the same for 24 hours or more is left out as possibly a stale report (still shown in history and records). ${d0.early ? "Counts are for the days so far; per-year figures start at 6 months." : "Figures are per year."} Utility-reported data, by area - not any one address. JSON: <a href="${origin}/api/reliability">/api/reliability</a></p>`, null);
 }
 // (Dec 4, owner: "Go") the evidence record - printable, with its source, gaps, fingerprint, citation and limits
 const EV_CSS = `<style>.ev th{width:44%;font-weight:600}.fp{font-family:ui-monospace,Consolas,monospace;overflow-wrap:anywhere;font-size:13px}.cite{font-size:14px;overflow-wrap:anywhere}.ev td,.ev th{overflow-wrap:anywhere}.card a{overflow-wrap:anywhere}
@@ -436,7 +439,7 @@ ${row("Readings", `${fmtN(d.readings)} of ${fmtN(d.expected_readings)} expected,
 ${row("Gaps with no reading", d.gaps.count ? `${fmtN(d.gaps.count)}, ${dur(d.gaps.hours)} in all (listed below)` : "none")}
 ${row("First and last reading", d.first_reading ? `${esc(mdWhen(d.first_reading))} · ${esc(mdWhen(d.last_reading))}` : "none in this range")}
 </table>
-<h2>Outages</h2>${outs.length ? `<table><tr><th>Started (first reading out)</th><th>Last reading out</th><th>Lasted, about</th><th>Most out</th></tr>${outs.map(e => `<tr><td>${esc(noYr(e.start))}</td><td>${esc(noYr(e.end))}</td><td>${dur(e.hours)}</td><td>${fmtN(e.peak)}${county ? " (" + esc(e.peak_percent) + "%)" : ""}</td></tr>`).join("")}</table>${d.outages.length > outs.length ? `<p class="src">The latest ${outs.length} of ${fmtN(d.outages.length)} are shown; the CSV has every reading.</p>` : ""}` : `<p class="sub">No outages in the readings for this range.</p>`}
+<h2>Outages</h2>${outs.length ? `<table><tr><th>Started (first reading out)</th><th>Last reading out</th><th>Lasted, about</th><th>Most out</th></tr>${outs.map(e => `<tr><td>${esc(noYr(e.start))}</td><td>${esc(noYr(e.end))}</td><td>${dur(e.hours)}${staleTag(e)}</td><td>${fmtN(e.peak)}${county ? " (" + esc(e.peak_percent) + "%)" : ""}</td></tr>`).join("")}</table>${staleNote(outs)}${d.outages.length > outs.length ? `<p class="src">The latest ${outs.length} of ${fmtN(d.outages.length)} are shown; the CSV has every reading.</p>` : ""}` : `<p class="sub">No outages in the readings for this range.</p>`}
 ${d.gaps.count ? `<h2>Gaps</h2><p class="src">No reading was kept for these stretches, so this record says nothing about them either way.</p><table><tr><th>From</th><th>To</th><th>Length</th></tr>${d.gaps.list.map(g => `<tr><td>${esc(noYr(g.from))}</td><td>${esc(noYr(g.to))}</td><td>${dur(g.hours)}</td></tr>`).join("")}</table>` : ""}
 <h2>Source</h2><div class="card"><p style="margin:0">${esc(d.source.name)}, published by the State of Maryland: <a href="${esc(d.source.page)}">${esc(d.source.page)}</a>. Data from ${esc(d.source.data_from)}; the utilities report their outage counts to the State.</p><p class="src">${esc(d.source.archive)} ${esc(d.source.credit)}.</p></div>
 <h2>Fingerprint</h2><div class="card"><p style="margin:0">SHA-256 of the CSV download, byte for byte:</p><p class="fp">${esc(d.fingerprint.value)}</p>
@@ -578,7 +581,7 @@ export default {
       log({ kind: "api", tool: "reliability", zip: zq || undefined, county: c ? c.slug : cq || undefined, status: "ok" });
       if (zq && !isZip(zq)) return json({ error: "Not a Maryland ZIP code (they start 206-219)." }, 400);
       if (cq && !c) return json({ error: "Unknown Maryland county. See /api/counties for the names." }, 404);
-      const note = { early_under_days: 182, means: "outages and hours with an outage over the days counted (up to 365); better_*_pct = share of other places with more; no grades", credit: SRC.outages.credit };
+      const note = { early_under_days: 182, means: "outages and hours with an outage over the days counted (up to 365); better_*_pct = share of other places with more; no grades; outages whose count stayed the same for 24 hours or more are left out as possibly stale reports", credit: SRC.outages.credit };
       return cached(request, ctx, async () => zq || c ? json({ ...((await reliabilityOf(env, zq ? "zip" : "county", zq || c.slug)) || { error: "Not worked out yet - try tomorrow." }), ...note })
                                                      : json({ counties: await allReliability(env, "county"), ...note }));
     }

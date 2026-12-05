@@ -68,6 +68,7 @@ CREATE TABLE IF NOT EXISTS alert_subs (
 CREATE TABLE IF NOT EXISTS outage_event (
   kind TEXT NOT NULL, k TEXT NOT NULL,   -- zip + the ZIP code, or county + its slug
   start TEXT NOT NULL, end TEXT NOT NULL, hours REAL NOT NULL, peak INTEGER NOT NULL,   -- first and last reading out (UTC), length, most out
+  flat INTEGER NOT NULL DEFAULT 0,   -- (Dec 5) its longest run of the exact same count, in readings; 96+ (24 h) = possibly a stale report
   PRIMARY KEY (kind, k, start)
 );
 CREATE INDEX IF NOT EXISTS outage_event_start ON outage_event (start);

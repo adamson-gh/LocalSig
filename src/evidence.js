@@ -95,7 +95,7 @@ export async function buildRecord(kind, subject, range, times, rows, meta) {
     gaps: { count: gaps.length, hours: Math.round(gaps.reduce((a, g) => a + g.hours, 0) * 10) / 10, list: gaps.slice(0, 50) },
     summary: { outages: s.outages, hours_out: s.hours_out, typical_hours: s.typical_hours || 0, longest: s.longest, worst: s.worst,
                ...(kind === "county" ? { customers: s.customers } : {}) },
-    outages: s.events || [],
+    outages: (s.events || []).map(x => ({ ...x, possibly_stale: (x.flat || 0) >= 96 })),   // (Dec 5) the same count 24 h or more: possibly a stale report
     fingerprint: { algorithm: "SHA-256", of: "the CSV download of this record, byte for byte", value: hash },
     links: { page, csv: page + "&format=csv", json: page + "&format=json" },
     citation: `LocalSig. "Power outage record: ${label}, ${range.from} to ${range.to}." Data: ${SRC.outages.credit.replace(/^Power outage data: /, "")}, archived by LocalSig. Record ${id}, SHA-256 ${hash}. ${page}. Retrieved ${mdDay(now)}.`,
