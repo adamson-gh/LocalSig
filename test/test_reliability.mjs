@@ -1,0 +1,79 @@
+// (Dec 4, owner: "Yes") reliability: outages and hours with an outage, the typical (median) length, a rank against the other places,
+// no grades, "early" until 6 months - made-up readings in an in-memory SQLite standing in for D1. node test/test_reliability.mjs
+import { readFileSync } from "node:fs";
+import { DatabaseSync } from "node:sqlite";
+import { rank, storeEvents, buildReliability, describe, daily, slugOfArea, hrsText } from "../src/reliability.js";
+import W from "../src/worker.js";
+let pass = 0, fail = 0;
+const check = (name, ok, got) => { if (ok) pass++; else { fail++; console.log("  FAIL", name, got === undefined ? "" : JSON.stringify(got).slice(0, 300)); } };
+
+// ---- pure
+const rk = rank({ a: { outages: 3, hours: 5, typical: 1 }, b: { outages: 1, hours: 1, typical: 1 } }, ["a", "b", "c", "d"], 10);
+const by = Object.fromEntries(rk.map(r => [r.k, r]));
+check("rank: share of the other places with more", by.a.better_hours_pct === 0 && by.b.better_hours_pct === 33 && by.c.better_hours_pct === 67 && by.c.outages === 0 && by.a.peers === 4, rk);
+check("the State's area names map to counties", slugOfArea("Prince Georges") === "prince-georges" && slugOfArea("Baltimore") === "baltimore-county" && slugOfArea("Baltimore City") === "baltimore-city" && slugOfArea("Narnia") === null);
+const early = describe({ days: 30, outages: 4, hours: 6, typical: 1.5, better_hours_pct: 40, better_outages_pct: 35 }, "ZIP codes");
+check("under 6 months: counts for the days so far, marked early", early.early && early.outages === 4 && /in the last 30 days/.test(early.text) && /early: based on 30 days/.test(early.text), early.text);
+const year = describe({ days: 200, outages: 4, hours: 6, typical: 1.5, better_hours_pct: 40, better_outages_pct: 35 }, "ZIP codes");
+check("6 months on: per year, not early", !year.early && year.outages === 7.3 && /a year/.test(year.text) && !/early/.test(year.text), year.text);
+check("no grades in the words", !/\b(grade|score|[A-F][+-]?\s*rating)\b/i.test(early.text + year.text));
+check("hours read plainly", hrsText(0) === "0 hours" && hrsText(0.25) === "15 min" && hrsText(1) === "1 hour" && hrsText(2.5) === "2.5 hours");
+
+// ---- from the archive: 4 days of readings
+const sql = new DatabaseSync(":memory:");
+sql.exec(readFileSync(new URL("../schema.sql", import.meta.url), "utf-8"));
+const st = (q, a) => ({ run: async () => sql.prepare(q).run(...a), first: async () => sql.prepare(q).get(...a) ?? null, all: async () => ({ results: sql.prepare(q).all(...a) }) });
+const DB = { prepare: q => ({ bind: (...a) => st(q, a), first: async () => sql.prepare(q).get() ?? null, all: async () => ({ results: sql.prepare(q).all() }), run: async () => sql.prepare(q).run() }),
+             batch: async xs => { for (const x of xs) await x.run(); } };
+const env = { DB, STATS_KEY: "made-up-key" };
+const NOW = Date.parse(new Date().toISOString().slice(0, 13) + ":00:00Z"), t0 = NOW - 4 * 864e5;
+const T = []; for (let i = 0; i < 4 * 96; i++) T.push(new Date(t0 + i * 9e5).toISOString().slice(0, 19) + "Z");
+sql.prepare("INSERT INTO zip_set (set_id, zips) VALUES ('s1', '21201,21202,21205')").run();
+for (const t of T) sql.prepare("INSERT INTO outage_time (ts_utc, ts_src, set_id, status) VALUES (?, ?, 's1', 'ok')").run(t, t);
+const out = (zip, from, n, v = 5) => T.slice(from, from + n).forEach(t => sql.prepare("INSERT INTO outage_zip (ts_utc, zip, outages) VALUES (?, ?, ?)").run(t, zip, v));
+out("21201", 20, 4); out("21201", 200, 12, 30);   // 1 h, then 3 h
+out("21201", 300, 2); out("21201", 303, 2);       // a reading with nobody out between: two outages, 30 min each
+out("21202", 100, 2);                              // 30 min
+for (const [i, t] of T.entries()) sql.prepare("INSERT INTO outage_county (ts_utc, area, outages, customers) VALUES (?, 'Montgomery', ?, 400000)").run(t, i >= 50 && i < 58 ? 6000 : 200);
+const iso = t => new Date(t).toISOString().slice(0, 19) + "Z";
+
+const n = await storeEvents(env, iso(t0), iso(NOW + 6e4), { rebuild: true });
+const ev = sql.prepare("SELECT * FROM outage_event ORDER BY kind, k, start").all();
+check("events: 21201 four (a reading with nobody out splits one), 21202 one, Montgomery one", n === 6 && ev.filter(e => e.k === "21201").length === 4 && ev.filter(e => e.k === "21202").length === 1 && ev.filter(e => e.kind === "county" && e.k === "montgomery").length === 1, ev.map(e => [e.k, e.hours]));
+check("event length counts the last reading's 15 minutes", ev.find(e => e.k === "21201" && e.peak === 30).hours === 3 && ev.find(e => e.k === "21202").hours === 0.5);
+check("county: only the notable level counts (6,000 of 400,000 = 1.5%), 2 h", ev.find(e => e.kind === "county").hours === 2);
+await storeEvents(env, iso(t0 + 50 * 9e5), iso(NOW + 6e4), { rebuild: true });
+check("a window edge in the middle of an outage keeps it whole (read a day either side) and doesn't duplicate it", sql.prepare("SELECT count(*) n FROM outage_event").get().n === 6 &&
+  sql.prepare("SELECT count(*) n FROM outage_event WHERE kind='county'").get().n === 1);
+const places = await buildReliability(env, NOW);
+const r1 = sql.prepare("SELECT * FROM reliability WHERE kind='zip' AND k='21201'").get(), r5 = sql.prepare("SELECT * FROM reliability WHERE kind='zip' AND k='21205'").get();
+check("21201: 4 outages, 5 h, typical = the median 0.8 h (0.5, 0.5, 1, 3)", r1.outages === 4 && r1.hours === 5 && r1.typical === 0.8 && r1.days === 4, r1);
+check("peers are the ZIPs the State lists: a quiet one is there with zeros and ranks best", places === 3 + 24 && r5 && r5.outages === 0 && r5.better_hours_pct === 100 && r1.better_hours_pct === 0, [places, r5, r1]);
+check("every county ranked, quiet ones too", sql.prepare("SELECT count(*) n FROM reliability WHERE kind='county'").get().n === 24);
+// the daily run: only new or changed events get written
+sql.prepare("DELETE FROM outage_event WHERE kind='zip' AND k='21202'").run();
+const dly = await daily(env, NOW);
+check("daily: an event that ended over a day ago isn't rewritten", dly.events < 6 && sql.prepare("SELECT count(*) n FROM outage_event WHERE k='21202'").get().n === (T[101] >= iso(NOW - 26 * 36e5) ? 1 : 0), dly);
+await storeEvents(env, iso(t0), iso(NOW + 6e4), { rebuild: true }); await buildReliability(env, NOW);
+
+// ---- pages, JSON, agents
+const get = async (path, init) => W.fetch(new Request("https://ls.test" + path, init), env, { waitUntil: () => {} }, async () => new Response("[]"));
+const hp = await (await get("/history/21201")).text();
+check("ZIP history page: the reliability card, early, the rank, a link to compare", hp.includes("<b>Reliability</b>") && hp.includes(">early<") && hp.includes("Fewer outage hours than <b>0%</b> of Maryland ZIP codes") && hp.includes("/reliability"), hp.match(/Reliability[\s\S]{0,300}/));
+check("county history page: the card", (await (await get("/history/county/montgomery")).text()).includes("of Maryland counties"));
+const rp = await (await get("/reliability")).text();
+check("compare page: counties and ZIPs, most hours first, early said, no grades", rp.includes("<h2>Counties</h2>") && rp.indexOf("/history/21201") < rp.indexOf("/history/21202") && rp.includes(">early<") && !/grade/i.test(rp.replace(/No grades/g, "")), rp.slice(0, 200));
+const aj = await (await get("/api/reliability?zip=21201")).json();
+check("JSON for a ZIP: the numbers, what they mean", aj.outages === 4 && aj.better_hours_pct === 0 && /no grades/.test(aj.means), aj);
+check("JSON for all counties", (await (await get("/api/reliability")).json()).counties.length === 24);
+check("JSON: a bad ZIP 400, an unknown county 404", (await get("/api/reliability?zip=90210")).status === 400 && (await get("/api/reliability?county=narnia")).status === 404);
+check("history JSON carries reliability", (await (await get("/api/history?zip=21201")).json()).reliability.outages === 4);
+check("rebuild: the key is needed", (await get("/reliability/rebuild", { method: "POST" })).status === 403);
+const rb = await (await get("/reliability/rebuild?days=10", { method: "POST", headers: { authorization: "Bearer made-up-key" } })).json();
+check("rebuild with the key: events and places", rb.events === 6 && rb.places === 27, rb);
+const mcp = async (name, args) => (await (await get("/mcp", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: args } }) })).json()).result;
+const m = await mcp("get_zip_history", { zip: "21201" });
+check("MCP history answers carry reliability", /Reliability: 4 outages/.test(m.content[0].text) && m.structuredContent.reliability.outages === 4, m.content[0].text.slice(-300));
+check("llms.txt mentions reliability", (await (await get("/llms.txt")).text()).includes("/reliability"));
+console.log(`${pass}/${pass + fail} pass`);
+if (fail) { console.log("RELIABILITY TESTS FAILED"); process.exit(1); }

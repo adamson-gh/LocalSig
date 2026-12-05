@@ -1,0 +1,105 @@
+// (Dec 4, owner: "Yes") Reliability: outages per year, hours out per year and the typical outage length for each Maryland ZIP code
+// and county, ranked against the others. The rule: no letter grades and no blended score - the plain numbers and a rank - and
+// marked early until there are 6 months of data (a few storm-free weeks shouldn't make a place look reliable).
+// How: once a day (the :17 run at 10 UTC) the last week's new or changed readings become outage events (one row each, outage_event), then every
+// place's numbers are worked out from the events of the last 365 days into the reliability table. Pages read one row.
+// An outage ends at the first reading with nobody out (ZIP) or below the notable level (county), or at a missing reading.
+import { COUNTIES, key } from "./counties.js";
+
+export const EARLY_DAYS = 182, YEAR = 365;
+const iso = t => new Date(t).toISOString().slice(0, 19) + "Z";
+const EV = (table, kcol, where) => `WITH r AS (SELECT ${kcol} AS k, ts_utc, outages, CASE WHEN (julianday(ts_utc) - julianday(LAG(ts_utc) OVER (PARTITION BY ${kcol} ORDER BY ts_utc))) * 1440 <= 20 THEN 0 ELSE 1 END AS brk
+  FROM ${table} WHERE ts_utc >= ? AND ts_utc < ?${where}),
+g AS (SELECT k, ts_utc, outages, SUM(brk) OVER (PARTITION BY k ORDER BY ts_utc ROWS UNBOUNDED PRECEDING) AS grp FROM r)
+SELECT k, MIN(ts_utc) AS start, MAX(ts_utc) AS end, MAX(outages) AS peak FROM g GROUP BY k, grp`;
+export const ZIP_EVENTS = EV("outage_zip", "zip", "");
+export const COUNTY_EVENTS = EV("outage_county", "area", " AND customers > 0 AND (outages * 100.0 / customers >= 1 OR outages >= 1000)");
+export const slugOfArea = a => (COUNTIES.find(c => c.slug === "baltimore-county" ? key(a) === "baltimore" || key(a) === key(c.name) : key(a) === key(c.name)) || {}).slug || null;
+const hoursOf = e => Math.round(((Date.parse(e.end) - Date.parse(e.start)) / 36e5 + 0.25) * 100) / 100;
+
+/** The outage events that begin in [since, until), stored one row each. The readings are read a day either side, so an outage that
+ *  crosses the edge is whole (an outage over a day long at the edge is the exception). rebuild: clear the range first;
+ *  changedAfter: only events that ended after it (new or still changing - the rest are stored already). */
+export async function storeEvents(env, since, until, { rebuild = false, changedAfter = null } = {}) {
+  if (rebuild) await env.DB.prepare("DELETE FROM outage_event WHERE start >= ? AND start < ?").bind(since, until).run();
+  const out = [], a = iso(Date.parse(since) - 864e5), b = iso(Date.parse(until) + 864e5);
+  for (const [kind, q] of [["zip", ZIP_EVENTS], ["county", COUNTY_EVENTS]]) {
+    for (const r of (await env.DB.prepare(q).bind(a, b).all()).results || []) {
+      const k = kind === "zip" ? r.k : slugOfArea(r.k);
+      if (!k || r.start < since || r.start >= until || (changedAfter && r.end < changedAfter)) continue;
+      out.push([kind, k, r.start, r.end, hoursOf(r), r.peak]);
+    }
+  }
+  for (let i = 0; i < out.length; i += 100)
+    await env.DB.batch(out.slice(i, i + 100).map(e => env.DB.prepare("INSERT OR REPLACE INTO outage_event (kind, k, start, end, hours, peak) VALUES (?, ?, ?, ?, ?, ?)").bind(...e)));
+  return out.length;
+}
+
+/** Pure: per-place numbers + the peers -> rows with ranks. stats: {k: {outages, hours, typical}}; a peer with no events had none. */
+export function rank(stats, peers, days) {
+  const all = peers.map(k => ({ k, outages: 0, hours: 0, typical: 0, ...(stats[k] || {}) }));
+  const n = Math.max(1, all.length - 1);
+  return all.map(r => ({ ...r, days, peers: all.length,
+    better_hours_pct: Math.round(100 * all.filter(o => o.hours > r.hours).length / n),
+    better_outages_pct: Math.round(100 * all.filter(o => o.outages > r.outages).length / n) }));
+}
+
+/** Work out every place's numbers from the last 365 days of events and store them. */
+export async function buildReliability(env, now = Date.now()) {
+  const since = iso(now - YEAR * 864e5);
+  const first = (await env.DB.prepare("SELECT MIN(ts_utc) m FROM outage_time WHERE ts_utc >= ?").bind(since).first()) || {};
+  if (!first.m) return 0;
+  const days = Math.max(1, Math.min(YEAR, Math.round((now - Date.parse(first.m)) / 864e5)));
+  const stats = { zip: {}, county: {} };
+  for (const r of (await env.DB.prepare("SELECT kind, k, COUNT(*) n, SUM(hours) h FROM outage_event WHERE start >= ? GROUP BY kind, k").bind(since).all()).results || [])
+    if (stats[r.kind]) stats[r.kind][r.k] = { outages: r.n, hours: Math.round(r.h * 10) / 10, typical: 0 };
+  const mid = {};
+  for (const r of (await env.DB.prepare(`SELECT kind, k, hours FROM (SELECT kind, k, hours, ROW_NUMBER() OVER (PARTITION BY kind, k ORDER BY hours) rn, COUNT(*) OVER (PARTITION BY kind, k) c
+      FROM outage_event WHERE start >= ?) WHERE rn = (c + 1) / 2 OR rn = (c + 2) / 2`).bind(since).all()).results || [])
+    (mid[r.kind + ":" + r.k] = mid[r.kind + ":" + r.k] || []).push(r.hours);
+  for (const kind of ["zip", "county"]) for (const [k, s] of Object.entries(stats[kind])) {
+    const m = mid[kind + ":" + k] || [];
+    s.typical = m.length ? Math.round(m.reduce((a, b) => a + b, 0) / m.length * 10) / 10 : 0;
+  }
+  // peers: the ZIPs the State lists (they have customers) - not every ZIP code, so PO-box ZIPs don't pad the ranks
+  const set = await env.DB.prepare("SELECT zips FROM zip_set WHERE set_id = (SELECT set_id FROM outage_time WHERE set_id IS NOT NULL ORDER BY ts_utc DESC LIMIT 1)").first();
+  const zipPeers = [...new Set([...(set && set.zips ? set.zips.split(",") : []), ...Object.keys(stats.zip)])];
+  const rows = [...rank(stats.zip, zipPeers, days).map(r => ["zip", r]), ...rank(stats.county, COUNTIES.map(c => c.slug), days).map(r => ["county", r])];
+  const at = iso(now);
+  for (let i = 0; i < rows.length; i += 100)
+    await env.DB.batch(rows.slice(i, i + 100).map(([kind, r]) => env.DB.prepare(
+      "INSERT OR REPLACE INTO reliability (kind, k, days, outages, hours, typical, better_hours_pct, better_outages_pct, peers, computed) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+      .bind(kind, r.k, r.days, r.outages, r.hours, r.typical, r.better_hours_pct, r.better_outages_pct, r.peers, at)));
+  return rows.length;
+}
+
+/** The daily run: the last week's events that are new or still changing, then the numbers. */
+export async function daily(env, now = Date.now()) {
+  if (!env || !env.DB) return null;
+  const n = await storeEvents(env, iso(now - 7 * 864e5), iso(now + 6e4), { changedAfter: iso(now - 26 * 36e5) });
+  return { events: n, places: await buildReliability(env, now) };
+}
+
+export async function reliabilityOf(env, kind, k) {
+  if (!env || !env.DB) return null;
+  try { return await env.DB.prepare("SELECT * FROM reliability WHERE kind = ? AND k = ?").bind(kind, String(k)).first(); } catch (e) { return null; }
+}
+export async function allReliability(env, kind) {
+  if (!env || !env.DB) return [];
+  try { return (await env.DB.prepare("SELECT * FROM reliability WHERE kind = ? ORDER BY hours DESC, outages DESC").bind(kind).all()).results || []; } catch (e) { return []; }
+}
+
+export const hrsText = h => !Number(h) ? "0 hours" : Number(h) < 1 ? Math.max(15, Math.round(Number(h) * 12) * 5) + " min" : Number(h).toLocaleString("en-US") + (Number(h) === 1 ? " hour" : " hours");
+/** Plain words for one place's row (pages, agents). Early: the counts over the days there are; later: per year. */
+export function describe(r, what) {
+  if (!r) return null;
+  const early = r.days < EARLY_DAYS, f = early ? 1 : YEAR / r.days, one = x => Math.round(x * f * 10) / 10;
+  const span = early ? `in the last ${r.days} days` : "a year";
+  const o = one(r.outages), h = one(r.hours);
+  return {
+    early, span, outages: o, hours: h, typical: r.typical,
+    text: `${o} outage${o === 1 ? "" : "s"} and ${hrsText(h)} with an outage ${span}` + (r.outages ? `; a typical outage lasts ${hrsText(r.typical)}` : "") +
+      `. Fewer outage hours than ${r.better_hours_pct}% of Maryland ${what}, fewer outages than ${r.better_outages_pct}%` +
+      (early ? ` - early: based on ${r.days} days; it needs 6 months before storms and seasons are in it.` : "."),
+  };
+}

@@ -1,4 +1,7 @@
 # Changelog
+## 0.1.9 - 2026-12-04
+- Reliability for every Maryland ZIP code and county: outages, hours with an outage and the typical (median) length over the last 365 days (or since the archive began), ranked against the other ZIPs or counties ("fewer outage hours than 70% of Maryland ZIP codes"). No grades or blended score; marked early until 6 months of data. A card on each history page, a compare page (`/reliability`), JSON (`/api/reliability?zip=|county=`, and in `/api/history`), and in the agents' history answers. Worked out once a day from a new `outage_event` table (each outage once); `POST /reliability/rebuild` (owner key) rebuilds from the whole archive.
+
 ## 0.1.8 - 2026-12-04
 - Power outage records (`/evidence/<zip>` and `/evidence/county/<name>`, `?from=YYYY-MM-DD&to=YYYY-MM-DD`, up to 92 days): a printable, citable record of what the State's outage feed reported - every outage, the readings LocalSig has and any gaps, the source and credit, a SHA-256 fingerprint of the exact readings (`&format=csv`, byte for byte), a ready-made citation and the record's limits (utility-reported, area-level, not an official certification). `&format=json` for programs; agent tool `get_outage_record`. One link per record: links without explicit dates redirect to them. History pages link their record.
 

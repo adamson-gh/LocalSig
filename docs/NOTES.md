@@ -53,3 +53,13 @@ the CSV download byte for byte (ZIP: every reading time with 0 when none out; co
 50 min with no reading, the range's start and end included. A gap later filled by the backfill changes a record's fingerprint
 (said on the record). Links always carry explicit from/to (others redirect), so a printed link gives the same record. Cached an
 hour at the edge like history.
+
+## Reliability (0.1.9, Dec 4)
+src/reliability.js. The rule (owner: "Yes"): outages per year, hours out per year and typical length, ranked against other
+Maryland ZIPs or counties; no grades or blended score; marked early until 6 months (182 days) of data - before that the page shows
+counts for the days so far, after it per-year figures. Daily at the 10 UTC :17 run: outage events from the last week (new or still
+changing ones only, to save D1 writes; ~240 ZIP events a day) into outage_event via one SQL gaps-and-islands query per kind (D1 does
+the work, not the Worker's CPU), then the reliability table (one row per place, ~445 rows) from the last 365 days. An event ends at
+a reading with nobody out (county: below the notable level) or a missing reading - slightly stricter than history.js, which lets a
+missing reading under 50 min pass. ZIP peers are the ZIPs in the State's latest zip_set (so PO-box ZIPs don't pad the ranks).
+Rebuild after a backfill fills old gaps: POST /reliability/rebuild?days=14&skip=N (owner key; Morty's oneoff script walks the archive).

@@ -23,6 +23,11 @@ const env = { DB: { prepare: q => ({ bind: (...a) => st(q, a), first: async () =
 for (let i = 0; i < 40 * 96; i++) { const t = new Date(t0 + i * 9e5).toISOString().slice(0, 19) + "Z"; sql.prepare("INSERT INTO outage_county (ts_utc, area, outages, customers) VALUES (?, 'Montgomery', ?, 391084)").run(t, i % 700 < 8 ? 6000 + i : 250); }
 for (const [k, z] of ["21209", "21210", "21224", "20850", "20877", "21224", "20879", "20882", "20886", "20901", "20902", "20903", "20904", "20905", "20906", "20910", "20912"].entries())
   for (let i = 0; i < 4 + k * 3; i++) sql.prepare("INSERT OR IGNORE INTO outage_zip (ts_utc, zip, outages) VALUES (?, ?, ?)").run(new Date(t0 + (100 * k + i) * 9e5).toISOString().slice(0, 19) + "Z", z, 3 + k * 40);
+// (Dec 4) reliability numbers, so the cards and the compare page have data
+env.DB.batch = async xs => { for (const x of xs) await x.run(); };
+{ const R = await import("../src/reliability.js"); const iso = t => new Date(t).toISOString().slice(0, 19) + "Z";
+  await R.storeEvents(env, iso(t0), iso(Date.now() + 6e4), { rebuild: true }); await R.buildReliability(env); }
+paths.push("/reliability");
 env.VAPID_JWK = JSON.stringify(await crypto.subtle.exportKey("jwk", (await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign"])).privateKey));   // made-up key
 paths.push("/alerts");
 paths.push("/history/21201", "/history", "/history/20601", "/access?zip=21201", "/history/county/montgomery");

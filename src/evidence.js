@@ -87,7 +87,7 @@ export async function buildRecord(kind, subject, range, times, rows, meta) {
   return {
     record: "LocalSig power outage record", id, version: meta.version, generated: iso(now),
     kind, subject, label, range: { from: range.from, to: range.to, days: range.days, timezone: "America/New_York (dates); UTC (ts)" },
-    source: { name: SRC.zips.name.replace(/ \(.*$/, "") + (kind === "zip" ? " by ZIP code" : " by county"), data_from: SRC.outages.name,
+    source: { name: kind === "zip" ? "Maryland power outages by ZIP code" : "Maryland power outages by county", data_from: SRC.outages.name,
               page: SRC.outages.page, credit: SRC.outages.credit, archive: "LocalSig keeps every 15-minute reading the State publishes (the State's feed keeps about 3 weeks)." },
     outage_means: kind === "zip" ? "a stretch of readings with any customers out in this ZIP code" : "a stretch of readings with 1% of the county's customers or 1,000 customers out, or more",
     readings: readT.length, expected_readings: expected, coverage_pct: Math.min(100, Math.round(1000 * readT.length / expected) / 10),

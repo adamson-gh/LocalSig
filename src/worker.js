@@ -10,8 +10,9 @@ import { publicKey } from "./push.js";
 import { subscribe as alertSubscribe, unsubscribe as alertStop, mine as alertMine, check as alertCheck, MANIFEST, ICON, SW, PAGE_JS, MAX_PLACES } from "./alerts.js";
 import { zipHistory, countyHistory, countyZips, cached, isZip, mdWhen, mdDay, readSignup, saveSignup } from "./history.js";
 import { parseRange, zipRecord, countyRecord, MAX_DAYS } from "./evidence.js";
+import { daily as reliabilityDaily, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText } from "./reliability.js";
 
-export const VERSION = "0.1.8";
+export const VERSION = "0.1.9";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "LocalSig answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
@@ -65,7 +66,8 @@ export async function runHistory(name, args, env, fetcher) {
       `ZIP ${h.zip}, last ${h.days} days of readings (since ${h.from.slice(0, 10)}): ${h.outages} outage${h.outages === 1 ? "" : "s"}, ${hrs(h.hours_out)} without power in all` +
       (h.outages ? `; a typical outage lasted ${hrs(h.typical_hours)}, the longest ${hrs(h.longest.hours)}; worst reading ${h.worst.outages} customers out.` : ".") +
       ` Page: ${link}. ${SRC.outages.credit}.`;
-    return { text: t, data: { ...h, link, credit: SRC.outages.credit } };
+    const rel = await reliabilityOf(env, "zip", h.zip), rd = describe(rel, "ZIP codes");
+    return { text: t + (rd ? " Reliability: " + rd.text : ""), data: { ...h, link, credit: SRC.outages.credit, reliability: rel } };
   }
   if (name === "get_county_history") {
     const c = findCounty(args.county || "");
@@ -76,7 +78,8 @@ export async function runHistory(name, args, env, fetcher) {
       `${c.name}, last ${h.days} days (since ${h.from.slice(0, 10)}), ${h.customers} customers: ${h.outages} notable outage${h.outages === 1 ? "" : "s"} (1% or 1,000+ out), ${hrs(h.hours_out)} at that level` +
       (h.outages ? `; typical ${hrs(h.typical_hours)}, longest ${hrs(h.longest.hours)}; worst reading ${h.worst.outages} out (${h.worst.percent}%).` : ".") +
       (top ? ` Hardest-hit ZIPs: ${top}.` : "") + ` Page: ${link}. ${SRC.outages.credit}.`;
-    return { text: t, data: { ...h, zips, link, credit: SRC.outages.credit } };
+    const rel = await reliabilityOf(env, "county", c.slug), rd = describe(rel, "counties");
+    return { text: t + (rd ? " Reliability: " + rd.text : ""), data: { ...h, zips, link, credit: SRC.outages.credit, reliability: rel } };
   }
   if (name === "get_outage_record") {
     const c = args.county ? findCounty(args.county) : null;
@@ -246,7 +249,7 @@ Tell us what you'd use it for and we'll let you know.
 <label style="flex:2 1 300px">What would you use it for? <input name="use" maxlength="400" style="width:100%" placeholder="e.g. generator installs, insurance, research"></label>
 <button>Request access</button></form>
 <p class="src">Your email is used only to reply about access - never shared or published.</p></div>`;
-function historyPage(origin, h) {
+function historyPage(origin, h, rel = null) {
   if (!h) return page(origin, "Outage history - LocalSig", `<h1>Outage history</h1><p class="sub">The archive isn't available right now - try again later.</p>`, null);
   const z = esc(h.zip);
   if (!h.readings) return page(origin, `ZIP ${h.zip} outage history - LocalSig`, `<h1>Power outage history · ZIP ${z}</h1>
@@ -255,6 +258,7 @@ function historyPage(origin, h) {
   const stat = (big, small) => `<div class="card" style="flex:1 1 150px;margin:0"><div style="font-size:24px;font-weight:700">${big}</div><div class="src" style="margin:0">${small}</div></div>`;
   return page(origin, `ZIP ${h.zip} power outage history - LocalSig`, `<h1>Power outage history · ZIP ${z}</h1>
 <p class="sub">Since ${esc(mdDate(h.from))} - ${fmtN(h.days)} days of readings, every 15 minutes. The state's own feed keeps about 3 weeks; LocalSig keeps every reading.</p>
+${relCard(origin, rel, "ZIP codes")}
 <div style="display:flex;flex-wrap:wrap;gap:10px;margin:12px 0">
 ${stat(fmtN(h.outages), h.outages === 1 ? "outage" : "outages")}
 ${stat(dur(h.hours_out), "without power in all")}
@@ -268,12 +272,13 @@ ${young ? `<p class="sub" style="margin-top:12px"><b>The history is new.</b> It 
 ${signupCard(origin, h.zip)}
 <p class="src">An outage here is a stretch of readings with any customers out in this ZIP, as the utilities reported them to the state. <a href="${origin}/evidence/${z}">Printable outage record</a> (with source and fingerprint) · JSON: <a href="${origin}/api/history?zip=${z}">/api/history?zip=${z}</a> · <a href="${origin}/zip?zip=${z}">Right now in ${z}</a></p>`, null);
 }
-function countyHistoryPage(origin, h, zips = []) {
+function countyHistoryPage(origin, h, zips = [], rel = null) {
   if (!h) return page(origin, "Outage history - LocalSig", `<h1>Outage history</h1><p class="sub">The archive isn't available right now - try again later.</p>`, null);
   const n = esc(h.name), stat = (big, small) => `<div class="card" style="flex:1 1 150px;margin:0"><div style="font-size:24px;font-weight:700">${big}</div><div class="src" style="margin:0">${small}</div></div>`;
   if (!h.readings) return page(origin, `${h.name} outage history - LocalSig`, `<h1>Power outage history · ${n}</h1><p class="sub">No readings kept yet - the archive adds one every 15 minutes.</p>${signupCard(origin, "")}`, null);
   return page(origin, `${h.name} power outage history - LocalSig`, `<h1>Power outage history · ${n}</h1>
 <p class="sub">Since ${esc(mdDate(h.from))} - ${fmtN(h.days)} days of readings, every 15 minutes, for ${fmtN(h.customers)} customers. An outage here means 1% of the county's customers or 1,000 customers out, or more; a few out somewhere is normal.</p>
+${relCard(origin, rel, "counties")}
 <div style="display:flex;flex-wrap:wrap;gap:10px;margin:12px 0">
 ${stat(fmtN(h.outages), h.outages === 1 ? "outage" : "outages")}
 ${stat(dur(h.hours_out), "at that level in all")}
@@ -301,6 +306,30 @@ function zipTable(origin, h, zips) {
 <div style="overflow-x:auto"><table>${head}${hit.slice(0, 15).map(row).join("")}</table></div>
 ${hit.length > 15 ? `<details class="card"><summary>All ${fmtN(hit.length)} ZIPs with outages</summary><div style="overflow-x:auto"><table>${head}${hit.slice(15).map(row).join("")}</table></div></details>` : ""}
 ${quiet ? `<p class="src">${fmtN(quiet)} more ZIP code${quiet === 1 ? "" : "s"} in ${esc(h.name)} had no outages. Place names: the State's outage map, or the Census where it has none.</p>` : ""}`;
+}
+// (Dec 4, owner: "Yes") reliability - plain numbers and a rank, no grade, marked early until 6 months of data
+function relCard(origin, r, what) {
+  const d = describe(r, what);
+  if (!d) return "";
+  return `<div class="card"><b>Reliability</b>${d.early ? ` <span class="lvl notable">early</span>` : ""}
+<p style="margin:6px 0 0">${fmtN(d.outages)} outage${d.outages === 1 ? "" : "s"} · ${esc(hrsText(d.hours))} with an outage${r.outages ? ` · a typical one lasts ${esc(hrsText(d.typical))}` : ""} <span class="src">(${esc(d.span)})</span></p>
+<p style="margin:6px 0 0">Fewer outage hours than <b>${esc(r.better_hours_pct)}%</b> of Maryland ${what}; fewer outages than <b>${esc(r.better_outages_pct)}%</b>.</p>
+<p class="src">${d.early ? `Early: based on ${fmtN(r.days)} days of readings. It needs 6 months before storms and seasons are in it, so treat this as a first look. ` : ""}No grades - just the numbers and how they compare. <a href="${origin}/reliability">How places compare</a></p></div>`;
+}
+function reliabilityPage(origin, counties, zips) {
+  if (!counties.length) return page(origin, "Reliability - LocalSig", `<h1>Power reliability in Maryland</h1><p class="sub">The numbers are worked out once a day - check back tomorrow.</p>`, null);
+  const d0 = describe(counties[0], "counties"), span = d0.span;
+  const row = (link, name, r, what) => { const d = describe(r, what); return `<tr><td><a href="${link}">${esc(name)}</a></td><td>${fmtN(d.outages)}</td><td>${esc(hrsText(d.hours))}</td><td>${r.outages ? esc(hrsText(d.typical)) : "-"}</td></tr>`; };
+  const head = `<tr><th></th><th>Outages</th><th>With an outage</th><th>Typical</th></tr>`;
+  const name = slug => (COUNTIES.find(c => c.slug === slug) || { name: slug }).name;
+  return page(origin, "Power reliability in Maryland - LocalSig", `<h1>Power reliability in Maryland</h1>
+<p class="sub">How often each county and ZIP code has outages, and for how long, ${esc(span)} - most hours first. From LocalSig's archive of the State's 15-minute readings.</p>
+${d0.early ? `<p class="sub"><span class="lvl notable">early</span> Based on ${fmtN(counties[0].days)} days. It needs 6 months before storms and seasons are in it - a quiet few weeks can make anywhere look reliable.</p>` : ""}
+<h2>Counties</h2><p class="src">An outage here is 1% of the county's customers or 1,000 customers out, or more.</p><table>${head}${counties.map(r => row(`${origin}/history/county/${esc(r.k)}`, name(r.k), r, "counties")).join("")}</table>
+<h2>ZIP codes with the most outage hours</h2><p class="src">An outage here is any customers out in the ZIP code. ${fmtN(zips.length ? zips[0].peers : 0)} ZIP codes compared; your ZIP's page shows where it stands.</p>
+<table>${head}${zips.slice(0, 25).map(r => row(`${origin}/history/${esc(r.k)}`, r.k, r, "ZIP codes")).join("")}</table>
+<div class="card" style="margin-top:14px"><form action="${origin}/history" method="get"><label>Your ZIP code: <input name="zip" inputmode="numeric" pattern="2[01][0-9]{3}" placeholder="21201" required></label><button>Show</button></form></div>
+<p class="src">No grades or blended scores: outages, hours with an outage and the typical (median) length, ranked. ${d0.early ? "Counts are for the days so far; per-year figures start at 6 months." : "Figures are per year."} Utility-reported data, by area - not any one address. JSON: <a href="${origin}/api/reliability">/api/reliability</a></p>`, null);
 }
 // (Dec 4, owner: "Go") the evidence record - printable, with its source, gaps, fingerprint, citation and limits
 const EV_CSS = `<style>.ev th{width:44%;font-weight:600}.fp{font-family:ui-monospace,Consolas,monospace;overflow-wrap:anywhere;font-size:13px}.cite{font-size:14px;overflow-wrap:anywhere}.ev td,.ev th{overflow-wrap:anywhere}.card a{overflow-wrap:anywhere}
@@ -393,14 +422,15 @@ function aboutPage(origin, snap) {
 <p>The advice is general - follow your utility's and emergency officials' instructions first. In an emergency call 911.</p>
 <p>Privacy: LocalSig counts what was asked - which county, which tool or page, which kind of agent - never who. No IP addresses, no accounts, and a ZIP code is kept only as its first 3 digits. Two exceptions, both optional: the <a href="${origin}/access">get access</a> form keeps the email you give it, only to reply to you; <a href="${origin}/alerts">outage alerts</a> keep your phone's notification address and the places you picked, only to send the alerts - "Stop alerts" deletes them.</p>`, snap);
 }
-const llms = origin => `# LocalSig - Local Outage Guidance\n> Local outage guidance for a Maryland county or ZIP code: power outages, weather alerts, water notices and grid alerts right now - each with what to do, its source and link. Public data, Maryland only.\n\n## For agents\n- MCP (Streamable HTTP, no key): ${origin}/mcp - tools: get_signals(county), get_zip(zip), list_counties(), get_advice(event), get_zip_history(zip), get_county_history(county), get_outage_record(zip or county, from, to)\n- JSON: ${origin}/api/signals?county=montgomery · ${origin}/api/zip?zip=21201 · ${origin}/api/counties · ${origin}/api/history?zip=21201 · ${origin}/api/history?county=montgomery\n- Pages: ${origin}/county/<slug> (e.g. ${origin}/county/prince-georges) · ${origin}/zip?zip=21201 · outage history: ${origin}/history/21201, ${origin}/history/county/montgomery · citable outage records (page, CSV, JSON): ${origin}/evidence/21201?from=YYYY-MM-DD&to=YYYY-MM-DD&format=csv|json\n\n## Counties\n${COUNTIES.map(c => `- ${c.name}: ${origin}/county/${c.slug}`).join("\n")}\n`;
+const llms = origin => `# LocalSig - Local Outage Guidance\n> Local outage guidance for a Maryland county or ZIP code: power outages, weather alerts, water notices and grid alerts right now - each with what to do, its source and link. Public data, Maryland only.\n\n## For agents\n- MCP (Streamable HTTP, no key): ${origin}/mcp - tools: get_signals(county), get_zip(zip), list_counties(), get_advice(event), get_zip_history(zip), get_county_history(county), get_outage_record(zip or county, from, to)\n- JSON: ${origin}/api/signals?county=montgomery · ${origin}/api/zip?zip=21201 · ${origin}/api/counties · ${origin}/api/history?zip=21201 · ${origin}/api/history?county=montgomery\n- Pages: ${origin}/county/<slug> (e.g. ${origin}/county/prince-georges) · ${origin}/zip?zip=21201 · outage history: ${origin}/history/21201, ${origin}/history/county/montgomery · reliability compared: ${origin}/reliability (JSON ${origin}/api/reliability?zip=21201) · citable outage records (page, CSV, JSON): ${origin}/evidence/21201?from=YYYY-MM-DD&to=YYYY-MM-DD&format=csv|json\n\n## Counties\n${COUNTIES.map(c => `- ${c.name}: ${origin}/county/${c.slug}`).join("\n")}\n`;
 
 export default {
   // (Dec 3) hourly: keep every reading of the state's outage feeds, which only hold 3 weeks (src/archive.js)
   async scheduled(event, env, ctx, fetcher) {
     // (Dec 4) every 15 minutes: outage alerts from the live feed; at :17 each hour: the archive pull (src/archive.js)
     if (event && event.cron === "*/15 * * * *") ctx.waitUntil(fetchAll(fetcher || fetch).then(snap => alertCheck(env, snap)));
-    else ctx.waitUntil(collect(env, { fetcher: fetcher || fetch }));
+    // (Dec 4, owner: "Yes") once a day after the 10 UTC pull: outage events and each place's reliability numbers (src/reliability.js)
+    else ctx.waitUntil(collect(env, { fetcher: fetcher || fetch }).then(async r => { if (new Date().getUTCHours() === 10) await reliabilityDaily(env).catch(() => null); return r; }));
   },
   async fetch(request, env, ctx, fetcher) {
     const url = new URL(request.url), path = url.pathname.replace(/\/+$/, "") || "/", origin = url.origin;
@@ -458,6 +488,26 @@ export default {
       log({ kind: "api", tool: "zip", zip: url.searchParams.get("zip"), status: r ? (r.out ? "outages" : "none") : "unknown" });
       return r ? json(r) : json({ error: "Not a Maryland ZIP code (they start 206-219)." }, 400);
     }
+    // (Dec 4, owner: "Yes") reliability: the comparison page, JSON, and the owner's one-time rebuild from the whole archive
+    if (path === "/reliability") { log({ kind: "page", tool: "reliability", status: "ok" });
+      return cached(request, ctx, async () => reliabilityPage(origin, await allReliability(env, "county"), await allReliability(env, "zip"))); }
+    if (path === "/api/reliability") {
+      const zq = url.searchParams.get("zip"), cq = url.searchParams.get("county"), c = cq ? findCounty(cq) : null;
+      log({ kind: "api", tool: "reliability", zip: zq || undefined, county: c ? c.slug : cq || undefined, status: "ok" });
+      if (zq && !isZip(zq)) return json({ error: "Not a Maryland ZIP code (they start 206-219)." }, 400);
+      if (cq && !c) return json({ error: "Unknown Maryland county. See /api/counties for the names." }, 404);
+      const note = { early_under_days: 182, means: "outages and hours with an outage over the days counted (up to 365); better_*_pct = share of other places with more; no grades", credit: SRC.outages.credit };
+      return cached(request, ctx, async () => zq || c ? json({ ...((await reliabilityOf(env, zq ? "zip" : "county", zq || c.slug)) || { error: "Not worked out yet - try tomorrow." }), ...note })
+                                                     : json({ counties: await allReliability(env, "county"), ...note }));
+    }
+    if (path === "/reliability/rebuild" && request.method === "POST") {   // same key as /stats; ?days= how far back (most 400)
+      const k = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+      if (!env.STATS_KEY || k !== env.STATS_KEY) return json({ error: "not allowed" }, 403);
+      const days = Math.min(400, Math.max(1, +url.searchParams.get("days") || 60)), skip = Math.max(0, +url.searchParams.get("skip") || 0), now = Date.now();
+      const since = new Date(now - (skip + days) * 864e5).toISOString().slice(0, 19) + "Z", until = new Date(now - skip * 864e5 + (skip ? 0 : 6e4)).toISOString().slice(0, 19) + "Z";
+      const events = await storeEvents(env, since, until, { rebuild: true });
+      return json({ events, places: url.searchParams.get("score") === "0" ? null : await buildReliability(env, now) });
+    }
     // (Dec 4, owner: "Go") evidence records: /evidence/<zip> or /evidence/county/<slug> ?from&to [&format=csv|json]
     const ev = /^\/evidence(?:\/(county\/[a-z-]+|\d{5}))?$/.exec(path);
     if (ev) {
@@ -492,21 +542,21 @@ export default {
       const c = findCounty(hc[1]);
       log({ kind: "page", tool: "history", county: c ? c.slug : hc[1], status: c ? "ok" : "unknown" });
       if (!c) return historyAsk(origin, "");
-      return cached(request, ctx, async () => countyHistoryPage(origin, await countyHistory(env, c), await countyZips(env, c, 90, fetcher)));
+      return cached(request, ctx, async () => countyHistoryPage(origin, await countyHistory(env, c), await countyZips(env, c, 90, fetcher), await reliabilityOf(env, "county", c.slug)));
     }
     const hm = /^\/history(?:\/(\d{5}))?$/.exec(path);
     if (hm) {
       const zip = hm[1] || url.searchParams.get("zip") || "";
       log({ kind: "page", tool: "history", zip, status: isZip(zip) ? "ok" : "unknown" });
       if (!isZip(zip)) return historyAsk(origin, zip);
-      return cached(request, ctx, async () => historyPage(origin, await zipHistory(env, zip)));
+      return cached(request, ctx, async () => historyPage(origin, await zipHistory(env, zip), await reliabilityOf(env, "zip", zip)));
     }
     if (path === "/api/history" && url.searchParams.get("county")) {
       const c = findCounty(url.searchParams.get("county"));
       log({ kind: "api", tool: "history", county: c ? c.slug : url.searchParams.get("county"), status: c ? "ok" : "unknown" });
       if (!c) return json({ error: "Unknown Maryland county. See /api/counties for the names." }, 404);
       return cached(request, ctx, async () => { const h = await countyHistory(env, c);
-        if (h) h.zips = await countyZips(env, c, 90, fetcher);
+        if (h) { h.zips = await countyZips(env, c, 90, fetcher); h.reliability = await reliabilityOf(env, "county", c.slug); }
         return h ? json({ ...h, unit: "customers without power", outage_means: "1% of the county's customers or 1,000 customers out, or more", every: "15 minutes", timezone: "UTC (ts) / America/New_York (d)", credit: SRC.outages.credit })
                  : json({ error: "The archive isn't available right now." }, 503); });
     }
@@ -515,6 +565,7 @@ export default {
       log({ kind: "api", tool: "history", zip, status: isZip(zip) ? "ok" : "unknown" });
       if (!isZip(zip)) return json({ error: "Not a Maryland ZIP code (they start 206-219)." }, 400);
       return cached(request, ctx, async () => { const h = await zipHistory(env, zip);
+        if (h) h.reliability = await reliabilityOf(env, "zip", zip);
         return h ? json({ ...h, unit: "customers without power", every: "15 minutes", timezone: "UTC (ts) / America/New_York (d)", credit: SRC.outages.credit })
                  : json({ error: "The archive isn't available right now." }, 503); });
     }
