@@ -4,7 +4,7 @@
 import { COUNTIES, findCounty } from "./counties.js";
 import { SRC, fetchAll, when } from "./sources.js";
 import { forCounty, forZip, statewide, ADVICE, UTILITIES, REPORT_SRC } from "./signals.js";
-import { logCall, agentOf, stats } from "./log.js";
+import { logCall, agentOf, stats, ownerToken, isOwner, OWNER_UA } from "./log.js";
 import { collect, status as archiveStatus } from "./archive.js";
 import { publicKey } from "./push.js";
 import { subscribe as alertSubscribe, unsubscribe as alertStop, mine as alertMine, check as alertCheck, MANIFEST, ICON, SW, PAGE_JS, MAX_PLACES } from "./alerts.js";
@@ -15,7 +15,7 @@ import { MD_PATHS, MAP_W, MAP_H } from "./mdmap.js";
 import { ZIPS_BY_COUNTY } from "./zipcounty.js";
 import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText } from "./reliability.js";
 
-export const VERSION = "0.2.4";
+export const VERSION = "0.2.5";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "LocalSig answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
@@ -534,8 +534,20 @@ export default {
       } catch (e) { st.signups = null; }
       return json(st);
     }
-    const ua = agentOf(request.headers.get("user-agent"));
+    let ua = agentOf(request.headers.get("user-agent"));
+    if (/ls_owner=/.test(request.headers.get("cookie") || "") && await isOwner(request, env)) ua = OWNER_UA;   // (Dec 5) the owner's own browser
     const log = row => logCall(env, ctx, { ua, ...row });
+    // (Dec 5, owner: "Yes all") mark this browser as the owner's - the link comes from Morty (made from the stats key); /owner/forget unmarks it
+    const ow = /^\/owner\/([a-z0-9]{6,40})$/.exec(path);
+    if (ow) {
+      const plain = (t, extra = {}) => page(origin, "This browser - LocalSig", `<h1>This browser</h1><p class="sub">${t}</p><p><a href="${origin}/">LocalSig home</a></p>`, null);
+      if (ow[1] === "forget") { const r = plain("This browser is no longer marked as yours. Its visits count as visitors again."); r.headers.append("set-cookie", "ls_owner=; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=Lax"); return r; }
+      if (!env.STATS_KEY || ow[1] !== await ownerToken(env.STATS_KEY)) return page(origin, "Not found - LocalSig", `<h1>Not found</h1><p><a href="${origin}/">LocalSig home</a></p>`, null);
+      const r = plain(`This browser is marked as yours: your visits here are counted on their own, not as visitors. To undo it, open <a href="${origin}/owner/forget">${origin}/owner/forget</a>.`);
+      r.headers.append("set-cookie", `ls_owner=${ow[1]}; Path=/; Max-Age=63072000; Secure; HttpOnly; SameSite=Lax`);
+      r.headers.set("cache-control", "no-store");
+      return r;
+    }
     if (path === "/access/list") {   // (Dec 4) the owner's view of the "get access" sign-ups - same key as /stats
       const key = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
       if (!env.STATS_KEY || key !== env.STATS_KEY) return json({ error: "not allowed" }, 403);
@@ -683,7 +695,7 @@ export default {
       return zipPage(origin, r, s, { county: pl.county, place: pl.place, cr: pl.county ? forCounty(pl.county.slug, s) : null, ...more });
     }
     // (Dec 5, the D1 read limit) crawlers stay off the pages that read the most: records, the API, MCP
-    if (path === "/robots.txt") return new Response("User-agent: *\nDisallow: /evidence\nDisallow: /api/\nDisallow: /mcp\nDisallow: /reliability/rebuild\nDisallow: /access/list\n",
+    if (path === "/robots.txt") return new Response("User-agent: *\nDisallow: /evidence\nDisallow: /api/\nDisallow: /mcp\nDisallow: /reliability/rebuild\nDisallow: /access/list\nDisallow: /owner/\n",
       { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "public, max-age=86400" } });
     if (path === "/font/public-sans-v1.woff2") return new Response(Uint8Array.from(atob(PUBLIC_SANS_WOFF2), ch => ch.charCodeAt(0)),
       { headers: { "content-type": "font/woff2", "cache-control": "public, max-age=31536000, immutable", "access-control-allow-origin": "*" } });

@@ -2,6 +2,22 @@
 export const CRAWLERS = ["ClaudeBot", "Claude-SearchBot", "GPTBot", "OAI-SearchBot", "Googlebot", "Google-Extended", "bingbot", "Applebot", "PerplexityBot",
   "Meta-ExternalAgent", "Amazonbot", "Bytespider", "CCBot", "DuckAssistBot", "YandexBot", "Baiduspider", "AhrefsBot", "SemrushBot"];
 export const SELF_UA = "localsig-self-test";   // the owner's fresh-agent test - counted on its own
+// (Dec 5, owner: "Yes all") the owner's own browsers: a cookie set by a link only Morty can make (from the stats key) - their visits are
+// counted on their own, not as visitors. It marks his browser only; nothing about anyone else changes.
+export const OWNER_UA = "localsig-owner";
+export async function ownerToken(key) {
+  if (!key) return null;
+  const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(key + "|owner"));
+  return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("").slice(0, 32);
+}
+export async function isOwner(request, env) {
+  const m = /(?:^|;\s*)ls_owner=([a-f0-9]{32})/.exec(request.headers.get("cookie") || "");
+  return !!(m && env && env.STATS_KEY && m[1] === await ownerToken(env.STATS_KEY));
+}
+// agents acting for a person right now (a user asked them) - never counted as crawlers, whatever their user agent says
+const USER_AGENTS = ["ChatGPT-User", "Claude-User", "Perplexity-User", "MistralAI-User"];
+// (Dec 5) unnamed bots: directory and registry crawlers (EuKollab, KitScout, BrickBlueBot ...) say so in their user agent or client name
+const GENERIC_BOT = ["bot", "crawl", "spider", "+http", "livecheck", "scanner", "registry"];
 const KNOWN_AGENTS = ["ChatGPT-User", "OAI-SearchBot", "GPTBot", "Claude-User", "Claude-SearchBot", "ClaudeBot", "Claude-Code", "Perplexity-User",
   "PerplexityBot", "Google-Extended", "Googlebot", "bingbot", "Applebot", "Meta-ExternalAgent", "Amazonbot", "Bytespider", "CCBot", "DuckAssistBot",
   "MistralAI-User", "cohere-ai", "Cursor", "python-httpx", "node", "curl", SELF_UA];
@@ -20,11 +36,16 @@ export function logCall(env, ctx, row) {
     if (ctx && ctx.waitUntil) ctx.waitUntil(p);
   } catch {}
 }
-const NOT_CRAWL = "(" + CRAWLERS.map(c => `coalesce(ua, '') NOT LIKE '%${c}%'`).join(" AND ") + ` AND coalesce(ua, '') NOT LIKE '%${SELF_UA}%')`;
-const IS_CRAWL = "(" + CRAWLERS.map(c => `coalesce(ua, '') LIKE '%${c}%'`).join(" OR ") + ")";
+const WHO = "lower(coalesce(client, '') || ' ' || coalesce(ua, ''))";
+const IS_CRAWL = "((" + CRAWLERS.map(c => `coalesce(ua, '') LIKE '%${c}%'`).join(" OR ") + " OR " + GENERIC_BOT.map(w => `${WHO} LIKE '%${w}%'`).join(" OR ") +
+  ") AND NOT (" + USER_AGENTS.map(c => `coalesce(ua, '') LIKE '%${c}%'`).join(" OR ") + "))";
+const NOT_CRAWL = `(NOT ${IS_CRAWL} AND coalesce(ua, '') NOT LIKE '%${SELF_UA}%' AND coalesce(ua, '') NOT LIKE '%${OWNER_UA}%')`;
 const PROBE_SQL = "(" + ["probe", "monitor", "mcpbeat", "sentinel", "uptime", "healthcheck", "statuscake", "pingdom"].map(w => `lower(coalesce(client, '') || ' ' || coalesce(ua, '')) LIKE '%${w}%'`).join(" OR ") + ")";
 const REAL = `${NOT_CRAWL} AND NOT ${PROBE_SQL} AND kind IN ('mcp_call', 'api', 'page')`;
 
+async function countAll(env, table) {   // a table's row count; null if it can't be read
+  try { const r = await env.DB.prepare("SELECT count(*) n FROM " + table).first(); return (r && r.n) || 0; } catch (e) { return null; }
+}
 // the owner's counts (key in the STATS_KEY secret)
 export async function stats(request, env, json) {
   const key = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
@@ -46,5 +67,10 @@ export async function stats(request, env, json) {
     self_tests: await one(`SELECT count(*) n FROM calls WHERE ts >= ? AND coalesce(ua, '') LIKE '%${SELF_UA}%'`),
     probe_calls: await one(`SELECT count(*) n FROM calls WHERE ts >= ? AND ${PROBE_SQL}`),
     crawl_total: await one(`SELECT count(*) n FROM calls WHERE ts >= ? AND ${IS_CRAWL}`),
+    // (Dec 5, owner: "Yes all") his own visits, each page's views, and the two lists people join
+    owner_views: await one(`SELECT count(*) n FROM calls WHERE ts >= ? AND coalesce(ua, '') LIKE '%${OWNER_UA}%'`),
+    by_page: await q(`SELECT tool, count(*) n FROM calls WHERE ts >= ? AND ${REAL} AND kind = 'page' GROUP BY tool ORDER BY n DESC`),
+    alert_subscribers: await countAll(env, "alert_subs"),
+    signups: await countAll(env, "access_requests"),
   });
 }

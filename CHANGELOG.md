@@ -1,4 +1,7 @@
 # Changelog
+## 0.2.5 - 2026-12-05
+- Visitor counts closer to real people: the owner's own browsers are counted apart (a link only the owner's assistant can make, from the stats key, sets an HttpOnly cookie on that browser; `/owner/forget` undoes it); unnamed bots (user agents or MCP client names with bot / crawl / spider / +http / livecheck / scanner / registry) count as crawlers, while agents acting for a person right now (ChatGPT-User, Claude-User, Perplexity-User, MistralAI-User) still count as real. `/stats` adds `owner_views`, `by_page`, `alert_subscribers` and `signups`. Still never who: no IPs, no accounts, no visitor cookies.
+
 ## 0.2.4 - 2026-12-05
 - Possibly stale reports (owner's rule): an outage whose customer count stays exactly the same for 24 hours or more - often a utility's outage ticket left open - is marked "possibly a stale report". It's left out of reliability numbers and rankings, still shown in history, the ZIP page and records with that note (`possibly_stale` in record JSON), and never deleted. Stored outages carry `flat`, their longest run of the same count.
 

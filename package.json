@@ -1,6 +1,6 @@
 {
  "name": "localsig",
- "version": "0.2.4",
+ "version": "0.2.5",
  "private": true,
  "type": "module",
  "description": "Public Maryland signals - power outages, weather alerts, water notices and grid alerts by county, with what to do. MCP + JSON + pages on a Cloudflare Worker.",

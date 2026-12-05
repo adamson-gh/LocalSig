@@ -123,5 +123,27 @@ check("the record keeps it, flagged possibly_stale", (ejd.outages || []).some(o 
 const { summarize: sz } = await import("../src/history.js");
 const fl = sz("x", ["2026-11-01T04:00:00Z", "2026-11-01T04:15:00Z", "2026-11-01T04:30:00Z", "2026-11-01T04:45:00Z"], [{ ts_utc: "2026-11-01T04:00:00Z", outages: 3 }, { ts_utc: "2026-11-01T04:15:00Z", outages: 5 }, { ts_utc: "2026-11-01T04:30:00Z", outages: 5 }, { ts_utc: "2026-11-01T04:45:00Z", outages: 5 }], Date.now(), true);
 check("from raw readings too: the longest same-count run", fl.events[0].flat === 3 && !("last" in fl.events[0]) && !("run" in fl.events[0]), fl.events);
+// (Dec 5, owner: "Yes all") visitors: his own browser apart, unnamed bots not counted, a person's agent still counted, pages and joins
+const { ownerToken } = await import("../src/log.js");
+const tok = await ownerToken("made-up-key");
+const ob = await get("/owner/" + tok);
+check("the owner link marks this browser: an HttpOnly cookie, not cached", /ls_owner=[a-f0-9]{32}; Path=\/; Max-Age=63072000; Secure; HttpOnly/.test(ob.headers.get("set-cookie") || "") && ob.headers.get("cache-control") === "no-store");
+check("a wrong link marks nothing", !(await get("/owner/0123456789abcdef0123456789abcdef")).headers.get("set-cookie"));
+check("forget unmarks it", /ls_owner=; Path=\/; Max-Age=0/.test((await get("/owner/forget")).headers.get("set-cookie") || ""));
+sql.prepare("DELETE FROM calls").run();
+const ua = (u, c) => ({ headers: { "user-agent": u, ...(c ? { cookie: c } : {}) } });
+await get("/county/montgomery", ua("Mozilla/5.0 (iPhone) Safari", "ls_owner=" + tok));            // him
+await get("/county/montgomery", ua("Mozilla/5.0 (iPhone) Safari"));                               // a visitor
+await get("/zip/21201", ua("Mozilla/5.0 (Windows) Chrome"));                                       // a visitor
+await get("/county/frederick", ua("BrickBlueBot/0.1 (+https://brick.blue/bot)"));                  // an unnamed bot
+await get("/county/frederick", ua("KitScout-LiveCheck/0.1 (+https://kitscout.dev)"));              // another
+await get("/county/frederick", ua("Mozilla/5.0 ChatGPT-User/1.0; +https://openai.com/bot"));       // a person's agent, asked right now
+await new Promise(r => setTimeout(r, 30));
+const lg = sql.prepare("SELECT ua, tool FROM calls ORDER BY rowid").all();
+check("his visit is logged as his, the others as they are", lg[0].ua === "localsig-owner" && lg[1].ua === "browser" && lg.length === 6, lg);
+const sv = await (await get("/stats?days=7", { headers: { authorization: "Bearer made-up-key" } })).json();
+check("stats: 3 real (2 visitors + the person's agent); his 1 apart; 2 bots", sv.real_questions === 3 && sv.owner_views === 1 && sv.crawl_total === 2, [sv.real_questions, sv.owner_views, sv.crawl_total]);
+check("stats: pages by name; alert phones and sign-ups", (sv.by_page || []).some(r => r.tool === "zip" && r.n === 1) && sv.alert_subscribers === 0 && typeof sv.signups === "number", sv.by_page);
+check("robots.txt keeps the owner link out of search", /Disallow: \/owner\//.test(await (await get("/robots.txt")).text()));
 console.log(`${pass}/${pass + fail} pass`);
 if (fail) { console.log("RELIABILITY TESTS FAILED"); process.exit(1); }
