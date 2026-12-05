@@ -54,7 +54,7 @@ check("llms.txt lists the tools and every county", /get_signals\(county\)/.test(
 const init = await rpc("initialize", { protocolVersion: "2025-06-18", clientInfo: { name: "t" } });
 check("MCP initialize", init.result.serverInfo.name === "localsig" && init.result.protocolVersion === "2025-06-18" && init.result.serverInfo.version === VERSION);
 const tl = await rpc("tools/list", {});
-check("MCP tools/list: 4 tools, read-only", tl.result.tools.length === 4 && tl.result.tools.every(t => t.annotations.readOnlyHint));
+check("MCP tools/list: 6 tools, read-only", tl.result.tools.length === 6 && tl.result.tools.every(t => t.annotations.readOnlyHint));
 // (Nov 29, the directory's review) each tool says when to use a sibling instead; get_advice's event values are all explained
 const td = Object.fromEntries(tl.result.tools.map(t => [t.name, t]));
 check("tool descriptions route to each other and explain get_advice's events", /get_zip/.test(td.get_signals.description) && /list_counties/.test(td.get_signals.description) &&
