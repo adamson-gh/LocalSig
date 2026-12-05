@@ -1,4 +1,7 @@
 # Changelog
+## 0.1.8 - 2026-12-04
+- Power outage records (`/evidence/<zip>` and `/evidence/county/<name>`, `?from=YYYY-MM-DD&to=YYYY-MM-DD`, up to 92 days): a printable, citable record of what the State's outage feed reported - every outage, the readings LocalSig has and any gaps, the source and credit, a SHA-256 fingerprint of the exact readings (`&format=csv`, byte for byte), a ready-made citation and the record's limits (utility-reported, area-level, not an official certification). `&format=json` for programs; agent tool `get_outage_record`. One link per record: links without explicit dates redirect to them. History pages link their record.
+
 ## 0.1.7 - 2026-12-04
 - Outage alerts by push (`/alerts`): pick up to 5 ZIP codes or counties; a notification when power goes out there, if it's still out after an hour, and when it's back. Checked every 15 minutes from the live feed (cron `*/15`). Standard Web Push (VAPID + aes128gcm, src/push.js) - free, no app, no texts; on iPhone, add LocalSig to the Home Screen first. Keeps only the phone's push subscription and the places picked (table alert_subs); "Stop alerts" deletes it; a subscription the push service reports gone is deleted.
 - ZIP-to-county table stored as offsets (no ZIP codes written out); test data uses Baltimore ZIPs and example.com addresses.

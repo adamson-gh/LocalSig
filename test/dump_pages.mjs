@@ -26,5 +26,8 @@ for (const [k, z] of ["21209", "21210", "21224", "20850", "20877", "21224", "208
 env.VAPID_JWK = JSON.stringify(await crypto.subtle.exportKey("jwk", (await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign"])).privateKey));   // made-up key
 paths.push("/alerts");
 paths.push("/history/21201", "/history", "/history/20601", "/access?zip=21201", "/history/county/montgomery");
+// (Dec 4) evidence records: the form, a ZIP record and a county record (wide tables, a long fingerprint and citation)
+{ const { mdDay } = await import("../src/history.js"); const q = `?from=${mdDay(Date.now() - 29 * 864e5)}&to=${mdDay(Date.now())}`;
+  paths.push("/evidence", "/evidence/21201" + q, "/evidence/county/montgomery" + q); }
 let i = 0;
 for (const p of paths) writeFileSync(`${dir}/p${i++}.html`, `<!-- ${p} -->\n` + await (await W.fetch(new Request("https://localsig.adamson-cf.workers.dev" + p), env, { waitUntil: () => {} }, fake)).text());

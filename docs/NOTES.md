@@ -44,3 +44,12 @@
   level). Already out at sign-up isn't news. 404/410 from the push service deletes the row. Key: secret VAPID_JWK (P-256 private
   JWK, made once by scripts/make_vapid.mjs into the owner's secrets folder - a new key means everyone re-subscribes). iPhone needs
   Home Screen (iOS 16.4+). Limits: 5 places a phone, 2000 phones.
+
+## Evidence records (0.1.8, Dec 4)
+src/evidence.js. The rule (owner: "Go"): a record shows only what the state feed reported, with source, retrieval times and a
+checkable fingerprint, and never claims more than area-level, utility-reported data supports - the limits list prints on every
+record. Dates are Maryland days (mdMidnight handles DST); ranges up to 92 days. The fingerprint is SHA-256 of readingsCsv() -
+the CSV download byte for byte (ZIP: every reading time with 0 when none out; county: out and served). Gaps are stretches over
+50 min with no reading, the range's start and end included. A gap later filled by the backfill changes a record's fingerprint
+(said on the record). Links always carry explicit from/to (others redirect), so a printed link gives the same record. Cached an
+hour at the edge like history.

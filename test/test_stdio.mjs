@@ -18,7 +18,7 @@ await new Promise(r => p.on("close", r));
 const got = buf.trim().split("\n").map(l => JSON.parse(l));
 check("four answers: three requests and the bad line, none for the notification", got.length === 4, got.map(g => g.id));
 check("initialize names the server", got[0].result && got[0].result.serverInfo && /localsig/i.test(got[0].result.serverInfo.name), got[0]);
-check("tools/list: all 6 tools (2 history tools added Dec 4)", got[1].result && got[1].result.tools.length === 6, got[1]);
+check("tools/list: all 7 tools (2 history tools and the outage record added Dec 4)", got[1].result && got[1].result.tools.length === 7, got[1]);
 check("get_advice answers with no network", got[2].result && got[2].result.content[0].text.length > 40 && !got[2].result.isError, got[2]);
 check("a bad line gets a parse error", got[3].error && got[3].error.code === -32700, got[3]);
 console.log(`\n${ok} passed, ${bad} failed`); process.exit(bad ? 1 : 0);

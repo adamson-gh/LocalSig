@@ -5,8 +5,8 @@
 import { key } from "./counties.js";
 import { ZIPS_BY_COUNTY } from "./zipcounty.js";
 
-const STEP_MS = 15 * 60 * 1000;
-const GAP_MS = 50 * 60 * 1000;          // readings further apart than this break an outage (the archive had a gap)
+export const STEP_MS = 15 * 60 * 1000;
+export const GAP_MS = 50 * 60 * 1000;          // readings further apart than this break an outage (the archive had a gap)
 const median = xs => { const v = xs.slice().sort((a, b) => a - b); return v.length ? (v.length % 2 ? v[(v.length - 1) / 2] : Math.round((v[v.length / 2 - 1] + v[v.length / 2]) / 2 * 10) / 10) : 0; };
 export const isZip = z => /^2[01]\d{3}$/.test(String(z || "")) && +String(z).slice(0, 3) >= 206 && +String(z).slice(0, 3) <= 219;
 
@@ -17,7 +17,7 @@ const MD_TIME = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York",
 export const mdWhen = ts => MD_TIME.format(new Date(ts));
 
 /** Pure: reading times (UTC, sorted) + this ZIP's rows -> the summary. Exported for tests. */
-export function summarize(zip, times, rows, now = Date.now()) {
+export function summarize(zip, times, rows, now = Date.now(), all = false) {
   const out = new Map(rows.map(r => [r.ts_utc, +r.outages || 0]));
   const res = { zip, readings: times.length, from: times[0] || null, to: times[times.length - 1] || null, days: 0,
                 readings_out: 0, share_pct: 0, outages: 0, hours_out: 0, longest: null, worst: null, recent: [], daily: [] };
@@ -48,6 +48,7 @@ export function summarize(zip, times, rows, now = Date.now()) {
   res.typical_hours = median(events.map(e => e.hours));   // (Dec 4, owner: restoration times) once it's out, how long it usually lasts
   res.recent = events.slice(-5).reverse();
   res.daily = [...daily.entries()].sort((a, b) => a[0] < b[0] ? -1 : 1).map(([d, max]) => ({ d, max }));
+  if (all) res.events = events;   // (Dec 4) every outage, for an evidence record (src/evidence.js)
   return res;
 }
 
@@ -88,7 +89,7 @@ export async function saveSignup(env, s) {
 export const NOTABLE = r => r.customers > 0 && (100 * r.outages / r.customers >= 1 || r.outages >= 1000);
 
 /** Pure: one county's readings [{ts_utc, outages, customers}] (sorted) -> the summary. Exported for tests. */
-export function countySummary(slug, name, rows) {
+export function countySummary(slug, name, rows, all = false) {
   const res = { county: slug, name, readings: rows.length, from: rows[0] ? rows[0].ts_utc : null, to: rows.length ? rows[rows.length - 1].ts_utc : null,
                 days: 0, customers: 0, typical_out: 0, outages: 0, hours_out: 0, typical_hours: 0, longest: null, worst: null, recent: [], daily: [] };
   if (!rows.length) return res;
@@ -119,18 +120,23 @@ export function countySummary(slug, name, rows) {
   res.typical_hours = median(events.map(e => e.hours));   // (Dec 4, owner: restoration times) once it's out, how long it usually lasts
   res.recent = events.slice(-5).reverse();
   res.daily = [...daily.entries()].sort((a, b) => a[0] < b[0] ? -1 : 1).map(([d, max]) => ({ d, max }));
+  if (all) res.events = events;
   return res;
+}
+
+/** The state's own spelling of a county's area name, read from recent rows and matched loosely (counties.js key); null if none. */
+export async function countyArea(env, county) {
+  const recent = new Date(Date.now() - 3 * 864e5).toISOString().slice(0, 19) + "Z";
+  const areas = ((await env.DB.prepare("SELECT DISTINCT area FROM outage_county WHERE ts_utc >= ?").bind(recent).all()).results || []).map(r => r.area);
+  const want = county.slug === "baltimore-county" ? a => key(a) === "baltimore" || key(a) === key(county.name) : a => key(a) === key(county.name);
+  return areas.find(want) || null;
 }
 
 /** A county's history from D1 over the last `days` days; `areaOf(slug)` -> the state's own area names for that county. */
 export async function countyHistory(env, county, days = 90) {
   if (!env || !env.DB) return null;
   const since = new Date(Date.now() - days * 864e5).toISOString().slice(0, 19) + "Z";
-  // the state's spelling of the area: read from recent rows, matched loosely (counties.js key)
-  const recent = new Date(Date.now() - 3 * 864e5).toISOString().slice(0, 19) + "Z";
-  const areas = ((await env.DB.prepare("SELECT DISTINCT area FROM outage_county WHERE ts_utc >= ?").bind(recent).all()).results || []).map(r => r.area);
-  const want = county.slug === "baltimore-county" ? a => key(a) === "baltimore" || key(a) === key(county.name) : a => key(a) === key(county.name);
-  const area = areas.find(want);
+  const area = await countyArea(env, county);
   if (!area) return countySummary(county.slug, county.name, []);
   const rows = (await env.DB.prepare("SELECT ts_utc, outages, customers FROM outage_county WHERE area = ? AND ts_utc >= ? ORDER BY ts_utc")
     .bind(area, since).all()).results || [];
