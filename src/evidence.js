@@ -6,7 +6,7 @@
 import { summarize, countySummary, countyArea, mdDay, isZip, STEP_MS, GAP_MS } from "./history.js";
 import { SRC } from "./sources.js";
 
-export const MAX_DAYS = 31;   // (Dec 5) a ZIP record reads every ZIP's rows for its days (no ZIP index yet); 92 again once there is one
+export const MAX_DAYS = 92;   // (Dec 5) 31 for a few hours while a ZIP record scanned every ZIP's rows; the ZIP index (outage_zip_zip) is back
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const HOUR = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour: "numeric", hourCycle: "h23" });
 const iso = t => new Date(t).toISOString().slice(0, 19) + "Z";

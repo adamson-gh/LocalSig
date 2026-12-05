@@ -77,3 +77,4 @@ Dec 5 the account hit the free 5M rows-read day. Rules now: page views never sca
 (hourly at :17, daily at 10 UTC; marker = collector_runs name 'outage_events'); county ZIP tables read outage_event; ZIP records
 are capped at 31 days (MAX_DAYS) - the raw scan is the price - until a (zip, ts_utc) index exists, which costs ~1 write per stored
 ZIP row to build (over the free 100k/day). Every D1 read in history/evidence/reliability is caught: pages degrade, never 500.
+Dec 5 later: the owner moved the account to Workers Paid; outage_zip_zip (zip, ts_utc) built (~1 write per stored ZIP row, once), MAX_DAYS back to 92. The stored-outages pages stay - still the cheapest path.

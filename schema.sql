@@ -28,6 +28,7 @@ CREATE TABLE IF NOT EXISTS outage_zip (
   ts_utc TEXT NOT NULL, zip TEXT NOT NULL, outages INTEGER NOT NULL,   -- outages > 0 only
   PRIMARY KEY (ts_utc, zip)
 );
+CREATE INDEX IF NOT EXISTS outage_zip_zip ON outage_zip (zip, ts_utc);   -- (Dec 5, Workers Paid) one ZIP's rows (migrations_2026-12-05_zip_index.sql)
 CREATE TABLE IF NOT EXISTS zip_set (
   set_id TEXT PRIMARY KEY,     -- short hash + count
   zips TEXT NOT NULL           -- the listed ZIPs, sorted, comma-separated

@@ -1,4 +1,7 @@
 # Changelog
+## 0.2.2 - 2026-12-05
+- A ZIP index on the outage archive (`outage_zip (zip, ts_utc)`): one ZIP's readings without scanning every ZIP's. Outage records cover up to 92 days again.
+
 ## 0.2.1 - 2026-12-05
 - Hit D1's free 5M rows-read day: ZIP rows are stored by time, so every ZIP page, ZIP history, county ZIP table and ZIP record read every ZIP's rows for its whole period (~360k rows a view). Now ZIP history and the county ZIP tables come from the stored outages (outage_event, updated hourly - daily it also refreshes reliability) plus at most about an hour of raw rows; a ZIP record covers at most 31 days until there's a ZIP index.
 - Pages keep working when the database refuses reads: live status shows; history and records say the archive isn't available.
