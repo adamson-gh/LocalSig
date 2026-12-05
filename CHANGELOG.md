@@ -1,4 +1,7 @@
 # Changelog
+## 0.2.3 - 2026-12-05
+- A map of Maryland's counties on the home page, shaded by the share of customers without power (one blue, light to dark; the notable 1% and major 5% levels are the two darkest steps; gray = the State's numbers couldn't be read). Each county links to its page; a legend under it; the table stays below. Outlines: US Census county boundaries via us-atlas 3 (ISC - docs/us-atlas-LICENSE.txt), drawn once into src/mdmap.js by scripts/make_mdmap.mjs (7 KB, no map service).
+
 ## 0.2.2 - 2026-12-05
 - A ZIP index on the outage archive (`outage_zip (zip, ts_utc)`): one ZIP's readings without scanning every ZIP's. Outage records cover up to 92 days again.
 

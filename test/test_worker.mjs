@@ -20,7 +20,12 @@ const rpc = async (method, params, id = 1) => (await (await call("/mcp", { metho
 
 const home = await (await call("/")).text();
 check("home: title, ZIP box, all 24 areas, Montgomery first (highest share out)", /<h1>Is the power out\?<\/h1>/.test(home) && /<title>Local Outage Guidance/.test(home) && /Public data, checked \w{3} \w{3} \d{1,2}, \d{1,2}:\d\d [AP]M\.<\/p>/.test(home) && /name="zip"/.test(home) &&
-      (home.match(/href="https:\/\/localsig\.test\/county\//g) || []).length >= 24 && home.indexOf("Montgomery County") < home.indexOf("Allegany County"));
+      (home.match(/href="https:\/\/localsig\.test\/county\//g) || []).length >= 24 && home.split("<table>")[1].indexOf("Montgomery County") < home.split("<table>")[1].indexOf("Allegany County"));
+// (Dec 5, owner: "Build county map") the map: all 24 shapes, each a link with its number, a legend, shaded by the share out
+const mapSvg = (home.split("<svg viewBox=\"0 0 720")[1] || "").split("</svg>")[0];
+check("home map: 24 linked counties with their share out, a legend", (mapSvg.match(/<a href="https:\/\/localsig\.test\/county\//g) || []).length === 24 &&
+      /aria-label="Montgomery County: 2.52% without power \(9,847\)"/.test(mapSvg) && home.includes("5% or more") && home.includes("can't read"), mapSvg.slice(0, 300));
+check("home map: Montgomery (2.5%) is the notable shade; a county the feed lacks is gray", /aria-label="Montgomery County[^"]*"><path d="[^"]*" fill="#4f7fbf"/.test(mapSvg) && /fill="#c9ccd0"/.test(mapSvg));
 check("home: real example links for agents reading the page", /<a href="https:\/\/localsig\.test\/api\/signals\?county=montgomery">/.test(home));
 const mc = await (await call("/county/montgomery")).text();
 check("county page: the answer, what to do, sources linked", /Heads up in Montgomery County: 9,847 of 391,084/.test(mc) && /What to do:/.test(mc) && /href="https:\/\/www\.wsscwater\.com\/news\/x"/.test(mc) && /Wind Advisory/.test(mc), mc.slice(0, 400));

@@ -11,10 +11,11 @@ import { subscribe as alertSubscribe, unsubscribe as alertStop, mine as alertMin
 import { zipHistory, countyHistory, countyZips, cached, isZip, mdWhen, mdDay, readSignup, saveSignup } from "./history.js";
 import { parseRange, zipRecord, countyRecord, MAX_DAYS } from "./evidence.js";
 import { PUBLIC_SANS_WOFF2 } from "./font.js";
+import { MD_PATHS, MAP_W, MAP_H } from "./mdmap.js";
 import { ZIPS_BY_COUNTY } from "./zipcounty.js";
 import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText } from "./reliability.js";
 
-export const VERSION = "0.2.2";
+export const VERSION = "0.2.3";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "LocalSig answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
@@ -216,6 +217,21 @@ const outBlock = (title = "If your power is out") => `${title ? `<p class="todo"
 <p class="src">Not sure which? List: <a href="https://psc.maryland.gov/?p=219">Maryland PSC</a>. Advice: <a href="https://www.ready.gov/power-outages">ready.gov</a>.</p>`;
 const lvl = l => `<span class="lvl ${esc(l)}">${esc({ ok: "normal", notable: "notable", major: "major", minor: "minor", unknown: "unknown" }[l] || l)}</span>`;
 
+// (Dec 5, owner: "Build county map") the counties shaded by the share of customers out - one blue, light to dark; the site's
+// notable (1%) and major (5%) levels are the two darkest steps; gray = the State's numbers couldn't be read. Each county links to its page.
+const SHADES = [[0.1, "#dce6f3", "under 0.1%"], [0.5, "#b4cae7", "0.1 to 0.5%"], [1, "#82a6d6", "0.5 to 1%"], [5, "#4f7fbf", "1 to 5%"], [Infinity, "#1a4480", "5% or more"]];
+const shadeOf = p => p === null || p === undefined ? "#c9ccd0" : SHADES.find(x => p < x[0])[1];
+function mdMap(origin, rows) {
+  const by = Object.fromEntries(rows.map(r => [r.slug, r]));
+  const shapes = Object.entries(MD_PATHS).map(([slug, d]) => { const r = by[slug] || { name: slug, percent: null, out: null };
+    const label = `${r.name}: ${r.percent === null ? "can't read the numbers" : r.percent + "% without power (" + Number(r.out).toLocaleString("en-US") + ")"}`;
+    return `<a href="${origin}/county/${slug}" aria-label="${esc(label)}"><path d="${d}" fill="${shadeOf(r.percent)}" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"><title>${esc(label)}</title></path></a>`; }).join("");
+  const key = SHADES.map(x => `<span style="display:inline-flex;align-items:center;gap:5px"><i style="width:14px;height:14px;border-radius:2px;background:${x[1]};border:1px solid #c6cace"></i>${x[2]}</span>`).join("")
+    + `<span style="display:inline-flex;align-items:center;gap:5px"><i style="width:14px;height:14px;border-radius:2px;background:#c9ccd0;border:1px solid #c6cace"></i>can't read</span>`;
+  return `<figure style="margin:8px 0 4px;background:#f3f4f5;border-radius:6px;padding:10px"><svg viewBox="0 0 ${MAP_W} ${MAP_H}" width="100%" style="display:block;height:auto" role="group" aria-label="Map of Maryland counties shaded by the share of customers without power">${shapes}</svg>
+<figcaption style="display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--soft);margin-top:8px">${key}</figcaption></figure>
+<p class="src">Share of each county's customers without power. Tap a county for its full report.</p>`;
+}
 const short = (t, n) => t.length <= n ? t : t.slice(0, n).replace(/\s+\S*$/, "") + "…";   // cut at a word
 function homePage(origin, snap) {
   const rows = statewide(snap).sort((a, b) => (b.percent ?? -1) - (a.percent ?? -1));
@@ -236,6 +252,7 @@ function homePage(origin, snap) {
 <p class="src">For your ZIP code: what's happening now, how reliable power has been, the last 30 days, a printable outage record, and alerts.</p>
 ${grid ? `<p class="src"><b>Grid (PJM, the whole region):</b> ${esc(grid.text.replace(/ - outages here are local.*$/, "."))}</p>` : ""}
 <h2>Counties right now</h2>
+${mdMap(origin, rows)}
 <table><tr><th>County</th><th>Without power</th><th>Weather &amp; water alerts</th></tr>${rows.map(r => `<tr><td><a href="${origin}/county/${r.slug}">${esc(r.name)}</a></td><td class="num">${r.percent === null ? "?" : esc(r.percent) + "% (" + esc(Number(r.out).toLocaleString("en-US")) + ")"} ${lvl(r.level)}</td><td>${alerts(r.slug)}</td></tr>`).join("")}</table>
 <p class="src">More: <a href="${origin}/reliability">how reliable power is, county by county</a> · <a href="${origin}/evidence">outage records</a> · <a href="${origin}/alerts">alerts on your phone</a></p>
 <p class="src">For programs: <a href="${origin}/api/signals?county=montgomery">/api/signals?county=montgomery</a>, <a href="${origin}/api/zip?zip=21201">/api/zip?zip=21201</a> · MCP: <code>${origin}/mcp</code></p>`, snap);
