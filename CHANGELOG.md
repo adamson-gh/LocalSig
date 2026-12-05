@@ -1,4 +1,9 @@
 # Changelog
+## 0.2.0 - 2026-12-04
+- A new look (owner's pick, "Civic"): Public Sans, one navy accent, plain sections and rules instead of cards everywhere, a wordmark, a footer with the data credit and the privacy line. The font is served by LocalSig itself (`/font/public-sans-v1.woff2`, SIL OFL - fonts/OFL.txt), so no font service sees visitors.
+- The ZIP page is the hub (`/zip/21201` or `/zip?zip=21201`): a status banner, what to do, weather/water/grid, how reliable power has been and its Maryland rank, the last 30 days, and links to an outage record and alerts. A county typed in the ZIP box goes to the county page.
+- The home page leads with "Is the power out?" and the ZIP-or-county box, then the counties.
+
 ## 0.1.9 - 2026-12-04
 - Reliability for every Maryland ZIP code and county: outages, hours with an outage and the typical (median) length over the last 365 days (or since the archive began), ranked against the other ZIPs or counties ("fewer outage hours than 70% of Maryland ZIP codes"). No grades or blended score; marked early until 6 months of data. A card on each history page, a compare page (`/reliability`), JSON (`/api/reliability?zip=|county=`, and in `/api/history`), and in the agents' history answers. Worked out once a day from a new `outage_event` table (each outage once); `POST /reliability/rebuild` (owner key) rebuilds from the whole archive.
 

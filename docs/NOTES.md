@@ -63,3 +63,10 @@ the work, not the Worker's CPU), then the reliability table (one row per place, 
 a reading with nobody out (county: below the notable level) or a missing reading - slightly stricter than history.js, which lets a
 missing reading under 50 min pass. ZIP peers are the ZIPs in the State's latest zip_set (so PO-box ZIPs don't pad the ranks).
 Rebuild after a backfill fills old gaps: POST /reliability/rebuild?days=14&skip=N (owner key; Morty's oneoff script walks the archive).
+
+## Look and the ZIP hub (0.2.0, Dec 4)
+Owner picked direction A ("Civic") from two mockups. CSS in worker.js (const CSS): Public Sans from src/font.js (base64 woff2,
+served at /font/public-sans-v1.woff2 - bump the name if the file changes), accent #1a4480, status colours #c05600 (some out),
+#b50909 (1,000+), #00703c (none), #565c65 (can't read). The ZIP page's history and reliability come from cachedJson (15 min at
+the edge) so the live status stays fresh. Avoid AI-looking tells: cards only where they mean something, fine print on the About
+page, plain local words.

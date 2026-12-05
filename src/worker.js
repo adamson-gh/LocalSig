@@ -10,9 +10,11 @@ import { publicKey } from "./push.js";
 import { subscribe as alertSubscribe, unsubscribe as alertStop, mine as alertMine, check as alertCheck, MANIFEST, ICON, SW, PAGE_JS, MAX_PLACES } from "./alerts.js";
 import { zipHistory, countyHistory, countyZips, cached, isZip, mdWhen, mdDay, readSignup, saveSignup } from "./history.js";
 import { parseRange, zipRecord, countyRecord, MAX_DAYS } from "./evidence.js";
+import { PUBLIC_SANS_WOFF2 } from "./font.js";
+import { ZIPS_BY_COUNTY } from "./zipcounty.js";
 import { daily as reliabilityDaily, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText } from "./reliability.js";
 
-export const VERSION = "0.1.9";
+export const VERSION = "0.2.0";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "LocalSig answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
@@ -166,24 +168,44 @@ function json(obj, status = 200) {
   return new Response(JSON.stringify(obj, null, 1), { status, headers: { "content-type": "application/json; charset=utf-8", "access-control-allow-origin": "*", "cache-control": "public, max-age=120" } });
 }
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const CSS = `:root{--ink:#1b1c1e;--mute:#62656b;--line:#e3e3df;--accent:#2457d6;--ok:#13795b;--okbg:#e6f4ee;--warn:#9a6200;--warnbg:#fdf1dc;--bad:#b3261e;--badbg:#fbe7e5}
-*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink);background:#fafaf8}
-.in{max-width:760px;margin:0 auto;padding:0 16px}header{border-bottom:1px solid var(--line);background:#fff}header .in{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;padding:12px 16px}
-header b{font-size:18px}header a{color:var(--ink);text-decoration:none}nav a{color:var(--mute);font-size:14px;margin-right:12px}
-h1{font-size:24px;margin:20px 0 4px}h2{font-size:18px;margin:24px 0 8px}.sub{color:var(--mute);margin:0 0 16px}
-.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:10px 0}
-.lvl{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:99px;margin-right:6px;text-transform:uppercase;letter-spacing:.03em}
+// (Dec 4, owner: "Pick A") the Civic look: Public Sans (served from here), one navy accent, plain sections and rules, few cards
+const CSS = `@font-face{font-family:"Public Sans";src:url(/font/public-sans-v1.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{--ink:#1b1b1b;--mute:#565c65;--soft:#3d4551;--line:#dfe1e2;--accent:#1a4480;--accentd:#162e51;--ok:#00703c;--okbg:#ecf3ec;--warn:#8a4b00;--warnbg:#fef0c8;--bad:#b50909;--badbg:#f8e1de;--band:#f0f0f0}
+*{box-sizing:border-box}body{margin:0;font:16px/1.45 "Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:#fff}a{color:var(--accent)}a:hover{color:var(--accentd)}
+.in{max-width:760px;margin:0 auto;padding:0 18px}header{border-bottom:1px solid var(--line);background:#fff}header .in{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;justify-content:space-between;padding:12px 18px}
+.mark{display:flex;align-items:center;gap:8px;color:var(--ink);text-decoration:none;font-weight:800;font-size:19px;letter-spacing:-.01em}nav{display:flex;flex-wrap:wrap;gap:4px 14px}nav a{color:var(--soft);font-size:14px;text-decoration:none}nav a:hover{text-decoration:underline}
+h1{font-size:28px;line-height:1.15;font-weight:800;margin:22px 0 6px}h2{font-size:20px;font-weight:800;margin:28px 0 8px}.sub{color:var(--mute);margin:0 0 16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:6px;padding:12px 14px;margin:12px 0}
+.lvl{display:inline-block;font-size:11px;font-weight:700;padding:1px 6px;border-radius:3px;margin-right:6px;text-transform:uppercase;letter-spacing:.04em;vertical-align:1px}
 .ok{background:var(--okbg);color:var(--ok)}.notable,.minor{background:var(--warnbg);color:var(--warn)}.major{background:var(--badbg);color:var(--bad)}.unknown{background:#eee;color:var(--mute)}
-.todo{margin:6px 0 0;padding-left:10px;border-left:3px solid var(--accent)}.src{font-size:13px;color:var(--mute);margin-top:6px}.src a{color:var(--mute)}
-table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:10px}td,th{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;font-size:15px}
-td a{color:var(--accent);text-decoration:none}form{display:flex;gap:8px;flex-wrap:wrap}input{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;width:9em}
-button{font:inherit;padding:8px 14px;border:0;border-radius:8px;background:var(--accent);color:#fff}code{overflow-wrap:anywhere;font-size:14px}
-summary{cursor:pointer}details.card p{margin:8px 0 0}ul.steps,ul.utl{margin:4px 0 8px;padding-left:22px}ul.steps li,ul.utl li{margin:3px 0}ul.utl{font-size:15px}ul.utl a{color:var(--accent)}footer{color:var(--mute);font-size:13px;margin:28px 0 40px}footer a{color:var(--mute)}`;
+.todo{margin:8px 0 0}.src{font-size:13px;color:var(--mute);margin-top:6px}.src a{color:var(--soft)}.num{font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{padding:8px 10px 8px 0;border-bottom:1px solid var(--line);text-align:left;font-size:15px;vertical-align:top}th{font-size:13px;font-weight:600;color:var(--mute);border-bottom:2px solid var(--ink)}
+td a{text-decoration:none}td a:hover{text-decoration:underline}form{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}label{font-size:14px;color:var(--soft)}
+input,select{font:inherit;font-size:17px;padding:9px 12px;border:1px solid var(--mute);border-radius:4px;min-height:44px;width:9em;color:var(--ink);background:#fff}
+button{font:inherit;font-weight:700;min-height:44px;padding:0 18px;border:0;border-radius:4px;background:var(--accent);color:#fff;cursor:pointer}button:hover{background:var(--accentd)}
+code{overflow-wrap:anywhere;font-size:14px}summary{cursor:pointer;font-weight:700;color:var(--accent);min-height:32px}details.card p{margin:8px 0 0}
+ul.steps,ul.utl{margin:4px 0 8px;padding-left:22px}ul.steps li,ul.utl li{margin:3px 0}ul.utl{font-size:15px}
+.status{border:2px solid;border-radius:6px;overflow:hidden;margin:14px 0}.status .bar{color:#fff;font-weight:700;padding:10px 14px;display:flex;gap:8px;align-items:center}.status .body{padding:12px 14px}.status .body p{margin:6px 0 0}
+.big{font-size:36px;font-weight:800;line-height:1;margin:0!important}.rows div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:9px 0;font-size:15px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.stats div{padding:10px 8px}.stats div+div{border-left:1px solid var(--line)}.stats b{display:block;font-size:24px;font-weight:800}.stats span{font-size:13px;color:var(--soft)}
+.rank{height:10px;background:var(--line);border-radius:5px;margin-top:8px;overflow:hidden}.rank i{display:block;height:100%;background:var(--accent)}.ends{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:4px}
+.act{display:flex;align-items:center;gap:12px;min-height:64px;padding:12px 14px;border:1px solid #a9aeb1;border-radius:6px;text-decoration:none;color:var(--ink);margin:10px 0}.act b{display:block;font-size:16px}.act small{font-size:14px;color:var(--soft)}.act:hover{border-color:var(--accent)}
+.early{display:inline-block;background:#ffbe2e;color:#1b1b1b;font-weight:700;font-size:11px;padding:1px 6px;border-radius:3px;letter-spacing:.04em}
+footer{background:var(--band);color:var(--soft);font-size:13px;margin-top:32px;padding:16px 0 32px}footer a{color:var(--soft)}footer p{margin:0 0 6px}`;
+const GLYPH = `<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" fill="none" stroke="#1a4480" stroke-width="2" stroke-linecap="round"><path d="M3 15h3l2-8 3 12 2-7 2 3h4"/></svg>`;
+const SVGI = {
+  bolt: `<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>`,
+  check: `<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>`,
+  doc: `<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#1a4480" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h8M9 17h6"/></svg>`,
+  bell: `<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#1a4480" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 16V11a6 6 0 0 0-12 0v5l-2 2h16z"/><path d="M10 21h4"/></svg>`,
+  chart: `<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#1a4480" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>`,
+};
 function page(origin, title, body, snap) {
   return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(title)}</title><link rel="manifest" href="${origin}/manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#2457d6"><meta name="description" content="Power outages, weather alerts, water notices and grid alerts by Maryland county, with what to do."><style>${CSS}</style></head><body>
-<header><div class="in"><a href="${origin}/"><b>LocalSig</b></a><nav><a href="${origin}/">Maryland</a><a href="${origin}/alerts">Alerts</a><a href="${origin}/about">About &amp; sources</a><a href="${origin}/agents">For agents</a></nav></div></header>
-<main class="in">${body}</main><footer class="in">LocalSig ${VERSION} · ${snap ? "checked " + esc(when(snap.fetched)) + " (Maryland time) · " : ""}${esc(SRC.outages.credit)} · weather: National Weather Service · public data only, nothing about you is kept (unless you sign up for access or alerts).</footer></body></html>`,
+<title>${esc(title)}</title><link rel="manifest" href="${origin}/manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#1a4480"><meta name="description" content="Power outages, weather alerts, water notices and grid alerts by Maryland county, with what to do."><style>${CSS}</style></head><body>
+<header><div class="in"><a class="mark" href="${origin}/">${GLYPH}<span>LocalSig</span></a><nav><a href="${origin}/">Maryland</a><a href="${origin}/alerts">Alerts</a><a href="${origin}/about">About &amp; sources</a><a href="${origin}/agents">For agents</a></nav></div></header>
+<main class="in">${body}</main><footer><div class="in"><p>${snap ? "Checked " + esc(when(snap.fetched)) + " (Maryland time). " : ""}Outage counts come from the utilities through the State of Maryland, every 15 minutes; LocalSig keeps every reading. ${esc(SRC.outages.credit)}. Weather: National Weather Service.</p>
+<p>Public data only. Nothing about you is kept, unless you sign up for access or alerts.</p><p><a href="${origin}/about">About the data</a> · <a href="${origin}/agents">For developers and AI agents</a> · LocalSig ${VERSION}</p></div></footer></body></html>`,
     { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=120" } });
 }
 // (Nov 27) what to do once your own power is out, and where to report it (the power company is on the bill)
@@ -207,13 +229,16 @@ function homePage(origin, snap) {
   };
   const g = forCounty(COUNTIES[0].slug, snap), grid = g ? g.signals.find(x => x.kind === "grid") : null;
   // (Nov 27, owner: title "Local Outage Guidance"; the subtitle ends with when it was checked)
-  return page(origin, "Local Outage Guidance - LocalSig (Maryland)", `<h1>Local Outage Guidance</h1>
-<p class="sub">Maryland only. Power outages, weather alerts, water notices and grid alerts by county, with what to do. Public data, checked ${esc(when(snap.fetched))}.</p>
-<div class="card"><form action="${origin}/zip" method="get"><label>Your ZIP code: <input name="zip" inputmode="numeric" pattern="2[01][0-9]{3}" placeholder="21201" required></label><button>Check</button></form>
-<p class="src">Or see a ZIP's <a href="${origin}/history">outage history</a> - how often it loses power, and for how long - or get <a href="${origin}/alerts">outage alerts</a> on your phone.</p></div>
+  // (Dec 4, owner: "Pick A") the ZIP box first - most people come about one place - then the counties
+  return page(origin, "Local Outage Guidance - LocalSig (Maryland)", `<h1>Is the power out?</h1>
+<p class="sub">Maryland only. Power outages, weather alerts, water notices and grid alerts for any ZIP code or county, with what to do. Public data, checked ${esc(when(snap.fetched))}.</p>
+<form action="${origin}/zip" method="get" style="background:var(--band);padding:14px;border-radius:6px"><label style="flex:1 1 200px;display:flex;flex-direction:column;gap:4px">ZIP code or county<input name="zip" placeholder="21201 or Montgomery" autocomplete="postal-code" required style="width:100%"></label><button>Check</button></form>
+<p class="src">For your ZIP code: what's happening now, how reliable power has been, the last 30 days, a printable outage record, and alerts.</p>
 ${grid ? `<p class="src"><b>Grid (PJM, the whole region):</b> ${esc(grid.text.replace(/ - outages here are local.*$/, "."))}</p>` : ""}
-<table><tr><th>County</th><th>Without power</th><th>Weather &amp; water alerts</th></tr>${rows.map(r => `<tr><td><a href="${origin}/county/${r.slug}">${esc(r.name)}</a></td><td>${r.percent === null ? "?" : esc(r.percent) + "% (" + esc(Number(r.out).toLocaleString("en-US")) + ")"} ${lvl(r.level)}</td><td>${alerts(r.slug)}</td></tr>`).join("")}</table>
-<p class="src">A county's page has its full report and what to do: <a href="${origin}/county/montgomery">/county/montgomery</a> · JSON: <a href="${origin}/api/signals?county=montgomery">/api/signals?county=montgomery</a>, <a href="${origin}/api/zip?zip=21201">/api/zip?zip=21201</a> · MCP: <code>${origin}/mcp</code></p>`, snap);
+<h2>Counties right now</h2>
+<table><tr><th>County</th><th>Without power</th><th>Weather &amp; water alerts</th></tr>${rows.map(r => `<tr><td><a href="${origin}/county/${r.slug}">${esc(r.name)}</a></td><td class="num">${r.percent === null ? "?" : esc(r.percent) + "% (" + esc(Number(r.out).toLocaleString("en-US")) + ")"} ${lvl(r.level)}</td><td>${alerts(r.slug)}</td></tr>`).join("")}</table>
+<p class="src">More: <a href="${origin}/reliability">how reliable power is, county by county</a> · <a href="${origin}/evidence">outage records</a> · <a href="${origin}/alerts">alerts on your phone</a></p>
+<p class="src">For programs: <a href="${origin}/api/signals?county=montgomery">/api/signals?county=montgomery</a>, <a href="${origin}/api/zip?zip=21201">/api/zip?zip=21201</a> · MCP: <code>${origin}/mcp</code></p>`, snap);
 }
 function countyPage(origin, r, snap) {
   return page(origin, `${r.county.name} - LocalSig`, `<h1>${esc(r.county.name)}</h1><p class="sub">${lvl(r.status === "all clear" ? "ok" : r.status === "act now" ? "major" : r.status === "can't tell" ? "unknown" : "notable")} ${esc(r.answer)}</p>
@@ -223,11 +248,51 @@ ${r.signals.some(s => s.kind === "power" && (s.level === "notable" || s.level ==
 ${historyBox(origin, r.county)}
 <p class="src">${r.county.slug === "montgomery" || r.county.slug === "prince-georges" ? "" : "Water notices: LocalSig reads WSSC Water (Montgomery and Prince George's) only - check your own water utility. "}JSON: <a href="${origin}/api/signals?county=${r.county.slug}">/api/signals?county=${r.county.slug}</a></p>`, snap);
 }
-function zipPage(origin, z, snap) {
-  return page(origin, `ZIP ${z.zip} - LocalSig`, `<h1>ZIP ${esc(z.zip)}${z.name ? " · " + esc(z.name) : ""}</h1><div class="card">${lvl(z.out >= 50 ? "notable" : "ok")}${esc(z.answer)}
-${z.what_to_do ? `<p class="todo"><b>What to do:</b> ${esc(z.what_to_do)}</p>` : ""}${z.out > 0 ? outBlock() : ""}<div class="src">Source: <a href="${esc(z.link)}" rel="noopener">${esc(z.source)}</a></div></div>
-${z.out > 0 ? "" : `<details class="card"><summary><b>If your power goes out</b></summary>${outBlock(null)}</details>`}
-<p class="sub"><a href="${origin}/history/${esc(z.zip)}"><b>Outage history for ZIP ${esc(z.zip)}</b></a> - how often it loses power and for how long. For weather and water notices, open your county on the <a href="${origin}/">Maryland page</a>.</p>`, snap);
+// (Dec 4, owner: "Pick A") the ZIP page is the hub: what's happening now, how reliable power has been, the last 30 days, proof, alerts
+const placeOf = zip => { for (const [slug, zs] of Object.entries(ZIPS_BY_COUNTY)) { const f = zs.find(x => x[0] === zip); if (f) return { county: COUNTIES.find(c => c.slug === slug) || null, place: f[1] || "" }; } return { county: null, place: "" }; };
+function zipPage(origin, z, snap, x = {}) {
+  const zip = esc(z.zip), c = x.county, place = z.name || x.place || "", h = x.hist, rel = x.rel;
+  const ongoing = h && h.recent && h.recent[0] && z.out > 0 && h.recent[0].end === h.to ? h.recent[0] : null;
+  const st = snap.zips.error ? ["#565c65", SVGI.bolt, "Outage numbers can't be read right now"] : z.out >= 1000 ? ["#b50909", SVGI.bolt, "Major outage"]
+    : z.out > 0 ? ["#c05600", SVGI.bolt, "Power out for some customers"] : ["#00703c", SVGI.check, "No outages reported"];
+  const sig = x.cr ? x.cr.signals : [];
+  const row = (label, s0, okWord) => !s0 ? "" : `<div><span>${label}</span><span style="text-align:right">${s0.level === "ok" ? `<b style="color:var(--ok)">${okWord}</b>` : s0.level === "unknown" ? `<span style="color:var(--mute)">Can't tell</span>`
+    : `<b style="color:var(--warn)">${esc(short(s0.text.replace(/^WSSC Water: /, ""), 70))}</b>`}</span></div>`;
+  const water = c && (c.slug === "montgomery" || c.slug === "prince-georges") ? sig.find(s0 => s0.kind === "water") : null;
+  const d = describe(rel, "ZIP codes");
+  const recent = h && h.recent ? h.recent.slice(0, 3) : [];
+  const worst = h && h.daily ? h.daily.reduce((a, b) => (b.max > (a ? a.max : 0) ? b : a), null) : null;
+  return page(origin, `ZIP ${z.zip}${place ? " " + place : ""} power outages - LocalSig`, `<h1>${zip}${place ? " · " + esc(place) : ""}</h1>
+<p class="sub">${c ? `<a href="${origin}/county/${c.slug}">${esc(c.name)}</a> · ` : ""}checked ${esc(when(snap.fetched))}</p>
+<section class="status" style="border-color:${st[0]}"><div class="bar" style="background:${st[0]}">${st[1]}${st[2]}</div><div class="body">
+${z.out > 0 ? `<p class="big num">${fmtN(z.out)} <span style="font-size:16px;font-weight:600">${z.out === 1 ? "customer" : "customers"} out</span></p>` : ""}
+<p${z.out > 0 ? ' style="font-size:14px;color:var(--soft)"' : ""}>${esc(z.answer)}${ongoing ? ` Out since about ${esc(mdWhen(ongoing.start).replace(/^\w{3} \d{1,2}, \d{4}, /, ""))}.` : ""}</p>
+${z.out > 0 ? `<p style="font-size:15px"><b>Out at your place?</b> Report it to your power company - the numbers are below.</p>` : ""}</div></section>
+${z.out > 0 ? `<h2>What to do</h2>${z.what_to_do ? `<p><b>If you still have power:</b> ${esc(z.what_to_do.replace(/^If you still have power: /i, ""))}</p>` : ""}${outBlock()}`
+  : `<details class="card"><summary><b>If your power goes out</b></summary>${outBlock(null)}</details>`}
+<div class="rows">${row("Weather alerts", sig.find(s0 => s0.kind === "weather"), "None")}${row("Water (WSSC)", water, "None")}${row("Grid (PJM)", sig.find(s0 => s0.kind === "grid"), "Normal")}</div>
+${d ? `<h2>How reliable is power here?</h2>
+<p class="src" style="margin:0 0 10px">${d.early ? `<span class="early">EARLY</span> Based on ${fmtN(rel.days)} days so far` : `Over the last ${fmtN(rel.days)} days, per year`}</p>
+<div class="stats num"><div><b>${fmtN(d.outages)}</b><span>${d.outages === 1 ? "outage" : "outages"}</span></div><div><b>${esc(dur(d.hours))}</b><span>with an outage</span></div><div><b>${rel.outages ? esc(dur(d.typical)) : "-"}</b><span>typical length</span></div></div>
+<p style="margin:12px 0 0">Fewer outage hours than <b>${esc(rel.better_hours_pct)}%</b> of Maryland ZIP codes.</p>
+<div class="rank" role="img" aria-label="${esc(rel.better_hours_pct)}% of Maryland ZIP codes had more outage hours"><i style="width:${Math.max(1, Math.min(100, +rel.better_hours_pct || 0))}%"></i></div><div class="ends"><span>Most outage hours</span><span>Fewest</span></div>
+<p class="src">${d.early ? "It needs 6 months before storms and seasons are in it. " : ""}No grades, just the numbers and how they compare. <a href="${origin}/reliability">Compare with other places</a></p>` : ""}
+${h && h.readings ? `<h2>Last 30 days</h2><div>${dailyChart(h.daily)}</div>
+${worst && worst.max ? `<p class="src">Worst day: ${esc(mdDate(worst.d + "T12:00:00Z"))}, ${esc(cust(worst.max))} out at once.</p>` : ""}
+${recent.length ? `<table><tr><th>Started</th><th>Lasted</th><th style="text-align:right">Most out</th></tr>${recent.map(e => `<tr><td>${esc(mdWhen(e.start).replace(/, \d{4},/, ","))}</td><td>${ongoing && e.start === ongoing.start ? "ongoing" : esc(dur(e.hours))}</td><td style="text-align:right">${fmtN(e.peak)}</td></tr>`).join("")}</table>`
+  : `<p>No outages in this ZIP in the last 30 days.</p>`}
+<p><a href="${origin}/history/${zip}">Outage history for ZIP ${zip}</a></p>` : `<p><a href="${origin}/history/${zip}">Outage history for ZIP ${zip}</a></p>`}
+<h2 style="margin-bottom:0">More for ${zip}</h2>
+<a class="act" href="${origin}/evidence/${zip}">${SVGI.doc}<span><b>Need proof of an outage?</b><small>A printable record for a claim or complaint</small></span></a>
+<a class="act" href="${origin}/alerts">${SVGI.bell}<span><b>Get an alert when it goes out</b><small>On your phone, for up to 5 places</small></span></a>
+<p class="src">Source: <a href="${esc(z.link)}" rel="noopener">${esc(z.source)}</a>. Counts are by ZIP code, not any one address.</p>`, snap);
+}
+async function cachedJson(ctx, key, make) {   // (Dec 4) the slow parts of the ZIP page (history, reliability) are kept 15 minutes at the edge
+  const c = typeof caches !== "undefined" && caches.default;
+  if (c) { const hit = await c.match(key); if (hit) return hit.json(); }
+  const v = await make();
+  if (c && ctx && ctx.waitUntil) ctx.waitUntil(c.put(key, new Response(JSON.stringify(v), { headers: { "content-type": "application/json", "cache-control": "public, max-age=900" } })));
+  return v;
 }
 // (Dec 4) the outage history pages and the sign-up
 const fmtN = n => Number(n || 0).toLocaleString("en-US");
@@ -237,7 +302,7 @@ const mdDate = ts => mdWhen(ts).replace(/, \d{1,2}:\d{2}\s?[AP]M$/, "");
 function dailyChart(daily) {
   const d = daily.slice(-90), W = 720, H = 110, top = Math.max(1, ...d.map(x => x.max)), bw = W / Math.max(d.length, 1);
   const bars = d.map((x, i) => { const h = x.max ? Math.max(2, Math.round((H - 4) * x.max / top)) : 1;
-    return `<rect x="${(i * bw + 0.5).toFixed(1)}" y="${H - h}" width="${Math.max(1, bw - 1).toFixed(1)}" height="${h}" fill="${x.max ? "#2457d6" : "#d9dbe0"}"><title>${esc(x.d)}: ${x.max ? cust(x.max) + " without power at the worst reading" : "no outage"}</title></rect>`; }).join("");
+    return `<rect x="${(i * bw + 0.5).toFixed(1)}" y="${H - h}" width="${Math.max(1, bw - 1).toFixed(1)}" height="${h}" fill="${x.max ? "#1a4480" : "#dfe1e2"}"><title>${esc(x.d)}: ${x.max ? cust(x.max) + " without power at the worst reading" : "no outage"}</title></rect>`; }).join("");
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Worst reading each day, customers without power"><g>${bars}</g>
 </svg><div class="src" style="display:flex;justify-content:space-between;margin:2px 0 0"><span>${esc(d.length ? d[0].d : "")}</span><span>tallest bar: ${cust(top)}</span><span>${esc(d.length ? d[d.length - 1].d : "")}</span></div>`;   // labels as page text, readable on a phone
 }
@@ -586,11 +651,18 @@ export default {
     if (path === "/") { log({ kind: "page", tool: "home" }); return homePage(origin, await snapFn()); }
     if (path === "/about") return aboutPage(origin, await snapFn());
     if (path === "/agents") { log({ kind: "page", tool: "agents" }); return agentsPage(origin, null); }
-    if (path === "/zip") {
-      const s = await snapFn(), r = forZip(url.searchParams.get("zip"), s);
-      log({ kind: "page", tool: "zip", zip: url.searchParams.get("zip"), status: r ? (r.out ? "outages" : "none") : "unknown" });
-      return r ? zipPage(origin, r, s) : page(origin, "LocalSig", `<h1>Not a Maryland ZIP code</h1><p>Maryland ZIP codes start 206-219. <a href="${origin}/">Back</a></p>`, s);
+    if (path === "/zip" || /^\/zip\/\d{5}$/.test(path)) {   // (Dec 4) /zip/21201 too; a county typed in the box goes to its page
+      const q = (path.length > 4 ? path.slice(5) : url.searchParams.get("zip") || "").trim();
+      if (!/^\d{5}$/.test(q) && findCounty(q)) return Response.redirect(`${origin}/county/${findCounty(q).slug}`, 302);
+      const s = await snapFn(), r = forZip(q, s);
+      log({ kind: "page", tool: "zip", zip: q, status: r ? (r.out ? "outages" : "none") : "unknown" });
+      if (!r) return page(origin, "LocalSig", `<h1>Not a Maryland ZIP code</h1><p>Maryland ZIP codes start 206-219. <a href="${origin}/">Back</a></p>`, s);
+      const pl = placeOf(r.zip);
+      const more = env && env.DB ? await cachedJson(ctx, `${origin}/__zip_more/${r.zip}`, async () => ({ hist: await zipHistory(env, r.zip, 30), rel: await reliabilityOf(env, "zip", r.zip) })) : {};
+      return zipPage(origin, r, s, { county: pl.county, place: pl.place, cr: pl.county ? forCounty(pl.county.slug, s) : null, ...more });
     }
+    if (path === "/font/public-sans-v1.woff2") return new Response(Uint8Array.from(atob(PUBLIC_SANS_WOFF2), ch => ch.charCodeAt(0)),
+      { headers: { "content-type": "font/woff2", "cache-control": "public, max-age=31536000, immutable", "access-control-allow-origin": "*" } });
     const m = /^\/county\/([a-z-]+)$/.exec(path);
     if (m) {
       const s = await snapFn(), r = forCounty(findCounty(m[1]) || m[1], s);

@@ -75,5 +75,16 @@ const mcp = async (name, args) => (await (await get("/mcp", { method: "POST", he
 const m = await mcp("get_zip_history", { zip: "21201" });
 check("MCP history answers carry reliability", /Reliability: 4 outages/.test(m.content[0].text) && m.structuredContent.reliability.outages === 4, m.content[0].text.slice(-300));
 check("llms.txt mentions reliability", (await (await get("/llms.txt")).text()).includes("/reliability"));
+// (Dec 4, owner: "Pick A") the ZIP page as the hub, in the Civic look
+const zh = await (await get("/zip/21201")).text();
+check("ZIP hub: status banner, county link, reliability, last 30 days, proof and alerts links", zh.includes('class="status"') && zh.includes("/county/baltimore-city") && zh.includes("How reliable is power here?") &&
+  zh.includes(">EARLY<") && zh.includes("Last 30 days") && zh.includes('href="https://ls.test/evidence/21201"') && zh.includes('href="https://ls.test/alerts"') && zh.includes("/history/21201"), zh.slice(0, 300));
+check("ZIP hub: /zip?zip= and /zip/ give the same page", (await (await get("/zip?zip=21201")).text()).includes("How reliable is power here?"));
+const zr = await get("/zip?zip=montgomery", { redirect: "manual" });
+check("a county typed in the ZIP box goes to the county page", zr.status === 302 && /\/county\/montgomery$/.test(zr.headers.get("location")), zr.headers.get("location"));
+const fr = await get("/font/public-sans-v1.woff2");
+check("the font is served by LocalSig itself, cached for a year", fr.headers.get("content-type") === "font/woff2" && (await fr.arrayBuffer()).byteLength === 26832 && /immutable/.test(fr.headers.get("cache-control")));
+check("no page loads anything from a font service (nobody else sees visitors)", ![zh, hp, rp, await (await get("/")).text()].some(t => /fonts\.(googleapis|gstatic)/.test(t)));
+check("one accent, the wordmark, the footer's privacy line", zh.includes('class="mark"') && zh.includes("Nothing about you is kept"));
 console.log(`${pass}/${pass + fail} pass`);
 if (fail) { console.log("RELIABILITY TESTS FAILED"); process.exit(1); }
