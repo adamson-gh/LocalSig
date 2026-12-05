@@ -6,7 +6,7 @@
 import { summarize, countySummary, countyArea, mdDay, isZip, STEP_MS, GAP_MS } from "./history.js";
 import { SRC } from "./sources.js";
 
-export const MAX_DAYS = 92;
+export const MAX_DAYS = 31;   // (Dec 5) a ZIP record reads every ZIP's rows for its days (no ZIP index yet); 92 again once there is one
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const HOUR = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour: "numeric", hourCycle: "h23" });
 const iso = t => new Date(t).toISOString().slice(0, 19) + "Z";
@@ -107,6 +107,9 @@ export async function buildRecord(kind, subject, range, times, rows, meta) {
 /** Read the range from D1 and build the record. place: a ZIP's place name if known. */
 export async function zipRecord(env, zip, range, meta) {
   if (!env || !env.DB || !isZip(zip)) return null;
+  try { return await zipRecord0(env, zip, range, meta); } catch (e) { return null; }
+}
+async function zipRecord0(env, zip, range, meta) {
   const times = ((await env.DB.prepare("SELECT ts_utc FROM outage_time WHERE status IN ('ok','zip_only') AND ts_utc >= ? AND ts_utc < ? ORDER BY ts_utc")
     .bind(range.start, range.end).all()).results || []).map(r => r.ts_utc);
   const rows = (await env.DB.prepare("SELECT ts_utc, outages FROM outage_zip WHERE zip = ? AND ts_utc >= ? AND ts_utc < ? ORDER BY ts_utc")
@@ -115,6 +118,9 @@ export async function zipRecord(env, zip, range, meta) {
 }
 export async function countyRecord(env, county, range, meta) {
   if (!env || !env.DB) return null;
+  try { return await countyRecord0(env, county, range, meta); } catch (e) { return null; }
+}
+async function countyRecord0(env, county, range, meta) {
   const area = await countyArea(env, county);
   const rows = !area ? [] : (await env.DB.prepare("SELECT ts_utc, outages, customers FROM outage_county WHERE area = ? AND ts_utc >= ? AND ts_utc < ? ORDER BY ts_utc")
     .bind(area, range.start, range.end).all()).results || [];

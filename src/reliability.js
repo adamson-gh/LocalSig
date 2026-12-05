@@ -20,9 +20,9 @@ const hoursOf = e => Math.round(((Date.parse(e.end) - Date.parse(e.start)) / 36e
 /** The outage events that begin in [since, until), stored one row each. The readings are read a day either side, so an outage that
  *  crosses the edge is whole (an outage over a day long at the edge is the exception). rebuild: clear the range first;
  *  changedAfter: only events that ended after it (new or still changing - the rest are stored already). */
-export async function storeEvents(env, since, until, { rebuild = false, changedAfter = null } = {}) {
+export async function storeEvents(env, since, until, { rebuild = false, changedAfter = null, margin = 864e5 } = {}) {
   if (rebuild) await env.DB.prepare("DELETE FROM outage_event WHERE start >= ? AND start < ?").bind(since, until).run();
-  const out = [], a = iso(Date.parse(since) - 864e5), b = iso(Date.parse(until) + 864e5);
+  const out = [], a = iso(Date.parse(since) - margin), b = iso(Date.parse(until) + margin);
   for (const [kind, q] of [["zip", ZIP_EVENTS], ["county", COUNTY_EVENTS]]) {
     for (const r of (await env.DB.prepare(q).bind(a, b).all()).results || []) {
       const k = kind === "zip" ? r.k : slugOfArea(r.k);
@@ -73,10 +73,27 @@ export async function buildReliability(env, now = Date.now()) {
   return rows.length;
 }
 
+// (Dec 5, the D1 read limit) pages read a ZIP's outages from outage_event plus its raw rows since the last events run - so that run is
+// hourly (the last day's events that changed in the last 2 hours, ~20k rows read) and pages read about an hour of raw rows.
+export async function markEvents(env, now) {
+  await env.DB.prepare("INSERT INTO collector_runs (ts, name, status, detail) VALUES (?, 'outage_events', 'ok', null)").bind(iso(now)).run();
+}
+export async function lastEvents(env) {
+  const r = await env.DB.prepare("SELECT MAX(ts) t FROM collector_runs WHERE name = 'outage_events'").first().catch(() => null);
+  return r && r.t ? r.t : null;
+}
+export async function hourly(env, now = Date.now()) {
+  if (!env || !env.DB) return null;
+  const n = await storeEvents(env, iso(now - 25 * 36e5), iso(now + 6e4), { changedAfter: iso(now - 2 * 36e5), margin: 6 * 36e5 });
+  await markEvents(env, now);
+  return { events: n };
+}
+
 /** The daily run: the last week's events that are new or still changing, then the numbers. */
 export async function daily(env, now = Date.now()) {
   if (!env || !env.DB) return null;
   const n = await storeEvents(env, iso(now - 7 * 864e5), iso(now + 6e4), { changedAfter: iso(now - 26 * 36e5) });
+  await markEvents(env, now);
   return { events: n, places: await buildReliability(env, now) };
 }
 

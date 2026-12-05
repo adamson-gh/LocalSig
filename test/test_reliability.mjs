@@ -86,5 +86,26 @@ const fr = await get("/font/public-sans-v1.woff2");
 check("the font is served by LocalSig itself, cached for a year", fr.headers.get("content-type") === "font/woff2" && (await fr.arrayBuffer()).byteLength === 26832 && /immutable/.test(fr.headers.get("cache-control")));
 check("no page loads anything from a font service (nobody else sees visitors)", ![zh, hp, rp, await (await get("/")).text()].some(t => /fonts\.(googleapis|gstatic)/.test(t)));
 check("one accent, the wordmark, the footer's privacy line", zh.includes('class="mark"') && zh.includes("Nothing about you is kept"));
+// (Dec 5, the D1 read limit) a ZIP's history from the stored outages + today's readings; pages survive the database refusing reads
+const { zipHistory, countyZips } = await import("../src/history.js");
+const binds = []; const spy = { prepare: q => { const p0 = DB.prepare(q); return { ...p0, bind: (...a) => { if (/FROM outage_zip/.test(q)) binds.push(a); return p0.bind(...a); } }; }, batch: DB.batch };
+const zh2 = await zipHistory({ DB: spy }, "21201");
+check("ZIP history from stored outages: same 4 outages and 5 hours as the raw readings", zh2 && zh2.outages === 4 && zh2.hours_out === 5 && zh2.longest.hours === 3 && zh2.worst.outages === 30 && zh2.daily.length >= 4, zh2 && [zh2.outages, zh2.hours_out]);
+check("...and it reads raw ZIP rows only since the daily run (not the whole archive)", binds.length >= 1 && binds.every(a => a.some(v => /^\d{4}-/.test(v) && Date.parse(v) > Date.now() - 1.1 * 864e5)), binds);
+const cz2 = await countyZips({ DB: spy }, { slug: "baltimore-city" }, 90, async () => new Response("{}"));
+check("county ZIP table from stored outages, no raw ZIP rows read", cz2.find(z => z.zip === "21201").outages === 4 && binds.length === 1, [cz2.find(z => z.zip === "21201"), binds.length]);
+const broken = { prepare: () => { throw new Error("D1_ERROR: rows read limit"); }, batch: async () => { throw new Error("x"); } };
+const getB = async path => W.fetch(new Request("https://ls.test" + path), { DB: broken }, { waitUntil: () => {} }, async () => new Response("[]"));
+const zb = await getB("/zip/21201");
+check("database refusing reads: the ZIP page still shows the live status", zb.status === 200 && (await zb.text()).includes('class="status"'));
+check("...the history page says the archive isn't available, not an error", (await (await getB("/history/21201")).text()).includes("archive isn't available"));
+check("...a record says so too", (await (await getB("/evidence/21201?from=" + iso(NOW - 3 * 864e5).slice(0, 10) + "&to=" + iso(NOW - 864e5).slice(0, 10))).text()).includes("archive isn't available"));
+const rb2 = await (await get("/robots.txt")).text();
+check("robots.txt keeps crawlers off records, the API and MCP", /Disallow: \/evidence/.test(rb2) && /Disallow: \/api\//.test(rb2) && /Disallow: \/mcp/.test(rb2));
+check("links to records are nofollow", zh.includes('rel="nofollow" href="https://ls.test/evidence/21201"'));
+const { hourly, lastEvents } = await import("../src/reliability.js");
+out("21205", T.length - 3, 3, 9);   // an outage in the last hour
+const hr = await hourly(env, NOW + 6e4);
+check("hourly: the new outage stored, the run marked; the ZIP page sees it", hr.events >= 1 && sql.prepare("SELECT count(*) n FROM outage_event WHERE k='21205'").get().n === 1 && Date.parse(await lastEvents(env)) >= NOW + 6e4 && sql.prepare("SELECT count(*) n FROM collector_runs WHERE name='outage_events'").get().n >= 2, hr);
 console.log(`${pass}/${pass + fail} pass`);
 if (fail) { console.log("RELIABILITY TESTS FAILED"); process.exit(1); }

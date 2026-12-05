@@ -70,3 +70,10 @@ served at /font/public-sans-v1.woff2 - bump the name if the file changes), accen
 #b50909 (1,000+), #00703c (none), #565c65 (can't read). The ZIP page's history and reliability come from cachedJson (15 min at
 the edge) so the live status stays fresh. Avoid AI-looking tells: cards only where they mean something, fine print on the About
 page, plain local words.
+
+## D1 reads (0.2.1, Dec 5)
+outage_zip's key is (ts_utc, zip): any "WHERE zip = ?" scans every ZIP's rows in the time range (~15,600 rows a day of archive).
+Dec 5 the account hit the free 5M rows-read day. Rules now: page views never scan raw ZIP rows beyond the last outage_event run
+(hourly at :17, daily at 10 UTC; marker = collector_runs name 'outage_events'); county ZIP tables read outage_event; ZIP records
+are capped at 31 days (MAX_DAYS) - the raw scan is the price - until a (zip, ts_utc) index exists, which costs ~1 write per stored
+ZIP row to build (over the free 100k/day). Every D1 read in history/evidence/reliability is caught: pages degrade, never 500.

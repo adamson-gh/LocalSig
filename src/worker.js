@@ -12,9 +12,9 @@ import { zipHistory, countyHistory, countyZips, cached, isZip, mdWhen, mdDay, re
 import { parseRange, zipRecord, countyRecord, MAX_DAYS } from "./evidence.js";
 import { PUBLIC_SANS_WOFF2 } from "./font.js";
 import { ZIPS_BY_COUNTY } from "./zipcounty.js";
-import { daily as reliabilityDaily, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText } from "./reliability.js";
+import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText } from "./reliability.js";
 
-export const VERSION = "0.2.0";
+export const VERSION = "0.2.1";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "LocalSig answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
@@ -283,7 +283,7 @@ ${recent.length ? `<table><tr><th>Started</th><th>Lasted</th><th style="text-ali
   : `<p>No outages in this ZIP in the last 30 days.</p>`}
 <p><a href="${origin}/history/${zip}">Outage history for ZIP ${zip}</a></p>` : `<p><a href="${origin}/history/${zip}">Outage history for ZIP ${zip}</a></p>`}
 <h2 style="margin-bottom:0">More for ${zip}</h2>
-<a class="act" href="${origin}/evidence/${zip}">${SVGI.doc}<span><b>Need proof of an outage?</b><small>A printable record for a claim or complaint</small></span></a>
+<a class="act" rel="nofollow" href="${origin}/evidence/${zip}">${SVGI.doc}<span><b>Need proof of an outage?</b><small>A printable record for a claim or complaint</small></span></a>
 <a class="act" href="${origin}/alerts">${SVGI.bell}<span><b>Get an alert when it goes out</b><small>On your phone, for up to 5 places</small></span></a>
 <p class="src">Source: <a href="${esc(z.link)}" rel="noopener">${esc(z.source)}</a>. Counts are by ZIP code, not any one address.</p>`, snap);
 }
@@ -335,7 +335,7 @@ ${stat(h.worst ? fmtN(h.worst.outages) : "0", h.worst ? (h.worst.outages === 1 ?
 ${h.recent.length ? `<h2>Recent outages</h2><table><tr><th>Started</th><th>Lasted</th><th>Most customers out</th></tr>${h.recent.map(e => `<tr><td>${esc(mdWhen(e.start))}</td><td>${dur(e.hours)}</td><td>${fmtN(e.peak)}</td></tr>`).join("")}</table>` : `<p class="sub">No outages reported in this ZIP since the archive began.</p>`}
 ${young ? `<p class="sub" style="margin-top:12px"><b>The history is new.</b> It grows every hour - storms and seasons show up as it fills in.</p>` : ""}
 ${signupCard(origin, h.zip)}
-<p class="src">An outage here is a stretch of readings with any customers out in this ZIP, as the utilities reported them to the state. <a href="${origin}/evidence/${z}">Printable outage record</a> (with source and fingerprint) · JSON: <a href="${origin}/api/history?zip=${z}">/api/history?zip=${z}</a> · <a href="${origin}/zip?zip=${z}">Right now in ${z}</a></p>`, null);
+<p class="src">An outage here is a stretch of readings with any customers out in this ZIP, as the utilities reported them to the state. <a rel="nofollow" href="${origin}/evidence/${z}">Printable outage record</a> (with source and fingerprint) · JSON: <a href="${origin}/api/history?zip=${z}">/api/history?zip=${z}</a> · <a href="${origin}/zip?zip=${z}">Right now in ${z}</a></p>`, null);
 }
 function countyHistoryPage(origin, h, zips = [], rel = null) {
   if (!h) return page(origin, "Outage history - LocalSig", `<h1>Outage history</h1><p class="sub">The archive isn't available right now - try again later.</p>`, null);
@@ -357,7 +357,7 @@ ${h.days < 60 ? `<p class="sub" style="margin-top:12px"><b>The history is new.</
 ${zipTable(origin, h, zips)}
 <div class="card"><form action="${origin}/history" method="get"><label>A ZIP code in ${n}: <input name="zip" inputmode="numeric" pattern="2[01][0-9]{3}" placeholder="ZIP" required></label><button>Show its history</button></form></div>
 ${signupCard(origin, "")}
-<p class="src"><a href="${origin}/evidence/county/${esc(h.county)}">Printable outage record</a> (with source and fingerprint) · JSON: <a href="${origin}/api/history?county=${esc(h.county)}">/api/history?county=${esc(h.county)}</a> · <a href="${origin}/county/${esc(h.county)}">Right now in ${n}</a></p>`, null);
+<p class="src"><a rel="nofollow" href="${origin}/evidence/county/${esc(h.county)}">Printable outage record</a> (with source and fingerprint) · JSON: <a href="${origin}/api/history?county=${esc(h.county)}">/api/history?county=${esc(h.county)}</a> · <a href="${origin}/county/${esc(h.county)}">Right now in ${n}</a></p>`, null);
 }
 // (Dec 4, owner: "Yes") the county's ZIP codes, hardest-hit first - a town spans several ZIPs, so they sit side by side here
 function zipTable(origin, h, zips) {
@@ -408,7 +408,7 @@ function evidencePage(origin, d) {
   return page(origin, `Power outage record · ${d.label} · ${d.range.from} to ${d.range.to} - LocalSig`, `${EV_CSS}
 <h1>Power outage record · ${L}</h1>
 <p class="sub">${esc(mdDate(d.range.from + "T12:00:00Z"))} to ${esc(mdDate(d.range.to + "T12:00:00Z"))} (Maryland time, both days included) · Record <b>${esc(d.id)}</b> · made ${esc(mdWhen(d.generated))}</p>
-<p class="noprint"><button onclick="print()">Print or save as PDF</button> &nbsp; <a href="${esc(d.links.csv)}">Download the readings (CSV)</a> · <a href="${esc(d.links.json)}">JSON</a> · <a href="${origin}/evidence">Another record</a></p>
+<p class="noprint"><button onclick="print()">Print or save as PDF</button> &nbsp; <a rel="nofollow" href="${esc(d.links.csv)}">Download the readings (CSV)</a> · <a rel="nofollow" href="${esc(d.links.json)}">JSON</a> · <a href="${origin}/evidence">Another record</a></p>
 ${live ? `<p class="sub"><b>This range includes today</b>, so the record changes as new readings arrive. A record for past days stays the same.</p>` : ""}
 <h2>Summary</h2><table class="ev">
 ${row("Outages", `${fmtN(s.outages)} <span class="src">(${esc(d.outage_means)})</span>`)}
@@ -495,7 +495,7 @@ export default {
     // (Dec 4) every 15 minutes: outage alerts from the live feed; at :17 each hour: the archive pull (src/archive.js)
     if (event && event.cron === "*/15 * * * *") ctx.waitUntil(fetchAll(fetcher || fetch).then(snap => alertCheck(env, snap)));
     // (Dec 4, owner: "Yes") once a day after the 10 UTC pull: outage events and each place's reliability numbers (src/reliability.js)
-    else ctx.waitUntil(collect(env, { fetcher: fetcher || fetch }).then(async r => { if (new Date().getUTCHours() === 10) await reliabilityDaily(env).catch(() => null); return r; }));
+    else ctx.waitUntil(collect(env, { fetcher: fetcher || fetch }).then(async r => { if (new Date().getUTCHours() === 10) await reliabilityDaily(env).catch(() => null); else await eventsHourly(env).catch(() => null); return r; }));
   },
   async fetch(request, env, ctx, fetcher) {
     const url = new URL(request.url), path = url.pathname.replace(/\/+$/, "") || "/", origin = url.origin;
@@ -571,6 +571,7 @@ export default {
       const days = Math.min(400, Math.max(1, +url.searchParams.get("days") || 60)), skip = Math.max(0, +url.searchParams.get("skip") || 0), now = Date.now();
       const since = new Date(now - (skip + days) * 864e5).toISOString().slice(0, 19) + "Z", until = new Date(now - skip * 864e5 + (skip ? 0 : 6e4)).toISOString().slice(0, 19) + "Z";
       const events = await storeEvents(env, since, until, { rebuild: true });
+      if (!skip) await markEvents(env, now);
       return json({ events, places: url.searchParams.get("score") === "0" ? null : await buildReliability(env, now) });
     }
     // (Dec 4, owner: "Go") evidence records: /evidence/<zip> or /evidence/county/<slug> ?from&to [&format=csv|json]
@@ -661,6 +662,9 @@ export default {
       const more = env && env.DB ? await cachedJson(ctx, `${origin}/__zip_more/${r.zip}`, async () => ({ hist: await zipHistory(env, r.zip, 30), rel: await reliabilityOf(env, "zip", r.zip) })) : {};
       return zipPage(origin, r, s, { county: pl.county, place: pl.place, cr: pl.county ? forCounty(pl.county.slug, s) : null, ...more });
     }
+    // (Dec 5, the D1 read limit) crawlers stay off the pages that read the most: records, the API, MCP
+    if (path === "/robots.txt") return new Response("User-agent: *\nDisallow: /evidence\nDisallow: /api/\nDisallow: /mcp\nDisallow: /reliability/rebuild\nDisallow: /access/list\n",
+      { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "public, max-age=86400" } });
     if (path === "/font/public-sans-v1.woff2") return new Response(Uint8Array.from(atob(PUBLIC_SANS_WOFF2), ch => ch.charCodeAt(0)),
       { headers: { "content-type": "font/woff2", "cache-control": "public, max-age=31536000, immutable", "access-control-allow-origin": "*" } });
     const m = /^\/county\/([a-z-]+)$/.exec(path);

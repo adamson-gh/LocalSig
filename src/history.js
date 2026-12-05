@@ -52,15 +52,53 @@ export function summarize(zip, times, rows, now = Date.now(), all = false) {
   return res;
 }
 
-/** The ZIP's history from D1 over the last `days` days. */
-export async function zipHistory(env, zip, days = 90) {
+/** The ZIP's history from D1 over the last `days` days.
+ *  (Dec 5, the D1 read limit) Reading this ZIP's raw rows scans every ZIP's rows (outage_zip is keyed by time), ~15,000 a day of
+ *  archive per view. So: the outages the daily run stored (outage_event, keyed by place - a few rows), plus this ZIP's readings
+ *  since that run (under a day of rows). With no daily run yet (a fresh archive, the tests) it falls back to the raw rows. */
+export async function zipHistory(env, zip, days = 90, now = Date.now()) {
   if (!env || !env.DB) return null;
-  const since = new Date(Date.now() - days * 864e5).toISOString().slice(0, 19) + "Z";
-  const times = ((await env.DB.prepare("SELECT ts_utc FROM outage_time WHERE status IN ('ok','zip_only') AND ts_utc >= ? ORDER BY ts_utc")
-    .bind(since).all()).results || []).map(r => r.ts_utc);
-  const rows = (await env.DB.prepare("SELECT ts_utc, outages FROM outage_zip WHERE zip = ? AND ts_utc >= ? ORDER BY ts_utc")
-    .bind(String(zip), since).all()).results || [];
-  return summarize(String(zip), times, rows);
+  try {
+    const since = new Date(now - days * 864e5).toISOString().slice(0, 19) + "Z";
+    const run = await env.DB.prepare("SELECT MAX(ts) c FROM collector_runs WHERE name = 'outage_events'").first().catch(() => null);   // the last events run (hourly)
+    const tailFrom = run && run.c ? new Date(Math.max(Date.parse(run.c) - 30 * 6e4, Date.parse(since))).toISOString().slice(0, 19) + "Z" : since;
+    const times = ((await env.DB.prepare("SELECT ts_utc FROM outage_time WHERE status IN ('ok','zip_only') AND ts_utc >= ? ORDER BY ts_utc")
+      .bind(tailFrom).all()).results || []).map(r => r.ts_utc);
+    const rows = (await env.DB.prepare("SELECT ts_utc, outages FROM outage_zip WHERE ts_utc >= ? AND zip = ? ORDER BY ts_utc")
+      .bind(tailFrom, String(zip)).all()).results || [];
+    const tail = summarize(String(zip), times, rows, now, true);
+    if (tailFrom === since) return tail;
+    const span = (await env.DB.prepare("SELECT COUNT(*) n, MIN(ts_utc) a, MAX(ts_utc) b FROM outage_time WHERE status IN ('ok','zip_only') AND ts_utc >= ? AND ts_utc < ?").bind(since, tailFrom).first()) || {};
+    let ev = ((await env.DB.prepare("SELECT start, end, hours, peak FROM outage_event WHERE kind = 'zip' AND k = ? AND start >= ? AND start < ? ORDER BY start")
+      .bind(String(zip), since, tailFrom).all()).results || []).map(e => ({ start: e.start, end: e.end, hours: e.hours, peak: e.peak }));
+    const te = (tail.events || []).slice();
+    const last = ev[ev.length - 1], first = te[0];   // an outage running across the daily run: one outage, not two
+    if (last && first && Date.parse(first.start) - Date.parse(last.end) <= 20 * 6e4) {
+      last.end = first.end; last.peak = Math.max(last.peak, first.peak);
+      last.hours = Math.round(((Date.parse(last.end) - Date.parse(last.start)) / 36e5 + 0.25) * 10) / 10; te.shift();
+    }
+    return fromEvents(String(zip), ev.concat(te), (span.n || 0) + times.length, span.a || times[0] || null, times[times.length - 1] || span.b || null);
+  } catch (e) { return null; }
+}
+
+/** Pure: a history summary from outage events (the shape summarize gives). daily = each day's largest outage. */
+export function fromEvents(zip, events, readings, from, to) {
+  const res = { zip, readings, from, to, days: 0, readings_out: 0, share_pct: 0, outages: events.length, hours_out: 0, longest: null, worst: null, recent: [], daily: [], events };
+  if (!from || !to) return res;
+  res.days = Math.max(1, Math.round((Date.parse(to) - Date.parse(from)) / 864e5));
+  res.hours_out = Math.round(events.reduce((a, e) => a + e.hours, 0) * 10) / 10;
+  res.readings_out = Math.round(res.hours_out * 4);
+  res.share_pct = readings ? Math.round(1000 * res.readings_out / readings) / 10 : 0;
+  res.longest = events.reduce((a, e) => (!a || e.hours > a.hours ? e : a), null);
+  const w = events.reduce((a, e) => (!a || e.peak > a.peak ? e : a), null);
+  res.worst = w ? { ts: w.start, outages: w.peak } : null;
+  res.typical_hours = median(events.map(e => e.hours));
+  res.recent = events.slice(-5).reverse();
+  const daily = new Map();
+  for (let t = Date.parse(mdDay(from) + "T12:00:00Z"); mdDay(t) <= mdDay(to); t += 864e5) daily.set(mdDay(t), 0);
+  for (const e of events) for (let t = Date.parse(e.start); t <= Date.parse(e.end) + 1; t += 864e5) { const d = mdDay(Math.min(t, Date.parse(e.end))); if (daily.has(d)) daily.set(d, Math.max(daily.get(d), e.peak)); }
+  res.daily = [...daily.entries()].map(([d, max]) => ({ d, max }));
+  return res;
 }
 
 // ---- the sign-up ("get access")
@@ -135,6 +173,9 @@ export async function countyArea(env, county) {
 /** A county's history from D1 over the last `days` days; `areaOf(slug)` -> the state's own area names for that county. */
 export async function countyHistory(env, county, days = 90) {
   if (!env || !env.DB) return null;
+  try { return await countyHistory0(env, county, days); } catch (e) { return null; }
+}
+async function countyHistory0(env, county, days) {
   const since = new Date(Date.now() - days * 864e5).toISOString().slice(0, 19) + "Z";
   const area = await countyArea(env, county);
   if (!area) return countySummary(county.slug, county.name, []);
@@ -190,7 +231,21 @@ export function rankZips(times, rows, zips, names = {}) {
 export async function countyZips(env, county, days = 90, fetcher) {
   const zips = ZIPS_BY_COUNTY[county.slug] || [];
   if (!env || !env.DB || !zips.length) return [];
+  try { return await countyZips0(env, zips, days, fetcher); } catch (e) { return []; }
+}
+async function countyZips0(env, zips, days, fetcher) {
   const since = new Date(Date.now() - days * 864e5).toISOString().slice(0, 19) + "Z";
+  const list0 = zips.map(([z]) => z);
+  // (Dec 5, the D1 read limit) from the stored outages - a few rows per ZIP - not every ZIP's raw rows
+  const have = await env.DB.prepare("SELECT 1 x FROM outage_event WHERE kind = 'zip' LIMIT 1").first().catch(() => null);
+  if (have) {
+    const ev = (await env.DB.prepare(`SELECT k, COUNT(*) n, SUM(hours) h, MAX(peak) p FROM outage_event WHERE kind = 'zip' AND k IN (${list0.map(() => "?").join(",")}) AND start >= ? GROUP BY k`)
+      .bind(...list0, since).all()).results || [];
+    const by = Object.fromEntries(ev.map(r => [r.k, r])), names = await zipNames(fetcher);
+    const tidy = s0 => String(s0 || "").toLowerCase().replace(/\b[a-z]/g, c => c.toUpperCase());
+    return zips.map(([z, census]) => ({ zip: z, place: tidy(names[z]) || census, outages: by[z] ? by[z].n : 0, hours_out: by[z] ? Math.round(by[z].h * 10) / 10 : 0, peak: by[z] ? by[z].p : 0 }))
+      .sort((a, b) => b.hours_out - a.hours_out || b.outages - a.outages || (a.zip < b.zip ? -1 : 1));
+  }
   const times = ((await env.DB.prepare("SELECT ts_utc FROM outage_time WHERE status IN ('ok','zip_only') AND ts_utc >= ? ORDER BY ts_utc")
     .bind(since).all()).results || []).map(r => r.ts_utc);
   const list = zips.map(([z]) => z);

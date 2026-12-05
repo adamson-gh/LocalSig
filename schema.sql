@@ -40,6 +40,7 @@ CREATE TABLE IF NOT EXISTS collector_runs (
   ts TEXT NOT NULL, name TEXT NOT NULL, status TEXT NOT NULL, detail TEXT
 );
 CREATE INDEX IF NOT EXISTS collector_runs_ts ON collector_runs (ts);
+CREATE INDEX IF NOT EXISTS collector_runs_name ON collector_runs (name, ts);   -- (Dec 5) the last outage-events run (migrations_2026-12-05_runs_index.sql)
 
 -- (Dec 4, 2026) the "get access" sign-up (src/history.js): the one place LocalSig keeps something a person typed - the email they
 -- chose to give, only to reply about access. Never in the public snapshots or the repo.

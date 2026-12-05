@@ -1,4 +1,9 @@
 # Changelog
+## 0.2.1 - 2026-12-05
+- Hit D1's free 5M rows-read day: ZIP rows are stored by time, so every ZIP page, ZIP history, county ZIP table and ZIP record read every ZIP's rows for its whole period (~360k rows a view). Now ZIP history and the county ZIP tables come from the stored outages (outage_event, updated hourly - daily it also refreshes reliability) plus at most about an hour of raw rows; a ZIP record covers at most 31 days until there's a ZIP index.
+- Pages keep working when the database refuses reads: live status shows; history and records say the archive isn't available.
+- `robots.txt` keeps crawlers off records, the API and MCP; links to records are `nofollow`.
+
 ## 0.2.0 - 2026-12-04
 - A new look (owner's pick, "Civic"): Public Sans, one navy accent, plain sections and rules instead of cards everywhere, a wordmark, a footer with the data credit and the privacy line. The font is served by LocalSig itself (`/font/public-sans-v1.woff2`, SIL OFL - fonts/OFL.txt), so no font service sees visitors.
 - The ZIP page is the hub (`/zip/21201` or `/zip?zip=21201`): a status banner, what to do, weather/water/grid, how reliable power has been and its Maryland rank, the last 30 days, and links to an outage record and alerts. A county typed in the ZIP box goes to the county page.
