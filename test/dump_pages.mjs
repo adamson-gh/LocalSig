@@ -21,6 +21,10 @@ for (let i = 0; i < 40 * 96; i++) {
 const st = (q, a) => ({ run: async () => sql.prepare(q).run(...a), first: async () => sql.prepare(q).get(...a) ?? null, all: async () => ({ results: sql.prepare(q).all(...a) }) });
 const env = { DB: { prepare: q => ({ bind: (...a) => st(q, a), first: async () => sql.prepare(q).get() ?? null, all: async () => ({ results: sql.prepare(q).all() }), run: async () => sql.prepare(q).run() }) } };
 for (let i = 0; i < 40 * 96; i++) { const t = new Date(t0 + i * 9e5).toISOString().slice(0, 19) + "Z"; sql.prepare("INSERT INTO outage_county (ts_utc, area, outages, customers) VALUES (?, 'Montgomery', ?, 391084)").run(t, i % 700 < 8 ? 6000 + i : 250); }
+for (const [k, z] of ["21209", "21210", "21224", "20850", "20877", "21224", "20879", "20882", "20886", "20901", "20902", "20903", "20904", "20905", "20906", "20910", "20912"].entries())
+  for (let i = 0; i < 4 + k * 3; i++) sql.prepare("INSERT OR IGNORE INTO outage_zip (ts_utc, zip, outages) VALUES (?, ?, ?)").run(new Date(t0 + (100 * k + i) * 9e5).toISOString().slice(0, 19) + "Z", z, 3 + k * 40);
+env.VAPID_JWK = JSON.stringify(await crypto.subtle.exportKey("jwk", (await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign"])).privateKey));   // made-up key
+paths.push("/alerts");
 paths.push("/history/21201", "/history", "/history/20601", "/access?zip=21201", "/history/county/montgomery");
 let i = 0;
 for (const p of paths) writeFileSync(`${dir}/p${i++}.html`, `<!-- ${p} -->\n` + await (await W.fetch(new Request("https://localsig.adamson-cf.workers.dev" + p), env, { waitUntil: () => {} }, fake)).text());

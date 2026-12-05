@@ -1,5 +1,13 @@
 # Changelog
+## 0.1.7 - 2026-12-04
+- Outage alerts by push (`/alerts`): pick up to 5 ZIP codes or counties; a notification when power goes out there, if it's still out after an hour, and when it's back. Checked every 15 minutes from the live feed (cron `*/15`). Standard Web Push (VAPID + aes128gcm, src/push.js) - free, no app, no texts; on iPhone, add LocalSig to the Home Screen first. Keeps only the phone's push subscription and the places picked (table alert_subs); "Stop alerts" deletes it; a subscription the push service reports gone is deleted.
+- ZIP-to-county table stored as offsets (no ZIP codes written out); test data uses Baltimore ZIPs and example.com addresses.
+
 ## 0.1.6 - 2026-12-04
+- Agent tools `get_zip_history` and `get_county_history` (MCP, hosted server only - they read the archive); llms.txt lists them and the history pages.
+- A typical (median) outage length on ZIP and county history pages and in their JSON (`typical_hours`).
+- Durations under an hour read as minutes ("20 min", not "0.3 h").
+- County history lists the county's hardest-hit ZIP codes (hours with any customers out, most first, with place names) - a town spans several ZIPs. ZIP-to-county from the 2000 Census ZCTA data (src/zipcounty.js); place names from the State's outage layer where it has them.
 - County outage history (`/history/county/<name>`, `/api/history?county=`): an outage is 1% of the county's customers or 1,000 out, or more (the site's notable level); every county page links it and has a ZIP history box. History answers are cached an hour at the edge; an index on outage_county (area, ts_utc) keeps a county read small.
 - "1 customer" (not "1 customers"); no doubled dot in the footer on pages without a live check.
 - Outage history per ZIP code (`/history/<zip>`, `/api/history?zip=`): outages, hours without power, the longest and the worst reading, each day's worst reading, recent outages - read back from the archive. Linked from each ZIP page and the home page.

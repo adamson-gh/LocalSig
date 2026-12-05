@@ -3,9 +3,11 @@
 // Readings are every 15 minutes; a ZIP with no row in a reading had 0 outages (implied zeros, see schema.sql).
 
 import { key } from "./counties.js";
+import { ZIPS_BY_COUNTY } from "./zipcounty.js";
 
 const STEP_MS = 15 * 60 * 1000;
 const GAP_MS = 50 * 60 * 1000;          // readings further apart than this break an outage (the archive had a gap)
+const median = xs => { const v = xs.slice().sort((a, b) => a - b); return v.length ? (v.length % 2 ? v[(v.length - 1) / 2] : Math.round((v[v.length / 2 - 1] + v[v.length / 2]) / 2 * 10) / 10) : 0; };
 export const isZip = z => /^2[01]\d{3}$/.test(String(z || "")) && +String(z).slice(0, 3) >= 206 && +String(z).slice(0, 3) <= 219;
 
 // UTC stamp -> Maryland calendar day (YYYY-MM-DD)
@@ -43,6 +45,7 @@ export function summarize(zip, times, rows, now = Date.now()) {
   res.outages = events.length;
   res.hours_out = Math.round(res.readings_out * STEP_MS / 36e5 * 10) / 10;   // each reading with an outage stands for 15 minutes
   res.longest = events.reduce((a, e) => (!a || e.hours > a.hours ? e : a), null);
+  res.typical_hours = median(events.map(e => e.hours));   // (Dec 4, owner: restoration times) once it's out, how long it usually lasts
   res.recent = events.slice(-5).reverse();
   res.daily = [...daily.entries()].sort((a, b) => a[0] < b[0] ? -1 : 1).map(([d, max]) => ({ d, max }));
   return res;
@@ -87,7 +90,7 @@ export const NOTABLE = r => r.customers > 0 && (100 * r.outages / r.customers >=
 /** Pure: one county's readings [{ts_utc, outages, customers}] (sorted) -> the summary. Exported for tests. */
 export function countySummary(slug, name, rows) {
   const res = { county: slug, name, readings: rows.length, from: rows[0] ? rows[0].ts_utc : null, to: rows.length ? rows[rows.length - 1].ts_utc : null,
-                days: 0, customers: 0, typical_out: 0, outages: 0, hours_out: 0, longest: null, worst: null, recent: [], daily: [] };
+                days: 0, customers: 0, typical_out: 0, outages: 0, hours_out: 0, typical_hours: 0, longest: null, worst: null, recent: [], daily: [] };
   if (!rows.length) return res;
   res.days = Math.max(1, Math.round((Date.parse(res.to) - Date.parse(res.from)) / 864e5));
   res.customers = rows[rows.length - 1].customers || Math.max(...rows.map(r => r.customers || 0));
@@ -113,6 +116,7 @@ export function countySummary(slug, name, rows) {
   res.outages = events.length;
   res.hours_out = Math.round(notable * STEP_MS / 36e5 * 10) / 10;
   res.longest = events.reduce((a, e) => (!a || e.hours > a.hours ? e : a), null);
+  res.typical_hours = median(events.map(e => e.hours));   // (Dec 4, owner: restoration times) once it's out, how long it usually lasts
   res.recent = events.slice(-5).reverse();
   res.daily = [...daily.entries()].sort((a, b) => a[0] < b[0] ? -1 : 1).map(([d, max]) => ({ d, max }));
   return res;
@@ -147,4 +151,44 @@ export async function cached(request, ctx, make) {
     return keep;
   }
   return r;
+}
+
+// ---- (Dec 4, owner: "Yes") a county's ZIP codes ranked by hours without power - which neighborhoods are hit hardest.
+const NAMES_URL = "https://services.arcgis.com/njFNhDsUCentVYJW/arcgis/rest/services/PowerOutage_ZIP_Codes_5_DigitDEV_Join/FeatureServer/0/query?where=1%3D1&outFields=ZIPCODE1%2CZIPName&returnGeometry=false&f=json";
+let NAMES = null;   // kept for the Worker's life; the cached pages mean this runs rarely
+/** The state's own ZIP place names (its outage layer lists every Maryland ZIP); {} when unreadable - the Census names stand in. */
+export async function zipNames(fetcher) {
+  if (NAMES) return NAMES;
+  try {
+    const r = await (fetcher || fetch)(NAMES_URL, { headers: { "user-agent": "LocalSig (Maryland outage guidance)" } });
+    const j = await r.json(), out = {};
+    for (const f of j.features || []) { const a = f.attributes || {}; const z = String(a.ZIPCODE1 || "").padStart(5, "0"); if (a.ZIPName) out[z] = String(a.ZIPName).trim(); }
+    if (Object.keys(out).length > 100) NAMES = out;
+    return out;
+  } catch (e) { return {}; }
+}
+
+/** Pure: reading times + rows for many ZIPs + [[zip, census name]] + the state's names -> ranked rows. Exported for tests. */
+export function rankZips(times, rows, zips, names = {}) {
+  const by = new Map(zips.map(([z]) => [z, []]));
+  for (const r of rows) if (by.has(r.zip)) by.get(r.zip).push(r);
+  const tidy = s => String(s || "").toLowerCase().replace(/\b[a-z]/g, c => c.toUpperCase());
+  const out = zips.map(([z, census]) => {
+    const s = summarize(z, times, by.get(z));
+    return { zip: z, place: tidy(names[z]) || census, outages: s.outages, hours_out: s.hours_out, peak: s.worst ? s.worst.outages : 0 };
+  });
+  return out.sort((a, b) => b.hours_out - a.hours_out || b.outages - a.outages || (a.zip < b.zip ? -1 : 1));
+}
+
+/** The county's ZIPs from D1 over the last `days` days, ranked. */
+export async function countyZips(env, county, days = 90, fetcher) {
+  const zips = ZIPS_BY_COUNTY[county.slug] || [];
+  if (!env || !env.DB || !zips.length) return [];
+  const since = new Date(Date.now() - days * 864e5).toISOString().slice(0, 19) + "Z";
+  const times = ((await env.DB.prepare("SELECT ts_utc FROM outage_time WHERE status IN ('ok','zip_only') AND ts_utc >= ? ORDER BY ts_utc")
+    .bind(since).all()).results || []).map(r => r.ts_utc);
+  const list = zips.map(([z]) => z);
+  const rows = (await env.DB.prepare(`SELECT ts_utc, zip, outages FROM outage_zip WHERE ts_utc >= ? AND zip IN (${list.map(() => "?").join(",")}) ORDER BY ts_utc`)
+    .bind(since, ...list).all()).results || [];
+  return rankZips(times, rows, zips, await zipNames(fetcher));
 }

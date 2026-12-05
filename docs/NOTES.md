@@ -30,3 +30,17 @@
   ZIP form). History pages/JSON go through cached() - Cloudflare's edge cache, 1 h - so crawlers don't each read D1 (5M reads/day free).
   outage_county got an (area, ts_utc) index; outage_zip's ZIP query still scans the range's rows - index it once the daily write room
   is checked (one write per existing row).
+- (Dec 4, owner: "a town is several ZIP codes - how would a user use one?") County history has a "Hardest-hit ZIP codes" table
+  (history.js countyZips/rankZips): each of the county's ZIPs (src/zipcounty.js, 2000 Census ZCTA -> main county, public domain)
+  by hours with any customers out. Place names: the State's ZIP layer (where=1=1, ZIPCODE1/ZIPName, fetched once per Worker life),
+  else the Census name. JSON carries them as `zips`. Four columns so it fits a phone. D1: one IN query per county (45 ZIPs at most,
+  under D1's 100 bound parameters), cached 1 h.
+- (Dec 4, owner: "1, 2 and 4" - "Yes") Agents: get_zip_history / get_county_history (runHistory in worker.js; need env.DB, so the
+  stdio launcher answers "use the hosted server"). Restoration: typical_hours = median outage length on both summaries. A
+  by-utility comparison waits for a ZIP->utility map (the State's feeds don't name the utility per ZIP).
+- (Dec 4, owner: "Yes" to the rule) Outage alerts (src/alerts.js, src/push.js): /alerts page + manifest + sw.js + icon; POST
+  /alerts/subscribe|stop|mine; table alert_subs (the push subscription, places, current-outage state - nothing else). Cron */15:
+  fetchAll -> check(): per place "Power out" / "Still out after an hour" / "Power back" (ZIP: any customers out; county: the notable
+  level). Already out at sign-up isn't news. 404/410 from the push service deletes the row. Key: secret VAPID_JWK (P-256 private
+  JWK, made once by scripts/make_vapid.mjs into the owner's secrets folder - a new key means everyone re-subscribes). iPhone needs
+  Home Screen (iOS 16.4+). Limits: 5 places a phone, 2000 phones.

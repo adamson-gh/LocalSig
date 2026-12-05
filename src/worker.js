@@ -6,9 +6,11 @@ import { SRC, fetchAll, when } from "./sources.js";
 import { forCounty, forZip, statewide, ADVICE, UTILITIES, REPORT_SRC } from "./signals.js";
 import { logCall, agentOf, stats } from "./log.js";
 import { collect, status as archiveStatus } from "./archive.js";
-import { zipHistory, countyHistory, cached, isZip, mdWhen, readSignup, saveSignup } from "./history.js";
+import { publicKey } from "./push.js";
+import { subscribe as alertSubscribe, unsubscribe as alertStop, mine as alertMine, check as alertCheck, MANIFEST, ICON, SW, PAGE_JS, MAX_PLACES } from "./alerts.js";
+import { zipHistory, countyHistory, countyZips, cached, isZip, mdWhen, readSignup, saveSignup } from "./history.js";
 
-export const VERSION = "0.1.6";
+export const VERSION = "0.1.7";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "LocalSig answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
@@ -33,7 +35,44 @@ const TOOLS = [
     description: "Returns LocalSig's general advice for one kind of event as a short paragraph (a few sentences, from ready.gov and the utilities), not tied to any place. Use it when someone asks what to do in general; get_signals already includes advice for whatever is happening in a county now.",
     inputSchema: { type: "object", properties: { event: { type: "string", enum: Object.keys(ADVICE), description: "power: before the power goes out; power_out: once yours is out; tornado, flood, wind, winter, heat, cold: weather; weather: any other weather alert; water_boil: a boil-water notice; water_essential: essential use only; water_out: no water; water_lifted: a notice was lifted; grid: the regional grid is strained." } }, required: ["event"] },
     annotations: { readOnlyHint: true, openWorldHint: false } },
+  // (Dec 4, owner: "Yes" - agents as a channel) the archive's history, so an assistant asked "how reliable is power in X?" answers with it
+  { name: "get_zip_history", title: "Power outage history for a Maryland ZIP code",
+    description: "How often one Maryland ZIP code has lost power and for how long, from LocalSig's own archive of the State's 15-minute outage readings (the State keeps only about 3 weeks): number of outages, total hours, the typical (median) and longest outage, the worst reading, recent outages, and a link to the page. Use this for 'how reliable is power in 21209', 'do outages last long in X'. For right now use get_zip; for a whole county, get_county_history. The archive is young - the answer says how many days it covers.",
+    inputSchema: { type: "object", properties: { zip: { type: "string", description: "5-digit Maryland ZIP code, e.g. '21201'" } }, required: ["zip"] },
+    annotations: { readOnlyHint: true, openWorldHint: false } },
+  { name: "get_county_history", title: "Power outage history for a Maryland county",
+    description: "How often one Maryland county has had a notable outage (1% of its customers or 1,000 customers out, or more) and for how long, from LocalSig's archive: outages, hours, typical (median) and longest outage, worst reading with its percent, and its hardest-hit ZIP codes. Use this for 'how reliable is power in Montgomery County', 'which parts of X lose power most'. For right now use get_signals.",
+    inputSchema: { type: "object", properties: { county: { type: "string", description: "A Maryland county or Baltimore City, e.g. 'Montgomery'" } }, required: ["county"] },
+    annotations: { readOnlyHint: true, openWorldHint: false } },
 ];
+
+const HIST = "https://localsig.adamson-cf.workers.dev";
+const hrs = h => (Number(h) < 1 && Number(h) > 0 ? Math.round(Number(h) * 60) + " min" : Number(h || 0) + " h");
+export async function runHistory(name, args, env, fetcher) {
+  if (!env || !env.DB) return { error: true, text: "History needs LocalSig's archive - use the hosted server (" + HIST + "/mcp).", data: {} };
+  if (name === "get_zip_history") {
+    if (!isZip(args.zip)) return { error: true, text: "That isn't a Maryland ZIP code (they start 206-219). LocalSig covers Maryland only.", data: {} };
+    const h = await zipHistory(env, String(args.zip));
+    const link = `${HIST}/history/${h.zip}`;
+    const t = !h.readings ? `No readings kept yet for ZIP ${h.zip}.` :
+      `ZIP ${h.zip}, last ${h.days} days of readings (since ${h.from.slice(0, 10)}): ${h.outages} outage${h.outages === 1 ? "" : "s"}, ${hrs(h.hours_out)} without power in all` +
+      (h.outages ? `; a typical outage lasted ${hrs(h.typical_hours)}, the longest ${hrs(h.longest.hours)}; worst reading ${h.worst.outages} customers out.` : ".") +
+      ` Page: ${link}. ${SRC.outages.credit}.`;
+    return { text: t, data: { ...h, link, credit: SRC.outages.credit } };
+  }
+  if (name === "get_county_history") {
+    const c = findCounty(args.county || "");
+    if (!c) return { error: true, text: `LocalSig doesn't know the Maryland county "${String(args.county || "").slice(0, 40)}". Call list_counties for the names.`, data: {} };
+    const h = await countyHistory(env, c), zips = await countyZips(env, c, 90, fetcher), link = `${HIST}/history/county/${c.slug}`;
+    const top = zips.filter(z => z.hours_out > 0).slice(0, 5).map(z => `${z.zip} ${z.place} (${hrs(z.hours_out)})`).join(", ");
+    const t = !h.readings ? `No readings kept yet for ${c.name}.` :
+      `${c.name}, last ${h.days} days (since ${h.from.slice(0, 10)}), ${h.customers} customers: ${h.outages} notable outage${h.outages === 1 ? "" : "s"} (1% or 1,000+ out), ${hrs(h.hours_out)} at that level` +
+      (h.outages ? `; typical ${hrs(h.typical_hours)}, longest ${hrs(h.longest.hours)}; worst reading ${h.worst.outages} out (${h.worst.percent}%).` : ".") +
+      (top ? ` Hardest-hit ZIPs: ${top}.` : "") + ` Page: ${link}. ${SRC.outages.credit}.`;
+    return { text: t, data: { ...h, zips, link, credit: SRC.outages.credit } };
+  }
+  return null;
+}
 
 export async function run(name, args, snap) {
   if (name === "get_advice" || name === "what_to_do") {
@@ -84,7 +123,8 @@ async function mcp(request, snapFn, env, ctx) {
     case "tools/call": {
       if (!TOOLS.some(t => t.name === p.name)) return fail(-32602, "Unknown tool: " + p.name);
       let out;
-      try { out = await run(p.name, p.arguments || {}, p.name === "get_advice" ? null : await snapFn()); }
+      try { out = /_history$/.test(p.name) ? await runHistory(p.name, p.arguments || {}, env, ctx && ctx.fetcher)
+                                              : await run(p.name, p.arguments || {}, p.name === "get_advice" ? null : await snapFn()); }
       catch (e) { return fail(-32603, "LocalSig hit an internal error answering that. Try again in a minute."); }
       const a = p.arguments || {}, d = out.data || {};
       logCall(env, ctx, { kind: "mcp_call", ua, tool: p.name, county: (d.county && d.county.slug) || a.county, zip: a.zip,
@@ -115,9 +155,9 @@ button{font:inherit;padding:8px 14px;border:0;border-radius:8px;background:var(-
 summary{cursor:pointer}details.card p{margin:8px 0 0}ul.steps,ul.utl{margin:4px 0 8px;padding-left:22px}ul.steps li,ul.utl li{margin:3px 0}ul.utl{font-size:15px}ul.utl a{color:var(--accent)}footer{color:var(--mute);font-size:13px;margin:28px 0 40px}footer a{color:var(--mute)}`;
 function page(origin, title, body, snap) {
   return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(title)}</title><meta name="description" content="Power outages, weather alerts, water notices and grid alerts by Maryland county, with what to do."><style>${CSS}</style></head><body>
-<header><div class="in"><a href="${origin}/"><b>LocalSig</b></a><nav><a href="${origin}/">Maryland</a><a href="${origin}/about">About &amp; sources</a><a href="${origin}/agents">For agents</a></nav></div></header>
-<main class="in">${body}</main><footer class="in">LocalSig ${VERSION} · ${snap ? "checked " + esc(when(snap.fetched)) + " (Maryland time) · " : ""}${esc(SRC.outages.credit)} · weather: National Weather Service · public data only, nothing about you is kept (unless you sign up for access).</footer></body></html>`,
+<title>${esc(title)}</title><link rel="manifest" href="${origin}/manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#2457d6"><meta name="description" content="Power outages, weather alerts, water notices and grid alerts by Maryland county, with what to do."><style>${CSS}</style></head><body>
+<header><div class="in"><a href="${origin}/"><b>LocalSig</b></a><nav><a href="${origin}/">Maryland</a><a href="${origin}/alerts">Alerts</a><a href="${origin}/about">About &amp; sources</a><a href="${origin}/agents">For agents</a></nav></div></header>
+<main class="in">${body}</main><footer class="in">LocalSig ${VERSION} · ${snap ? "checked " + esc(when(snap.fetched)) + " (Maryland time) · " : ""}${esc(SRC.outages.credit)} · weather: National Weather Service · public data only, nothing about you is kept (unless you sign up for access or alerts).</footer></body></html>`,
     { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=120" } });
 }
 // (Nov 27) what to do once your own power is out, and where to report it (the power company is on the bill)
@@ -144,7 +184,7 @@ function homePage(origin, snap) {
   return page(origin, "Local Outage Guidance - LocalSig (Maryland)", `<h1>Local Outage Guidance</h1>
 <p class="sub">Maryland only. Power outages, weather alerts, water notices and grid alerts by county, with what to do. Public data, checked ${esc(when(snap.fetched))}.</p>
 <div class="card"><form action="${origin}/zip" method="get"><label>Your ZIP code: <input name="zip" inputmode="numeric" pattern="2[01][0-9]{3}" placeholder="21201" required></label><button>Check</button></form>
-<p class="src">Or see a ZIP's <a href="${origin}/history">outage history</a> - how often it loses power, and for how long.</p></div>
+<p class="src">Or see a ZIP's <a href="${origin}/history">outage history</a> - how often it loses power, and for how long - or get <a href="${origin}/alerts">outage alerts</a> on your phone.</p></div>
 ${grid ? `<p class="src"><b>Grid (PJM, the whole region):</b> ${esc(grid.text.replace(/ - outages here are local.*$/, "."))}</p>` : ""}
 <table><tr><th>County</th><th>Without power</th><th>Weather &amp; water alerts</th></tr>${rows.map(r => `<tr><td><a href="${origin}/county/${r.slug}">${esc(r.name)}</a></td><td>${r.percent === null ? "?" : esc(r.percent) + "% (" + esc(Number(r.out).toLocaleString("en-US")) + ")"} ${lvl(r.level)}</td><td>${alerts(r.slug)}</td></tr>`).join("")}</table>
 <p class="src">A county's page has its full report and what to do: <a href="${origin}/county/montgomery">/county/montgomery</a> · JSON: <a href="${origin}/api/signals?county=montgomery">/api/signals?county=montgomery</a>, <a href="${origin}/api/zip?zip=21201">/api/zip?zip=21201</a> · MCP: <code>${origin}/mcp</code></p>`, snap);
@@ -165,6 +205,7 @@ ${z.out > 0 ? "" : `<details class="card"><summary><b>If your power goes out</b>
 }
 // (Dec 4) the outage history pages and the sign-up
 const fmtN = n => Number(n || 0).toLocaleString("en-US");
+const dur = h => !Number(h) ? "0 h" : Number(h) < 1 ? Math.max(15, Math.round(Number(h) * 60 / 5) * 5) + " min" : fmtN(h) + " h";   // (Dec 4, owner's screenshot: "0.3 h") under an hour reads as minutes
 const cust = n => fmtN(n) + (Number(n) === 1 ? " customer" : " customers");   // (Dec 4, owner's page: "1 customers")
 const mdDate = ts => mdWhen(ts).replace(/, \d{1,2}:\d{2}\s?[AP]M$/, "");
 function dailyChart(daily) {
@@ -193,17 +234,18 @@ function historyPage(origin, h) {
 <p class="sub">Since ${esc(mdDate(h.from))} - ${fmtN(h.days)} days of readings, every 15 minutes. The state's own feed keeps about 3 weeks; LocalSig keeps every reading.</p>
 <div style="display:flex;flex-wrap:wrap;gap:10px;margin:12px 0">
 ${stat(fmtN(h.outages), h.outages === 1 ? "outage" : "outages")}
-${stat(fmtN(h.hours_out) + " h", "without power in all")}
-${stat(h.longest ? fmtN(h.longest.hours) + " h" : "-", h.longest ? "longest, " + esc(mdDate(h.longest.start)) : "longest")}
+${stat(dur(h.hours_out), "without power in all")}
+${h.outages ? stat(dur(h.typical_hours), "a typical outage lasts (median)") : ""}
+${stat(h.longest ? dur(h.longest.hours) : "-", h.longest ? "longest, " + esc(mdDate(h.longest.start)) : "longest")}
 ${stat(h.worst ? fmtN(h.worst.outages) : "0", h.worst ? (h.worst.outages === 1 ? "customer" : "customers") + " out at the worst reading, " + esc(mdDate(h.worst.ts)) : "customers out at the worst reading")}
 </div>
 <h2>Each day's worst reading</h2><div class="card">${dailyChart(h.daily)}</div>
-${h.recent.length ? `<h2>Recent outages</h2><table><tr><th>Started</th><th>Lasted</th><th>Most customers out</th></tr>${h.recent.map(e => `<tr><td>${esc(mdWhen(e.start))}</td><td>${fmtN(e.hours)} h</td><td>${fmtN(e.peak)}</td></tr>`).join("")}</table>` : `<p class="sub">No outages reported in this ZIP since the archive began.</p>`}
+${h.recent.length ? `<h2>Recent outages</h2><table><tr><th>Started</th><th>Lasted</th><th>Most customers out</th></tr>${h.recent.map(e => `<tr><td>${esc(mdWhen(e.start))}</td><td>${dur(e.hours)}</td><td>${fmtN(e.peak)}</td></tr>`).join("")}</table>` : `<p class="sub">No outages reported in this ZIP since the archive began.</p>`}
 ${young ? `<p class="sub" style="margin-top:12px"><b>The history is new.</b> It grows every hour - storms and seasons show up as it fills in.</p>` : ""}
 ${signupCard(origin, h.zip)}
 <p class="src">An outage here is a stretch of readings with any customers out in this ZIP, as the utilities reported them to the state. JSON: <a href="${origin}/api/history?zip=${z}">/api/history?zip=${z}</a> · <a href="${origin}/zip?zip=${z}">Right now in ${z}</a></p>`, null);
 }
-function countyHistoryPage(origin, h) {
+function countyHistoryPage(origin, h, zips = []) {
   if (!h) return page(origin, "Outage history - LocalSig", `<h1>Outage history</h1><p class="sub">The archive isn't available right now - try again later.</p>`, null);
   const n = esc(h.name), stat = (big, small) => `<div class="card" style="flex:1 1 150px;margin:0"><div style="font-size:24px;font-weight:700">${big}</div><div class="src" style="margin:0">${small}</div></div>`;
   if (!h.readings) return page(origin, `${h.name} outage history - LocalSig`, `<h1>Power outage history · ${n}</h1><p class="sub">No readings kept yet - the archive adds one every 15 minutes.</p>${signupCard(origin, "")}`, null);
@@ -211,19 +253,47 @@ function countyHistoryPage(origin, h) {
 <p class="sub">Since ${esc(mdDate(h.from))} - ${fmtN(h.days)} days of readings, every 15 minutes, for ${fmtN(h.customers)} customers. An outage here means 1% of the county's customers or 1,000 customers out, or more; a few out somewhere is normal.</p>
 <div style="display:flex;flex-wrap:wrap;gap:10px;margin:12px 0">
 ${stat(fmtN(h.outages), h.outages === 1 ? "outage" : "outages")}
-${stat(fmtN(h.hours_out) + " h", "at that level in all")}
+${stat(dur(h.hours_out), "at that level in all")}
+${h.outages ? stat(dur(h.typical_hours), "a typical outage lasts (median)") : ""}
 ${stat(h.worst ? fmtN(h.worst.outages) : "0", (h.worst && h.worst.outages === 1 ? "customer" : "customers") + " out at the worst reading" + (h.worst ? " (" + esc(h.worst.percent) + "%), " + esc(mdDate(h.worst.ts)) : ""))}
 ${stat(fmtN(h.typical_out), (h.typical_out === 1 ? "customer" : "customers") + " out on a typical reading")}
 </div>
 <h2>Each day's worst reading</h2><div class="card">${dailyChart(h.daily)}</div>
-${h.recent.length ? `<h2>Recent outages</h2><table><tr><th>Started</th><th>Lasted</th><th>Most customers out</th></tr>${h.recent.map(e => `<tr><td>${esc(mdWhen(e.start))}</td><td>${fmtN(e.hours)} h</td><td>${fmtN(e.peak)} (${esc(e.peak_percent)}%)</td></tr>`).join("")}</table>` : `<p class="sub">No outage at that level since the archive began.</p>`}
+${h.recent.length ? `<h2>Recent outages</h2><table><tr><th>Started</th><th>Lasted</th><th>Most customers out</th></tr>${h.recent.map(e => `<tr><td>${esc(mdWhen(e.start))}</td><td>${dur(e.hours)}</td><td>${fmtN(e.peak)} (${esc(e.peak_percent)}%)</td></tr>`).join("")}</table>` : `<p class="sub">No outage at that level since the archive began.</p>`}
 ${h.days < 60 ? `<p class="sub" style="margin-top:12px"><b>The history is new.</b> It grows every hour - storms and seasons show up as it fills in.</p>` : ""}
+${zipTable(origin, h, zips)}
 <div class="card"><form action="${origin}/history" method="get"><label>A ZIP code in ${n}: <input name="zip" inputmode="numeric" pattern="2[01][0-9]{3}" placeholder="ZIP" required></label><button>Show its history</button></form></div>
 ${signupCard(origin, "")}
 <p class="src">JSON: <a href="${origin}/api/history?county=${esc(h.county)}">/api/history?county=${esc(h.county)}</a> · <a href="${origin}/county/${esc(h.county)}">Right now in ${n}</a></p>`, null);
 }
+// (Dec 4, owner: "Yes") the county's ZIP codes, hardest-hit first - a town spans several ZIPs, so they sit side by side here
+function zipTable(origin, h, zips) {
+  if (!zips || !zips.length) return "";
+  const hit = zips.filter(z => z.hours_out > 0), quiet = zips.length - hit.length;
+  // (Dec 4, the phone test: 5 columns ran off a 390px screen) four columns; the most customers out is on each ZIP's own page
+  const row = z => `<tr><td><a href="${origin}/history/${esc(z.zip)}">${esc(z.zip)}</a></td><td>${esc(z.place)}</td><td>${dur(z.hours_out)}</td><td>${fmtN(z.outages)}</td></tr>`;
+  const head = `<tr><th>ZIP</th><th>Place</th><th>Hours out</th><th>Outages</th></tr>`;
+  if (!hit.length) return `<h2>Hardest-hit ZIP codes</h2><p class="sub">No outages in any of ${esc(h.name)}'s ${fmtN(zips.length)} ZIP codes since the archive began.</p>`;
+  return `<h2>Hardest-hit ZIP codes</h2><p class="sub">Each ZIP's total time with any customers out, most first. A town often spans several ZIPs.</p>
+<div style="overflow-x:auto"><table>${head}${hit.slice(0, 15).map(row).join("")}</table></div>
+${hit.length > 15 ? `<details class="card"><summary>All ${fmtN(hit.length)} ZIPs with outages</summary><div style="overflow-x:auto"><table>${head}${hit.slice(15).map(row).join("")}</table></div></details>` : ""}
+${quiet ? `<p class="src">${fmtN(quiet)} more ZIP code${quiet === 1 ? "" : "s"} in ${esc(h.name)} had no outages. Place names: the State's outage map, or the Census where it has none.</p>` : ""}`;
+}
 const historyBox = (origin, c) => `<div class="card"><b>Outage history</b> - how often ${esc(c.name)} loses power, and for how long: <a href="${origin}/history/county/${c.slug}">county history</a>
 <form action="${origin}/history" method="get" style="margin-top:8px"><label>Or a ZIP code: <input name="zip" inputmode="numeric" pattern="2[01][0-9]{3}" placeholder="ZIP" required></label><button>Show its history</button></form></div>`;
+function alertsPage(origin, env) {
+  const on = !!(env && env.DB && env.VAPID_JWK);
+  const body = `<h1>Outage alerts</h1>
+<p class="sub">A notification on your phone when the power goes out in a Maryland ZIP code or county you pick, if it's still out after an hour, and when it's back. Free. Checked every 15 minutes from the State's outage feed.</p>
+${on ? `<div class="card" id="al-ios" style="display:none"><b>On iPhone, one step first:</b><ul class="steps"><li>Tap the Share button, then <b>Add to Home Screen</b>.</li><li>Open <b>LocalSig</b> from your Home Screen and come back to this page.</li></ul><p class="src">iPhones only let a site send notifications once it's on the Home Screen (iOS 16.4 or newer).</p></div>
+<div class="card" id="al-form"><form><label style="flex:1 1 240px">ZIP codes or counties (up to ${MAX_PLACES}) <input id="al-places" style="width:100%" placeholder="e.g. 21209, Montgomery"></label><button id="al-go">Alert me</button></form>
+<p id="al-msg" class="src" style="margin-top:8px"></p>
+<div id="al-now" style="display:none;margin-top:8px"><b>Watching:</b> <span id="al-list"></span> · <a href="#" id="al-stop">Stop alerts</a></div></div>
+<p class="src">What LocalSig keeps: your phone's notification address and the places you picked - only to send these alerts. Nothing else about you, never shared or published. "Stop alerts" deletes it.</p>
+<script>${PAGE_JS(origin, publicKey(env.VAPID_JWK))}</script>` : `<div class="card">Alerts aren't switched on yet - check back soon.</div>`}`;
+  const r = page(origin, "Outage alerts - LocalSig", body, null);
+  return new Response(r.body, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
+}
 function historyAsk(origin, zip) {
   return page(origin, "Outage history - LocalSig", `<h1>Power outage history</h1><p class="sub">How often a Maryland ZIP code loses power, and for how long.</p>
 ${zip ? `<p class="sub">"${esc(zip)}" isn't a Maryland ZIP code - they start 206-219.</p>` : ""}
@@ -256,13 +326,17 @@ function aboutPage(origin, snap) {
 <div class="card"><b>Water notices</b> - WSSC Water's live notices (Montgomery and Prince George's). <a href="${SRC.water.page}">wsscwater.com/news</a></div>
 <div class="card"><b>Grid alerts</b> - PJM, the regional grid operator: hot and cold weather alerts, maximum generation, load management. <a href="${SRC.grid.page}">PJM Inside Lines</a></div>
 <p>The advice is general - follow your utility's and emergency officials' instructions first. In an emergency call 911.</p>
-<p>Privacy: LocalSig counts what was asked - which county, which tool or page, which kind of agent - never who. No IP addresses, no accounts, and a ZIP code is kept only as its first 3 digits. The one exception is the optional <a href="${origin}/access">get access</a> form: it keeps the email you give it, only to reply to you.</p>`, snap);
+<p>Privacy: LocalSig counts what was asked - which county, which tool or page, which kind of agent - never who. No IP addresses, no accounts, and a ZIP code is kept only as its first 3 digits. Two exceptions, both optional: the <a href="${origin}/access">get access</a> form keeps the email you give it, only to reply to you; <a href="${origin}/alerts">outage alerts</a> keep your phone's notification address and the places you picked, only to send the alerts - "Stop alerts" deletes them.</p>`, snap);
 }
-const llms = origin => `# LocalSig - Local Outage Guidance\n> Local outage guidance for a Maryland county or ZIP code: power outages, weather alerts, water notices and grid alerts right now - each with what to do, its source and link. Public data, Maryland only.\n\n## For agents\n- MCP (Streamable HTTP, no key): ${origin}/mcp - tools: get_signals(county), get_zip(zip), list_counties(), get_advice(event)\n- JSON: ${origin}/api/signals?county=montgomery · ${origin}/api/zip?zip=21201 · ${origin}/api/counties\n- Pages: ${origin}/county/<slug> (e.g. ${origin}/county/prince-georges) · ${origin}/zip?zip=21201\n\n## Counties\n${COUNTIES.map(c => `- ${c.name}: ${origin}/county/${c.slug}`).join("\n")}\n`;
+const llms = origin => `# LocalSig - Local Outage Guidance\n> Local outage guidance for a Maryland county or ZIP code: power outages, weather alerts, water notices and grid alerts right now - each with what to do, its source and link. Public data, Maryland only.\n\n## For agents\n- MCP (Streamable HTTP, no key): ${origin}/mcp - tools: get_signals(county), get_zip(zip), list_counties(), get_advice(event), get_zip_history(zip), get_county_history(county)\n- JSON: ${origin}/api/signals?county=montgomery · ${origin}/api/zip?zip=21201 · ${origin}/api/counties · ${origin}/api/history?zip=21201 · ${origin}/api/history?county=montgomery\n- Pages: ${origin}/county/<slug> (e.g. ${origin}/county/prince-georges) · ${origin}/zip?zip=21201 · outage history: ${origin}/history/21201, ${origin}/history/county/montgomery\n\n## Counties\n${COUNTIES.map(c => `- ${c.name}: ${origin}/county/${c.slug}`).join("\n")}\n`;
 
 export default {
   // (Dec 3) hourly: keep every reading of the state's outage feeds, which only hold 3 weeks (src/archive.js)
-  async scheduled(event, env, ctx, fetcher) { ctx.waitUntil(collect(env, { fetcher: fetcher || fetch })); },
+  async scheduled(event, env, ctx, fetcher) {
+    // (Dec 4) every 15 minutes: outage alerts from the live feed; at :17 each hour: the archive pull (src/archive.js)
+    if (event && event.cron === "*/15 * * * *") ctx.waitUntil(fetchAll(fetcher || fetch).then(snap => alertCheck(env, snap)));
+    else ctx.waitUntil(collect(env, { fetcher: fetcher || fetch }));
+  },
   async fetch(request, env, ctx, fetcher) {
     const url = new URL(request.url), path = url.pathname.replace(/\/+$/, "") || "/", origin = url.origin;
     let snap = null;
@@ -288,6 +362,23 @@ export default {
       if (!env.DB) return json({ error: "no database bound" }, 500);
       return json({ signups: (await env.DB.prepare("SELECT ts, email, use, zip3 FROM access_requests ORDER BY ts DESC LIMIT 500").all()).results || [] });
     }
+    // (Dec 4, owner: "Yes") outage alerts by push - the page, its manifest/service worker/icon, and subscribe/stop
+    if (path === "/manifest.webmanifest") return new Response(MANIFEST(origin), { headers: { "content-type": "application/manifest+json", "cache-control": "public, max-age=3600" } });
+    if (path === "/sw.js") return new Response(SW, { headers: { "content-type": "application/javascript; charset=utf-8", "service-worker-allowed": "/", "cache-control": "no-cache" } });
+    if (path === "/icon.svg") return new Response(ICON, { headers: { "content-type": "image/svg+xml", "cache-control": "public, max-age=86400" } });
+    if (path === "/alerts") { log({ kind: "page", tool: "alerts" }); return alertsPage(origin, env); }
+    if (path === "/alerts/subscribe" || path === "/alerts/stop" || path === "/alerts/mine") {
+      if (request.method !== "POST") return json({ error: "POST only" }, 405);
+      if (!env.DB || !env.VAPID_JWK) return json({ error: "Alerts aren't switched on yet." }, 503);
+      let b;
+      try { b = JSON.parse((await request.text()).slice(0, 8000)); } catch (e) { return json({ error: "That request didn't make sense." }, 400); }
+      const nocache = r => new Response(JSON.stringify(r), { status: r.error ? 400 : 200, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
+      if (path === "/alerts/mine") return nocache(await alertMine(env, b.endpoint));
+      if (path === "/alerts/stop") { log({ kind: "page", tool: "alerts", status: "stop" }); return nocache(await alertStop(env, b.endpoint)); }
+      const r = await alertSubscribe(env, b, await snapFn());
+      log({ kind: "page", tool: "alerts", status: r.error ? "refused" : "subscribed" });
+      return nocache(r);
+    }
     if (path === "/health") return json({ ok: true, version: VERSION });
     if (path === "/llms.txt") log({ kind: "llms_txt" });
     if (path === "/llms.txt") return new Response(llms(origin), { headers: { "content-type": "text/plain; charset=utf-8" } });
@@ -308,7 +399,7 @@ export default {
       const c = findCounty(hc[1]);
       log({ kind: "page", tool: "history", county: c ? c.slug : hc[1], status: c ? "ok" : "unknown" });
       if (!c) return historyAsk(origin, "");
-      return cached(request, ctx, async () => countyHistoryPage(origin, await countyHistory(env, c)));
+      return cached(request, ctx, async () => countyHistoryPage(origin, await countyHistory(env, c), await countyZips(env, c, 90, fetcher)));
     }
     const hm = /^\/history(?:\/(\d{5}))?$/.exec(path);
     if (hm) {
@@ -322,6 +413,7 @@ export default {
       log({ kind: "api", tool: "history", county: c ? c.slug : url.searchParams.get("county"), status: c ? "ok" : "unknown" });
       if (!c) return json({ error: "Unknown Maryland county. See /api/counties for the names." }, 404);
       return cached(request, ctx, async () => { const h = await countyHistory(env, c);
+        if (h) h.zips = await countyZips(env, c, 90, fetcher);
         return h ? json({ ...h, unit: "customers without power", outage_means: "1% of the county's customers or 1,000 customers out, or more", every: "15 minutes", timezone: "UTC (ts) / America/New_York (d)", credit: SRC.outages.credit })
                  : json({ error: "The archive isn't available right now." }, 503); });
     }

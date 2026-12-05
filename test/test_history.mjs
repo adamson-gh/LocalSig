@@ -42,8 +42,8 @@ let r = await get("/history/21201"), body = await r.text();
 check("history page: title, numbers, chart, sign-up", r.status === 200 && body.includes("Power outage history · ZIP 21201") && body.includes("<svg") && body.includes('action="https://ls.test/access"') && body.includes(">4<"), body.slice(0, 200));
 check("history page: says it's new and credits the state", body.includes("The history is new") && body.includes("State of Maryland"));
 check("no doubled dot in the footer when there's no live check", !body.includes("· ·"));
-sql.prepare("INSERT INTO outage_zip (ts_utc, zip, outages) VALUES (?, '20871', 1)").run(T[20]);
-const one = await (await get("/history/20871")).text();
+sql.prepare("INSERT INTO outage_zip (ts_utc, zip, outages) VALUES (?, '21224', 1)").run(T[20]);
+const one = await (await get("/history/21224")).text();
 check("one customer is 'customer', not 'customers'", one.includes("1 customer") && !one.includes("1 customers"), one.match(/1 customers?[^<]{0,30}/g));
 check("?zip= works too", (await (await get("/history?zip=21201")).text()).includes("ZIP 21201"));
 check("not a Maryland ZIP -> the ask form", (await (await get("/history/20001")).text()).includes("isn't a Maryland ZIP code"));
@@ -53,17 +53,17 @@ check("JSON: bad ZIP -> 400", (await get("/api/history?zip=99999")).status === 4
 check("the ZIP page links to its history", (await (await get("/zip?zip=21201")).text()).includes("/history/21201"));
 
 const post = fields => get("/access", { method: "POST", body: new URLSearchParams(fields) });
-r = await post({ email: "Someone@Example.test", use: "generator installs", zip: "21201" });
+r = await post({ email: "Someone@Example.com", use: "generator installs", zip: "21201" });
 check("sign-up: thanks", r.status === 200 && (await r.text()).includes("Thanks"));
 let rows = sql.prepare("SELECT * FROM access_requests").all();
-check("sign-up kept: email lowercased, what for, only 3 ZIP digits", rows.length === 1 && rows[0].email === "someone@example.test" && rows[0].use === "generator installs" && rows[0].zip3 === "212", rows);
-await post({ email: "someone@example.test", use: "again" });
+check("sign-up kept: email lowercased, what for, only 3 ZIP digits", rows.length === 1 && rows[0].email === "someone@example.com" && rows[0].use === "generator installs" && rows[0].zip3 === "212", rows);
+await post({ email: "someone@example.com", use: "again" });
 check("the same email twice is kept once", sql.prepare("SELECT count(*) n FROM access_requests").get().n === 1);
 r = await post({ email: "not-an-email", use: "x" });
 check("a bad email: says so, keeps nothing", r.status === 400 && (await r.text()).includes("doesn't look right") && sql.prepare("SELECT count(*) n FROM access_requests").get().n === 1);
-r = await post({ email: "bot@example.test", website: "http://spam.test" });
+r = await post({ email: "bot@example.com", website: "http://spam.test" });
 check("a bot (hidden field filled): thanked, nothing kept", r.status === 200 && sql.prepare("SELECT count(*) n FROM access_requests").get().n === 1);
-check("readSignup: a script tag in 'use' is just text (escaped on output)", readSignup(new URLSearchParams({ email: "a@b.test", use: "<script>" })).use === "<script>");
+check("readSignup: a script tag in 'use' is just text (escaped on output)", readSignup(new URLSearchParams({ email: "a@example.com", use: "<script>" })).use === "<script>");
 check("owner list: needs the key", (await get("/access/list")).status === 403);
 r = await get("/access/list", { headers: { authorization: "Bearer made-up-key" } });
 check("owner list: with the key", (await r.json()).signups.length === 1);
@@ -93,7 +93,27 @@ check("unknown county -> the ask page with county links", (await (await get("/hi
 const cj = await (await get("/api/history?county=montgomery")).json();
 check("county JSON: the summary and what 'outage' means", cj.outages === 2 && /1%/.test(cj.outage_means), cj);
 check("county JSON: unknown -> 404", (await get("/api/history?county=narnia")).status === 404);
+// (Dec 4) hardest-hit ZIPs in a county: 21201 is Baltimore City's; Montgomery's made-up ZIP rows
+const { rankZips } = await import("../src/history.js");
+const rk = rankZips(T, [{ ts_utc: T[1], zip: "21209", outages: 4 }, { ts_utc: T[2], zip: "21209", outages: 6 }, { ts_utc: T[9], zip: "21210", outages: 2 }],
+                    [["21209", "Darnestown"], ["21210", "Gaithersburg"], ["20850", "Rockville"]], { "21209": "GAITHERSBURG" });
+check("ranked by hours without power; the state's name wins, tidied", rk[0].zip === "21209" && rk[0].place === "Gaithersburg" && rk[0].hours_out === 0.5 && rk[1].zip === "21210" && rk[2].hours_out === 0, rk);
+sql.prepare("INSERT INTO outage_zip (ts_utc, zip, outages) VALUES (?, '20850', 3)").run(T[30]);
+const cz = await (await get("/history/county/montgomery")).text();
+check("county page: the hardest-hit table, linked ZIPs, the quiet count", cz.includes("Hardest-hit ZIP codes") && cz.includes('href="https://ls.test/history/20850"') && /more ZIP codes? in Montgomery County had no outages/.test(cz), cz.match(/Hardest-hit[\s\S]{0,300}/));
+const czj = await (await get("/api/history?county=prince-georges")).json();
+check("county JSON carries the ZIP list", Array.isArray(czj.zips) && czj.zips.length > 20, (czj.zips || []).length);
+check("under an hour reads as minutes, not '0.3 h'", !/>0\.\d h</.test(cz) && !/>0\.\d h</.test(await (await get("/history/21201")).text()));
+check("no outages reads 0 h, not 15 min", (await (await get("/history/20601")).text()).includes(">0 h<"));
 const cpage = await (await get("/county/frederick")).text();
 check("every county page links its history and has the ZIP box", cpage.includes("/history/county/frederick") && cpage.includes("Or a ZIP code"), cpage.slice(0, 300));
+// (Dec 4) agents: the two history tools over MCP, and the typical (median) outage length
+const mcpCall = async (name, args) => (await (await get("/mcp", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: args } }) })).json()).result;
+let m = await mcpCall("get_zip_history", { zip: "21201" });
+check("MCP get_zip_history: outages, typical length, the page link", !m.isError && /4 outages/.test(m.content[0].text) && /typical outage lasted/.test(m.content[0].text) && /history\/21201/.test(m.content[0].text), m.content && m.content[0].text);
+m = await mcpCall("get_county_history", { county: "Montgomery" });
+check("MCP get_county_history: notable outages, hardest-hit ZIPs, link", !m.isError && /2 notable outages/.test(m.content[0].text) && /Hardest-hit ZIPs: 208/.test(m.content[0].text) && /history\/county\/montgomery/.test(m.content[0].text), m.content && m.content[0].text);
+check("MCP history: a bad ZIP is an error that says why", (await mcpCall("get_zip_history", { zip: "90210" })).isError);
+check("typical outage = the median length", (await zipHistory(env, "21201")).typical_hours === 0.7, (await zipHistory(env, "21201")).typical_hours);
 console.log(`${pass}/${pass + fail} pass`);
 if (fail) { console.log("HISTORY TESTS FAILED"); process.exit(1); }
