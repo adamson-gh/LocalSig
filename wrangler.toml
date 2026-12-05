@@ -12,4 +12,4 @@ database_id = "0116e987-19da-4286-9981-00ea33d3ad6c"
 
 # (Dec 3) hourly pull of the state's outage feeds into the archive (src/archive.js)
 [triggers]
-crons = ["17 * * * *"]
+crons = ["17 * * * *", "*/15 * * * *"]   # :17 the archive pull; every 15 min the outage alerts (Dec 4)

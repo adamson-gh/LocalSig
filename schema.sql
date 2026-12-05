@@ -51,3 +51,13 @@ CREATE TABLE IF NOT EXISTS access_requests (
 );
 CREATE INDEX IF NOT EXISTS access_requests_ts ON access_requests (ts);
 CREATE INDEX IF NOT EXISTS outage_county_area ON outage_county (area, ts_utc);   -- (Dec 4) a county's history (migrations_2026-12-04_county_index.sql)
+
+-- (Dec 4, 2026) outage alerts (src/alerts.js): a phone's push subscription and the places it watches - only to send those alerts
+-- (owner's rule). "Stop alerts" deletes the row; a push service saying the subscription is gone deletes it too. Never public.
+CREATE TABLE IF NOT EXISTS alert_subs (
+  id TEXT PRIMARY KEY,     -- sha-256 of the endpoint (first 12 bytes, hex)
+  endpoint TEXT NOT NULL, p256dh TEXT NOT NULL, auth TEXT NOT NULL,   -- the browser's push subscription
+  places TEXT NOT NULL,    -- JSON [{kind: zip|county, key, label}], 5 at most
+  state TEXT,              -- JSON {"zip:20874": {since, hour}} - places out right now
+  created TEXT NOT NULL
+);
