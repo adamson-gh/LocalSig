@@ -1,4 +1,6 @@
 # Changelog
+## 0.3.4 - 2026-12-06
+- The "early" reliability note now says what is early: LocalSig has only been recording for N days, and the numbers get fairer after 6 months, once storms and every season are counted. The stale-report line says why those outages are left out (a tester couldn't tell what "it" meant).
 ## 0.3.3 - 2026-12-06
 - The ZIP page's short list of recent outages says it's the latest few, with a link to all of them in the outage history (a tester read the two pages as disagreeing).
 - Home page and listing: "Maryland only: power outages, weather alerts, water notices, and grid alerts for any ZIP code or county – and what to do about each." (a tester's wording).

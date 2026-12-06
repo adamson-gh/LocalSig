@@ -126,6 +126,6 @@ export function describe(r, what) {
     early, span, outages: o, hours: h, typical: r.typical,
     text: `${o} outage${o === 1 ? "" : "s"} and ${hrsText(h)} with an outage ${span}` + (r.outages ? `; a typical outage lasts ${hrsText(r.typical)}` : "") +
       `. Fewer outage hours than ${r.better_hours_pct}% of Maryland ${what}, fewer outages than ${r.better_outages_pct}%` +
-      (early ? ` - early: based on ${r.days} days; it needs 6 months before storms and seasons are in it.` : "."),
+      (early ? ` - early: LocalSig has only been recording for ${r.days} days; these numbers get fairer after 6 months, once storms and every season are counted.` : "."),
   };
 }

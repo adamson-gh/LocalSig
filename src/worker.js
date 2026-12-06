@@ -18,7 +18,7 @@ import { MD_PATHS, MAP_W, MAP_H } from "./mdmap.js";
 import { ZIPS_BY_COUNTY } from "./zipcounty.js";
 import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText } from "./reliability.js";
 
-export const VERSION = "0.3.3";
+export const VERSION = "0.3.4";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "LocalSig answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
@@ -333,7 +333,7 @@ ${d ? `<h2>How reliable is power here?</h2>
 <div class="stats num"><div><b>${fmtN(d.outages)}</b><span>${d.outages === 1 ? "outage" : "outages"}</span></div><div><b>${esc(dur(d.hours))}</b><span>with an outage</span></div><div><b>${rel.outages ? esc(dur(d.typical)) : "-"}</b><span>typical length</span></div></div>
 <p style="margin:12px 0 0">Fewer outage hours than <b>${esc(rel.better_hours_pct)}%</b> of Maryland ZIP codes.</p>
 <div class="rank" role="img" aria-label="${esc(rel.better_hours_pct)}% of Maryland ZIP codes had more outage hours"><i style="width:${Math.max(1, Math.min(100, +rel.better_hours_pct || 0))}%"></i></div><div class="ends"><span>Most outage hours</span><span>Fewest</span></div>
-<p class="src">${d.early ? "It needs 6 months before storms and seasons are in it. " : ""}No grades, just the numbers and how they compare. Outages that look like stale reports (the same count for 24 hours or more) are left out. <a href="${origin}/reliability">Compare with other places</a></p>` : ""}
+<p class="src">${d.early ? `LocalSig has only been recording for ${fmtN(rel.days)} days, so these numbers are a first look - they get fairer after 6 months, once storms and every season are counted. ` : ""}These are plain counts compared with other ZIP codes, not a score. An outage whose count didn't change for 24 hours or more is left out, because it's probably a stale report. <a href="${origin}/reliability">Compare with other places</a></p>` : ""}
 ${h && h.readings ? `<h2>Last 30 days</h2><div>${dailyChart(h.daily)}</div>
 ${worst && worst.max ? `<p class="src">Worst day: ${esc(mdDate(worst.d + "T12:00:00Z"))}, ${esc(cust(worst.max))} out at once.</p>` : ""}
 ${recent.length ? `<table><tr><th>Started</th><th>Lasted</th><th style="text-align:right">Most out</th></tr>${recent.map(e => `<tr><td>${esc(mdWhen(e.start).replace(/, \d{4},/, ","))}</td><td>${ongoing && e.start === ongoing.start ? "ongoing" : esc(dur(e.hours))}${staleTag(e)}</td><td style="text-align:right">${fmtN(e.peak)}${esc(mostlyTag(e))}</td></tr>`).join("")}</table>${staleNote(recent)}${h.outages > recent.length ? `<p class="src">The ${recent.length} most recent - all ${fmtN(h.outages)} are in the <a href="${origin}/history/${zip}">outage history</a>.</p>` : ""}`
@@ -473,7 +473,7 @@ function relCard(origin, r, what) {
   return `<div class="card"><b>Reliability</b>${d.early ? ` <span class="lvl notable">early</span>` : ""}
 <p style="margin:6px 0 0">${fmtN(d.outages)} outage${d.outages === 1 ? "" : "s"} · ${esc(hrsText(d.hours))} with an outage${r.outages ? ` · a typical one lasts ${esc(hrsText(d.typical))}` : ""} <span class="src">(${esc(d.span)})</span></p>
 <p style="margin:6px 0 0">Fewer outage hours than <b>${esc(r.better_hours_pct)}%</b> of Maryland ${what}; fewer outages than <b>${esc(r.better_outages_pct)}%</b>.</p>
-<p class="src">${d.early ? `Early: based on ${fmtN(r.days)} days of readings. It needs 6 months before storms and seasons are in it, so treat this as a first look. ` : ""}No grades - just the numbers and how they compare. <a href="${origin}/reliability">How places compare</a></p></div>`;
+<p class="src">${d.early ? `LocalSig has only been recording for ${fmtN(r.days)} days, so these numbers are a first look - they get fairer after 6 months, once storms and every season are counted. ` : ""}These are plain counts compared with other places, not a score. <a href="${origin}/reliability">How places compare</a></p></div>`;
 }
 function reliabilityPage(origin, counties, zips) {
   if (!counties.length) return page(origin, "Reliability - LocalSig", `<h1>Power reliability in Maryland</h1><p class="sub">The numbers are worked out once a day - check back tomorrow.</p>`, null);
@@ -483,7 +483,7 @@ function reliabilityPage(origin, counties, zips) {
   const name = slug => (COUNTIES.find(c => c.slug === slug) || { name: slug }).name;
   return page(origin, "Power reliability in Maryland - LocalSig", `<h1>Power reliability in Maryland</h1>
 <p class="sub">How often each county and ZIP code has outages, and for how long, ${esc(span)} - most hours first. From LocalSig's archive of the State's 15-minute readings.</p>
-${d0.early ? `<p class="sub"><span class="lvl notable">early</span> Based on ${fmtN(counties[0].days)} days. It needs 6 months before storms and seasons are in it - a quiet few weeks can make anywhere look reliable.</p>` : ""}
+${d0.early ? `<p class="sub"><span class="lvl notable">early</span> LocalSig has only been recording for ${fmtN(counties[0].days)} days. These rankings get fairer after 6 months, once storms and every season are counted - a quiet few weeks can make anywhere look reliable.</p>` : ""}
 <h2>Counties</h2><p class="src">An outage here is 1% of the county's customers or 1,000 customers out, or more.</p><table>${head}${counties.map(r => row(`${origin}/history/county/${esc(r.k)}`, name(r.k), r, "counties")).join("")}</table>
 <h2>ZIP codes with the most outage hours</h2><p class="src">An outage here is any customers out in the ZIP code. ${fmtN(zips.length ? zips[0].peers : 0)} ZIP codes compared; your ZIP's page shows where it stands.</p>
 <table>${head}${zips.slice(0, 25).map(r => row(`${origin}/history/${esc(r.k)}`, r.k, r, "ZIP codes")).join("")}</table>
