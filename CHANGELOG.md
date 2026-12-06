@@ -1,4 +1,7 @@
 # Changelog
+## 0.3.1 - 2026-12-06
+- Fix: the water main break heads-up didn't show on the Montgomery and Prince George's county pages (it did on their ZIP pages and in the MCP tools) - the county page checked a flag its county object doesn't carry. A test now checks the card appears, not only that it stays off other counties.
+
 ## 0.3.0 - 2026-12-06
 - Water data for agents (MCP): in Montgomery and Prince George's, `get_signals` and `get_zip` add the water main breaks and leaks WSSC has open right now and, while it's fresh, the heads-up after the Potomac's new seasonal low (`water_open`, `water_heads_up`); `get_zip_history` and `get_county_history` add break and leak counts and the typical repair time (`water`). Tool descriptions say so. The local stdio server is unchanged (it has no archive).
 

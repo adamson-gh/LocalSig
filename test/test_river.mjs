@@ -41,5 +41,17 @@ const get = p => W.fetch(new Request("https://ls.test" + p), env, { waitUntil: (
 const cnow = Date.now; // the pages use today's date: warn only if today is within 5 days of Dec 2, so check the card helper above instead
 const mo = await (await get("/county/montgomery")).text(), so = await (await get("/county/somerset")).text();
 check("pages render with the river status wired in (Montgomery), never on Somerset", !/likely to rise/.test(so) && mo.includes("<h1>"), so.slice(0, 80));
+// (Dec 6, the owner's paste: Montgomery's page had no card on Dec 6) a fresh low DOES show on Montgomery's county page and a Montgomery ZIP page
+const sql2 = new DatabaseSync(":memory:"); sql2.exec(readFileSync(new URL("../schema.sql", import.meta.url), "utf-8"));
+const st2 = (q, a) => ({ run: async () => sql2.prepare(q).run(...a), first: async () => sql2.prepare(q).get(...a) ?? null, all: async () => ({ results: sql2.prepare(q).all(...a) }) });
+const env2 = { DB: { prepare: q => ({ bind: (...a) => st2(q, a), first: async () => sql2.prepare(q).get() ?? null, all: async () => ({ results: sql2.prepare(q).all() }), run: async () => sql2.prepare(q).run() }), batch: async ss => { for (const x of ss) await x.run(); } } };
+const today2 = new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" });
+const dd = n => new Date(Date.parse(today2 + "T12:00:00Z") - n * 864e5).toISOString().slice(0, 10);
+for (const [d, c] of [[dd(30), 15], [dd(10), 10], [dd(2), 7]]) sql2.prepare("INSERT INTO river_day (day, min_c) VALUES (?, ?)").run(d, c);
+const get2 = p => W.fetch(new Request("https://ls.test" + p), env2, { waitUntil: () => {} }, fake);
+const mo2 = await (await get2("/county/montgomery")).text(), pg2 = await (await get2("/county/prince-georges")).text(), zp2 = await (await get2("/zip/20850")).text();
+check("a fresh low shows on Montgomery's and Prince George's county pages", /Water main breaks likely to rise/.test(mo2) && /Water main breaks likely to rise/.test(pg2), mo2.slice(mo2.indexOf("<h1>"), mo2.indexOf("<h1>") + 200));
+check("...and on a Montgomery ZIP page", /Water main breaks likely to rise/.test(zp2));
+check("...never on Somerset's", !/likely to rise/.test(await (await get2("/county/somerset")).text()));
 console.log(`${pass}/${pass + fail} pass`);
 if (fail) { console.log("RIVER TESTS FAILED"); process.exit(1); }

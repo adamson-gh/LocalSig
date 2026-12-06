@@ -18,7 +18,7 @@ import { MD_PATHS, MAP_W, MAP_H } from "./mdmap.js";
 import { ZIPS_BY_COUNTY } from "./zipcounty.js";
 import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText } from "./reliability.js";
 
-export const VERSION = "0.3.0";
+export const VERSION = "0.3.1";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "LocalSig answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
@@ -803,7 +803,7 @@ export default {
     if (m) {
       const s = await snapFn(), r = forCounty(findCounty(m[1]) || m[1], s);
       log({ kind: "page", tool: "county", county: r ? r.county.slug : m[1], status: r ? r.status : "unknown" });
-      if (r) return countyPage(origin, r, s, r.county.wssc && env && env.DB ? await cachedJson(ctx, `${origin}/__river`, async () => { try { return await riverStatus(env); } catch (e) { return null; } }) : null);
+      if (r) return countyPage(origin, r, s, WATER_COUNTIES.includes(r.county.slug) && env && env.DB ? await cachedJson(ctx, `${origin}/__river`, async () => { try { return await riverStatus(env); } catch (e) { return null; } }) : null);
     }
     return page(origin, "Not found - LocalSig", `<h1>Not found</h1><p><a href="${origin}/">Maryland counties</a></p>`, null);
   },
