@@ -56,31 +56,37 @@ export async function weeklyData(env, now = Date.now()) {
 
 /** Pure: the 60-second script (about 150 words) from the numbers. */
 export function weeklyScript(d, origin) {
-  const lines = [];
-  lines.push(`This is LocalSig Weekly, for ${dayName(Date.parse(d.from) + 864e5)} to ${dayName(d.to)}.`);
-  if (d.big) lines.push(`Maryland had ${fmt(d.big)} power outage${d.big === 1 ? "" : "s"} big enough for a neighborhood to notice - 25 customers or more in a ZIP code${change(d.big, d.big_before)}.`);
-  else lines.push(`A quiet week: no outage reached 25 customers in any Maryland ZIP code.`);
-  if (d.peak && d.peak.n) lines.push(`At the worst moment, on ${dayName(d.peak.ts_utc)}, ${fmt(d.peak.n)} customers statewide were without power at once.`);
+  // (Dec 6, owner: "Break up the script. It's a wall of text.") short beats to read on camera: open, power, water, ahead, close
+  const open = [], power = [], water = [], ahead = [], close = [];
+  open.push(`This is LocalSig Weekly, for ${dayName(Date.parse(d.from) + 864e5)} to ${dayName(d.to)}.`);
+  if (d.big) power.push(`Maryland had ${fmt(d.big)} power outage${d.big === 1 ? "" : "s"} big enough for a neighborhood to notice - 25 customers or more in a ZIP code${change(d.big, d.big_before)}.`);
+  else power.push(`A quiet week: no outage reached 25 customers in any Maryland ZIP code.`);
+  if (d.peak && d.peak.n) power.push(`At the worst moment, on ${dayName(d.peak.ts_utc)}, ${fmt(d.peak.n)} customers statewide were without power at once.`);
   if (d.longest && d.longest.hours >= 2) {
     const p = PLACE[d.longest.k] || {};
-    lines.push(`The longest: ${hrs(d.longest.hours)} in ZIP ${d.longest.k}${p.place ? ", " + title(p.place) : ""}${p.county ? ", " + countyName(p.county) : ""}, starting ${dayName(d.longest.start)}.`);
+    power.push(`The longest: ${hrs(d.longest.hours)} in ZIP ${d.longest.k}${p.place ? ", " + title(p.place) : ""}${p.county ? ", " + countyName(p.county) : ""}, starting ${dayName(d.longest.start)}.`);
   }
   if (d.largest && d.longest && d.largest.k !== d.longest.k && d.largest.peak >= 100) {
     const p = PLACE[d.largest.k] || {};
-    lines.push(`The largest: ${fmt(d.largest.peak)} customers out at once in ZIP ${d.largest.k}${p.place ? ", " + title(p.place) : ""}.`);
+    power.push(`The largest: ${fmt(d.largest.peak)} customers out at once in ZIP ${d.largest.k}${p.place ? ", " + title(p.place) : ""}.`);
   }
-  if (d.top_county && d.top_county[1] >= 3) lines.push(`${countyName(d.top_county[0])} had the most, with ${fmt(d.top_county[1])}.`);
-  if (d.breaks && (d.breaks.b || d.breaks.l)) lines.push(`Water: WSSC reported ${fmt(d.breaks.b || 0)} water main break${d.breaks.b === 1 ? "" : "s"}${change(d.breaks.b || 0, d.breaks_before)}, and ${fmt(d.breaks.l || 0)} leak${d.breaks.l === 1 ? "" : "s"} on mains.`);
-  if (d.river && d.river.latest_f) lines.push(`The Potomac is at ${d.river.latest_f} degrees - when it hits a new low for the season, water main breaks tend to rise a few days later.`);
+  if (d.top_county && d.top_county[1] >= 3) power.push(`${countyName(d.top_county[0])} had the most, with ${fmt(d.top_county[1])}.`);
+  if (d.breaks && (d.breaks.b || d.breaks.l)) water.push(`Water: WSSC reported ${fmt(d.breaks.b || 0)} water main break${d.breaks.b === 1 ? "" : "s"}${change(d.breaks.b || 0, d.breaks_before)}, and ${fmt(d.breaks.l || 0)} leak${d.breaks.l === 1 ? "" : "s"} on mains.`);
+  if (d.river && d.river.latest_f) water.push(`The Potomac is at ${d.river.latest_f} degrees - when it hits a new low for the season, water main breaks tend to rise a few days later.`);
   if (d.ahead) {
     const bits = [];
     if (d.ahead.gust >= 30) bits.push(`gusts up to ${Math.round(d.ahead.gust)} miles an hour in ${countyName(d.ahead.gust_county)}`);
     if (d.ahead.low != null && d.ahead.low <= 32) bits.push(`lows near ${Math.round(d.ahead.low)} in ${countyName(d.ahead.low_county)}`);
     if (d.ahead.snow >= 1) bits.push(`up to ${Math.round(d.ahead.snow)} inches of snow`);
     if (d.ahead.ice >= 0.1) bits.push(`some ice`);
-    lines.push(bits.length ? `Coming up: the forecast has ${bits.join(", ")}. Charge your phones and power banks ahead of it.` : `The next few days look calm.`);
+    if (bits.length) { ahead.push(`Coming up: the forecast has ${bits.join(", ")}.`); ahead.push(`Charge your phones and power banks ahead of it.`); }
+    else ahead.push(`The next few days look calm.`);
   }
-  lines.push(`Check your own ZIP code, and get an alert when the power goes out, at LocalSig. Link below. See you next week.`);
-  const text = lines.join(" ");
-  return { text, words: text.split(/\s+/).length, seconds: Math.round(text.split(/\s+/).length / 2.5), link: `${origin}/?ref=weekly` };
+  close.push(`Check your own ZIP code, and get an alert when the power goes out, at LocalSig. Link below. See you next week.`);
+  const sections = [["Open", open], ["Power", power], ["Water", water], ["Coming up", ahead], ["Close", close]]
+    .filter(([, l]) => l.length).map(([label, l]) => ({ label, lines: l }));
+  // each sentence on its own line, a blank line between beats - easy to read off a phone or a teleprompter
+  const text = sections.map(x => x.lines.join("\n")).join("\n\n");
+  const words = text.split(/\s+/).length;
+  return { text, sections, words, seconds: Math.round(words / 2.5), link: `${origin}/?ref=weekly` };
 }

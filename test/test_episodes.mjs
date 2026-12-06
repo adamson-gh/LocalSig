@@ -32,5 +32,8 @@ check("the script as the transcript, escaped", /Read it instead \(transcript\)/.
 check("another site's video: a plain link", /<a href="https:\/\/www\.tiktok\.com\/@x\/video\/1" rel="noopener">Watch LocalSig Weekly<\/a>/.test(pg));
 check("each episode can be shared, with its own anchor", /data-url="https:\/\/ls\.test\/weekly#w2026-12-07"/.test(pg));
 check("the link preview names the newest episode", /<meta property="og:description" content="LocalSig Weekly, Dec 7, 2026/.test(pg));
+await post({ url: "https://youtu.be/bcdefghijkl", day: "2026-12-14", script: "This is LocalSig Weekly, for a made-up week.\n\nMaryland had 5 outages.\nThe longest: 3 hours.\n\nSee you next week." });
+const pg2 = await (await get("/weekly")).text();
+check("the transcript keeps the beats: a paragraph each, a line a sentence", /<p>This is LocalSig Weekly, for a made-up week\.<\/p><p>Maryland had 5 outages\.<br>The longest: 3 hours\.<\/p><p>See you next week\.<\/p>/.test(pg2));
 console.log(`${pass}/${pass + fail} pass`);
 if (fail) { console.log("EPISODE TESTS FAILED"); process.exit(1); }

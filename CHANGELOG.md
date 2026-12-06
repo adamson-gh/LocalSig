@@ -1,4 +1,6 @@
 # Changelog
+## 0.4.9 - 2026-12-06
+- LocalSig Weekly's script comes in beats - open, power, water, coming up, close - one sentence a line (it was one paragraph, hard to read on camera). The /weekly transcripts keep the same breaks.
 ## 0.4.8 - 2026-12-06
 - /weekly: LocalSig Weekly's page - each episode newest first, with its script as the transcript and a Share button. A YouTube episode shows a play card; nothing loads from YouTube until it's tapped, then the privacy-enhanced player (youtube-nocookie). Other sites' videos are plain links.
 - The owner publishes an episode with the stats key (/weekly/publish), from Morty.

@@ -33,9 +33,10 @@ check("the longest, with the place and county", /The longest: 31\.75 hours in ZI
 check("the largest when it's another ZIP", /The largest: 1,200 customers out at once in ZIP 20877/.test(t), t);
 check("the county with the most", /Montgomery County had the most, with 5\./.test(t), t);
 check("water and the river", /WSSC reported 2 water main breaks/.test(t) && /The Potomac is at 45 degrees/.test(t), t);
-check("the days ahead, with what to do", /gusts up to 48 miles an hour in Garrett County, lows near 18 in Garrett County, up to 3 inches of snow\. Charge your phones/.test(t), t);
+check("the days ahead, with what to do", /gusts up to 48 miles an hour in Garrett County, lows near 18 in Garrett County, up to 3 inches of snow\.\s+Charge your phones/.test(t), t);
 check("ends with the link line; about a minute long", /at LocalSig\. Link below\. See you next week\.$/.test(t) && s.seconds >= 40 && s.seconds <= 90 && s.link === "https://ls.test/?ref=weekly", [s.seconds, s.words]);
 check("impartial: no blame words", !/\b(fail|blame|should have|negligen|poor job|outrage)/i.test(t));
+check("broken into beats: open, power, water, coming up, close - one sentence a line", s.sections.map(x => x.label).join() === "Open,Power,Water,Coming up,Close" && t.split("\n\n").length === 5 && t.split("\n\n")[1].split("\n").length >= 4, s.sections.map(x => x.label));
 const quiet = weeklyScript({ from: iso(NOW - 7 * 864e5), to: iso(NOW), big: 0, big_before: 0 }, "https://ls.test").text;
 check("a quiet week says so", /A quiet week: no outage reached 25 customers/.test(quiet), quiet);
 const get = (p, init) => W.fetch(new Request("https://ls.test" + p, init), env, { waitUntil: x => x }, async () => new Response("[]"));

@@ -36,7 +36,7 @@ export function episodeHtml(e, { esc, share }) {
     ? `<button type="button" class="vid" data-v="${esc(e.video_id)}" aria-label="Play ${esc(e.title)} (loads YouTube)"><span class="tri"></span><span>Play · ${esc(dayText(e.day))}</span><small>Plays from YouTube when you tap</small></button>`
     : `<p><a href="${esc(e.url)}" rel="noopener">Watch ${esc(e.title)}</a> <span class="src">(opens the video's site)</span></p>`;
   return `<article class="ep" id="w${esc(e.day)}"><h2>${esc(e.title)} · ${esc(dayText(e.day))}</h2>${play}
-<details${e.video_id ? "" : " open"}><summary>Read it instead (transcript)</summary><p>${esc(e.script)}</p></details>${share ? share(e) : ""}</article>`;
+<details${e.video_id ? "" : " open"}><summary>Read it instead (transcript)</summary>${String(e.script).split(/\n\s*\n/).map(p => `<p>${esc(p).replace(/\n/g, "<br>")}</p>`).join("")}</details>${share ? share(e) : ""}</article>`;
 }
 
 export const EPISODE_CSS = `<style>.vid{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:100%;max-width:640px;aspect-ratio:16/9;
