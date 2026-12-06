@@ -1,4 +1,7 @@
 # Changelog
+## 0.4.8 - 2026-12-06
+- /weekly: LocalSig Weekly's page - each episode newest first, with its script as the transcript and a Share button. A YouTube episode shows a play card; nothing loads from YouTube until it's tapped, then the privacy-enhanced player (youtube-nocookie). Other sites' videos are plain links.
+- The owner publishes an episode with the stats key (/weekly/publish), from Morty.
 ## 0.4.7 - 2026-12-06
 - LocalSig Weekly: an owner-only /weekly/script writes a 60-second script for a short video report from the week's numbers - neighborhood-size outages (25+ in a ZIP) against the week before, the statewide worst moment, the longest and largest, the county with the most, water main breaks, the Potomac, and the days ahead. Numbers and context only.
 - Visits from a link with ?ref=weekly are counted on their own (the name only), so the owner can see whether the videos bring people.

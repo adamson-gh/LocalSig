@@ -104,3 +104,7 @@ CREATE TABLE IF NOT EXISTS forecast_day (
 -- the time - never who answered
 CREATE TABLE IF NOT EXISTS survey (ts TEXT NOT NULL, q TEXT NOT NULL, a TEXT NOT NULL, page TEXT, zip3 TEXT);
 CREATE INDEX IF NOT EXISTS survey_ts ON survey (ts);
+
+-- (Dec 6, owner: "Yes") LocalSig Weekly's episodes: the week's day, the video link (and its YouTube id, if it is one), the title and
+-- the script, shown as the transcript on /weekly
+CREATE TABLE IF NOT EXISTS weekly_episode (day TEXT PRIMARY KEY, published TEXT NOT NULL, url TEXT NOT NULL, video_id TEXT, title TEXT, script TEXT NOT NULL);
