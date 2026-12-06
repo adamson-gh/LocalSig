@@ -18,7 +18,7 @@ import { MD_PATHS, MAP_W, MAP_H } from "./mdmap.js";
 import { ZIPS_BY_COUNTY } from "./zipcounty.js";
 import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText } from "./reliability.js";
 
-export const VERSION = "0.2.9";
+export const VERSION = "0.3.0";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "LocalSig answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
@@ -29,11 +29,11 @@ const TOOLS = [
   { name: "get_signals", title: "Local outage guidance for a Maryland county",
     description: "Power outages, weather alerts, water notices and grid alerts for one Maryland county right now, each with what to do, its source and link. " +
       "status is 'all clear', 'heads up', 'act now' or 'can't tell' (a source could not be read). Use this for 'is the power out in X', 'anything I should know in X county', 'is it safe to ...'. " +
-      "For one ZIP code's outage count use get_zip; for every county at once, list_counties; for general advice with no place, get_advice. An unknown county name returns an error that points to list_counties.",
+      "For one ZIP code's outage count use get_zip; for every county at once, list_counties; for general advice with no place, get_advice. An unknown county name returns an error that points to list_counties. In Montgomery and Prince George's (WSSC Water's area) it also gives the water main breaks and leaks WSSC has open right now, and a heads-up when the Potomac hits a new low for the season - WSSC says breaks rise a few days after.",
     inputSchema: { type: "object", properties: { county: { type: "string", description: "A Maryland county or Baltimore City, e.g. 'Montgomery', 'Prince George's', 'Baltimore City'" } }, required: ["county"] },
     annotations: { readOnlyHint: true, openWorldHint: true } },
   { name: "get_zip", title: "Power outages in a Maryland ZIP code",
-    description: "How many customers are without power in one Maryland ZIP code right now (State of Maryland data): the count, the ZIP's place name when known, what to do when people are out, and the source link. For weather and water, call get_signals with the county. A ZIP outside Maryland (they start 206-219) or a malformed one returns an error saying LocalSig covers Maryland only.",
+    description: "How many customers are without power in one Maryland ZIP code right now (State of Maryland data): the count, the ZIP's place name when known, what to do when people are out, and the source link. For weather and water, call get_signals with the county. A ZIP outside Maryland (they start 206-219) or a malformed one returns an error saying LocalSig covers Maryland only. In Montgomery and Prince George's it also gives the water main breaks and leaks open in that ZIP right now (from WSSC Water's public map).",
     inputSchema: { type: "object", properties: { zip: { type: "string", description: "5-digit Maryland ZIP code, e.g. '21201'" } }, required: ["zip"] },
     annotations: { readOnlyHint: true, openWorldHint: true } },
   { name: "list_counties", title: "Maryland counties and their outage levels",
@@ -45,11 +45,11 @@ const TOOLS = [
     annotations: { readOnlyHint: true, openWorldHint: false } },
   // (Dec 4, owner: "Yes" - agents as a channel) the archive's history, so an assistant asked "how reliable is power in X?" answers with it
   { name: "get_zip_history", title: "Power outage history for a Maryland ZIP code",
-    description: "How often one Maryland ZIP code has lost power and for how long, from LocalSig's own archive of the State's 15-minute outage readings (the State keeps only about 3 weeks): number of outages, total hours, the typical (median) and longest outage, the worst reading, recent outages, and a link to the page. Use this for 'how reliable is power in 21209', 'do outages last long in X'. For right now use get_zip; for a whole county, get_county_history. The archive is young - the answer says how many days it covers.",
+    description: "How often one Maryland ZIP code has lost power and for how long, from LocalSig's own archive of the State's 15-minute outage readings (the State keeps only about 3 weeks): number of outages, total hours, the typical (median) and longest outage, the worst reading, recent outages, and a link to the page. Use this for 'how reliable is power in 21209', 'do outages last long in X'. For right now use get_zip; for a whole county, get_county_history. The archive is young - the answer says how many days it covers. In Montgomery and Prince George's it adds water main breaks and leaks from LocalSig's copy of WSSC Water's map (kept since Dec 6, 2026): how many, and the typical repair time.",
     inputSchema: { type: "object", properties: { zip: { type: "string", description: "5-digit Maryland ZIP code, e.g. '21201'" } }, required: ["zip"] },
     annotations: { readOnlyHint: true, openWorldHint: false } },
   { name: "get_county_history", title: "Power outage history for a Maryland county",
-    description: "How often one Maryland county has had a notable outage (1% of its customers or 1,000 customers out, or more) and for how long, from LocalSig's archive: outages, hours, typical (median) and longest outage, worst reading with its percent, and its hardest-hit ZIP codes. Use this for 'how reliable is power in Montgomery County', 'which parts of X lose power most'. For right now use get_signals.",
+    description: "How often one Maryland county has had a notable outage (1% of its customers or 1,000 customers out, or more) and for how long, from LocalSig's archive: outages, hours, typical (median) and longest outage, worst reading with its percent, and its hardest-hit ZIP codes. Use this for 'how reliable is power in Montgomery County', 'which parts of X lose power most'. For right now use get_signals. In Montgomery and Prince George's it adds the county's water main breaks and leaks (LocalSig's copy of WSSC Water's map, kept since Dec 6, 2026) and the typical repair time.",
     inputSchema: { type: "object", properties: { county: { type: "string", description: "A Maryland county or Baltimore City, e.g. 'Montgomery'" } }, required: ["county"] },
     annotations: { readOnlyHint: true, openWorldHint: false } },
   // (Dec 4, owner: "Go") a citable record - the same readings, with source, gaps, a fingerprint and a citation
@@ -131,6 +131,40 @@ export async function run(name, args, snap) {
   return null;
 }
 
+// (Dec 6, owner: "your pick") the water data for agents, on the hosted server (it needs the archive): open breaks now, the river
+// heads-up, and break history - Montgomery and Prince George's only. run() stays database-free for the local stdio server.
+async function withWater(name, args, out, env) {
+  if (!out || out.error || !env || !env.DB) return out;
+  const d = out.data || {};
+  const slug = name === "get_signals" ? d.county && d.county.slug : name === "get_county_history" ? (findCounty(args.county || "") || {}).slug
+             : countyOfZipW(String(args.zip || d.zip || ""));
+  if (!WATER_COUNTIES.includes(slug || "")) return out;
+  const where = name === "get_signals" || name === "get_county_history" ? { county: slug } : { zip: String(args.zip || d.zip) };
+  const place = where.zip ? "ZIP " + where.zip : (findCounty(slug) || {}).name;
+  let extra = "";
+  try {
+    if (name === "get_signals" || name === "get_zip") {
+      const col = where.zip ? "zip" : "county", v = where.zip || where.county;
+      const o = (await env.DB.prepare(`SELECT sum(kind = 'break') b, sum(kind = 'leak') l FROM water_wo WHERE open = 1 AND ${col} = ?`).bind(v).first()) || {};
+      d.water_open = { breaks: o.b || 0, leaks: o.l || 0, source: "WSSC Water's public map of reported breaks and leaks, read every 30 minutes", link: WSSC_MAP };
+      extra += `\n- Water mains (WSSC): ${d.water_open.breaks} main break${d.water_open.breaks === 1 ? "" : "s"} and ${d.water_open.leaks} leak${d.water_open.leaks === 1 ? "" : "s"} open in ${place} right now (${WSSC_MAP}).`;
+      const rs = await riverStatus(env);
+      if (rs && rs.warning) {
+        d.water_heads_up = { potomac_new_low_f: rs.warning.f, day: rs.warning.day, text: "WSSC says water main breaks rise a few days after the Potomac hits a new low for the season.",
+                             what_to_do: "Know where your home's main water shut-off valve is, and keep some drinking water on hand.", source: "USGS 01646500 water temperature" };
+        extra += `\n- [notable] Water main breaks likely to rise: the Potomac hit a new low for the season (${Math.round(rs.warning.f)}°F on ${rs.warning.day}); WSSC says breaks rise a few days after. What to do: ${d.water_heads_up.what_to_do}`;
+      }
+    } else {
+      const w = await waterHistory(env, where);
+      if (w) {
+        d.water = w;
+        extra += ` Water main breaks (WSSC, kept since ${(w.since || "").slice(0, 10)}): ${w.breaks} main break${w.breaks === 1 ? "" : "s"} and ${w.leaks} leak${w.leaks === 1 ? "" : "s"} in ${place}` +
+                 (w.typical_break_repair_hours != null ? `; a typical main break took ${hrs(w.typical_break_repair_hours)} from report to repair.` : ".");
+      }
+    }
+  } catch (e) { return out; }
+  return { ...out, text: out.text + extra, data: d };
+}
 async function mcp(request, snapFn, env, ctx) {
   const ua = agentOf(request.headers.get("user-agent"));
   if (request.method !== "POST") return new Response("LocalSig's MCP endpoint takes POST requests (Streamable HTTP).", { status: 405, headers: { Allow: "POST" } });
@@ -156,7 +190,8 @@ async function mcp(request, snapFn, env, ctx) {
       if (!TOOLS.some(t => t.name === p.name)) return fail(-32602, "Unknown tool: " + p.name);
       let out;
       try { out = /_history$|^get_outage_record$/.test(p.name) ? await runHistory(p.name, p.arguments || {}, env, ctx && ctx.fetcher)
-                                              : await run(p.name, p.arguments || {}, p.name === "get_advice" ? null : await snapFn()); }
+                                              : await run(p.name, p.arguments || {}, p.name === "get_advice" ? null : await snapFn());
+            if (/^(get_signals|get_zip|get_zip_history|get_county_history)$/.test(p.name)) out = await withWater(p.name, p.arguments || {}, out, env); }
       catch (e) { return fail(-32603, "LocalSig hit an internal error answering that. Try again in a minute."); }
       const a = p.arguments || {}, d = out.data || {};
       logCall(env, ctx, { kind: "mcp_call", ua, tool: p.name, county: (d.county && d.county.slug) || a.county, zip: a.zip,

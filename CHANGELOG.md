@@ -1,4 +1,7 @@
 # Changelog
+## 0.3.0 - 2026-12-06
+- Water data for agents (MCP): in Montgomery and Prince George's, `get_signals` and `get_zip` add the water main breaks and leaks WSSC has open right now and, while it's fresh, the heads-up after the Potomac's new seasonal low (`water_open`, `water_heads_up`); `get_zip_history` and `get_county_history` add break and leak counts and the typical repair time (`water`). Tool descriptions say so. The local stdio server is unchanged (it has no archive).
+
 ## 0.2.9 - 2026-12-06
 - Water main break heads-up: LocalSig reads the Potomac's water temperature near Washington, DC (USGS 01646500) every 6 hours. When a day's low beats the season's lowest since Oct 1, Montgomery and Prince George's county and ZIP pages say for 5 days that WSSC Water expects main breaks to rise a few days after, with the temperature, the date and what to do. LocalSig's own break records then track whether breaks rose in the week after each new low; once 3 are checked, the card says how often it held. Table `river_day` (migrations_2026-12-06_river.sql).
 
