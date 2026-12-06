@@ -19,7 +19,7 @@ import { ZIPS_BY_COUNTY } from "./zipcounty.js";
 import { updateForecast } from "./forecast.js";
 import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText, busyBin, restoreFor } from "./reliability.js";
 
-export const VERSION = "0.3.8";
+export const VERSION = "0.3.9";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "LocalSig answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
@@ -254,7 +254,7 @@ function page(origin, title, body, snap, meta = {}) {
 // (Nov 28, owner: "looks like a wall of text") one step per line, one power company per line
 const outSteps = () => ADVICE.power_out.replace(/^If your power is out: /, "").replace(/ \(numbers below\)/, " (below)").split(/(?<=\.)\s+(?=[A-Z])/).map(t => t[0].toUpperCase() + t.slice(1));
 const outBlock = (title = "If your power is out") => `${title ? `<p class="todo"><b>${esc(title)}:</b></p>` : ""}<ul class="steps">${outSteps().map(t => `<li>${esc(t)}</li>`).join("")}</ul>
-<p class="todo"><b>Report an outage</b> - your power company is on your bill:</p><ul class="utl">${UTILITIES.map(u => `<li><a href="${esc(u.link)}" rel="noopener">${esc(u.name)}</a> ${esc(u.phone)}</li>`).join("")}</ul>
+<p class="todo"><b>Report an outage, and see its restoration estimate</b> on your power company's map - the company is on your bill:</p><ul class="utl">${UTILITIES.map(u => `<li><a href="${esc(u.link)}" rel="noopener">${esc(u.name)}</a> ${esc(u.phone)}</li>`).join("")}</ul>
 <p class="src">Not sure which? List: <a href="https://psc.maryland.gov/?p=219">Maryland PSC</a>. Advice: <a href="https://www.ready.gov/power-outages">ready.gov</a>.</p>`;
 const lvl = l => `<span class="lvl ${esc(l)}">${esc({ ok: "normal", notable: "notable", major: "major", minor: "minor", unknown: "unknown" }[l] || l)}</span>`;
 
@@ -332,6 +332,7 @@ function zipPage(origin, z, snap, x = {}) {
 ${z.out > 0 ? `<p class="big num">${fmtN(z.out)} <span style="font-size:16px;font-weight:600">${z.out === 1 ? "customer" : "customers"} out</span></p>` : ""}
 <p${z.out > 0 ? ' style="font-size:14px;color:var(--soft)"' : ""}>${esc(z.answer)}${ongoing ? ` Out since about ${esc(mdWhen(ongoing.start).replace(/^\w{3} \d{1,2}, \d{4}, /, ""))}.` : ""}</p>
 ${z.out > 0 && x.restore ? `<p style="font-size:15px">${restoreLine(x.restore, x.county)}</p>` : ""}
+${ongoing ? foodClock(ongoing.start) : ""}
 ${z.out > 0 ? `<p style="font-size:15px"><b>Out at your place?</b> Report it to your power company - the numbers are below.</p>` : ""}</div></section>${shareButton(shareText, `${origin}/zip/${z.zip}`)}
 ${z.out > 0 ? `<h2>What to do</h2>${z.what_to_do ? `<p><b>If you still have power:</b> ${esc(z.what_to_do.replace(/^If you still have power: /i, ""))}</p>` : ""}${outBlock()}`
   : `<details class="card"><summary><b>If your power goes out</b></summary>${outBlock(null)}</details>`}
@@ -391,6 +392,21 @@ const wsscPlace = (zipCounty, slug) => WATER_COUNTIES.includes(slug || zipCounty
 // No social-network buttons - they'd load trackers, and nothing about visitors is kept.
 export function shareButton(text, url) {
   return `<p class="noprint" style="margin:10px 0"><button type="button" class="share" data-text="${esc(text)}" data-url="${esc(url)}" onclick="(async b=>{const d={title:'LocalSig',text:b.dataset.text,url:b.dataset.url};try{if(navigator.share){await navigator.share(d);return}await navigator.clipboard.writeText(d.text+' '+d.url);b.textContent='Link copied'}catch(e){if(e&&e.name!=='AbortError'){b.textContent='Copy failed - use the address bar'}}})(this)">Share</button></p>`;
+}
+// (Dec 6, owner: "yea all") the food clock during an outage: CDC/USDA - a closed fridge keeps food safe about 4 hours, a full freezer
+// about 48 (24 half full). Counted from when this ZIP's outage began; the reader's own may have started later.
+const left = h => h <= 0 ? "" : h < 1 ? Math.max(5, Math.round(h * 12) * 5) + " min" : (h < 10 ? (Math.floor(h * 4) / 4) : Math.floor(h)) + " h";
+export function foodClock(start, now = Date.now()) {
+  const h = (now - Date.parse(start)) / 36e5;
+  if (!(h >= 0)) return "";
+  const fridge = h < 4 ? `safe about 4 hours in all - <b>about ${left(4 - h)} left</b>. Keep the door shut.`
+    : `<b>past 4 hours</b> - throw out meat, poultry, fish, eggs, milk and leftovers. Anything with an odd smell, color or texture goes too.`;
+  const freezer = h < 24 ? `about ${left(48 - h)} left if full, ${left(24 - h)} if half full. Keep it shut.`
+    : h < 48 ? `a half-full freezer is <b>past 24 hours</b>; a full one has about ${left(48 - h)} left. Food with ice crystals can be refrozen.`
+    : `<b>past 48 hours</b> - check each item: refreeze or cook only what still has ice crystals or is 40°F or colder.`;
+  return `<div class="card"><b>Food clock</b> <span class="src">(from when this ZIP's outage began, ${esc(h < 12 ? mdWhen(start).replace(/^\w{3} \d{1,2}, \d{4}, /, "") : mdWhen(start).replace(/, \d{4},/, ","))})</span>
+<ul class="steps"><li><b>Fridge:</b> ${fridge}</li><li><b>Freezer:</b> ${freezer}</li></ul>
+<p class="src">When in doubt, throw it out - never taste to check. Source: <a href="https://www.cdc.gov/food-safety/foods/keep-food-safe-after-emergency.html" rel="noopener">CDC</a>, <a href="https://www.foodsafety.gov/food-safety-charts/food-safety-during-power-outage" rel="noopener">FoodSafety.gov</a>.</p></div>`;
 }
 // (Dec 6) "usually over within 2 h of starting; 1 in 6 took over 8 h (based on 41 ...)" - the counts behind it always said
 export function restoreLine(e, county) {

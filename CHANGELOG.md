@@ -1,4 +1,7 @@
 # Changelog
+## 0.3.9 - 2026-12-06
+- Food clock: during an outage the ZIP page counts down the CDC/USDA food-safety times from when the outage began - fridge about 4 hours, full freezer about 48 (24 half full) - and says what to throw out once they pass.
+- The power company list says its map also shows the restoration estimate for your address.
 ## 0.3.8 - 2026-12-06
 - A Share button on ZIP, county and outage-record pages: the phone's own share sheet (Messages, WhatsApp, email), or copy the link on a computer, with the current status filled in ("Power's out in ZIP ...: N customers ..."). No social-network buttons or trackers.
 - Link previews: each page tells messaging apps its own status (og:title, og:description), so a pasted link shows what's happening before anyone taps.
