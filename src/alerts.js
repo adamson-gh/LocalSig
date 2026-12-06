@@ -7,6 +7,9 @@ import { send } from "./push.js";
 import { isZip } from "./history.js";
 
 export const MAX_PLACES = 5, MAX_SUBS = 2000, HOUR_MS = 36e5;
+// (Dec 6, owner: "make it 25+ out for alerts ... everyone's alerts") a ZIP counts as out at 25 or more customers - one house or a
+// handful is usually a single home's problem, and ZIP outages that small happen most days
+export const ZIP_MIN = 25;
 const notable = o => o && o.customers > 0 && (100 * o.out / o.customers >= 1 || o.out >= 1000);   // the county pages' outage level
 const fmt = n => Number(n || 0).toLocaleString("en-US");
 
@@ -43,7 +46,7 @@ export function status(p, snap) {
   if (p.kind === "zip") {
     if (!snap || !snap.zips || snap.zips.error) return null;
     const z = (snap.zips.v || {})[p.key];
-    return { out: !!(z && z.out > 0), n: z ? z.out : 0, name: z && z.name };
+    return { out: !!(z && z.out >= ZIP_MIN), n: z ? z.out : 0, name: z && z.name };
   }
   if (!snap || !snap.outages || snap.outages.error) return null;
   const o = (snap.outages.v || {})[p.key];
@@ -60,6 +63,8 @@ export function step(p, prev, now, nowMs, origin) {
     return { state: { ...prev, hour: true }, message: { title: "Still out after an hour - " + p.label, body: what(now.n) + ".", url: link } };
   if (!now.out && prev) {
     const h = (nowMs - prev.since) / HOUR_MS, lasted = h < 1 ? Math.max(15, Math.round(h * 60 / 15) * 15) + " min" : (Math.round(h * 2) / 2) + " h";
+    if (p.kind === "zip" && now.n > 0)   // under 25 but not zero: say so - "back" would be wrong for the few still out
+      return { state: null, message: { title: "Mostly back - " + p.label, body: `${fmt(now.n)} still out, after about ${lasted}.`, url: link } };
     return { state: null, message: { title: "Power back - " + p.label, body: `Out about ${lasted}.`, url: link } };
   }
   return { state: prev, message: null };

@@ -18,10 +18,11 @@ import { MD_PATHS, MAP_W, MAP_H } from "./mdmap.js";
 import { ZIPS_BY_COUNTY } from "./zipcounty.js";
 import { updateForecast } from "./forecast.js";
 import qrcode from "qrcode-generator";
+import { surveyCard, houseAd, saveAnswer } from "./survey.js";
 import { outageHelp, COLD_SOURCES } from "./outage_help.js";
 import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText, busyBin, restoreFor, rankText, rankShort } from "./reliability.js";
 
-export const VERSION = "0.4.5";
+export const VERSION = "0.4.6";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "LocalSig answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
@@ -241,7 +242,7 @@ h1{font-size:28px;line-height:1.15;font-weight:800;margin:22px 0 6px}h2{font-siz
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{padding:8px 10px 8px 0;border-bottom:1px solid var(--line);text-align:left;font-size:15px;vertical-align:top}th{font-size:13px;font-weight:600;color:var(--mute);border-bottom:2px solid var(--ink)}
 td a{text-decoration:none}td a:hover{text-decoration:underline}form{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}label{font-size:14px;color:var(--soft)}
 input,select{font:inherit;font-size:17px;padding:9px 12px;border:1px solid var(--mute);border-radius:4px;min-height:44px;width:9em;color:var(--ink);background:#fff}
-button{font:inherit;font-weight:700;min-height:44px;padding:0 18px;border:0;border-radius:4px;background:var(--accent);color:#fff;cursor:pointer}button:hover{background:var(--accentd)}button.share{background:transparent;color:var(--accent);border:2px solid var(--accent)}button.share:hover{background:var(--accent);color:#fff}
+button{font:inherit;font-weight:700;min-height:44px;padding:0 18px;border:0;border-radius:4px;background:var(--accent);color:#fff;cursor:pointer}button:hover{background:var(--accentd)}.sv-opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}button.share{background:transparent;color:var(--accent);border:2px solid var(--accent)}button.share:hover{background:var(--accent);color:#fff}
 code{overflow-wrap:anywhere;font-size:14px}summary{cursor:pointer;font-weight:700;color:var(--accent);min-height:32px}details.card p{margin:8px 0 0}
 ul.steps,ul.utl{margin:4px 0 8px;padding-left:22px}ul.steps li,ul.utl li{margin:3px 0}ul.utl{font-size:15px}
 .status{border:2px solid;border-radius:6px;overflow:hidden;margin:14px 0}.status .bar{color:#fff;font-weight:700;padding:10px 14px;display:flex;gap:8px;align-items:center}.status .body{padding:12px 14px}.status .body p{margin:6px 0 0}
@@ -358,6 +359,8 @@ ${z.out > 0 ? `<h2>What to do</h2>${z.what_to_do ? `<p><b>If you still have powe
   : `<details class="card"><summary><b>If your power goes out</b></summary>${outBlock(null)}</details>`}
 <div class="rows">${row("Weather alerts", sig.find(s0 => s0.kind === "weather"), "None")}${row("Water (WSSC)", water, "None")}${row("Grid (PJM)", sig.find(s0 => s0.kind === "grid"), "Normal")}</div>
 ${riverCard(x.river, esc)}
+${(() => { const recentOut = !!(h && h.recent && h.recent[0] && Date.now() - Date.parse(h.recent[0].end) < 864e5);
+  return surveyCard(z.out > 0 || recentOut ? "helped" : "why", houseAd(origin, z.zip, { out: z.out > 0, recentOutage: recentOut, esc }), { zip: z.zip, esc }); })()}
 ${d ? `<h2>How reliable is power here?</h2>
 <p class="src" style="margin:0 0 10px">${d.early ? `<span class="early">EARLY</span> Based on ${fmtN(rel.days)} days so far` : `Over the last ${fmtN(rel.days)} days, per year`}</p>
 <div class="stats num"><div><b>${fmtN(d.outages)}</b><span>${d.outages === 1 ? "outage" : "outages"}</span></div><div><b>${esc(dur(d.hours))}</b><span>with an outage</span></div><div><b>${rel.outages ? esc(dur(d.typical)) : "-"}</b><span>typical length</span></div></div>
@@ -643,7 +646,7 @@ const historyBox = (origin, c) => `<div class="card"><b>Outage history</b> - how
 function alertsPage(origin, env) {
   const on = !!(env && env.DB && env.VAPID_JWK);
   const body = `<h1>Outage alerts</h1>
-<p class="sub">A notification on your phone when the power goes out in a Maryland ZIP code or county you pick, if it's still out after an hour, and when it's back. Free. Checked every 15 minutes from the State's outage feed.</p>
+<p class="sub">A notification on your phone when the power goes out in a Maryland ZIP code (25 or more customers out) or county you pick, if it's still out after an hour, and when it's back. Free. Checked every 15 minutes from the State's outage feed.</p>
 ${on ? `<div class="card" id="al-ios" style="display:none"><b>On iPhone, one step first:</b><ul class="steps"><li>Open this page in <b>Safari</b>, tap the Share button, then <b>Add to Home Screen</b>.</li><li>Open <b>LocalSig</b> from your Home Screen and come back to this page.</li></ul><p class="src">iPhones only let a site send notifications once it's on the Home Screen (iOS 16.4 or newer).</p></div>
 <div class="card" id="al-form"><form><label style="flex:1 1 240px">ZIP codes or counties (up to ${MAX_PLACES}) <input id="al-places" style="width:100%" placeholder="e.g. 21209, Montgomery"></label><button id="al-go">Alert me</button></form>
 <p id="al-msg" class="src" style="margin-top:8px"></p>
@@ -892,6 +895,12 @@ export default {
     if (path === "/") { log({ kind: "page", tool: "home" }); return homePage(origin, await snapFn()); }
     if (path === "/about") return aboutPage(origin, await snapFn());
     if (path === "/agents") { log({ kind: "page", tool: "agents" }); return agentsPage(origin, null); }
+    if (path === "/survey" && request.method === "POST") {   // (Dec 6, owner: "yes") the one-tap question - anonymous
+      let b = {};
+      try { b = JSON.parse((await request.text()).slice(0, 1000)); } catch (e) {}
+      const r = await saveAnswer(env, b).catch(() => ({ error: "not saved" }));
+      return json(r.error ? { error: r.error } : { ok: true }, r.error ? 400 : 200);
+    }
     if (path === "/embed") { log({ kind: "page", tool: "embed" }); return embedPage(origin); }
     if (/^\/widget\/\d{5}$/.test(path)) {   // (Dec 6) the embeddable card - framed on other sites, so no frame block; kept 5 minutes
       const s = await snapFn(), r = forZip(path.slice(8), s);

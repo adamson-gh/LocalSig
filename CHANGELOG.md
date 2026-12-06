@@ -1,4 +1,7 @@
 # Changelog
+## 0.4.6 - 2026-12-06
+- Alerts: a ZIP code counts as out at 25 or more customers (it was any customer - one house's problem, most days). Under 25 again: "Mostly back - N still out". Counties unchanged.
+- One card on the ZIP page, chosen by the situation: a one-tap question ("Did this page help?" during or just after an outage; "What brought you here today?" otherwise) or a house ad for LocalSig's own features (alerts; a printable record after an outage) - never both, never anyone else's ads. A phone sees each question once; a tap says thank you. Kept: the answer, the question, the page, the ZIP's first 3 digits and the time - never who answered. Answers on the owner's /stats.
 ## 0.4.5 - 2026-12-06
 - The reliability rank said plainly either way: "More outage hours than most Maryland ZIP codes - only 20% had more" (it read "Fewer outage hours than 20% of Maryland ZIP codes", which sounded like good news for one of the worse ZIPs). "Fewer ... than most" and "About the middle" for the rest; agents' text too.
 - The reliability card says it is worked out once a day with likely stale reports left out, so it can differ a little from the live history numbers.

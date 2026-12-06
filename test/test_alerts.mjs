@@ -3,7 +3,7 @@
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { encrypt, vapid, publicKey, b64u, unb64u } from "../src/push.js";
-import { step, readSubscribe, place, check, subscribe, unsubscribe, mine, PAGE_JS, SW } from "../src/alerts.js";
+import { step, status, readSubscribe, place, check, subscribe, unsubscribe, mine, PAGE_JS, SW } from "../src/alerts.js";
 import W from "../src/worker.js";
 let pass = 0, fail = 0;
 const check_ = (name, ok, got) => { if (ok) pass++; else { fail++; console.log("  FAIL", name, got === undefined ? "" : JSON.stringify(got).slice(0, 300)); } };
@@ -46,6 +46,10 @@ check_("still out after an hour -> one 'Still out'", r2.message && /Still out af
 check_("...and not again", !step(Z, r2.state, { out: true, n: 9 }, t0 + 3 * 36e5, "https://o").message);
 const back = step(Z, r2.state, { out: false, n: 0 }, t0 + 2.4 * 36e5, "https://o");
 check_("back -> 'Power back', how long, state cleared", back.message && back.message.title === "Power back - ZIP 21209" && back.message.body === "Out about 2.5 h." && back.state === null, back);
+// (Dec 6, owner: "make it 25+ out") a ZIP is out at 25 or more; under that, "mostly back" with how many are still out
+check_("a ZIP with 24 out isn't an alert", !step(Z, null, { out: status(Z, { zips: { v: { "21209": { out: 24 } } } }).out, n: 24 }, t0, "https://o").message && status(Z, { zips: { v: { "21209": { out: 25 } } } }).out === true);
+const mostly = step(Z, r2.state, { out: false, n: 6 }, t0 + 2.4 * 36e5, "https://o");
+check_("drops under 25 -> 'Mostly back', how many still out", mostly.message && mostly.message.title === "Mostly back - ZIP 21209" && mostly.message.body === "6 still out, after about 2.5 h." && mostly.state === null, mostly);
 check_("feed unreadable -> nothing, nothing changed", !step(Z, r.state, null, t0 + 9e6, "https://o").message && step(Z, r.state, null, t0 + 9e6, "https://o").state === r.state);
 
 // subscribing: what's checked and what's kept
@@ -61,17 +65,17 @@ const st = (q, a) => ({ run: async () => sql.prepare(q).run(...a), first: async 
 const DB = { prepare: q => ({ bind: (...a) => st(q, a), first: async () => sql.prepare(q).get() ?? null, all: async () => ({ results: sql.prepare(q).all() }), run: async () => sql.prepare(q).run() }) };
 const env = { DB, VAPID_JWK: JSON.stringify(jwk) };
 const snap = (zipOut, cty) => ({ zips: { v: zipOut ? { "21209": { out: zipOut, name: "GAITHERSBURG" } } : {} }, outages: { v: { montgomery: { out: cty, customers: 391000, percent: Math.round(cty / 3910) / 100 } } } });
-let res = await subscribe(env, { subscription: good, places: "21209, Montgomery" }, snap(5, 100));
+let res = await subscribe(env, { subscription: good, places: "21209, Montgomery" }, snap(30, 100));
 const row = sql.prepare("SELECT * FROM alert_subs").get();
 check_("kept: the subscription, the places, what's out now - nothing else", res.ok && Object.keys(row).sort().join() === "auth,created,endpoint,id,p256dh,places,state" && JSON.parse(row.state)["zip:21209"], row);
 const sent = [];
 const sender = async (s, msg) => { sent.push(msg.title); return 201; };
-res = await check(env, snap(5, 100), { sender, nowMs: Date.now() });
+res = await check(env, snap(30, 100), { sender, nowMs: Date.now() });
 check_("already out when subscribing isn't news", sent.length === 0, sent);
 res = await check(env, snap(0, 5000), { sender, nowMs: Date.now() + 20 * 60e3 });
 check_("ZIP back + county out -> two alerts", sent.join("|") === "Power back - ZIP 21209|Power out - Montgomery County", sent);
 check_("'mine' shows the places for that phone only", (await mine(env, good.endpoint)).places.length === 2 && (await mine(env, "https://push.example.test/other")).places.length === 0);
-res = await check(env, snap(7, 5000), { sender: async () => 410, nowMs: Date.now() + 40 * 60e3 });
+res = await check(env, snap(70, 5000), { sender: async () => 410, nowMs: Date.now() + 40 * 60e3 });
 check_("the push service says it's gone -> deleted", res.gone === 1 && sql.prepare("SELECT count(*) n FROM alert_subs").get().n === 0, res);
 await subscribe(env, { subscription: good, places: "21209" }, snap(0, 0));
 await unsubscribe(env, good.endpoint);
