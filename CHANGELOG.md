@@ -1,4 +1,6 @@
 # Changelog
+## 0.3.6 - 2026-12-06
+- An embeddable power card for other sites (HOA pages, newsletters, local news): /widget/<ZIP> shows whether the power is out there right now and how reliable it has been; /embed previews it and hands out the code. Linked from every page's footer.
 ## 0.3.5 - 2026-12-06
 - Dates people read now say "Nov 12" instead of 2026-11-12: the 30-day chart's ends and hover text, the outage record's tab title, and the summaries AI agents read out. The JSON API keeps yyyy-mm-dd for programs.
 ## 0.3.4 - 2026-12-06

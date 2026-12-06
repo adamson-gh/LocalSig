@@ -18,7 +18,7 @@ import { MD_PATHS, MAP_W, MAP_H } from "./mdmap.js";
 import { ZIPS_BY_COUNTY } from "./zipcounty.js";
 import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText } from "./reliability.js";
 
-export const VERSION = "0.3.5";
+export const VERSION = "0.3.6";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "LocalSig answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
@@ -244,7 +244,7 @@ function page(origin, title, body, snap) {
 <title>${esc(title)}</title><link rel="manifest" href="${origin}/manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#1a4480"><meta name="description" content="Power outages, weather alerts, water notices, and grid alerts for any Maryland ZIP code or county – and what to do about each."><style>${CSS}</style></head><body>
 <header><div class="in"><a class="mark" href="${origin}/">${GLYPH}<span>LocalSig</span></a><nav><a href="${origin}/">Maryland</a><a href="${origin}/alerts">Alerts</a><a href="${origin}/about">About &amp; sources</a><a href="${origin}/agents">For agents</a></nav></div></header>
 <main class="in">${body}</main><footer><div class="in"><p>${snap ? "Checked " + esc(when(snap.fetched)) + " (Maryland time). " : ""}Outage counts come from the utilities through the State of Maryland, every 15 minutes; LocalSig keeps every reading. ${esc(SRC.outages.credit)}. Weather: National Weather Service.</p>
-<p>Public data only. Nothing about you is kept, unless you sign up for access or alerts.</p><p><a href="${origin}/about">About the data</a> · <a href="${origin}/agents">For developers and AI agents</a> · LocalSig ${VERSION}</p></div></footer></body></html>`,
+<p>Public data only. Nothing about you is kept, unless you sign up for access or alerts.</p><p><a href="${origin}/about">About the data</a> · <a href="${origin}/agents">For developers and AI agents</a> · <a href="${origin}/embed">Put it on your site</a> · LocalSig ${VERSION}</p></div></footer></body></html>`,
     { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=120" } });
 }
 // (Nov 27) what to do once your own power is out, and where to report it (the power company is on the bill)
@@ -377,6 +377,36 @@ const waterFor = async (env, where) => { try { return await waterHistory(env, wh
 const wsscPlace = (zipCounty, slug) => WATER_COUNTIES.includes(slug || zipCounty || "");
 // (Dec 6, owner: "yes" to: "when an outage is under way, the ZIP and county history pages show 'Right now: 387 customers out (3.4%)'
 // from the live reading, so a current outage never looks missing") the page body stays cached an hour; this line is filled in fresh
+// (Dec 6, owner: "4") a small card other sites embed (HOA pages, newsletters, local news): power right now + reliability, one ZIP
+export function widgetHtml(origin, r, pl, rel) {
+  const d = rel ? describe(rel, "ZIP codes") : null;
+  const place = pl && pl.place ? `${pl.place}, MD` : "Maryland";
+  const now = r.out > 0
+    ? `<div class="now out"><b>${fmtN(r.out)}</b> customer${r.out === 1 ? "" : "s"} without power right now</div>`
+    : `<div class="now ok">No reported outages right now</div>`;
+  const relLine = d ? `<div class="rel">${d.early ? `Last ${fmtN(rel.days)} days` : "Past year"}: ${fmtN(d.outages)} outage${d.outages === 1 ? "" : "s"}, ${esc(dur(d.hours))} with an outage · fewer outage hours than ${esc(rel.better_hours_pct)}% of Maryland ZIP codes</div>` : "";
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Power in ${esc(r.zip)} - LocalSig</title><meta name="robots" content="noindex">
+<style>*{box-sizing:border-box}body{margin:0;font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1b1b1b;background:#fff}
+a.w{display:block;color:inherit;text-decoration:none;border:1px solid #dfe1e2;border-radius:8px;padding:12px 14px;height:100vh;max-height:180px;overflow:hidden}
+a.w:hover{border-color:#1a4480}.h{display:flex;justify-content:space-between;gap:8px;color:#565c65;font-size:12px}.h b{color:#1a4480}
+.z{font-size:16px;font-weight:700;margin:4px 0 6px}.now{font-size:15px;margin-bottom:6px}.now.out{color:#b50909}.now.ok{color:#00a91c}.rel{color:#3d4551;font-size:13px}
+@media (prefers-color-scheme:dark){body{background:#1b1b1b;color:#f0f0f0}a.w{border-color:#3d4551}.h,.rel{color:#a9aeb1}.h b{color:#73b3e7}}</style></head>
+<body><a class="w" href="${origin}/zip/${esc(r.zip)}" target="_blank" rel="noopener"><div class="h"><span>Power in your area</span><b>LocalSig</b></div>
+<div class="z">ZIP ${esc(r.zip)} · ${esc(place)}</div>${now}${relLine}</a></body></html>`;
+}
+function embedPage(origin) {
+  const ex = "20882";
+  return page(origin, "Put LocalSig on your site", `<h1>Put LocalSig on your site</h1>
+<p class="sub">A small card for an HOA page, community newsletter site or local news: whether the power is out in a ZIP code right now, and how reliable power there has been. It updates on its own, and tapping it opens the full page.</p>
+<div class="card"><label>ZIP code: <input id="z" value="${ex}" inputmode="numeric" pattern="2[01][0-9]{3}" maxlength="5" style="width:7em"></label></div>
+<h2>Preview</h2><iframe id="f" src="${origin}/widget/${ex}" title="LocalSig power card" style="width:100%;max-width:420px;height:180px;border:0"></iframe>
+<h2>Copy this into your site</h2><textarea id="c" readonly rows="3" style="width:100%;font:13px ui-monospace,monospace" onclick="this.select()"></textarea>
+<p class="src">Free, no sign-up, nothing about your visitors is kept. Outage counts from the utilities through the State of Maryland, every 15 minutes.</p>
+<script>const z=document.getElementById("z"),f=document.getElementById("f"),c=document.getElementById("c");
+function u(){const v=/^2[01]\\d{3}$/.test(z.value.trim())?z.value.trim():"${ex}";const s="${origin}/widget/"+v;if(f.src!==s)f.src=s;
+c.value='<iframe src="'+s+'" title="Power in ZIP '+v+' - LocalSig" style="width:100%;max-width:420px;height:180px;border:0" loading="lazy"></iframe>';}
+z.addEventListener("input",u);u();</script>`, null);
+}
 async function withLive(resp, line) {
   const html = await resp.text(), h = new Headers(resp.headers);
   h.set("cache-control", "public, max-age=60");   // the browser re-asks within a minute; the edge copy of the body still lasts an hour
@@ -780,6 +810,14 @@ export default {
     if (path === "/") { log({ kind: "page", tool: "home" }); return homePage(origin, await snapFn()); }
     if (path === "/about") return aboutPage(origin, await snapFn());
     if (path === "/agents") { log({ kind: "page", tool: "agents" }); return agentsPage(origin, null); }
+    if (path === "/embed") { log({ kind: "page", tool: "embed" }); return embedPage(origin); }
+    if (/^\/widget\/\d{5}$/.test(path)) {   // (Dec 6) the embeddable card - framed on other sites, so no frame block; kept 5 minutes
+      const s = await snapFn(), r = forZip(path.slice(8), s);
+      log({ kind: "page", tool: "widget", zip: path.slice(8), status: r ? "ok" : "unknown" });
+      if (!r) return new Response("Not a Maryland ZIP code", { status: 404, headers: { "content-type": "text/plain; charset=utf-8" } });
+      const rel = env && env.DB ? await cachedJson(ctx, `${origin}/__zip_rel/${r.zip}`, async () => { try { return await reliabilityOf(env, "zip", r.zip); } catch (e) { return null; } }) : null;
+      return new Response(widgetHtml(origin, r, placeOf(r.zip), rel), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=300" } });
+    }
     if (path === "/zip" || /^\/zip\/\d{5}$/.test(path)) {   // (Dec 4) /zip/21201 too; a county typed in the box goes to its page
       const q = (path.length > 4 ? path.slice(5) : url.searchParams.get("zip") || "").trim();
       if (!/^\d{5}$/.test(q) && findCounty(q)) return Response.redirect(`${origin}/county/${findCounty(q).slug}`, 302);
@@ -792,7 +830,7 @@ export default {
       return zipPage(origin, r, s, { county: pl.county, place: pl.place, cr: pl.county ? forCounty(pl.county.slug, s) : null, ...more, river });
     }
     // (Dec 5, the D1 read limit) crawlers stay off the pages that read the most: records, the API, MCP
-    if (path === "/robots.txt") return new Response("User-agent: *\nDisallow: /evidence\nDisallow: /api/\nDisallow: /mcp\nDisallow: /reliability/rebuild\nDisallow: /access/list\nDisallow: /owner/\n",
+    if (path === "/robots.txt") return new Response("User-agent: *\nDisallow: /evidence\nDisallow: /widget/\nDisallow: /api/\nDisallow: /mcp\nDisallow: /reliability/rebuild\nDisallow: /access/list\nDisallow: /owner/\n",
       { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "public, max-age=86400" } });
     // (Dec 6, owner: "localsig need an icon on its browser tab")
     if (path === "/favicon.svg") return new Response(FAVICON_SVG, { headers: { "content-type": "image/svg+xml", "cache-control": "public, max-age=604800" } });
