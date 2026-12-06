@@ -1,4 +1,7 @@
 # Changelog
+## 0.2.7 - 2026-12-06
+- A tab icon: LocalSig's pulse mark in white on its navy (`/favicon.svg`, `/favicon.ico` 16/32/48, `/apple-touch-icon.png` for home screens), linked from every page.
+
 ## 0.2.6 - 2026-12-05
 - ZIP outage charts show each day's own largest reading. Before, a long outage's peak was drawn on every day it spanned, so one hour at 1,481 customers looked like four days of it. Outage tables add how many were out for most of an outage when that's far below its peak ("1,481 (mostly 4)"); history JSON events carry `mostly`. Hours are unchanged - still exactly as the State's readings give them.
 
