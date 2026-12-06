@@ -1,4 +1,7 @@
 # Changelog
+## 0.2.8 - 2026-12-06
+- Water main breaks: WSSC Water's public map of reported breaks and leaks is read every 30 minutes and kept - WSSC shows only what's open and about 4 weeks of finished repairs. Each work order keeps its ZIP code (read out of the address, or from its map point through the State's ZIP layer), kind (main break or leak), priority, and when it was reported, fixed and closed - never the address, names or account numbers. ZIP and county history pages (Montgomery and Prince George's) and `/api/history` show breaks and leaks, what's open now and the typical repair time. Table `water_wo` (migrations_2026-12-06_water.sql).
+
 ## 0.2.7 - 2026-12-06
 - A tab icon: LocalSig's pulse mark in white on its navy (`/favicon.svg`, `/favicon.ico` 16/32/48, `/apple-touch-icon.png` for home screens), linked from every page.
 
