@@ -30,14 +30,14 @@ let layers = {
 };
 let zipLookups = 0;
 const fetcher = async u => {
-  if (/PowerOutage_ZIP_Codes/.test(u)) { zipLookups++; return new Response(JSON.stringify({ features: [{ attributes: { ZIPCODE1: "20878" } }] })); }
+  if (/PowerOutage_ZIP_Codes/.test(u)) { zipLookups++; return new Response(JSON.stringify({ features: [{ attributes: { ZIPCODE1: "20814" } }] })); }
   const m = /FeatureServer\/(\d+)\/query/.exec(u);
   if (m) return new Response(JSON.stringify({ features: layers[m[1]] || [] }));
   return new Response("{}", { status: 404 });
 };
 const r1 = await collectWater(env, { fetcher, now: new Date("2026-12-06T12:00:00Z") });
 check("first run: 5 kept, 3 open", r1.seen === 5 && r1.new === 5 && r1.open === 3, r1);
-check("a work order with no ZIP in its address gets one from its map point", zipLookups === 1 && sql.prepare("SELECT zip FROM water_wo WHERE id = '3'").get().zip === "20878");
+check("a work order with no ZIP in its address gets one from its map point", zipLookups === 1 && sql.prepare("SELECT zip FROM water_wo WHERE id = '3'").get().zip === "20814");
 const cols = sql.prepare("PRAGMA table_info(water_wo)").all().map(c => c.name);
 check("no address, name or account column exists", !cols.some(c => /addr|name|acct|account|street/i.test(c)), cols);
 layers = { 105: [], 108: [layers[108][0]], 110: [f(1, "EMG", "1 A St, Rockville MD 20850", "2026-12-06T10:00:00Z", "2026-12-06T15:00:00Z"), ...layers[110]] };
