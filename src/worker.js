@@ -1,6 +1,7 @@
 // LocalSig - public Maryland signals: power outages, weather alerts, water notices and grid alerts by county, with what to do.
 // Doors: MCP (POST /mcp, Streamable HTTP, stateless JSON responses), a plain JSON API (/api/...), and pages for people.
 // Public data only; nothing about the person asking is stored.
+import { updateRiver, riverStatus, riverCard } from "./river.js";
 import { collectWater, waterHistory, WATER_COUNTIES, WSSC_MAP, countyOfZip as countyOfZipW } from "./water.js";
 import { FAVICON_SVG, FAVICON_ICO, APPLE_TOUCH } from "./icons.js";
 import { COUNTIES, findCounty } from "./counties.js";
@@ -17,7 +18,7 @@ import { MD_PATHS, MAP_W, MAP_H } from "./mdmap.js";
 import { ZIPS_BY_COUNTY } from "./zipcounty.js";
 import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText } from "./reliability.js";
 
-export const VERSION = "0.2.8";
+export const VERSION = "0.2.9";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "LocalSig answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
@@ -259,11 +260,12 @@ ${mdMap(origin, rows)}
 <p class="src">More: <a href="${origin}/reliability">how reliable power is, county by county</a> · <a href="${origin}/evidence">outage records</a> · <a href="${origin}/alerts">alerts on your phone</a></p>
 <p class="src">For programs: <a href="${origin}/api/signals?county=montgomery">/api/signals?county=montgomery</a>, <a href="${origin}/api/zip?zip=21201">/api/zip?zip=21201</a> · MCP: <code>${origin}/mcp</code></p>`, snap);
 }
-function countyPage(origin, r, snap) {
+function countyPage(origin, r, snap, river = null) {
   return page(origin, `${r.county.name} - LocalSig`, `<h1>${esc(r.county.name)}</h1><p class="sub">${lvl(r.status === "all clear" ? "ok" : r.status === "act now" ? "major" : r.status === "can't tell" ? "unknown" : "notable")} ${esc(r.answer)}</p>
 ${r.signals.map(s => `<div class="card">${lvl(s.level)}<b>${esc({ power: "Power", weather: "Weather", water: "Water", grid: "Grid" }[s.kind])}</b> - ${esc(s.text)}
 ${s.what_to_do ? `<p class="todo"><b>What to do:</b> ${esc(s.what_to_do)}</p>` : ""}${s.kind === "power" && (s.level === "notable" || s.level === "major") ? outBlock() : ""}<div class="src">Source: <a href="${esc(s.link)}" rel="noopener">${esc(s.source)}</a></div></div>`).join("")}
 ${r.signals.some(s => s.kind === "power" && (s.level === "notable" || s.level === "major")) ? "" : `<details class="card"><summary><b>If your power goes out</b></summary>${outBlock(null)}</details>`}
+${riverCard(river, esc)}
 ${historyBox(origin, r.county)}
 <p class="src">${r.county.slug === "montgomery" || r.county.slug === "prince-georges" ? "" : "Water notices: LocalSig reads WSSC Water (Montgomery and Prince George's) only - check your own water utility. "}JSON: <a href="${origin}/api/signals?county=${r.county.slug}">/api/signals?county=${r.county.slug}</a></p>`, snap);
 }
@@ -290,6 +292,7 @@ ${z.out > 0 ? `<p style="font-size:15px"><b>Out at your place?</b> Report it to 
 ${z.out > 0 ? `<h2>What to do</h2>${z.what_to_do ? `<p><b>If you still have power:</b> ${esc(z.what_to_do.replace(/^If you still have power: /i, ""))}</p>` : ""}${outBlock()}`
   : `<details class="card"><summary><b>If your power goes out</b></summary>${outBlock(null)}</details>`}
 <div class="rows">${row("Weather alerts", sig.find(s0 => s0.kind === "weather"), "None")}${row("Water (WSSC)", water, "None")}${row("Grid (PJM)", sig.find(s0 => s0.kind === "grid"), "Normal")}</div>
+${riverCard(x.river, esc)}
 ${d ? `<h2>How reliable is power here?</h2>
 <p class="src" style="margin:0 0 10px">${d.early ? `<span class="early">EARLY</span> Based on ${fmtN(rel.days)} days so far` : `Over the last ${fmtN(rel.days)} days, per year`}</p>
 <div class="stats num"><div><b>${fmtN(d.outages)}</b><span>${d.outages === 1 ? "outage" : "outages"}</span></div><div><b>${esc(dur(d.hours))}</b><span>with an outage</span></div><div><b>${rel.outages ? esc(dur(d.typical)) : "-"}</b><span>typical length</span></div></div>
@@ -336,6 +339,25 @@ Tell us what you'd use it for and we'll let you know.
 // (Dec 6, owner: "yes") WSSC water main breaks and leaks next to power (src/water.js) - Montgomery and Prince George's only
 const waterFor = async (env, where) => { try { return await waterHistory(env, where); } catch (e) { return null; } };
 const wsscPlace = (zipCounty, slug) => WATER_COUNTIES.includes(slug || zipCounty || "");
+// (Dec 6, owner: "yes" to: "when an outage is under way, the ZIP and county history pages show 'Right now: 387 customers out (3.4%)'
+// from the live reading, so a current outage never looks missing") the page body stays cached an hour; this line is filled in fresh
+async function withLive(resp, line) {
+  const html = await resp.text(), h = new Headers(resp.headers);
+  h.set("cache-control", "public, max-age=60");   // the browser re-asks within a minute; the edge copy of the body still lasts an hour
+  return new Response(html.replace("<!--LIVE-->", line || ""), { status: resp.status, headers: h });
+}
+function liveCountyLine(c, snap) {
+  const o = snap && snap.outages && snap.outages.v && snap.outages.v[c.slug];
+  if (!o || !(o.out > 0)) return "";
+  const counts = o.percent >= 1 || o.out >= 1000;
+  return `<p class="card" style="border-left:4px solid var(--warn)"><b>Right now:</b> ${fmtN(o.out)} customers out (${o.percent}%)${o.as_of ? " as of " + esc(mdWhen(o.as_of).replace(/^[A-Z][a-z]{2} \d+, \d{4}, /, "")) : ""}. ${counts
+    ? "That's an outage at the level counted below - it joins this history when it ends." : "Below the 1% level counted below, so it won't show up in this history."} <a href="/county/${esc(c.slug)}">Live details</a></p>`;
+}
+function liveZipLine(zip, snap) {
+  const r = snap && snap.zips && snap.zips.v && snap.zips.v[zip];
+  if (!r || !(r.out > 0)) return "";
+  return `<p class="card" style="border-left:4px solid var(--warn)"><b>Right now:</b> ${fmtN(r.out)} customer${r.out === 1 ? "" : "s"} out in this ZIP${r.as_of ? " as of " + esc(mdWhen(r.as_of).replace(/^[A-Z][a-z]{2} \d+, \d{4}, /, "")) : ""} - it joins this history when it ends. <a href="/zip/${esc(zip)}">Live details</a></p>`;
+}
 function waterSection(origin, w) {
   if (!w) return "";
   const since = w.since ? mdWhen(w.since).replace(/,? \d{1,2}:\d\d [AP]M$/, "") : "";
@@ -347,13 +369,13 @@ function waterSection(origin, w) {
 <p class="src">From WSSC Water's public map of reported breaks and leaks, read every 30 minutes since ${esc(since || "Dec 6, 2026")} - WSSC shows only what's open and about 4 weeks of finished repairs, so LocalSig keeps the history: each one's ZIP code, kind and times, never the address. <a href="${WSSC_MAP}">WSSC's live map</a></p>`;
 }
 function historyPage(origin, h, rel = null, w = null) {
-  if (!h) return page(origin, "Outage history - LocalSig", `<h1>Outage history</h1><p class="sub">The archive isn't available right now - try again later.</p>`, null);
+  if (!h) return page(origin, "Outage history - LocalSig", `<h1>Outage history</h1><!--LIVE--><p class="sub">The archive isn't available right now - try again later.</p>`, null);
   const z = esc(h.zip);
-  if (!h.readings) return page(origin, `ZIP ${h.zip} outage history - LocalSig`, `<h1>Power outage history · ZIP ${z}</h1>
+  if (!h.readings) return page(origin, `ZIP ${h.zip} outage history - LocalSig`, `<h1>Power outage history · ZIP ${z}</h1><!--LIVE-->
 <p class="sub">No readings kept yet - the archive is just starting. It adds a reading every 15 minutes.</p>${waterSection(origin, w)}${signupCard(origin, h.zip)}`, null);
   const young = h.days < 60;
   const stat = (big, small) => `<div class="card" style="flex:1 1 150px;margin:0"><div style="font-size:24px;font-weight:700">${big}</div><div class="src" style="margin:0">${small}</div></div>`;
-  return page(origin, `ZIP ${h.zip} power outage history - LocalSig`, `<h1>Power outage history · ZIP ${z}</h1>
+  return page(origin, `ZIP ${h.zip} power outage history - LocalSig`, `<h1>Power outage history · ZIP ${z}</h1><!--LIVE-->
 <p class="sub">Since ${esc(mdDate(h.from))} - ${fmtN(h.days)} days of readings, every 15 minutes. The state's own feed keeps about 3 weeks; LocalSig keeps every reading.</p>
 ${relCard(origin, rel, "ZIP codes")}
 <div style="display:flex;flex-wrap:wrap;gap:10px;margin:12px 0">
@@ -371,11 +393,11 @@ ${signupCard(origin, h.zip)}
 <p class="src">An outage here is a stretch of readings with any customers out in this ZIP, as the utilities reported them to the state. <a rel="nofollow" href="${origin}/evidence/${z}">Printable outage record</a> (with source and fingerprint) · JSON: <a href="${origin}/api/history?zip=${z}">/api/history?zip=${z}</a> · <a href="${origin}/zip?zip=${z}">Right now in ${z}</a></p>`, null);
 }
 function countyHistoryPage(origin, h, zips = [], rel = null, w = null) {
-  if (!h) return page(origin, "Outage history - LocalSig", `<h1>Outage history</h1><p class="sub">The archive isn't available right now - try again later.</p>`, null);
+  if (!h) return page(origin, "Outage history - LocalSig", `<h1>Outage history</h1><!--LIVE--><p class="sub">The archive isn't available right now - try again later.</p>`, null);
   const n = esc(h.name), stat = (big, small) => `<div class="card" style="flex:1 1 150px;margin:0"><div style="font-size:24px;font-weight:700">${big}</div><div class="src" style="margin:0">${small}</div></div>`;
-  if (!h.readings) return page(origin, `${h.name} outage history - LocalSig`, `<h1>Power outage history · ${n}</h1><p class="sub">No readings kept yet - the archive adds one every 15 minutes.</p>${waterSection(origin, w)}
+  if (!h.readings) return page(origin, `${h.name} outage history - LocalSig`, `<h1>Power outage history · ${n}</h1><!--LIVE--><p class="sub">No readings kept yet - the archive adds one every 15 minutes.</p>${waterSection(origin, w)}
 ${signupCard(origin, "")}`, null);
-  return page(origin, `${h.name} power outage history - LocalSig`, `<h1>Power outage history · ${n}</h1>
+  return page(origin, `${h.name} power outage history - LocalSig`, `<h1>Power outage history · ${n}</h1><!--LIVE-->
 <p class="sub">Since ${esc(mdDate(h.from))} - ${fmtN(h.days)} days of readings, every 15 minutes, for ${fmtN(h.customers)} customers. An outage here means 1% of the county's customers or 1,000 customers out, or more; a few out somewhere is normal.</p>
 ${relCard(origin, rel, "counties")}
 <div style="display:flex;flex-wrap:wrap;gap:10px;margin:12px 0">
@@ -520,6 +542,7 @@ function aboutPage(origin, snap) {
 <div class="card"><b>Power outages</b> - ${esc(SRC.outages.name)}. The utilities send their numbers every 15 minutes; counties and ZIP codes. <a href="${SRC.outages.page}">State outage map</a>. Data: State of Maryland.</div>
 <div class="card"><b>Weather alerts</b> - National Weather Service warnings, watches and advisories, by county. <a href="https://www.weather.gov/">weather.gov</a></div>
 <div class="card"><b>Water notices</b> - WSSC Water's live notices (Montgomery and Prince George's). <a href="${SRC.water.page}">wsscwater.com/news</a></div>
+<div class="card"><b>Water main break heads-up</b> - the Potomac's water temperature near Washington, DC (USGS gauge 01646500, public domain), read every 6 hours. WSSC Water says water main breaks rise a few days after the river hits a new low for the season (since Oct 1); when it does, Montgomery and Prince George's pages say so for 5 days. LocalSig's own break records check how often that holds. <a href="https://waterdata.usgs.gov/monitoring-location/USGS-01646500/">USGS gauge</a></div>
 <div class="card"><b>Water main breaks</b> - WSSC Water's public map of reported water main breaks and leaks (Montgomery and Prince George's), read every 30 minutes since Dec 6, 2026. WSSC shows only what's open and about 4 weeks of finished repairs; LocalSig keeps the history - each work order's ZIP code, kind (main break or leak) and when it was reported and fixed. Never the address, and none of the names or account numbers in WSSC's data. WSSC states no license for the map; if WSSC objects, LocalSig will stop. <a href="${WSSC_MAP}">WSSC's map</a></div>
 <div class="card"><b>Grid alerts</b> - PJM, the regional grid operator: hot and cold weather alerts, maximum generation, load management. <a href="${SRC.grid.page}">PJM Inside Lines</a></div>
 <p>The advice is general - follow your utility's and emergency officials' instructions first. In an emergency call 911.</p>
@@ -539,7 +562,14 @@ export default {
           .bind(new Date().toISOString().slice(0, 19) + "Z", String(e && e.message || e).slice(0, 200)).run().catch(() => null)));
     }
     // (Dec 4, owner: "Yes") once a day after the 10 UTC pull: outage events and each place's reliability numbers (src/reliability.js)
-    else ctx.waitUntil(collect(env, { fetcher: fetcher || fetch }).then(async r => { if (new Date().getUTCHours() === 10) await reliabilityDaily(env).catch(() => null); else await eventsHourly(env).catch(() => null); return r; }));
+    else {
+      // (Dec 6, owner: "yes") the Potomac's temperature every 6 hours, for the water main break heads-up (src/river.js)
+      if (env && env.DB)
+        ctx.waitUntil((async () => (new Date(event && event.scheduledTime || Date.now()).getUTCHours() % 6 === 1 || !(await env.DB.prepare("SELECT 1 x FROM river_day LIMIT 1").first()))
+          ? updateRiver(env, { fetcher: fetcher || fetch }) : null)().catch(e => env.DB.prepare("INSERT INTO collector_runs (ts, name, status, detail) VALUES (?, 'river', 'error', ?)")
+          .bind(new Date().toISOString().slice(0, 19) + "Z", String(e && e.message || e).slice(0, 200)).run().catch(() => null)));
+      ctx.waitUntil(collect(env, { fetcher: fetcher || fetch }).then(async r => { if (new Date().getUTCHours() === 10) await reliabilityDaily(env).catch(() => null); else await eventsHourly(env).catch(() => null); return r; }));
+    }
   },
   async fetch(request, env, ctx, fetcher) {
     const url = new URL(request.url), path = url.pathname.replace(/\/+$/, "") || "/", origin = url.origin;
@@ -664,16 +694,20 @@ export default {
       const c = findCounty(hc[1]);
       log({ kind: "page", tool: "history", county: c ? c.slug : hc[1], status: c ? "ok" : "unknown" });
       if (!c) return historyAsk(origin, "");
-      return cached(request, ctx, async () => countyHistoryPage(origin, await countyHistory(env, c), await countyZips(env, c, 90, fetcher), await reliabilityOf(env, "county", c.slug),
+      const pg = await cached(request, ctx, async () => countyHistoryPage(origin, await countyHistory(env, c), await countyZips(env, c, 90, fetcher), await reliabilityOf(env, "county", c.slug),
         wsscPlace(null, c.slug) ? await waterFor(env, { county: c.slug }) : null));
+      let live = ""; try { live = liveCountyLine(c, await snapFn()); } catch (e) {}
+      return withLive(pg, live);
     }
     const hm = /^\/history(?:\/(\d{5}))?$/.exec(path);
     if (hm) {
       const zip = hm[1] || url.searchParams.get("zip") || "";
       log({ kind: "page", tool: "history", zip, status: isZip(zip) ? "ok" : "unknown" });
       if (!isZip(zip)) return historyAsk(origin, zip);
-      return cached(request, ctx, async () => historyPage(origin, await zipHistory(env, zip), await reliabilityOf(env, "zip", zip),
+      const pg = await cached(request, ctx, async () => historyPage(origin, await zipHistory(env, zip), await reliabilityOf(env, "zip", zip),
         wsscPlace(countyOfZipW(zip)) ? await waterFor(env, { zip }) : null));
+      let live = ""; try { live = liveZipLine(zip, await snapFn()); } catch (e) {}
+      return withLive(pg, live);
     }
     if (path === "/api/history" && url.searchParams.get("county")) {
       const c = findCounty(url.searchParams.get("county"));
@@ -718,7 +752,8 @@ export default {
       if (!r) return page(origin, "LocalSig", `<h1>Not a Maryland ZIP code</h1><p>Maryland ZIP codes start 206-219. <a href="${origin}/">Back</a></p>`, s);
       const pl = placeOf(r.zip);
       const more = env && env.DB ? await cachedJson(ctx, `${origin}/__zip_more/${r.zip}`, async () => ({ hist: await zipHistory(env, r.zip, 30), rel: await reliabilityOf(env, "zip", r.zip) })) : {};
-      return zipPage(origin, r, s, { county: pl.county, place: pl.place, cr: pl.county ? forCounty(pl.county.slug, s) : null, ...more });
+      const river = pl.county && pl.county.wssc && env && env.DB ? await cachedJson(ctx, `${origin}/__river`, async () => { try { return await riverStatus(env); } catch (e) { return null; } }) : null;
+      return zipPage(origin, r, s, { county: pl.county, place: pl.place, cr: pl.county ? forCounty(pl.county.slug, s) : null, ...more, river });
     }
     // (Dec 5, the D1 read limit) crawlers stay off the pages that read the most: records, the API, MCP
     if (path === "/robots.txt") return new Response("User-agent: *\nDisallow: /evidence\nDisallow: /api/\nDisallow: /mcp\nDisallow: /reliability/rebuild\nDisallow: /access/list\nDisallow: /owner/\n",
@@ -733,7 +768,7 @@ export default {
     if (m) {
       const s = await snapFn(), r = forCounty(findCounty(m[1]) || m[1], s);
       log({ kind: "page", tool: "county", county: r ? r.county.slug : m[1], status: r ? r.status : "unknown" });
-      if (r) return countyPage(origin, r, s);
+      if (r) return countyPage(origin, r, s, r.county.wssc && env && env.DB ? await cachedJson(ctx, `${origin}/__river`, async () => { try { return await riverStatus(env); } catch (e) { return null; } }) : null);
     }
     return page(origin, "Not found - LocalSig", `<h1>Not found</h1><p><a href="${origin}/">Maryland counties</a></p>`, null);
   },

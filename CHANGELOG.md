@@ -1,5 +1,9 @@
 # Changelog
+## 0.2.9 - 2026-12-06
+- Water main break heads-up: LocalSig reads the Potomac's water temperature near Washington, DC (USGS 01646500) every 6 hours. When a day's low beats the season's lowest since Oct 1, Montgomery and Prince George's county and ZIP pages say for 5 days that WSSC Water expects main breaks to rise a few days after, with the temperature, the date and what to do. LocalSig's own break records then track whether breaks rose in the week after each new low; once 3 are checked, the card says how often it held. Table `river_day` (migrations_2026-12-06_river.sql).
+
 ## 0.2.8 - 2026-12-06
+- History pages say what's happening right now: when customers are out, ZIP and county history pages lead with "Right now: 387 customers out (3.4%)" from the live reading (filled in fresh on every visit - the cached page body never hides a current outage), and whether it's at the level the county history counts.
 - Water main breaks: WSSC Water's public map of reported breaks and leaks is read every 30 minutes and kept - WSSC shows only what's open and about 4 weeks of finished repairs. Each work order keeps its ZIP code (read out of the address, or from its map point through the State's ZIP layer), kind (main break or leak), priority, and when it was reported, fixed and closed - never the address, names or account numbers. ZIP and county history pages (Montgomery and Prince George's) and `/api/history` show breaks and leaks, what's open now and the typical repair time. Table `water_wo` (migrations_2026-12-06_water.sql).
 
 ## 0.2.7 - 2026-12-06
