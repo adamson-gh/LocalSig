@@ -1,4 +1,6 @@
 # Changelog
+## 0.5.0 - 2026-12-06
+- The weekly show is "Local Signal Weekly", and its script reads the way it's said aloud (the owner's marked-up printout): ordinal dates ("December 3rd"), big numbers rounded ("nearly 29,000"), hours in words ("47 and three-quarter hours"), the week before in its own sentence ("The week before, there were 414."), place before ZIP, no "Water:" or "Coming up:" read out, and the Potomac line explained (most tap water comes from the river; when it hits its coldest point, old mains crack more).
 ## 0.4.9 - 2026-12-06
 - LocalSig Weekly's script comes in beats - open, power, water, coming up, close - one sentence a line (it was one paragraph, hard to read on camera). The /weekly transcripts keep the same breaks.
 ## 0.4.8 - 2026-12-06

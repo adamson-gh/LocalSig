@@ -10,7 +10,7 @@ export function readEpisode(b) {
   if (!/^https:\/\/\S+$/.test(url) || url.length > 300) return { error: "a video link (https) is needed" };
   if (script.length < 40 || script.length > 4000) return { error: "the script is missing or too long" };
   const m = url.match(YT);
-  const title = String((b && b.title) || "").trim().slice(0, 120) || "LocalSig Weekly";
+  const title = String((b && b.title) || "").trim().slice(0, 120) || "Local Signal Weekly";
   return { day, url, video_id: m ? m[1] : null, script, title };
 }
 
@@ -47,4 +47,4 @@ background:#1a4480;color:#fff;border:0;border-radius:8px;cursor:pointer;font:inh
 // tap -> the youtube-nocookie player in its place (the privacy-enhanced embed, and only after the tap)
 export const EPISODE_JS = `<script>document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button.vid");if(!b)return;
 var f=document.createElement("iframe");f.src="https://www.youtube-nocookie.com/embed/"+encodeURIComponent(b.dataset.v)+"?autoplay=1&rel=0";
-f.title="LocalSig Weekly";f.allow="autoplay; encrypted-media; picture-in-picture";f.allowFullscreen=true;b.replaceWith(f)});</script>`;
+f.title="Local Signal Weekly";f.allow="autoplay; encrypted-media; picture-in-picture";f.allowFullscreen=true;b.replaceWith(f)});</script>`;

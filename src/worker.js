@@ -24,7 +24,7 @@ import { publish as publishEpisode, episodes, episodeHtml, EPISODE_CSS, EPISODE_
 import { outageHelp, COLD_SOURCES } from "./outage_help.js";
 import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText, busyBin, restoreFor, rankText, rankShort } from "./reliability.js";
 
-export const VERSION = "0.4.9";
+export const VERSION = "0.5.0";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "LocalSig answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
@@ -766,11 +766,11 @@ export default {
     if (path === "/weekly") { log({ kind: "page", tool: "weekly" });
       const eps = env && env.DB ? await episodes(env) : [];
       const md = d => new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
-      const sh = e => shareButton(`LocalSig Weekly, ${md(e.day)}: Maryland's power, water and weather in about a minute.`, `${origin}/weekly#w${e.day}`);
-      return page(origin, "LocalSig Weekly - Maryland's power, water and weather in a minute", `${EPISODE_CSS}<h1>LocalSig Weekly</h1>
+      const sh = e => shareButton(`Local Signal Weekly, ${md(e.day)}: Maryland's power, water and weather in about a minute.`, `${origin}/weekly#w${e.day}`);
+      return page(origin, "Local Signal Weekly - Maryland's power, water and weather in a minute", `${EPISODE_CSS}<h1>Local Signal Weekly</h1>
 <p class="sub">Maryland's week in power outages, water main breaks and the weather ahead, in about a minute - from LocalSig's own archive of the State's readings. Every episode has its transcript.</p>
 ${eps.length ? eps.map(e => episodeHtml(e, { esc, share: sh })).join("") : `<div class="card"><b>The first episode is coming soon.</b> Meanwhile, check your ZIP code on the <a href="${origin}/">home page</a>.</div>`}
-${EPISODE_JS}`, null, { desc: eps.length ? `LocalSig Weekly, ${md(eps[0].day)}: Maryland's power, water and weather in about a minute.` : "LocalSig Weekly: Maryland's power, water and weather in about a minute.", url: `${origin}/weekly` });
+${EPISODE_JS}`, null, { desc: eps.length ? `Local Signal Weekly, ${md(eps[0].day)}: Maryland's power, water and weather in about a minute.` : "Local Signal Weekly: Maryland's power, water and weather in about a minute.", url: `${origin}/weekly` });
     }
     if (path === "/weekly/script") {   // (Dec 6, owner: "Yes") "LocalSig Weekly": the 60-second script from the week's numbers - same key as /stats
       const key = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
