@@ -21,7 +21,7 @@ const toIn = (v, uom) => /mm/.test(uom || "") ? v / 25.4 : /:m$/.test(uom || "")
 
 /** Pure: the gridpoint forecast -> {day: {gust_mph, ice_in, snow_in}} for the given Maryland days (a period counts on the day it starts). */
 export function byDay(props, days) {
-  const out = Object.fromEntries(days.map(d => [d, { gust_mph: null, ice_in: 0, snow_in: 0 }]));
+  const out = Object.fromEntries(days.map(d => [d, { gust_mph: null, ice_in: 0, snow_in: 0, low_f: null }]));
   const each = (field, fn) => { const f = props && props[field]; for (const v of (f && f.values) || []) {
     const start = Date.parse(String(v.validTime || "").split("/")[0]);
     if (!Number.isFinite(start) || v.value == null) continue;
@@ -30,9 +30,12 @@ export function byDay(props, days) {
   each("windGust", (o, v, u) => { const m = toMph(v, u); o.gust_mph = o.gust_mph == null ? m : Math.max(o.gust_mph, m); });
   each("iceAccumulation", (o, v, u) => { o.ice_in += toIn(v, u); });
   each("snowfallAmount", (o, v, u) => { o.snow_in += toIn(v, u); });
+  // (Dec 6) tonight's low: the overnight period starts in the evening, so it counts on that day
+  each("minTemperature", (o, v, u) => { const f = /degC/.test(u || "") ? v * 9 / 5 + 32 : v; o.low_f = o.low_f == null ? f : Math.min(o.low_f, f); });
   for (const o of Object.values(out)) {
     if (o.gust_mph != null) o.gust_mph = Math.round(o.gust_mph);
     o.ice_in = Math.round(o.ice_in * 100) / 100; o.snow_in = Math.round(o.snow_in * 10) / 10;
+    if (o.low_f != null) o.low_f = Math.round(o.low_f);
   }
   return out;
 }
@@ -57,8 +60,8 @@ export async function updateForecast(env, { fetcher = fetch, now = Date.now() } 
       const g = await fetcher(url, { headers: UA });
       if (!g.ok) throw new Error("grid " + g.status);
       const per = byDay((await g.json()).properties, days);
-      await env.DB.batch(days.map(d => env.DB.prepare("INSERT OR REPLACE INTO forecast_day (county, day, issued, gust_mph, ice_in, snow_in) VALUES (?, ?, ?, ?, ?, ?)")
-        .bind(c.slug, d, issued, per[d].gust_mph, per[d].ice_in, per[d].snow_in)));
+      await env.DB.batch(days.map(d => env.DB.prepare("INSERT OR REPLACE INTO forecast_day (county, day, issued, gust_mph, ice_in, snow_in, low_f) VALUES (?, ?, ?, ?, ?, ?, ?)")
+        .bind(c.slug, d, issued, per[d].gust_mph, per[d].ice_in, per[d].snow_in, per[d].low_f)));
       rows += days.length; done++;
     } catch (e) { failed++; }
   }

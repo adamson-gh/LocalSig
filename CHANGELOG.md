@@ -1,4 +1,8 @@
 # Changelog
+## 0.4.0 - 2026-12-06
+- Staying warm: during an outage in cold weather (November-March, or a forecast low of 50°F or less), the ZIP page shows tonight's low for the county and the steps that matter - carbon monoxide first (never a generator, grill or camp stove indoors; generators 20 feet from doors, windows and vents), no heating with the oven, one warm room, dripping faucets in a hard freeze, 211 for warming centers.
+- AI agents get the same: during an outage, get_zip and /api/zip add outage_help - how long outages like it lasted, the food clock, and the cold-weather steps with tonight's low.
+- The forecast recording now keeps each county's overnight low (forecast_day.low_f).
 ## 0.3.9 - 2026-12-06
 - Food clock: during an outage the ZIP page counts down the CDC/USDA food-safety times from when the outage began - fridge about 4 hours, full freezer about 48 (24 half full) - and says what to throw out once they pass.
 - The power company list says its map also shows the restoration estimate for your address.

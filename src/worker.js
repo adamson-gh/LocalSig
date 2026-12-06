@@ -17,9 +17,10 @@ import { PUBLIC_SANS_WOFF2 } from "./font.js";
 import { MD_PATHS, MAP_W, MAP_H } from "./mdmap.js";
 import { ZIPS_BY_COUNTY } from "./zipcounty.js";
 import { updateForecast } from "./forecast.js";
+import { outageHelp, COLD_SOURCES } from "./outage_help.js";
 import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText, busyBin, restoreFor } from "./reliability.js";
 
-export const VERSION = "0.3.9";
+export const VERSION = "0.4.0";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "LocalSig answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
@@ -34,7 +35,7 @@ const TOOLS = [
     inputSchema: { type: "object", properties: { county: { type: "string", description: "A Maryland county or Baltimore City, e.g. 'Montgomery', 'Prince George's', 'Baltimore City'" } }, required: ["county"] },
     annotations: { readOnlyHint: true, openWorldHint: true } },
   { name: "get_zip", title: "Power outages in a Maryland ZIP code",
-    description: "How many customers are without power in one Maryland ZIP code right now (State of Maryland data): the count, the ZIP's place name when known, what to do when people are out, and the source link. For weather and water, call get_signals with the county. A ZIP outside Maryland (they start 206-219) or a malformed one returns an error saying LocalSig covers Maryland only. In Montgomery and Prince George's it also gives the water main breaks and leaks open in that ZIP right now (from WSSC Water's public map).",
+    description: "How many customers are without power in one Maryland ZIP code right now (State of Maryland data): the count, the ZIP's place name when known, what to do when people are out, and the source link During an outage it also gives how long outages like it have lasted (from LocalSig's archive, when 20+ match), a food-safety clock for the fridge and freezer, and in cold weather tonight's low with carbon monoxide and staying-warm steps. For weather and water, call get_signals with the county. A ZIP outside Maryland (they start 206-219) or a malformed one returns an error saying LocalSig covers Maryland only. In Montgomery and Prince George's it also gives the water main breaks and leaks open in that ZIP right now (from WSSC Water's public map).",
     inputSchema: { type: "object", properties: { zip: { type: "string", description: "5-digit Maryland ZIP code, e.g. '21201'" } }, required: ["zip"] },
     annotations: { readOnlyHint: true, openWorldHint: true } },
   { name: "list_counties", title: "Maryland counties and their outage levels",
@@ -134,6 +135,22 @@ export async function run(name, args, snap) {
 
 // (Dec 6, owner: "your pick") the water data for agents, on the hosted server (it needs the archive): open breaks now, the river
 // heads-up, and break history - Montgomery and Prince George's only. run() stays database-free for the local stdio server.
+// (Dec 6, owner: "yes") get_zip during an outage also gives agents how long ones like it lasted, the food clock and, in cold weather,
+// tonight's low with the carbon monoxide and staying-warm steps - the same as the ZIP page (src/outage_help.js)
+async function withHelp(out, env, snap) {
+  const d = out && !out.error && out.data;
+  if (!d || !(d.out > 0) || !env || !env.DB) return out;
+  let h = null;
+  try { h = await outageHelp(env, d, placeOf(d.zip).county, snap); } catch (e) { return out; }
+  if (!h) return out;
+  let extra = "";
+  if (h.restore) { const e = h.restore, p = e.over8;
+    extra += `\n- How long it may last: outages like this ${e.scope === "zip" ? "in this ZIP" : "in Maryland"} were usually over within ${hrs(e.typical)} of starting; ${p === 0 ? "none" : p >= 0.5 ? "most" : "1 in " + Math.round(1 / p)} took over 8 h (based on ${e.n} past outages of similar size, already this long, begun while the county had a similar share out). A guide, not a promise; the power company's map has the restoration estimate for an address.`; }
+  if (h.food) { const f = h.food;
+    extra += `\n- Food clock (this ZIP out since ${mdWhen(f.since)}): fridge ${f.fridge_hours_left > 0 ? "about " + hrs(f.fridge_hours_left) + " left" : "past 4 hours - throw out meat, poultry, fish, eggs, milk and leftovers"}; freezer about ${hrs(f.freezer_full_hours_left)} left if full, ${hrs(f.freezer_half_hours_left)} if half full. Keep both shut. When in doubt, throw it out (CDC/USDA).`; }
+  if (h.cold) extra += `\n- Staying warm${h.cold.tonight_low_f != null ? ` (tonight's low in ${h.cold.county}: ${h.cold.tonight_low_f}°F)` : ""}: ${h.cold.steps.join(" ")}`;
+  return { ...out, text: out.text + extra, data: { ...d, outage_help: h } };
+}
 async function withWater(name, args, out, env) {
   if (!out || out.error || !env || !env.DB) return out;
   const d = out.data || {};
@@ -192,7 +209,8 @@ async function mcp(request, snapFn, env, ctx) {
       let out;
       try { out = /_history$|^get_outage_record$/.test(p.name) ? await runHistory(p.name, p.arguments || {}, env, ctx && ctx.fetcher)
                                               : await run(p.name, p.arguments || {}, p.name === "get_advice" ? null : await snapFn());
-            if (/^(get_signals|get_zip|get_zip_history|get_county_history)$/.test(p.name)) out = await withWater(p.name, p.arguments || {}, out, env); }
+            if (/^(get_signals|get_zip|get_zip_history|get_county_history)$/.test(p.name)) out = await withWater(p.name, p.arguments || {}, out, env);
+            if (p.name === "get_zip") out = await withHelp(out, env, await snapFn()); }
       catch (e) { return fail(-32603, "LocalSig hit an internal error answering that. Try again in a minute."); }
       const a = p.arguments || {}, d = out.data || {};
       logCall(env, ctx, { kind: "mcp_call", ua, tool: p.name, county: (d.county && d.county.slug) || a.county, zip: a.zip,
@@ -333,6 +351,7 @@ ${z.out > 0 ? `<p class="big num">${fmtN(z.out)} <span style="font-size:16px;fon
 <p${z.out > 0 ? ' style="font-size:14px;color:var(--soft)"' : ""}>${esc(z.answer)}${ongoing ? ` Out since about ${esc(mdWhen(ongoing.start).replace(/^\w{3} \d{1,2}, \d{4}, /, ""))}.` : ""}</p>
 ${z.out > 0 && x.restore ? `<p style="font-size:15px">${restoreLine(x.restore, x.county)}</p>` : ""}
 ${ongoing ? foodClock(ongoing.start) : ""}
+${x.help && x.help.cold ? coldCard(x.help.cold) : ""}
 ${z.out > 0 ? `<p style="font-size:15px"><b>Out at your place?</b> Report it to your power company - the numbers are below.</p>` : ""}</div></section>${shareButton(shareText, `${origin}/zip/${z.zip}`)}
 ${z.out > 0 ? `<h2>What to do</h2>${z.what_to_do ? `<p><b>If you still have power:</b> ${esc(z.what_to_do.replace(/^If you still have power: /i, ""))}</p>` : ""}${outBlock()}`
   : `<details class="card"><summary><b>If your power goes out</b></summary>${outBlock(null)}</details>`}
@@ -392,6 +411,12 @@ const wsscPlace = (zipCounty, slug) => WATER_COUNTIES.includes(slug || zipCounty
 // No social-network buttons - they'd load trackers, and nothing about visitors is kept.
 export function shareButton(text, url) {
   return `<p class="noprint" style="margin:10px 0"><button type="button" class="share" data-text="${esc(text)}" data-url="${esc(url)}" onclick="(async b=>{const d={title:'LocalSig',text:b.dataset.text,url:b.dataset.url};try{if(navigator.share){await navigator.share(d);return}await navigator.clipboard.writeText(d.text+' '+d.url);b.textContent='Link copied'}catch(e){if(e&&e.name!=='AbortError'){b.textContent='Copy failed - use the address bar'}}})(this)">Share</button></p>`;
+}
+// (Dec 6, owner: "yes") staying warm when the power's out in cold weather - carbon monoxide first: it's what kills in winter outages
+export function coldCard(c) {
+  return `<div class="card" style="border-left:4px solid var(--warn)"><b>Staying warm${c.tonight_low_f != null ? ` - tonight's low in ${esc(c.county)}: ${esc(String(c.tonight_low_f))}°F` : ""}</b>
+<ul class="steps">${c.steps.map((t, i) => `<li>${i === 0 ? "<b>" + esc(t) + "</b>" : esc(t)}</li>`).join("")}</ul>
+<p class="src">Sources: ${COLD_SOURCES.map(([n, u]) => `<a href="${esc(u)}" rel="noopener">${esc(n)}</a>`).join(", ")}${c.tonight_low_f != null ? "; low from the National Weather Service forecast" : ""}.</p></div>`;
 }
 // (Dec 6, owner: "yea all") the food clock during an outage: CDC/USDA - a closed fridge keeps food safe about 4 hours, a full freezer
 // about 48 (24 half full). Counted from when this ZIP's outage began; the reader's own may have started later.
@@ -744,7 +769,9 @@ export default {
     if (path === "/api/zip") {
       const s = await snapFn(), r = forZip(url.searchParams.get("zip"), s);
       log({ kind: "api", tool: "zip", zip: url.searchParams.get("zip"), status: r ? (r.out ? "outages" : "none") : "unknown" });
-      return r ? json(r) : json({ error: "Not a Maryland ZIP code (they start 206-219)." }, 400);
+      if (!r) return json({ error: "Not a Maryland ZIP code (they start 206-219)." }, 400);
+      const h = r.out > 0 && env && env.DB ? await outageHelp(env, r, placeOf(r.zip).county, s).catch(() => null) : null;
+      return json(h ? { ...r, outage_help: h } : r);
     }
     // (Dec 4, owner: "Yes") reliability: the comparison page, JSON, and the owner's one-time rebuild from the whole archive
     if (path === "/reliability") { log({ kind: "page", tool: "reliability", status: "ok" });
@@ -867,16 +894,12 @@ export default {
       if (!r) return page(origin, "LocalSig", `<h1>Not a Maryland ZIP code</h1><p>Maryland ZIP codes start 206-219. <a href="${origin}/">Back</a></p>`, s);
       const pl = placeOf(r.zip);
       const more = env && env.DB ? await cachedJson(ctx, `${origin}/__zip_more/${r.zip}`, async () => ({ hist: await zipHistory(env, r.zip, 30), rel: await reliabilityOf(env, "zip", r.zip) })) : {};
-      let restore = null;   // (Dec 6, owner: "yes") how long outages like this one lasted - only when 20+ past ones match
-      if (r.out > 0 && pl.county && env && env.DB) {
-        const h = more.hist, on = h && h.recent && h.recent[0] && h.recent[0].end === h.to ? h.recent[0] : null;
-        const now = Date.now(), el = on ? Math.floor(Math.max(0, (now - Date.parse(on.start)) / 36e5) * 2) / 2 : 0;
-        const o = s.outages && s.outages.v && s.outages.v[pl.county.slug], busy = o ? o.percent : 0;
-        restore = await cachedJson(ctx, `${origin}/__restore/${r.zip}/${r.out}/${el}/${busyBin(busy)}`, async () => {
-          try { return await restoreFor(env, r.zip, now, { out: r.out, elapsed: el, busy }); } catch (e) { return null; } });
-      }
+      // (Dec 6) during an outage: how long ones like it lasted, the food clock, the cold-weather card (src/outage_help.js)
+      const help = r.out > 0 && env && env.DB ? await cachedJson(ctx, `${origin}/__help/${r.zip}/${r.out}/${Math.floor(Date.now() / 9e5)}`, async () => {
+        try { return await outageHelp(env, r, pl.county, s, Date.now(), more.hist); } catch (e) { return null; } }) : null;
+      const restore = help ? help.restore : null;
       const river = pl.county && pl.county.wssc && env && env.DB ? await cachedJson(ctx, `${origin}/__river`, async () => { try { return await riverStatus(env); } catch (e) { return null; } }) : null;
-      return zipPage(origin, r, s, { county: pl.county, place: pl.place, cr: pl.county ? forCounty(pl.county.slug, s) : null, ...more, river, restore });
+      return zipPage(origin, r, s, { county: pl.county, place: pl.place, cr: pl.county ? forCounty(pl.county.slug, s) : null, ...more, river, restore, help });
     }
     // (Dec 5, the D1 read limit) crawlers stay off the pages that read the most: records, the API, MCP
     if (path === "/robots.txt") return new Response("User-agent: *\nDisallow: /evidence\nDisallow: /widget/\nDisallow: /api/\nDisallow: /mcp\nDisallow: /reliability/rebuild\nDisallow: /access/list\nDisallow: /owner/\n",

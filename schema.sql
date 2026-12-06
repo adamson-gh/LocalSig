@@ -95,6 +95,7 @@ CREATE TABLE IF NOT EXISTS forecast_point (county TEXT PRIMARY KEY, url TEXT NOT
 CREATE TABLE IF NOT EXISTS forecast_day (
   county TEXT NOT NULL, day TEXT NOT NULL, issued TEXT NOT NULL,   -- the Maryland day forecast, and the hour (UTC) it was read
   gust_mph REAL, ice_in REAL, snow_in REAL,                        -- strongest gust, ice and snow forecast for that day
+  low_f REAL,                                                      -- (Dec 6) that night's low, °F (migrations_2026-12-06_low.sql)
   PRIMARY KEY (county, day, issued)
 );
 
