@@ -23,7 +23,8 @@ export const STALE = 96;
 export const ZIP_EVENTS = EV("outage_zip", "zip", "");
 export const COUNTY_EVENTS = EV("outage_county", "area", " AND customers > 0 AND (outages * 100.0 / customers >= 1 OR outages >= 1000)");
 export const slugOfArea = a => (COUNTIES.find(c => c.slug === "baltimore-county" ? key(a) === "baltimore" || key(a) === key(c.name) : key(a) === key(c.name)) || {}).slug || null;
-const hoursOf = e => Math.round(((Date.parse(e.end) - Date.parse(e.start)) / 36e5 + 0.25) * 100) / 100;
+// (Dec 6, owner: "the outages of these two pages aren't consistent") outage lengths round to the nearest quarter hour everywhere - readings come every 15 minutes
+const hoursOf = e => Math.round(((Date.parse(e.end) - Date.parse(e.start)) / 36e5 + 0.25) * 4) / 4;
 
 /** The outage events that begin in [since, until), stored one row each. The readings are read a day either side, so an outage that
  *  crosses the edge is whole (an outage over a day long at the edge is the exception). rebuild: clear the range first;
@@ -60,14 +61,14 @@ export async function buildReliability(env, now = Date.now()) {
   const days = Math.max(1, Math.min(YEAR, Math.round((now - Date.parse(first.m)) / 864e5)));
   const stats = { zip: {}, county: {} };
   for (const r of (await env.DB.prepare("SELECT kind, k, COUNT(*) n, SUM(hours) h FROM outage_event WHERE start >= ? AND COALESCE(flat, 0) < " + STALE + " GROUP BY kind, k").bind(since).all()).results || [])
-    if (stats[r.kind]) stats[r.kind][r.k] = { outages: r.n, hours: Math.round(r.h * 10) / 10, typical: 0 };
+    if (stats[r.kind]) stats[r.kind][r.k] = { outages: r.n, hours: Math.round(r.h * 4) / 4, typical: 0 };
   const mid = {};
   for (const r of (await env.DB.prepare(`SELECT kind, k, hours FROM (SELECT kind, k, hours, ROW_NUMBER() OVER (PARTITION BY kind, k ORDER BY hours) rn, COUNT(*) OVER (PARTITION BY kind, k) c
       FROM outage_event WHERE start >= ? AND COALESCE(flat, 0) < ${STALE}) WHERE rn = (c + 1) / 2 OR rn = (c + 2) / 2`).bind(since).all()).results || [])
     (mid[r.kind + ":" + r.k] = mid[r.kind + ":" + r.k] || []).push(r.hours);
   for (const kind of ["zip", "county"]) for (const [k, s] of Object.entries(stats[kind])) {
     const m = mid[kind + ":" + k] || [];
-    s.typical = m.length ? Math.round(m.reduce((a, b) => a + b, 0) / m.length * 10) / 10 : 0;
+    s.typical = m.length ? Math.round(m.reduce((a, b) => a + b, 0) / m.length * 4) / 4 : 0;
   }
   // peers: the ZIPs the State lists (they have customers) - not every ZIP code, so PO-box ZIPs don't pad the ranks
   const set = await env.DB.prepare("SELECT zips FROM zip_set WHERE set_id = (SELECT set_id FROM outage_time WHERE set_id IS NOT NULL ORDER BY ts_utc DESC LIMIT 1)").first();
@@ -114,7 +115,7 @@ export async function allReliability(env, kind) {
   try { return (await env.DB.prepare("SELECT * FROM reliability WHERE kind = ? ORDER BY hours DESC, outages DESC").bind(kind).all()).results || []; } catch (e) { return []; }
 }
 
-export const hrsText = h => !Number(h) ? "0 hours" : Number(h) < 1 ? Math.max(15, Math.round(Number(h) * 12) * 5) + " min" : Number(h).toLocaleString("en-US") + (Number(h) === 1 ? " hour" : " hours");
+export const hrsText = h => !Number(h) ? "0 hours" : Number(h) < 1 ? Math.max(15, Math.round(Number(h) * 12) * 5) + " min" : (Math.round(Number(h) * 4) / 4).toLocaleString("en-US") + (Math.round(Number(h) * 4) / 4 === 1 ? " hour" : " hours");
 /** Plain words for one place's row (pages, agents). Early: the counts over the days there are; later: per year. */
 export function describe(r, what) {
   if (!r) return null;

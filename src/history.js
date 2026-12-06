@@ -10,7 +10,7 @@ export const STALE_READINGS = 96;   // (Dec 5, owner: "Yes") the same count for 
 export const isStale = e => !!e && (e.flat || 0) >= STALE_READINGS;
 const tidyEv = e => { delete e.last; delete e.run; return e; };
 export const GAP_MS = 50 * 60 * 1000;          // readings further apart than this break an outage (the archive had a gap)
-const median = xs => { const v = xs.slice().sort((a, b) => a - b); return v.length ? (v.length % 2 ? v[(v.length - 1) / 2] : Math.round((v[v.length / 2 - 1] + v[v.length / 2]) / 2 * 10) / 10) : 0; };
+const median = xs => { const v = xs.slice().sort((a, b) => a - b); return v.length ? (v.length % 2 ? v[(v.length - 1) / 2] : Math.round((v[v.length / 2 - 1] + v[v.length / 2]) / 2 * 4) / 4) : 0; };
 export const isZip = z => /^2[01]\d{3}$/.test(String(z || "")) && +String(z).slice(0, 3) >= 206 && +String(z).slice(0, 3) <= 219;
 
 // UTC stamp -> Maryland calendar day (YYYY-MM-DD)
@@ -28,7 +28,7 @@ export function summarize(zip, times, rows, now = Date.now(), all = false) {
   res.days = Math.max(1, Math.round((Date.parse(res.to) - Date.parse(res.from)) / 864e5));
   const events = [];
   let cur = null, prevT = null;
-  const close = () => { if (cur) { cur.hours = Math.round(((Date.parse(cur.end) - Date.parse(cur.start)) + STEP_MS) / 36e5 * 10) / 10; events.push(tidyEv(cur)); cur = null; } };
+  const close = () => { if (cur) { cur.hours = Math.round(((Date.parse(cur.end) - Date.parse(cur.start)) + STEP_MS) / 36e5 * 4) / 4; events.push(tidyEv(cur)); cur = null; } };
   const daily = new Map();
   for (const t of times) {
     const v = out.get(t) || 0, tm = Date.parse(t), d = mdDay(t);
@@ -78,7 +78,7 @@ export async function zipHistory(env, zip, days = 90, now = Date.now()) {
     const last = ev[ev.length - 1], first = te[0];   // an outage running across the daily run: one outage, not two
     if (last && first && Date.parse(first.start) - Date.parse(last.end) <= 20 * 6e4) {
       last.end = first.end; last.peak = Math.max(last.peak, first.peak); last.flat = Math.max(last.flat || 0, first.flat || 0);
-      last.hours = Math.round(((Date.parse(last.end) - Date.parse(last.start)) / 36e5 + 0.25) * 10) / 10; te.shift();
+      last.hours = Math.round(((Date.parse(last.end) - Date.parse(last.start)) / 36e5 + 0.25) * 4) / 4; te.shift();
     }
     const res = fromEvents(String(zip), ev.concat(te), (span.n || 0) + times.length, span.a || times[0] || null, times[times.length - 1] || span.b || null);
     // (Dec 5, owner: "Yes on chart fix") each day's bar is that day's largest reading, and each outage says how many were out for
@@ -166,7 +166,7 @@ export function countySummary(slug, name, rows, all = false) {
   const events = [], daily = new Map();
   let cur = null, prevT = null, notable = 0;
   const pct = r => r.customers ? Math.round(1000 * r.outages / r.customers) / 10 : 0;
-  const close = () => { if (cur) { cur.hours = Math.round(((Date.parse(cur.end) - Date.parse(cur.start)) + STEP_MS) / 36e5 * 10) / 10; events.push(tidyEv(cur)); cur = null; } };
+  const close = () => { if (cur) { cur.hours = Math.round(((Date.parse(cur.end) - Date.parse(cur.start)) + STEP_MS) / 36e5 * 4) / 4; events.push(tidyEv(cur)); cur = null; } };
   for (const r of rows) {
     const tm = Date.parse(r.ts_utc), d = mdDay(r.ts_utc), v = r.outages || 0;
     daily.set(d, Math.max(daily.get(d) || 0, v));
@@ -181,7 +181,7 @@ export function countySummary(slug, name, rows, all = false) {
   }
   close();
   res.outages = events.length;
-  res.hours_out = Math.round(notable * STEP_MS / 36e5 * 10) / 10;
+  res.hours_out = Math.round(notable * STEP_MS / 36e5 * 4) / 4;
   res.longest = events.reduce((a, e) => (!a || e.hours > a.hours ? e : a), null);
   res.typical_hours = median(events.map(e => e.hours));   // (Dec 4, owner: restoration times) once it's out, how long it usually lasts
   res.recent = events.slice(-5).reverse();

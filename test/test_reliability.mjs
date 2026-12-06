@@ -47,7 +47,7 @@ check("a window edge in the middle of an outage keeps it whole (read a day eithe
   sql.prepare("SELECT count(*) n FROM outage_event WHERE kind='county'").get().n === 1);
 const places = await buildReliability(env, NOW);
 const r1 = sql.prepare("SELECT * FROM reliability WHERE kind='zip' AND k='21201'").get(), r5 = sql.prepare("SELECT * FROM reliability WHERE kind='zip' AND k='21205'").get();
-check("21201: 4 outages, 5 h, typical = the median 0.8 h (0.5, 0.5, 1, 3)", r1.outages === 4 && r1.hours === 5 && r1.typical === 0.8 && r1.days === 4, r1);
+check("21201: 4 outages, 5 h, typical = the median to the quarter hour, 0.75 h (0.5, 0.5, 1, 3)", r1.outages === 4 && r1.hours === 5 && r1.typical === 0.75 && r1.days === 4, r1);
 check("peers are the ZIPs the State lists: a quiet one is there with zeros and ranks best", places === 3 + 24 && r5 && r5.outages === 0 && r5.better_hours_pct === 100 && r1.better_hours_pct === 0, [places, r5, r1]);
 check("every county ranked, quiet ones too", sql.prepare("SELECT count(*) n FROM reliability WHERE kind='county'").get().n === 24);
 // the daily run: only new or changed events get written

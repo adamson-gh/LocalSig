@@ -18,7 +18,7 @@ import { MD_PATHS, MAP_W, MAP_H } from "./mdmap.js";
 import { ZIPS_BY_COUNTY } from "./zipcounty.js";
 import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText } from "./reliability.js";
 
-export const VERSION = "0.3.1";
+export const VERSION = "0.3.2";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "LocalSig answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
@@ -61,7 +61,7 @@ const TOOLS = [
 ];
 
 const HIST = "https://localsig.adamson-cf.workers.dev";
-const hrs = h => (Number(h) < 1 && Number(h) > 0 ? Math.round(Number(h) * 60) + " min" : Number(h || 0) + " h");
+const hrs = h => (Number(h) < 1 && Number(h) > 0 ? Math.round(Number(h) * 60) + " min" : Math.round(Number(h || 0) * 4) / 4 + " h");   // (Dec 6, owner: "the outages of these two pages aren't consistent") outage lengths round to the nearest quarter hour everywhere - readings come every 15 minutes
 export async function runHistory(name, args, env, fetcher) {
   if (!env || !env.DB) return { error: true, text: "History needs LocalSig's archive - use the hosted server (" + HIST + "/mcp).", data: {} };
   if (name === "get_zip_history") {
@@ -353,7 +353,7 @@ async function cachedJson(ctx, key, make) {   // (Dec 4) the slow parts of the Z
 }
 // (Dec 4) the outage history pages and the sign-up
 const fmtN = n => Number(n || 0).toLocaleString("en-US");
-const dur = h => !Number(h) ? "0 h" : Number(h) < 1 ? Math.max(15, Math.round(Number(h) * 60 / 5) * 5) + " min" : fmtN(h) + " h";   // (Dec 4, owner's screenshot: "0.3 h") under an hour reads as minutes
+const dur = h => !Number(h) ? "0 h" : Number(h) < 1 ? Math.max(15, Math.round(Number(h) * 60 / 5) * 5) + " min" : fmtN(Math.round(Number(h) * 4) / 4) + " h";   // (Dec 4, owner's screenshot: "0.3 h") under an hour reads as minutes
 const cust = n => fmtN(n) + (Number(n) === 1 ? " customer" : " customers");   // (Dec 4, owner's page: "1 customers")
 const mdDate = ts => mdWhen(ts).replace(/, \d{1,2}:\d{2}\s?[AP]M$/, "");
 function dailyChart(daily) {

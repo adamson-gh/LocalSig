@@ -114,6 +114,6 @@ check("MCP get_zip_history: outages, typical length, the page link", !m.isError 
 m = await mcpCall("get_county_history", { county: "Montgomery" });
 check("MCP get_county_history: notable outages, hardest-hit ZIPs, link", !m.isError && /2 notable outages/.test(m.content[0].text) && /Hardest-hit ZIPs: 208/.test(m.content[0].text) && /history\/county\/montgomery/.test(m.content[0].text), m.content && m.content[0].text);
 check("MCP history: a bad ZIP is an error that says why", (await mcpCall("get_zip_history", { zip: "90210" })).isError);
-check("typical outage = the median length", (await zipHistory(env, "21201")).typical_hours === 0.7, (await zipHistory(env, "21201")).typical_hours);
+check("typical outage = the median length, to the quarter hour (0.25, 0.25, 1, 2.5 -> 0.625 -> 0.75)", (await zipHistory(env, "21201")).typical_hours === 0.75, (await zipHistory(env, "21201")).typical_hours);
 console.log(`${pass}/${pass + fail} pass`);
 if (fail) { console.log("HISTORY TESTS FAILED"); process.exit(1); }

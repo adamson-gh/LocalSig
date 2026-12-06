@@ -1,4 +1,7 @@
 # Changelog
+## 0.3.2 - 2026-12-06
+- Outage lengths are rounded the same way everywhere: to the nearest quarter hour (readings come every 15 minutes), minutes under an hour. Before, a ZIP's page said a typical outage lasts "1.8 h" while its history page said "1.75 h", and some lengths showed stray seconds ("7.24 h").
+
 ## 0.3.1 - 2026-12-06
 - Fix: the water main break heads-up didn't show on the Montgomery and Prince George's county pages (it did on their ZIP pages and in the MCP tools) - the county page checked a flag its county object doesn't carry. A test now checks the card appears, not only that it stays off other counties.
 
