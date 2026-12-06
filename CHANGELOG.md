@@ -1,4 +1,7 @@
 # Changelog
+## 0.4.4 - 2026-12-06
+- An outage whose count spiked and then stayed low reads "1,400 at peak; 1 for most of it" instead of "1,400 (mostly 1)", which a tester read as 1,400 homes out the whole time.
+- Alerts on iPhone: the steps say to open the page in Safari first (other iPhone browsers vary in adding sites to the Home Screen).
 ## 0.4.3 - 2026-12-06
 - Printed outage records, for the people who receive them (insurers, landlords, employers, the PSC):
   - a QR code back to the live record, so anyone holding the paper can check its number and fingerprint;

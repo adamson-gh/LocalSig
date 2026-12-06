@@ -127,7 +127,8 @@ export function byReadings(res, rows) {
   }
   return res;
 }
-export const mostlyTag = e => (e && e.mostly && e.peak && e.mostly * 2 <= e.peak ? ` (mostly ${e.mostly.toLocaleString("en-US")})` : "");
+// (Dec 6, a tester's screenshot: "1,400 (mostly 1)" read as 1,400 homes out for 12.5 h) said plainly: the peak, then the usual count
+export const mostlyTag = e => (e && e.mostly && e.peak && e.mostly * 2 <= e.peak ? ` at peak; ${e.mostly.toLocaleString("en-US")} for most of it` : "");
 
 // ---- the sign-up ("get access")
 const EMAIL = /^[^\s@<>"]{1,64}@[^\s@<>"]{1,190}\.[A-Za-z]{2,24}$/;

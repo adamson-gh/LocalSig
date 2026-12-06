@@ -141,7 +141,7 @@ export const PAGE_JS = (origin, key) => `(function () {
     $("al-list").textContent = places.map(function (p) { return p.label; }).join(", ");
   }
   if (ios && !standalone) { $("al-ios").style.display = "block"; $("al-form").style.display = "none"; return; }
-  if (!ok) { $("al-form").style.display = "none"; say("This browser can't receive web notifications. On iPhone, add this page to your Home Screen first (iOS 16.4 or newer).", true); return; }
+  if (!ok) { $("al-form").style.display = "none"; say("This browser can't receive web notifications. On iPhone, open this page in Safari and add it to your Home Screen first (Share, then Add to Home Screen; iOS 16.4 or newer).", true); return; }
   navigator.serviceWorker.register("${origin}/sw.js", { scope: "${origin}/" }).then(function (reg) {
     return reg.pushManager.getSubscription().then(function (s) {
       if (s) return post("/alerts/mine", { endpoint: s.endpoint }).then(function (r) { show(r.places || []); $("al-places").value = (r.places || []).map(function (p) { return p.key; }).join(", "); });

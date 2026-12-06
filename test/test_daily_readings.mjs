@@ -15,7 +15,7 @@ check("after: only the first day shows 1,481", big.length === 1 && big[0].d === 
 check("after: the other days show their own largest reading", res.daily.filter(x => x.max === 6).length === 3, res.daily);
 check("days with no readings stay 0", res.daily.find(x => x.d === "2026-11-26").max === 0, res.daily);
 check("the outage's most common count is 4", res.events[0].mostly === 4, res.events[0]);
-check("the table says it: '(mostly 4)'", mostlyTag(res.events[0]) === " (mostly 4)", mostlyTag(res.events[0]));
+check("the table says it plainly: ' at peak; 4 for most of it'", mostlyTag(res.events[0]) === " at peak; 4 for most of it", mostlyTag(res.events[0]));
 check("no tag when it's about the peak", mostlyTag({ peak: 4, mostly: 4 }) === "" && mostlyTag({ peak: 7, mostly: 4 }) === "", mostlyTag({ peak: 7, mostly: 4 }));
 check("hours stay as reported", res.events[0].hours === 96 && res.hours_out === 96);
 check("no readings: nothing changes", byReadings(fromEvents("21201", [], 0, null, null), []).daily.length === 0);
