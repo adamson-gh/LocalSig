@@ -1,4 +1,8 @@
 # Changelog
+## 0.3.3 - 2026-12-06
+- The ZIP page's short list of recent outages says it's the latest few, with a link to all of them in the outage history (a tester read the two pages as disagreeing).
+- Home page and listing: "Maryland only: power outages, weather alerts, water notices, and grid alerts for any ZIP code or county – and what to do about each." (a tester's wording).
+
 ## 0.3.2 - 2026-12-06
 - Outage lengths are rounded the same way everywhere: to the nearest quarter hour (readings come every 15 minutes), minutes under an hour. Before, a ZIP's page said a typical outage lasts "1.8 h" while its history page said "1.75 h", and some lengths showed stray seconds ("7.24 h").
 

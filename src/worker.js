@@ -18,7 +18,7 @@ import { MD_PATHS, MAP_W, MAP_H } from "./mdmap.js";
 import { ZIPS_BY_COUNTY } from "./zipcounty.js";
 import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText } from "./reliability.js";
 
-export const VERSION = "0.3.2";
+export const VERSION = "0.3.3";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "LocalSig answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
@@ -241,7 +241,7 @@ const SVGI = {
 };
 function page(origin, title, body, snap) {
   return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<title>${esc(title)}</title><link rel="manifest" href="${origin}/manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#1a4480"><meta name="description" content="Power outages, weather alerts, water notices and grid alerts by Maryland county, with what to do."><style>${CSS}</style></head><body>
+<title>${esc(title)}</title><link rel="manifest" href="${origin}/manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#1a4480"><meta name="description" content="Power outages, weather alerts, water notices, and grid alerts for any Maryland ZIP code or county – and what to do about each."><style>${CSS}</style></head><body>
 <header><div class="in"><a class="mark" href="${origin}/">${GLYPH}<span>LocalSig</span></a><nav><a href="${origin}/">Maryland</a><a href="${origin}/alerts">Alerts</a><a href="${origin}/about">About &amp; sources</a><a href="${origin}/agents">For agents</a></nav></div></header>
 <main class="in">${body}</main><footer><div class="in"><p>${snap ? "Checked " + esc(when(snap.fetched)) + " (Maryland time). " : ""}Outage counts come from the utilities through the State of Maryland, every 15 minutes; LocalSig keeps every reading. ${esc(SRC.outages.credit)}. Weather: National Weather Service.</p>
 <p>Public data only. Nothing about you is kept, unless you sign up for access or alerts.</p><p><a href="${origin}/about">About the data</a> · <a href="${origin}/agents">For developers and AI agents</a> · LocalSig ${VERSION}</p></div></footer></body></html>`,
@@ -285,7 +285,7 @@ function homePage(origin, snap) {
   // (Nov 27, owner: title "Local Outage Guidance"; the subtitle ends with when it was checked)
   // (Dec 4, owner: "Pick A") the ZIP box first - most people come about one place - then the counties
   return page(origin, "Local Outage Guidance - LocalSig (Maryland)", `<h1>Is the power out?</h1>
-<p class="sub">Maryland only. Power outages, weather alerts, water notices and grid alerts for any ZIP code or county, with what to do. Public data, checked ${esc(when(snap.fetched))}.</p>
+<p class="sub">Maryland only: power outages, weather alerts, water notices, and grid alerts for any ZIP code or county – and what to do about each. Public data, checked ${esc(when(snap.fetched))}.</p>
 <form action="${origin}/zip" method="get" style="background:var(--band);padding:14px;border-radius:6px"><label style="flex:1 1 200px;display:flex;flex-direction:column;gap:4px">ZIP code or county<input name="zip" placeholder="21201 or Montgomery" autocomplete="postal-code" required style="width:100%"></label><button>Check</button></form>
 <p class="src">For your ZIP code: what's happening now, how reliable power has been, the last 30 days, a printable outage record, and alerts.</p>
 ${grid ? `<p class="src"><b>Grid (PJM, the whole region):</b> ${esc(grid.text.replace(/ - outages here are local.*$/, "."))}</p>` : ""}
@@ -336,7 +336,7 @@ ${d ? `<h2>How reliable is power here?</h2>
 <p class="src">${d.early ? "It needs 6 months before storms and seasons are in it. " : ""}No grades, just the numbers and how they compare. Outages that look like stale reports (the same count for 24 hours or more) are left out. <a href="${origin}/reliability">Compare with other places</a></p>` : ""}
 ${h && h.readings ? `<h2>Last 30 days</h2><div>${dailyChart(h.daily)}</div>
 ${worst && worst.max ? `<p class="src">Worst day: ${esc(mdDate(worst.d + "T12:00:00Z"))}, ${esc(cust(worst.max))} out at once.</p>` : ""}
-${recent.length ? `<table><tr><th>Started</th><th>Lasted</th><th style="text-align:right">Most out</th></tr>${recent.map(e => `<tr><td>${esc(mdWhen(e.start).replace(/, \d{4},/, ","))}</td><td>${ongoing && e.start === ongoing.start ? "ongoing" : esc(dur(e.hours))}${staleTag(e)}</td><td style="text-align:right">${fmtN(e.peak)}${esc(mostlyTag(e))}</td></tr>`).join("")}</table>${staleNote(recent)}`
+${recent.length ? `<table><tr><th>Started</th><th>Lasted</th><th style="text-align:right">Most out</th></tr>${recent.map(e => `<tr><td>${esc(mdWhen(e.start).replace(/, \d{4},/, ","))}</td><td>${ongoing && e.start === ongoing.start ? "ongoing" : esc(dur(e.hours))}${staleTag(e)}</td><td style="text-align:right">${fmtN(e.peak)}${esc(mostlyTag(e))}</td></tr>`).join("")}</table>${staleNote(recent)}${h.outages > recent.length ? `<p class="src">The ${recent.length} most recent - all ${fmtN(h.outages)} are in the <a href="${origin}/history/${zip}">outage history</a>.</p>` : ""}`
   : `<p>No outages in this ZIP in the last 30 days.</p>`}
 <p><a href="${origin}/history/${zip}">Outage history for ZIP ${zip}</a></p>` : `<p><a href="${origin}/history/${zip}">Outage history for ZIP ${zip}</a></p>`}
 <h2 style="margin-bottom:0">More for ${zip}</h2>
