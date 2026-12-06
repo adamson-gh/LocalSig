@@ -18,7 +18,7 @@ import { MD_PATHS, MAP_W, MAP_H } from "./mdmap.js";
 import { ZIPS_BY_COUNTY } from "./zipcounty.js";
 import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText } from "./reliability.js";
 
-export const VERSION = "0.3.4";
+export const VERSION = "0.3.5";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "LocalSig answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
@@ -69,7 +69,7 @@ export async function runHistory(name, args, env, fetcher) {
     const h = await zipHistory(env, String(args.zip));
     const link = `${HIST}/history/${h.zip}`;
     const t = !h.readings ? `No readings kept yet for ZIP ${h.zip}.` :
-      `ZIP ${h.zip}, last ${h.days} days of readings (since ${h.from.slice(0, 10)}): ${h.outages} outage${h.outages === 1 ? "" : "s"}, ${hrs(h.hours_out)} without power in all` +
+      `ZIP ${h.zip}, last ${h.days} days of readings (since ${mdDate(h.from)}): ${h.outages} outage${h.outages === 1 ? "" : "s"}, ${hrs(h.hours_out)} without power in all` +
       (h.outages ? `; a typical outage lasted ${hrs(h.typical_hours)}, the longest ${hrs(h.longest.hours)}; worst reading ${h.worst.outages} customers out.` : ".") +
       ` Page: ${link}. ${SRC.outages.credit}.`;
     const rel = await reliabilityOf(env, "zip", h.zip), rd = describe(rel, "ZIP codes");
@@ -81,7 +81,7 @@ export async function runHistory(name, args, env, fetcher) {
     const h = await countyHistory(env, c), zips = await countyZips(env, c, 90, fetcher), link = `${HIST}/history/county/${c.slug}`;
     const top = zips.filter(z => z.hours_out > 0).slice(0, 5).map(z => `${z.zip} ${z.place} (${hrs(z.hours_out)})`).join(", ");
     const t = !h.readings ? `No readings kept yet for ${c.name}.` :
-      `${c.name}, last ${h.days} days (since ${h.from.slice(0, 10)}), ${h.customers} customers: ${h.outages} notable outage${h.outages === 1 ? "" : "s"} (1% or 1,000+ out), ${hrs(h.hours_out)} at that level` +
+      `${c.name}, last ${h.days} days (since ${mdDate(h.from)}), ${h.customers} customers: ${h.outages} notable outage${h.outages === 1 ? "" : "s"} (1% or 1,000+ out), ${hrs(h.hours_out)} at that level` +
       (h.outages ? `; typical ${hrs(h.typical_hours)}, longest ${hrs(h.longest.hours)}; worst reading ${h.worst.outages} out (${h.worst.percent}%).` : ".") +
       (top ? ` Hardest-hit ZIPs: ${top}.` : "") + ` Page: ${link}. ${SRC.outages.credit}.`;
     const rel = await reliabilityOf(env, "county", c.slug), rd = describe(rel, "counties");
@@ -152,13 +152,13 @@ async function withWater(name, args, out, env) {
       if (rs && rs.warning) {
         d.water_heads_up = { potomac_new_low_f: rs.warning.f, day: rs.warning.day, text: "WSSC says water main breaks rise a few days after the Potomac hits a new low for the season.",
                              what_to_do: "Know where your home's main water shut-off valve is, and keep some drinking water on hand.", source: "USGS 01646500 water temperature" };
-        extra += `\n- [notable] Water main breaks likely to rise: the Potomac hit a new low for the season (${Math.round(rs.warning.f)}°F on ${rs.warning.day}); WSSC says breaks rise a few days after. What to do: ${d.water_heads_up.what_to_do}`;
+        extra += `\n- [notable] Water main breaks likely to rise: the Potomac hit a new low for the season (${Math.round(rs.warning.f)}°F on ${mdDate(rs.warning.day + "T12:00:00Z")}); WSSC says breaks rise a few days after. What to do: ${d.water_heads_up.what_to_do}`;
       }
     } else {
       const w = await waterHistory(env, where);
       if (w) {
         d.water = w;
-        extra += ` Water main breaks (WSSC, kept since ${(w.since || "").slice(0, 10)}): ${w.breaks} main break${w.breaks === 1 ? "" : "s"} and ${w.leaks} leak${w.leaks === 1 ? "" : "s"} in ${place}` +
+        extra += ` Water main breaks (WSSC, kept since ${w.since ? mdDate(w.since) : "the start"}): ${w.breaks} main break${w.breaks === 1 ? "" : "s"} and ${w.leaks} leak${w.leaks === 1 ? "" : "s"} in ${place}` +
                  (w.typical_break_repair_hours != null ? `; a typical main break took ${hrs(w.typical_break_repair_hours)} from report to repair.` : ".");
       }
     }
@@ -356,12 +356,13 @@ const fmtN = n => Number(n || 0).toLocaleString("en-US");
 const dur = h => !Number(h) ? "0 h" : Number(h) < 1 ? Math.max(15, Math.round(Number(h) * 60 / 5) * 5) + " min" : fmtN(Math.round(Number(h) * 4) / 4) + " h";   // (Dec 4, owner's screenshot: "0.3 h") under an hour reads as minutes
 const cust = n => fmtN(n) + (Number(n) === 1 ? " customer" : " customers");   // (Dec 4, owner's page: "1 customers")
 const mdDate = ts => mdWhen(ts).replace(/, \d{1,2}:\d{2}\s?[AP]M$/, "");
+export const shortDay = day => mdDate(day + "T12:00:00Z").replace(/, \d{4}$/, "");   // "Nov 12" - people read dates this way, not 2026-11-12
 function dailyChart(daily) {
   const d = daily.slice(-90), W = 720, H = 110, top = Math.max(1, ...d.map(x => x.max)), bw = W / Math.max(d.length, 1);
   const bars = d.map((x, i) => { const h = x.max ? Math.max(2, Math.round((H - 4) * x.max / top)) : 1;
-    return `<rect x="${(i * bw + 0.5).toFixed(1)}" y="${H - h}" width="${Math.max(1, bw - 1).toFixed(1)}" height="${h}" fill="${x.max ? "#1a4480" : "#dfe1e2"}"><title>${esc(x.d)}: ${x.max ? cust(x.max) + " without power at the worst reading" : "no outage"}</title></rect>`; }).join("");
+    return `<rect x="${(i * bw + 0.5).toFixed(1)}" y="${H - h}" width="${Math.max(1, bw - 1).toFixed(1)}" height="${h}" fill="${x.max ? "#1a4480" : "#dfe1e2"}"><title>${esc(mdDate(x.d + "T12:00:00Z"))}: ${x.max ? cust(x.max) + " without power at the worst reading" : "no outage"}</title></rect>`; }).join("");
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Worst reading each day, customers without power"><g>${bars}</g>
-</svg><div class="src" style="display:flex;justify-content:space-between;margin:2px 0 0"><span>${esc(d.length ? d[0].d : "")}</span><span>tallest bar: ${cust(top)}</span><span>${esc(d.length ? d[d.length - 1].d : "")}</span></div>`;   // labels as page text, readable on a phone
+</svg><div class="src" style="display:flex;justify-content:space-between;margin:2px 0 0"><span>${esc(d.length ? shortDay(d[0].d) : "")}</span><span>tallest bar: ${cust(top)}</span><span>${esc(d.length ? shortDay(d[d.length - 1].d) : "")}</span></div>`;   // labels as page text, readable on a phone
 }
 const signupCard = (origin, zip) => `<div class="card" id="access"><b>Need more than this?</b> The full history for every Maryland ZIP code and county, as a download or an API, is being planned.
 Tell us what you'd use it for and we'll let you know.
@@ -499,7 +500,7 @@ function evidencePage(origin, d) {
   const row = (k, v) => `<tr><th>${k}</th><td>${v}</td></tr>`;
   const live = d.range.to === mdDay(Date.now());
   const outs = d.outages.slice(-300).reverse();
-  return page(origin, `Power outage record · ${d.label} · ${d.range.from} to ${d.range.to} - LocalSig`, `${EV_CSS}
+  return page(origin, `Power outage record · ${d.label} · ${mdDate(d.range.from + "T12:00:00Z")} to ${mdDate(d.range.to + "T12:00:00Z")} - LocalSig`, `${EV_CSS}
 <h1>Power outage record · ${L}</h1>
 <p class="sub">${esc(mdDate(d.range.from + "T12:00:00Z"))} to ${esc(mdDate(d.range.to + "T12:00:00Z"))} (Maryland time, both days included) · Record <b>${esc(d.id)}</b> · made ${esc(mdWhen(d.generated))}</p>
 <p class="noprint"><button onclick="print()">Print or save as PDF</button> &nbsp; <a rel="nofollow" href="${esc(d.links.csv)}">Download the readings (CSV)</a> · <a rel="nofollow" href="${esc(d.links.json)}">JSON</a> · <a href="${origin}/evidence">Another record</a></p>

@@ -1,4 +1,6 @@
 # Changelog
+## 0.3.5 - 2026-12-06
+- Dates people read now say "Nov 12" instead of 2026-11-12: the 30-day chart's ends and hover text, the outage record's tab title, and the summaries AI agents read out. The JSON API keeps yyyy-mm-dd for programs.
 ## 0.3.4 - 2026-12-06
 - The "early" reliability note now says what is early: LocalSig has only been recording for N days, and the numbers get fairer after 6 months, once storms and every season are counted. The stale-report line says why those outages are left out (a tester couldn't tell what "it" meant).
 ## 0.3.3 - 2026-12-06
