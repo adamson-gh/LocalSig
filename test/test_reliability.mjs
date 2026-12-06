@@ -91,9 +91,11 @@ const { zipHistory, countyZips } = await import("../src/history.js");
 const binds = []; const spy = { prepare: q => { const p0 = DB.prepare(q); return { ...p0, bind: (...a) => { if (/FROM outage_zip/.test(q)) binds.push(a); return p0.bind(...a); } }; }, batch: DB.batch };
 const zh2 = await zipHistory({ DB: spy }, "21201");
 check("ZIP history from stored outages: same 4 outages and 5 hours as the raw readings", zh2 && zh2.outages === 4 && zh2.hours_out === 5 && zh2.longest.hours === 3 && zh2.worst.outages === 30 && zh2.daily.length >= 4, zh2 && [zh2.outages, zh2.hours_out]);
-check("...and it reads raw ZIP rows only since the daily run (not the whole archive)", binds.length >= 1 && binds.every(a => a.some(v => /^\d{4}-/.test(v) && Date.parse(v) > Date.now() - 1.1 * 864e5)), binds);
+// (Dec 5, chart fix) one more read is allowed: this ZIP's own rows, keyed by ZIP first so the (zip, ts_utc) index reads only them
+const recentOnly = a => a.some(v => /^\d{4}-/.test(v) && Date.parse(v) > Date.now() - 1.1 * 864e5), ownZip = a => a[0] === "21201";
+check("...and it reads raw ZIP rows only since the daily run, or only this ZIP's own (not every ZIP's archive)", binds.length >= 1 && binds.every(a => recentOnly(a) || ownZip(a)) && binds.filter(ownZip).length === 1, binds);
 const cz2 = await countyZips({ DB: spy }, { slug: "baltimore-city" }, 90, async () => new Response("{}"));
-check("county ZIP table from stored outages, no raw ZIP rows read", cz2.find(z => z.zip === "21201").outages === 4 && binds.length === 1, [cz2.find(z => z.zip === "21201"), binds.length]);
+check("county ZIP table from stored outages, no raw ZIP rows read", cz2.find(z => z.zip === "21201").outages === 4 && binds.length === 2, [cz2.find(z => z.zip === "21201"), binds.length]);
 const broken = { prepare: () => { throw new Error("D1_ERROR: rows read limit"); }, batch: async () => { throw new Error("x"); } };
 const getB = async path => W.fetch(new Request("https://ls.test" + path), { DB: broken }, { waitUntil: () => {} }, async () => new Response("[]"));
 const zb = await getB("/zip/21201");

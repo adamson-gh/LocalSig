@@ -70,7 +70,7 @@ export async function zipHistory(env, zip, days = 90, now = Date.now()) {
     const rows = (await env.DB.prepare("SELECT ts_utc, outages FROM outage_zip WHERE ts_utc >= ? AND zip = ? ORDER BY ts_utc")
       .bind(tailFrom, String(zip)).all()).results || [];
     const tail = summarize(String(zip), times, rows, now, true);
-    if (tailFrom === since) return tail;
+    if (tailFrom === since) return byReadings(tail, rows);
     const span = (await env.DB.prepare("SELECT COUNT(*) n, MIN(ts_utc) a, MAX(ts_utc) b FROM outage_time WHERE status IN ('ok','zip_only') AND ts_utc >= ? AND ts_utc < ?").bind(since, tailFrom).first()) || {};
     let ev = ((await env.DB.prepare("SELECT start, end, hours, peak, flat FROM outage_event WHERE kind = 'zip' AND k = ? AND start >= ? AND start < ? ORDER BY start")
       .bind(String(zip), since, tailFrom).all()).results || []).map(e => ({ start: e.start, end: e.end, hours: e.hours, peak: e.peak, flat: e.flat || 0 }));
@@ -80,7 +80,14 @@ export async function zipHistory(env, zip, days = 90, now = Date.now()) {
       last.end = first.end; last.peak = Math.max(last.peak, first.peak); last.flat = Math.max(last.flat || 0, first.flat || 0);
       last.hours = Math.round(((Date.parse(last.end) - Date.parse(last.start)) / 36e5 + 0.25) * 10) / 10; te.shift();
     }
-    return fromEvents(String(zip), ev.concat(te), (span.n || 0) + times.length, span.a || times[0] || null, times[times.length - 1] || span.b || null);
+    const res = fromEvents(String(zip), ev.concat(te), (span.n || 0) + times.length, span.a || times[0] || null, times[times.length - 1] || span.b || null);
+    // (Dec 5, owner: "Yes on chart fix") each day's bar is that day's largest reading, and each outage says how many were out for
+    // most of it - from this ZIP's own readings (the (zip, ts_utc) index reads only this ZIP's rows)
+    try {
+      const own = (await env.DB.prepare("SELECT ts_utc, outages FROM outage_zip WHERE zip = ? AND ts_utc >= ? ORDER BY ts_utc").bind(String(zip), since).all()).results || [];
+      byReadings(res, own);
+    } catch (e) { /* the outage-wide numbers stay */ }
+    return res;
   } catch (e) { return null; }
 }
 
@@ -103,6 +110,24 @@ export function fromEvents(zip, events, readings, from, to) {
   res.daily = [...daily.entries()].map(([d, max]) => ({ d, max }));
   return res;
 }
+
+/** Pure: from one place's readings, each day's largest reading (res.daily) and each outage's most common count (e.mostly). In place. */
+export function byReadings(res, rows) {
+  if (!res || !rows || !rows.length) return res;
+  const day = new Map((res.daily || []).map(x => [x.d, 0]));
+  for (const r of rows) { const d = mdDay(r.ts_utc), v = +r.outages || 0; if (day.has(d)) day.set(d, Math.max(day.get(d), v)); }
+  res.daily = [...day.entries()].map(([d, max]) => ({ d, max }));
+  const w = res.daily.reduce((a, b) => (b.max > (a ? a.max : 0) ? b : a), null);
+  for (const e of res.events || []) {
+    const n = new Map();
+    for (const r of rows) if (r.ts_utc >= e.start && r.ts_utc <= e.end) { const v = +r.outages || 0; if (v > 0) n.set(v, (n.get(v) || 0) + 1); }
+    let best = 0, cnt = 0;
+    for (const [v, c] of n) if (c > cnt || (c === cnt && v < best)) { best = v; cnt = c; }
+    if (best) e.mostly = best;
+  }
+  return res;
+}
+export const mostlyTag = e => (e && e.mostly && e.peak && e.mostly * 2 <= e.peak ? ` (mostly ${e.mostly.toLocaleString("en-US")})` : "");
 
 // ---- the sign-up ("get access")
 const EMAIL = /^[^\s@<>"]{1,64}@[^\s@<>"]{1,190}\.[A-Za-z]{2,24}$/;

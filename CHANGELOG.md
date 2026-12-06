@@ -1,4 +1,7 @@
 # Changelog
+## 0.2.6 - 2026-12-05
+- ZIP outage charts show each day's own largest reading. Before, a long outage's peak was drawn on every day it spanned, so one hour at 1,481 customers looked like four days of it. Outage tables add how many were out for most of an outage when that's far below its peak ("1,481 (mostly 4)"); history JSON events carry `mostly`. Hours are unchanged - still exactly as the State's readings give them.
+
 ## 0.2.5 - 2026-12-05
 - Visitor counts closer to real people: the owner's own browsers are counted apart (a link only the owner's assistant can make, from the stats key, sets an HttpOnly cookie on that browser; `/owner/forget` undoes it); unnamed bots (user agents or MCP client names with bot / crawl / spider / +http / livecheck / scanner / registry) count as crawlers, while agents acting for a person right now (ChatGPT-User, Claude-User, Perplexity-User, MistralAI-User) still count as real. `/stats` adds `owner_views`, `by_page`, `alert_subscribers` and `signups`. Still never who: no IPs, no accounts, no visitor cookies.
 
