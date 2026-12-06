@@ -20,7 +20,7 @@ import { updateForecast } from "./forecast.js";
 import { outageHelp, COLD_SOURCES } from "./outage_help.js";
 import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText, busyBin, restoreFor } from "./reliability.js";
 
-export const VERSION = "0.4.1";
+export const VERSION = "0.4.2";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "LocalSig answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
@@ -100,7 +100,7 @@ export async function runHistory(name, args, env, fetcher) {
     const { csv, ...d } = rec, s = d.summary;
     const t = `Outage record for ${d.label}, ${r.from} to ${r.to} (Maryland dates): ${s.outages} outage${s.outages === 1 ? "" : "s"} (${d.outage_means}), ${hrs(s.hours_out)} in all` +
       (s.outages ? `; longest ${hrs(s.longest.hours)} from ${mdWhen(s.longest.start)}; most customers out at once ${s.worst.outages}.` : ".") +
-      ` Readings: ${d.readings} of ${d.expected_readings} expected (${d.coverage_pct}%)${d.gaps.count ? `, ${d.gaps.count} gap${d.gaps.count === 1 ? "" : "s"} (${hrs(d.gaps.hours)}) with no reading` : ""}.` +
+      `${d.before_archive ? ` LocalSig's archive began ${mdWhen(d.before_archive.archive_began)}; no readings before then.` : ""} Readings: ${d.readings} of ${d.expected_readings} expected (${d.coverage_pct}%)${d.gaps.count ? `, ${d.gaps.count} gap${d.gaps.count === 1 ? "" : "s"} (${hrs(d.gaps.hours)}) with no reading` : ""}.` +
       ` Fingerprint (SHA-256 of the CSV): ${d.fingerprint.value}. Page: ${d.links.page} · CSV: ${d.links.csv}. Cite as: ${d.citation}` +
       ` Limits: utility-reported data for the whole area, not any one address; not an official certification.`;
     return { text: t, data: d };
@@ -603,7 +603,8 @@ ${row("Time with an outage, in all", dur(s.hours_out))}
 ${s.longest ? row("Longest", `${dur(s.longest.hours)}, from ${esc(mdWhen(s.longest.start))}`) : ""}
 ${row("Most customers out at once", s.worst && s.worst.outages ? `${fmtN(s.worst.outages)}${county ? " (" + esc(s.worst.percent) + "% of " + fmtN(s.customers) + ")" : ""}, ${esc(mdWhen(s.worst.ts))}` : "0")}
 ${row("Readings", `${fmtN(d.readings)} of ${fmtN(d.expected_readings)} expected, one every 15 minutes (${esc(d.coverage_pct)}%)`)}
-${row("Gaps with no reading", d.gaps.count ? `${fmtN(d.gaps.count)}, ${dur(d.gaps.hours)} in all (listed below)` : "none")}
+${d.before_archive ? row("Before the archive", `LocalSig's archive began ${esc(mdWhen(d.before_archive.archive_began))} - this record has no readings for the ${esc(dur(d.before_archive.hours))} before that`) : ""}
+${row("Gaps with no reading", d.gaps.count ? `${fmtN(d.gaps.count)} gap${d.gaps.count === 1 ? "" : "s"}, ${dur(d.gaps.hours)} in all (listed below)` : "none")}
 ${row("First and last reading", d.first_reading ? `${esc(mdWhen(d.first_reading))} · ${esc(mdWhen(d.last_reading))}` : "none in this range")}
 </table>
 <h2>Outages</h2>${outs.length ? `<table><tr><th>Started (first reading out)</th><th>Last reading out</th><th>Lasted, about</th><th>Most out</th></tr>${outs.map(e => `<tr><td>${esc(noYr(e.start))}</td><td>${esc(noYr(e.end))}</td><td>${dur(e.hours)}${staleTag(e)}</td><td>${fmtN(e.peak)}${county ? " (" + esc(e.peak_percent) + "%)" : ""}</td></tr>`).join("")}</table>${staleNote(outs)}${d.outages.length > outs.length ? `<p class="src">The latest ${outs.length} of ${fmtN(d.outages.length)} are shown; the CSV has every reading.</p>` : ""}` : `<p class="sub">No outages in the readings for this range.</p>`}

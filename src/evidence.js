@@ -50,6 +50,10 @@ export async function sha256(text) {
   return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
 }
 
+// (Dec 6, owner: "the yyyy-mm-dd format is bad") dates people read: "Nov 7 to Dec 6, 2026"
+const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+export const dayText = d => `${MON[+d.slice(5, 7) - 1]} ${+d.slice(8, 10)}, ${d.slice(0, 4)}`;
+export const spanText = (a, b) => a.slice(0, 4) === b.slice(0, 4) ? `${MON[+a.slice(5, 7) - 1]} ${+a.slice(8, 10)} to ${dayText(b)}` : `${dayText(a)} to ${dayText(b)}`;
 /** Stretches with no reading (longer than the gap that splits an outage), including at the start and end of the range. Pure. */
 export function gapsIn(times, start, end, now = Date.now()) {
   const stop = Math.min(Date.parse(end), now), out = [];
@@ -77,8 +81,12 @@ export async function buildRecord(kind, subject, range, times, rows, meta) {
   const csv = readingsCsv(kind, subject, kind === "zip" ? times : null, rows);
   const hash = await sha256(csv);
   const readT = kind === "zip" ? times : rows.map(r => r.ts_utc);
-  const expected = Math.max(1, Math.round((Math.min(Date.parse(range.end), now) - Date.parse(range.start)) / STEP_MS));
-  const gaps = gapsIn(readT, range.start, range.end, now);
+  // (Dec 6, owner's printout: "1, 120.5 h" of gaps, 82.8% of readings) days before LocalSig's archive began aren't missing readings:
+  // they're said apart, and the coverage and gaps count from the archive's first reading
+  const a0 = meta.archive_start && Date.parse(meta.archive_start) > Date.parse(range.start) ? meta.archive_start : null;
+  const from0 = a0 && Date.parse(a0) < Math.min(Date.parse(range.end), now) ? a0 : a0 ? iso(Math.min(Date.parse(range.end), now)) : range.start;
+  const expected = Math.max(1, Math.round((Math.min(Date.parse(range.end), now) - Date.parse(from0)) / STEP_MS) + (a0 ? 1 : 0));
+  const gaps = gapsIn(readT, a0 ? iso(Date.parse(from0) - 0) : range.start, range.end, now).filter(g => !a0 || Date.parse(g.from) >= Date.parse(from0));
   const path = kind === "zip" ? `/evidence/${subject}` : `/evidence/county/${subject}`;
   const q = `?from=${range.from}&to=${range.to}`;
   const label = kind === "zip" ? `ZIP ${subject}${meta.place ? " (" + meta.place + ")" : ""}` : meta.name;
@@ -92,13 +100,14 @@ export async function buildRecord(kind, subject, range, times, rows, meta) {
     outage_means: kind === "zip" ? "a stretch of readings with any customers out in this ZIP code" : "a stretch of readings with 1% of the county's customers or 1,000 customers out, or more",
     readings: readT.length, expected_readings: expected, coverage_pct: Math.min(100, Math.round(1000 * readT.length / expected) / 10),
     first_reading: readT[0] || null, last_reading: readT[readT.length - 1] || null,
+    before_archive: a0 ? { from: range.start, to: a0, hours: Math.round((Math.min(Date.parse(a0), Date.parse(range.end)) - Date.parse(range.start)) / 36e5 * 10) / 10, archive_began: a0 } : null,
     gaps: { count: gaps.length, hours: Math.round(gaps.reduce((a, g) => a + g.hours, 0) * 10) / 10, list: gaps.slice(0, 50) },
     summary: { outages: s.outages, hours_out: s.hours_out, typical_hours: s.typical_hours || 0, longest: s.longest, worst: s.worst,
                ...(kind === "county" ? { customers: s.customers } : {}) },
     outages: (s.events || []).map(x => ({ ...x, possibly_stale: (x.flat || 0) >= 96 })),   // (Dec 5) the same count 24 h or more: possibly a stale report
     fingerprint: { algorithm: "SHA-256", of: "the CSV download of this record, byte for byte", value: hash },
     links: { page, csv: page + "&format=csv", json: page + "&format=json" },
-    citation: `LocalSig. "Power outage record: ${label}, ${range.from} to ${range.to}." Data: ${SRC.outages.credit.replace(/^Power outage data: /, "")}, archived by LocalSig. Record ${id}, SHA-256 ${hash}. ${page}. Retrieved ${mdDay(now)}.`,
+    citation: `LocalSig. "Power outage record: ${label}, ${spanText(range.from, range.to)}." Data: ${SRC.outages.credit.replace(/^Power outage data: /, "")}, archived by LocalSig. Record ${id}, SHA-256 ${hash}. ${page}. Retrieved ${dayText(mdDay(now))}.`,
     limits: LIMITS,
     csv,
   };
@@ -110,6 +119,7 @@ export async function zipRecord(env, zip, range, meta) {
   try { return await zipRecord0(env, zip, range, meta); } catch (e) { return null; }
 }
 async function zipRecord0(env, zip, range, meta) {
+  meta = { ...meta, archive_start: ((await env.DB.prepare("SELECT min(ts_utc) t FROM outage_time").first()) || {}).t || null };
   const times = ((await env.DB.prepare("SELECT ts_utc FROM outage_time WHERE status IN ('ok','zip_only') AND ts_utc >= ? AND ts_utc < ? ORDER BY ts_utc")
     .bind(range.start, range.end).all()).results || []).map(r => r.ts_utc);
   const rows = (await env.DB.prepare("SELECT ts_utc, outages FROM outage_zip WHERE zip = ? AND ts_utc >= ? AND ts_utc < ? ORDER BY ts_utc")
@@ -121,6 +131,7 @@ export async function countyRecord(env, county, range, meta) {
   try { return await countyRecord0(env, county, range, meta); } catch (e) { return null; }
 }
 async function countyRecord0(env, county, range, meta) {
+  meta = { ...meta, archive_start: ((await env.DB.prepare("SELECT min(ts_utc) t FROM outage_time").first()) || {}).t || null };
   const area = await countyArea(env, county);
   const rows = !area ? [] : (await env.DB.prepare("SELECT ts_utc, outages, customers FROM outage_county WHERE area = ? AND ts_utc >= ? AND ts_utc < ? ORDER BY ts_utc")
     .bind(area, range.start, range.end).all()).results || [];

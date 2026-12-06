@@ -1,4 +1,7 @@
 # Changelog
+## 0.4.2 - 2026-12-06
+- Outage records whose dates start before LocalSig's archive (Nov 12, 2026) say so on their own line, instead of counting those days as a gap; coverage counts from the archive's first reading (a printed record had read "82.8%" and "1, 120.5 h" of gaps for an archive with 99.7% of its readings).
+- "1 gap, 120.5 h in all" rather than "1, 120.5 h"; the citation's dates read "Nov 7 to Dec 6, 2026".
 ## 0.4.1 - 2026-12-06
 - iPhone home-screen app: "Print or save as PDF" on an outage record did nothing (the app can't print) - it now opens the record in Safari with the Share > Print steps shown. The CSV and JSON links open in Safari too, instead of over the app with no way back.
 ## 0.4.0 - 2026-12-06
