@@ -1,4 +1,7 @@
 # Changelog
+## 0.4.5 - 2026-12-06
+- The reliability rank said plainly either way: "More outage hours than most Maryland ZIP codes - only 20% had more" (it read "Fewer outage hours than 20% of Maryland ZIP codes", which sounded like good news for one of the worse ZIPs). "Fewer ... than most" and "About the middle" for the rest; agents' text too.
+- The reliability card says it is worked out once a day with likely stale reports left out, so it can differ a little from the live history numbers.
 ## 0.4.4 - 2026-12-06
 - An outage whose count spiked and then stayed low reads "1,400 at peak; 1 for most of it" instead of "1,400 (mostly 1)", which a tester read as 1,400 homes out the whole time.
 - Alerts on iPhone: the steps say to open the page in Safari first (other iPhone browsers vary in adding sites to the Home Screen).

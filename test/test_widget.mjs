@@ -17,9 +17,9 @@ check("quiet ZIP: 'No reported outages right now'", /No reported outages right n
 check("not a Maryland ZIP: 404", (await get("/widget/90210")).status === 404);
 const rel = { days: 24, outages: 11, hours: 113.5, typical: 2, better_hours_pct: 24, better_outages_pct: 30 };
 const h = widgetHtml("https://x.test", { zip: "20882", out: 0 }, { place: "Gaithersburg" }, rel);
-check("reliability line: early says the days, numbers, rank", /Last 24 days: 11 outages, 113.5 h with an outage · fewer outage hours than 24% of Maryland ZIP codes/.test(h), h);
+check("reliability line: early says the days, numbers, rank", /Last 24 days: 11 outages, 113.5 h with an outage · more outage hours than most Maryland ZIP codes - only 24% had more/.test(h), h);
 check("place name and MD", /ZIP 20882 · Gaithersburg, MD/.test(h));
-check("no reliability yet: no line", !/fewer outage hours/.test(widgetHtml("https://x.test", { zip: "20882", out: 0 }, {}, null)));
+check("no reliability yet: no line", !/outage hours than/.test(widgetHtml("https://x.test", { zip: "20882", out: 0 }, {}, null)));
 const e = await (await get("/embed")).text();
 check("embed page: preview frame, copy box, the iframe code made from the ZIP", /<iframe id="f" src="https:\/\/localsig.test\/widget\/20882"/.test(e) && /textarea id="c"/.test(e) && /'<iframe src="'\+s\+'"/.test(e));
 check("every page's footer links to it", /href="https:\/\/localsig.test\/embed">Put it on your site/.test(e));

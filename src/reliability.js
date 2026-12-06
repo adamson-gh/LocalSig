@@ -147,6 +147,20 @@ export async function allReliability(env, kind) {
 }
 
 export const hrsText = h => !Number(h) ? "0 hours" : Number(h) < 1 ? Math.max(15, Math.round(Number(h) * 12) * 5) + " min" : (Math.round(Number(h) * 4) / 4).toLocaleString("en-US") + (Math.round(Number(h) * 4) / 4 === 1 ? " hour" : " hours");
+// (Dec 6, owner: "reads like a positive - i guess we need to stay impartial?") "Fewer outage hours than 20% of ZIP codes" meant 80% had
+// fewer - a bad record read as good news. The rank said plainly either way: more than most, fewer than most, or about the middle.
+export function rankText(pct, val, what, noun = "outage hours") {
+  if (!(Number(val) > 0)) return `No ${noun} here so far`;
+  const p = Math.round(Number(pct) || 0);
+  if (p <= 35) return `More ${noun} than most Maryland ${what} - only ${p}% had more`;
+  if (p >= 65) return `Fewer ${noun} than most Maryland ${what} - ${p}% had more`;
+  return `About the middle for ${noun} among Maryland ${what} - ${p}% had more`;
+}
+export function rankShort(pct, val, noun = "outages") {
+  if (!(Number(val) > 0)) return `no ${noun}`;
+  const p = Math.round(Number(pct) || 0);
+  return p <= 35 ? `more ${noun} than most (only ${p}% had more)` : p >= 65 ? `fewer ${noun} than most (${p}% had more)` : `about the middle for ${noun} (${p}% had more)`;
+}
 /** Plain words for one place's row (pages, agents). Early: the counts over the days there are; later: per year. */
 export function describe(r, what) {
   if (!r) return null;
@@ -156,7 +170,7 @@ export function describe(r, what) {
   return {
     early, span, outages: o, hours: h, typical: r.typical,
     text: `${o} outage${o === 1 ? "" : "s"} and ${hrsText(h)} with an outage ${span}` + (r.outages ? `; a typical outage lasts ${hrsText(r.typical)}` : "") +
-      `. Fewer outage hours than ${r.better_hours_pct}% of Maryland ${what}, fewer outages than ${r.better_outages_pct}%` +
+      `. ${rankText(r.better_hours_pct, r.hours, what)}; ${rankShort(r.better_outages_pct, r.outages)}` +
       (early ? ` - early: LocalSig has only been recording for ${r.days} days; these numbers get fairer after 6 months, once storms and every season are counted.` : "."),
   };
 }

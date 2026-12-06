@@ -19,9 +19,9 @@ import { ZIPS_BY_COUNTY } from "./zipcounty.js";
 import { updateForecast } from "./forecast.js";
 import qrcode from "qrcode-generator";
 import { outageHelp, COLD_SOURCES } from "./outage_help.js";
-import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText, busyBin, restoreFor } from "./reliability.js";
+import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText, busyBin, restoreFor, rankText, rankShort } from "./reliability.js";
 
-export const VERSION = "0.4.4";
+export const VERSION = "0.4.5";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "LocalSig answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
@@ -361,7 +361,7 @@ ${riverCard(x.river, esc)}
 ${d ? `<h2>How reliable is power here?</h2>
 <p class="src" style="margin:0 0 10px">${d.early ? `<span class="early">EARLY</span> Based on ${fmtN(rel.days)} days so far` : `Over the last ${fmtN(rel.days)} days, per year`}</p>
 <div class="stats num"><div><b>${fmtN(d.outages)}</b><span>${d.outages === 1 ? "outage" : "outages"}</span></div><div><b>${esc(dur(d.hours))}</b><span>with an outage</span></div><div><b>${rel.outages ? esc(dur(d.typical)) : "-"}</b><span>typical length</span></div></div>
-<p style="margin:12px 0 0">Fewer outage hours than <b>${esc(rel.better_hours_pct)}%</b> of Maryland ZIP codes.</p>
+<p style="margin:12px 0 0">${esc(rankText(rel.better_hours_pct, rel.hours, "ZIP codes"))}.</p>
 <div class="rank" role="img" aria-label="${esc(rel.better_hours_pct)}% of Maryland ZIP codes had more outage hours"><i style="width:${Math.max(1, Math.min(100, +rel.better_hours_pct || 0))}%"></i></div><div class="ends"><span>Most outage hours</span><span>Fewest</span></div>
 <p class="src">${d.early ? `LocalSig has only been recording for ${fmtN(rel.days)} days, so these numbers are a first look - they get fairer after 6 months, once storms and every season are counted. ` : ""}These are plain counts compared with other ZIP codes, not a score. An outage whose count didn't change for 24 hours or more is left out, because it's probably a stale report. <a href="${origin}/reliability">Compare with other places</a></p>` : ""}
 ${h && h.readings ? `<h2>Last 30 days</h2><div>${dailyChart(h.daily)}</div>
@@ -445,7 +445,7 @@ export function widgetHtml(origin, r, pl, rel) {
   const now = r.out > 0
     ? `<div class="now out"><b>${fmtN(r.out)}</b> customer${r.out === 1 ? "" : "s"} without power right now</div>`
     : `<div class="now ok">No reported outages right now</div>`;
-  const relLine = d ? `<div class="rel">${d.early ? `Last ${fmtN(rel.days)} days` : "Past year"}: ${fmtN(d.outages)} outage${d.outages === 1 ? "" : "s"}, ${esc(dur(d.hours))} with an outage · fewer outage hours than ${esc(rel.better_hours_pct)}% of Maryland ZIP codes</div>` : "";
+  const relLine = d ? `<div class="rel">${d.early ? `Last ${fmtN(rel.days)} days` : "Past year"}: ${fmtN(d.outages)} outage${d.outages === 1 ? "" : "s"}, ${esc(dur(d.hours))} with an outage · ${esc(rankText(rel.better_hours_pct, rel.hours, "ZIP codes").replace(/^./, c => c.toLowerCase()))}</div>` : "";
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Power in ${esc(r.zip)} - LocalSig</title><meta name="robots" content="noindex">
 <style>*{box-sizing:border-box}body{margin:0;font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1b1b1b;background:#fff}
 a.w{display:block;color:inherit;text-decoration:none;border:1px solid #dfe1e2;border-radius:8px;padding:12px 14px;height:100vh;max-height:180px;overflow:hidden}
@@ -564,8 +564,8 @@ function relCard(origin, r, what) {
   if (!d) return "";
   return `<div class="card"><b>Reliability</b>${d.early ? ` <span class="lvl notable">early</span>` : ""}
 <p style="margin:6px 0 0">${fmtN(d.outages)} outage${d.outages === 1 ? "" : "s"} · ${esc(hrsText(d.hours))} with an outage${r.outages ? ` · a typical one lasts ${esc(hrsText(d.typical))}` : ""} <span class="src">(${esc(d.span)})</span></p>
-<p style="margin:6px 0 0">Fewer outage hours than <b>${esc(r.better_hours_pct)}%</b> of Maryland ${what}; fewer outages than <b>${esc(r.better_outages_pct)}%</b>.</p>
-<p class="src">${d.early ? `LocalSig has only been recording for ${fmtN(r.days)} days, so these numbers are a first look - they get fairer after 6 months, once storms and every season are counted. ` : ""}These are plain counts compared with other places, not a score. <a href="${origin}/reliability">How places compare</a></p></div>`;
+<p style="margin:6px 0 0">${esc(rankText(r.better_hours_pct, r.hours, what))}; ${esc(rankShort(r.better_outages_pct, r.outages))}.</p>
+<p class="src">${d.early ? `LocalSig has only been recording for ${fmtN(r.days)} days, so these numbers are a first look - they get fairer after 6 months, once storms and every season are counted. ` : ""}These are plain counts compared with other places, not a score. Worked out once a day with likely stale reports left out, so it can differ a little from the live numbers below. <a href="${origin}/reliability">How places compare</a></p></div>`;
 }
 function reliabilityPage(origin, counties, zips) {
   if (!counties.length) return page(origin, "Reliability - LocalSig", `<h1>Power reliability in Maryland</h1><p class="sub">The numbers are worked out once a day - check back tomorrow.</p>`, null);
