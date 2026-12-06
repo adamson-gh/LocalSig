@@ -1,4 +1,7 @@
 # Changelog
+## 0.3.8 - 2026-12-06
+- A Share button on ZIP, county and outage-record pages: the phone's own share sheet (Messages, WhatsApp, email), or copy the link on a computer, with the current status filled in ("Power's out in ZIP ...: N customers ..."). No social-network buttons or trackers.
+- Link previews: each page tells messaging apps its own status (og:title, og:description), so a pasted link shows what's happening before anyone taps.
 ## 0.3.7 - 2026-12-06
 - "How long it may last": during an outage, the ZIP page shows how long past outages lasted that were of similar size, had already lasted as long, and began while the county had a similar share of customers out - "usually over within X h; 1 in N took over 8 h (based on M)". The ZIP's own outages first, then Maryland-wide; nothing is shown under 20 matches.
 - Each ZIP outage now records how busy its county was when it began (outage_event.busy).

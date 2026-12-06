@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Public Maryland signals - power outages, weather alerts, water notices and grid alerts by county, with what to do. MCP + JSON + pages on a Cloudflare Worker.",
   "scripts": {
-    "test": "node test/test_core.mjs && node test/test_worker.mjs && node test/test_archive.mjs && node test/test_history.mjs && node test/test_daily_readings.mjs && node test/test_icons.mjs && node test/test_water.mjs && node test/test_live_line.mjs && node test/test_river.mjs && node test/test_mcp_water.mjs && node test/test_recent_note.mjs && node test/test_alerts.mjs && node test/test_evidence.mjs && node test/test_reliability.mjs && node test/test_stdio.mjs && python test/test_agent_eval.py && python test/test_mobile.py && node test/test_early_wording.mjs && node test/test_date_format.mjs && node test/test_widget.mjs && node test/test_restore.mjs && node test/test_forecast.mjs",
+    "test": "node test/test_core.mjs && node test/test_worker.mjs && node test/test_archive.mjs && node test/test_history.mjs && node test/test_daily_readings.mjs && node test/test_icons.mjs && node test/test_water.mjs && node test/test_live_line.mjs && node test/test_river.mjs && node test/test_mcp_water.mjs && node test/test_recent_note.mjs && node test/test_alerts.mjs && node test/test_evidence.mjs && node test/test_reliability.mjs && node test/test_stdio.mjs && python test/test_agent_eval.py && python test/test_mobile.py && node test/test_early_wording.mjs && node test/test_date_format.mjs && node test/test_widget.mjs && node test/test_restore.mjs && node test/test_forecast.mjs && node test/test_share.mjs",
     "deploy": "wrangler deploy"
   },
   "devDependencies": {
