@@ -16,9 +16,10 @@ import { parseRange, zipRecord, countyRecord, MAX_DAYS } from "./evidence.js";
 import { PUBLIC_SANS_WOFF2 } from "./font.js";
 import { MD_PATHS, MAP_W, MAP_H } from "./mdmap.js";
 import { ZIPS_BY_COUNTY } from "./zipcounty.js";
-import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText } from "./reliability.js";
+import { updateForecast } from "./forecast.js";
+import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText, busyBin, restoreFor } from "./reliability.js";
 
-export const VERSION = "0.3.6";
+export const VERSION = "0.3.7";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "LocalSig answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
@@ -323,6 +324,7 @@ function zipPage(origin, z, snap, x = {}) {
 <section class="status" style="border-color:${st[0]}"><div class="bar" style="background:${st[0]}">${st[1]}${st[2]}</div><div class="body">
 ${z.out > 0 ? `<p class="big num">${fmtN(z.out)} <span style="font-size:16px;font-weight:600">${z.out === 1 ? "customer" : "customers"} out</span></p>` : ""}
 <p${z.out > 0 ? ' style="font-size:14px;color:var(--soft)"' : ""}>${esc(z.answer)}${ongoing ? ` Out since about ${esc(mdWhen(ongoing.start).replace(/^\w{3} \d{1,2}, \d{4}, /, ""))}.` : ""}</p>
+${z.out > 0 && x.restore ? `<p style="font-size:15px">${restoreLine(x.restore, x.county)}</p>` : ""}
 ${z.out > 0 ? `<p style="font-size:15px"><b>Out at your place?</b> Report it to your power company - the numbers are below.</p>` : ""}</div></section>
 ${z.out > 0 ? `<h2>What to do</h2>${z.what_to_do ? `<p><b>If you still have power:</b> ${esc(z.what_to_do.replace(/^If you still have power: /i, ""))}</p>` : ""}${outBlock()}`
   : `<details class="card"><summary><b>If your power goes out</b></summary>${outBlock(null)}</details>`}
@@ -378,6 +380,11 @@ const wsscPlace = (zipCounty, slug) => WATER_COUNTIES.includes(slug || zipCounty
 // (Dec 6, owner: "yes" to: "when an outage is under way, the ZIP and county history pages show 'Right now: 387 customers out (3.4%)'
 // from the live reading, so a current outage never looks missing") the page body stays cached an hour; this line is filled in fresh
 // (Dec 6, owner: "4") a small card other sites embed (HOA pages, newsletters, local news): power right now + reliability, one ZIP
+// (Dec 6) "usually over within 2 h of starting; 1 in 6 took over 8 h (based on 41 ...)" - the counts behind it always said
+export function restoreLine(e, county) {
+  const p = e.over8, tail = p === 0 ? "none took over 8 h" : p >= 0.5 ? "most took over 8 h" : `1 in ${Math.round(1 / p)} took over 8 h`;
+  return `<b>How long it may last:</b> outages like this ${e.scope === "zip" ? "in this ZIP" : "in Maryland"} were usually over within ${esc(dur(e.typical))} of starting; ${tail}. <span class="src">(Based on ${fmtN(e.n)} past outages of similar size that had already lasted this long, while ${esc(county ? county.name : "the county")} had a similar share of customers out. A guide from past outages, not a promise.)</span>`;
+}
 export function widgetHtml(origin, r, pl, rel) {
   const d = rel ? describe(rel, "ZIP codes") : null;
   const place = pl && pl.place ? `${pl.place}, MD` : "Maryland";
@@ -634,6 +641,11 @@ export default {
         ctx.waitUntil((async () => (new Date(event && event.scheduledTime || Date.now()).getUTCHours() % 6 === 1 || !(await env.DB.prepare("SELECT 1 x FROM river_day LIMIT 1").first()))
           ? updateRiver(env, { fetcher: fetcher || fetch }) : null)().catch(e => env.DB.prepare("INSERT INTO collector_runs (ts, name, status, detail) VALUES (?, 'river', 'error', ?)")
           .bind(new Date().toISOString().slice(0, 19) + "Z", String(e && e.message || e).slice(0, 200)).run().catch(() => null)));
+      // (Dec 6, owner: "start forecast recording") each county's forecast gusts, ice and snow every 6 hours, kept for later (src/forecast.js)
+      if (env && env.DB)
+        ctx.waitUntil((async () => (new Date(event && event.scheduledTime || Date.now()).getUTCHours() % 6 === 3 || !(await env.DB.prepare("SELECT 1 x FROM forecast_day LIMIT 1").first()))
+          ? updateForecast(env, { fetcher: fetcher || fetch }) : null)().catch(e => env.DB.prepare("INSERT INTO collector_runs (ts, name, status, detail) VALUES (?, 'forecast', 'error', ?)")
+          .bind(new Date().toISOString().slice(0, 19) + "Z", String(e && e.message || e).slice(0, 200)).run().catch(() => null)));
       ctx.waitUntil(collect(env, { fetcher: fetcher || fetch }).then(async r => { if (new Date().getUTCHours() === 10) await reliabilityDaily(env).catch(() => null); else await eventsHourly(env).catch(() => null); return r; }));
     }
   },
@@ -826,8 +838,16 @@ export default {
       if (!r) return page(origin, "LocalSig", `<h1>Not a Maryland ZIP code</h1><p>Maryland ZIP codes start 206-219. <a href="${origin}/">Back</a></p>`, s);
       const pl = placeOf(r.zip);
       const more = env && env.DB ? await cachedJson(ctx, `${origin}/__zip_more/${r.zip}`, async () => ({ hist: await zipHistory(env, r.zip, 30), rel: await reliabilityOf(env, "zip", r.zip) })) : {};
+      let restore = null;   // (Dec 6, owner: "yes") how long outages like this one lasted - only when 20+ past ones match
+      if (r.out > 0 && pl.county && env && env.DB) {
+        const h = more.hist, on = h && h.recent && h.recent[0] && h.recent[0].end === h.to ? h.recent[0] : null;
+        const now = Date.now(), el = on ? Math.floor(Math.max(0, (now - Date.parse(on.start)) / 36e5) * 2) / 2 : 0;
+        const o = s.outages && s.outages.v && s.outages.v[pl.county.slug], busy = o ? o.percent : 0;
+        restore = await cachedJson(ctx, `${origin}/__restore/${r.zip}/${r.out}/${el}/${busyBin(busy)}`, async () => {
+          try { return await restoreFor(env, r.zip, now, { out: r.out, elapsed: el, busy }); } catch (e) { return null; } });
+      }
       const river = pl.county && pl.county.wssc && env && env.DB ? await cachedJson(ctx, `${origin}/__river`, async () => { try { return await riverStatus(env); } catch (e) { return null; } }) : null;
-      return zipPage(origin, r, s, { county: pl.county, place: pl.place, cr: pl.county ? forCounty(pl.county.slug, s) : null, ...more, river });
+      return zipPage(origin, r, s, { county: pl.county, place: pl.place, cr: pl.county ? forCounty(pl.county.slug, s) : null, ...more, river, restore });
     }
     // (Dec 5, the D1 read limit) crawlers stay off the pages that read the most: records, the API, MCP
     if (path === "/robots.txt") return new Response("User-agent: *\nDisallow: /evidence\nDisallow: /widget/\nDisallow: /api/\nDisallow: /mcp\nDisallow: /reliability/rebuild\nDisallow: /access/list\nDisallow: /owner/\n",

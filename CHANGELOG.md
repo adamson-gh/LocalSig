@@ -1,4 +1,8 @@
 # Changelog
+## 0.3.7 - 2026-12-06
+- "How long it may last": during an outage, the ZIP page shows how long past outages lasted that were of similar size, had already lasted as long, and began while the county had a similar share of customers out - "usually over within X h; 1 in N took over 8 h (based on M)". The ZIP's own outages first, then Maryland-wide; nothing is shown under 20 matches.
+- Each ZIP outage now records how busy its county was when it began (outage_event.busy).
+- Forecast recording: each county's National Weather Service forecast (strongest gust, ice, snow) for today and the next 2 days, every 6 hours (forecast_day). Not shown yet - it's for measuring each ZIP's storm odds once the archive holds a winter of storms.
 ## 0.3.6 - 2026-12-06
 - An embeddable power card for other sites (HOA pages, newsletters, local news): /widget/<ZIP> shows whether the power is out there right now and how reliable it has been; /embed previews it and hands out the code. Linked from every page's footer.
 ## 0.3.5 - 2026-12-06

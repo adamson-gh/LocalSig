@@ -6,6 +6,7 @@
 // How: once a day (the :17 run at 10 UTC) the last week's new or changed readings become outage events (one row each, outage_event), then every
 // place's numbers are worked out from the events of the last 365 days into the reliability table. Pages read one row.
 // An outage ends at the first reading with nobody out (ZIP) or below the notable level (county), or at a missing reading.
+import { ZIPS_BY_COUNTY } from "./zipcounty.js";
 import { COUNTIES, key } from "./counties.js";
 
 export const EARLY_DAYS = 182, YEAR = 365;
@@ -20,6 +21,31 @@ w AS (SELECT k, grp, SUM(vb) OVER (PARTITION BY k, grp ORDER BY ts_utc ROWS UNBO
 runs AS (SELECT k, grp, MAX(n) AS flat FROM (SELECT k, grp, vg, COUNT(*) AS n FROM w GROUP BY k, grp, vg) GROUP BY k, grp)
 SELECT g.k AS k, MIN(g.ts_utc) AS start, MAX(g.ts_utc) AS end, MAX(g.outages) AS peak, MAX(runs.flat) AS flat FROM g JOIN runs ON runs.k = g.k AND runs.grp = g.grp GROUP BY g.k, g.grp`;
 export const STALE = 96;
+const COUNTY_OF_ZIP = {};
+for (const [slug, zs] of Object.entries(ZIPS_BY_COUNTY)) for (const z of zs) COUNTY_OF_ZIP[z[0]] = slug;
+// (Dec 6, owner: "yes" to the rule said back) "how long will this one last?" - past outages of similar size (half to double the
+// number out now), that had already lasted as long as this one has, begun while the county was similarly busy; the ZIP's own first,
+// then Maryland-wide; nothing under 20 matches. Busy = % of the county's customers out: under 0.5, 0.5-2, 2-5, 5 or more.
+export const RESTORE_MIN = 20;
+export const busyBin = p => [0.5, 2, 5].filter(x => (Number(p) || 0) >= x).length;
+const sizeOk = (peak, out) => peak >= Math.max(1, Math.floor(out / 2)) && peak <= Math.max(2, out * 2);
+export function restoreEstimate(evs, { out, elapsed = 0, busy = 0 }) {
+  const m = evs.filter(e => sizeOk(e.peak, out) && e.hours >= elapsed - 1e-9 && busyBin(e.busy) === busyBin(busy)).map(e => e.hours).sort((x, y) => x - y);
+  if (m.length < RESTORE_MIN) return null;
+  const med = m.length % 2 ? m[(m.length - 1) / 2] : (m[m.length / 2 - 1] + m[m.length / 2]) / 2;
+  return { n: m.length, typical: Math.round(med * 4) / 4, over8: m.filter(h => h > 8).length / m.length };
+}
+/** The estimate for a ZIP out now - from D1, its own outages first. Stale reports and outages that may still be going are left out. */
+export async function restoreFor(env, zip, now, { out, elapsed, busy }) {
+  const done = iso(now - 36e5);
+  const own = (await env.DB.prepare("SELECT hours, peak, busy FROM outage_event WHERE kind = 'zip' AND k = ? AND flat < ? AND end < ?").bind(zip, STALE, done).all()).results || [];
+  const z = restoreEstimate(own, { out, elapsed, busy });
+  if (z) return { ...z, scope: "zip" };
+  const all = (await env.DB.prepare("SELECT hours, peak, busy FROM outage_event WHERE kind = 'zip' AND flat < ? AND end < ? AND peak BETWEEN ? AND ? AND hours >= ?")
+    .bind(STALE, done, Math.max(1, Math.floor(out / 2)), Math.max(2, out * 2), elapsed - 1e-9).all()).results || [];
+  const m = restoreEstimate(all, { out, elapsed, busy });
+  return m ? { ...m, scope: "maryland" } : null;
+}
 export const ZIP_EVENTS = EV("outage_zip", "zip", "");
 export const COUNTY_EVENTS = EV("outage_county", "area", " AND customers > 0 AND (outages * 100.0 / customers >= 1 OR outages >= 1000)");
 export const slugOfArea = a => (COUNTIES.find(c => c.slug === "baltimore-county" ? key(a) === "baltimore" || key(a) === key(c.name) : key(a) === key(c.name)) || {}).slug || null;
@@ -39,8 +65,13 @@ export async function storeEvents(env, since, until, { rebuild = false, changedA
       out.push([kind, k, r.start, r.end, hoursOf(r), r.peak, r.flat || 0]);
     }
   }
+  // (Dec 6, owner: "yes") how busy the ZIP's county was when each ZIP outage began (% of its customers out) - storm outages last longer
+  const busy = new Map();
+  for (const r of (await env.DB.prepare("SELECT ts_utc, area, outages, customers FROM outage_county WHERE ts_utc >= ? AND ts_utc < ? AND customers > 0 AND outages > 0").bind(a, b).all()).results || [])
+    busy.set(slugOfArea(r.area) + "|" + r.ts_utc, Math.round(r.outages * 10000 / r.customers) / 100);
+  for (const e of out) e.push(e[0] === "zip" ? (busy.get(COUNTY_OF_ZIP[e[1]] + "|" + e[2]) || 0) : null);
   for (let i = 0; i < out.length; i += 100)
-    await env.DB.batch(out.slice(i, i + 100).map(e => env.DB.prepare("INSERT OR REPLACE INTO outage_event (kind, k, start, end, hours, peak, flat) VALUES (?, ?, ?, ?, ?, ?, ?)").bind(...e)));
+    await env.DB.batch(out.slice(i, i + 100).map(e => env.DB.prepare("INSERT OR REPLACE INTO outage_event (kind, k, start, end, hours, peak, flat, busy) VALUES (?, ?, ?, ?, ?, ?, ?, ?)").bind(...e)));
   return out.length;
 }
 

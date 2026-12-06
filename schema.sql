@@ -69,6 +69,7 @@ CREATE TABLE IF NOT EXISTS outage_event (
   kind TEXT NOT NULL, k TEXT NOT NULL,   -- zip + the ZIP code, or county + its slug
   start TEXT NOT NULL, end TEXT NOT NULL, hours REAL NOT NULL, peak INTEGER NOT NULL,   -- first and last reading out (UTC), length, most out
   flat INTEGER NOT NULL DEFAULT 0,   -- (Dec 5) its longest run of the exact same count, in readings; 96+ (24 h) = possibly a stale report
+  busy REAL,                         -- (Dec 6) zip events: % of the county's customers out when it began (migrations_2026-12-06_busy.sql)
   PRIMARY KEY (kind, k, start)
 );
 CREATE INDEX IF NOT EXISTS outage_event_start ON outage_event (start);
@@ -89,3 +90,11 @@ CREATE INDEX IF NOT EXISTS water_wo_zip ON water_wo (zip, reported);
 CREATE INDEX IF NOT EXISTS water_wo_county ON water_wo (county, reported);
 -- (Dec 6, owner: "yes") the Potomac's daily low water temperature near Washington, DC (USGS 01646500), for the water main break heads-up
 CREATE TABLE IF NOT EXISTS river_day (day TEXT PRIMARY KEY, min_c REAL NOT NULL);   -- Maryland day, lowest reading in °C
+-- (Dec 6, owner: "start forecast recording") each county's forecast, every 6 hours, for measuring storm outage odds later (src/forecast.js)
+CREATE TABLE IF NOT EXISTS forecast_point (county TEXT PRIMARY KEY, url TEXT NOT NULL);   -- the county's NWS forecast grid cell
+CREATE TABLE IF NOT EXISTS forecast_day (
+  county TEXT NOT NULL, day TEXT NOT NULL, issued TEXT NOT NULL,   -- the Maryland day forecast, and the hour (UTC) it was read
+  gust_mph REAL, ice_in REAL, snow_in REAL,                        -- strongest gust, ice and snow forecast for that day
+  PRIMARY KEY (county, day, issued)
+);
+
