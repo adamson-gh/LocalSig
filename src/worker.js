@@ -19,10 +19,11 @@ import { ZIPS_BY_COUNTY } from "./zipcounty.js";
 import { updateForecast } from "./forecast.js";
 import qrcode from "qrcode-generator";
 import { surveyCard, houseAd, saveAnswer } from "./survey.js";
+import { weeklyData, weeklyScript } from "./weekly.js";
 import { outageHelp, COLD_SOURCES } from "./outage_help.js";
 import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText, busyBin, restoreFor, rankText, rankShort } from "./reliability.js";
 
-export const VERSION = "0.4.6";
+export const VERSION = "0.4.7";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "LocalSig answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
@@ -740,6 +741,8 @@ export default {
     let ua = agentOf(request.headers.get("user-agent"));
     if (/ls_owner=/.test(request.headers.get("cookie") || "") && await isOwner(request, env)) ua = OWNER_UA;   // (Dec 5) the owner's own browser
     const log = row => logCall(env, ctx, { ua, ...row });
+    // (Dec 6) visits from LocalSig Weekly's link (?ref=weekly) are counted on their own - the place's name only, nothing about the visitor
+    { const ref = (url.searchParams.get("ref") || "").replace(/[^a-z0-9_-]/gi, "").slice(0, 20); if (ref && request.method === "GET") log({ kind: "ref", tool: ref }); }
     // (Dec 5, owner: "Yes all") mark this browser as the owner's - the link comes from Morty (made from the stats key); /owner/forget unmarks it
     const ow = /^\/owner\/([a-z0-9]{6,40})$/.exec(path);
     if (ow) {
@@ -750,6 +753,13 @@ export default {
       r.headers.append("set-cookie", `ls_owner=${ow[1]}; Path=/; Max-Age=63072000; Secure; HttpOnly; SameSite=Lax`);
       r.headers.set("cache-control", "no-store");
       return r;
+    }
+    if (path === "/weekly/script") {   // (Dec 6, owner: "Yes") "LocalSig Weekly": the 60-second script from the week's numbers - same key as /stats
+      const key = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+      if (!env.STATS_KEY || key !== env.STATS_KEY) return json({ error: "not allowed" }, 403);
+      if (!env.DB) return json({ error: "no database bound" }, 500);
+      const d = await weeklyData(env);
+      return json({ ...weeklyScript(d, origin), data: d });
     }
     if (path === "/access/list") {   // (Dec 4) the owner's view of the "get access" sign-ups - same key as /stats
       const key = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
@@ -925,7 +935,7 @@ export default {
       return zipPage(origin, r, s, { county: pl.county, place: pl.place, cr: pl.county ? forCounty(pl.county.slug, s) : null, ...more, river, restore, help });
     }
     // (Dec 5, the D1 read limit) crawlers stay off the pages that read the most: records, the API, MCP
-    if (path === "/robots.txt") return new Response("User-agent: *\nDisallow: /evidence\nDisallow: /widget/\nDisallow: /api/\nDisallow: /mcp\nDisallow: /reliability/rebuild\nDisallow: /access/list\nDisallow: /owner/\n",
+    if (path === "/robots.txt") return new Response("User-agent: *\nDisallow: /evidence\nDisallow: /widget/\nDisallow: /weekly/\nDisallow: /api/\nDisallow: /mcp\nDisallow: /reliability/rebuild\nDisallow: /access/list\nDisallow: /owner/\n",
       { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "public, max-age=86400" } });
     // (Dec 6, owner: "localsig need an icon on its browser tab")
     if (path === "/favicon.svg") return new Response(FAVICON_SVG, { headers: { "content-type": "image/svg+xml", "cache-control": "public, max-age=604800" } });

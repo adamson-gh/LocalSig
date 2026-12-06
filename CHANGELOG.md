@@ -1,4 +1,7 @@
 # Changelog
+## 0.4.7 - 2026-12-06
+- LocalSig Weekly: an owner-only /weekly/script writes a 60-second script for a short video report from the week's numbers - neighborhood-size outages (25+ in a ZIP) against the week before, the statewide worst moment, the longest and largest, the county with the most, water main breaks, the Potomac, and the days ahead. Numbers and context only.
+- Visits from a link with ?ref=weekly are counted on their own (the name only), so the owner can see whether the videos bring people.
 ## 0.4.6 - 2026-12-06
 - Alerts: a ZIP code counts as out at 25 or more customers (it was any customer - one house's problem, most days). Under 25 again: "Mostly back - N still out". Counties unchanged.
 - One card on the ZIP page, chosen by the situation: a one-tap question ("Did this page help?" during or just after an outage; "What brought you here today?" otherwise) or a house ad for LocalSig's own features (alerts; a printable record after an outage) - never both, never anyone else's ads. A phone sees each question once; a tap says thank you. Kept: the answer, the question, the page, the ZIP's first 3 digits and the time - never who answered. Answers on the owner's /stats.

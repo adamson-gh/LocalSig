@@ -73,6 +73,7 @@ export async function stats(request, env, json) {
     by_page: await q(`SELECT tool, count(*) n FROM calls WHERE ts >= ? AND ${REAL} AND kind = 'page' GROUP BY tool ORDER BY n DESC`),
     alert_subscribers: await countAll(env, "alert_subs"),
     signups: await countAll(env, "access_requests"),
-    survey: await surveyCounts(env, since),   // (Dec 6) the one-tap question: answers only, never who
+    survey: await surveyCounts(env, since),
+    from_links: await q(`SELECT tool ref, count(*) n FROM calls WHERE ts >= ? AND kind = 'ref' GROUP BY tool ORDER BY n DESC`),   // (Dec 6) ?ref=weekly visits   // (Dec 6) the one-tap question: answers only, never who
   });
 }
