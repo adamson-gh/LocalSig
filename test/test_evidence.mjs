@@ -89,6 +89,12 @@ check("MCP record: neither ZIP nor county -> error", (await mcp("get_outage_reco
 // (Dec 6, owner on iPhone: "print is unresponsive" and the CSV opened over the home-screen app with no way out)
 check("iPhone home-screen app: Print opens the record in Safari, with the steps shown", /matchMedia\('\(display-mode: standalone\)'\)/.test(pg) && /window\.open\(location\.href,'_blank'\)/.test(pg) && /id="pn"[^>]*display:none[^>]*>The home-screen app on iPhone can't print/.test(pg) && /else print\(\)/.test(pg));
 check("CSV and JSON open outside the app (Safari has a way back)", /target="_blank" href="[^"]*format=csv"/.test(pg) && /target="_blank" href="[^"]*format=json"/.test(pg));
+// (Dec 6, owner: "yes" to the printing check) on paper: a QR code to the live record, a fill-in box, a fixed range for claims, one outage's record
+check("print: a QR code back to this record, with its number", /<div class="printonly qr"><svg[^>]*>/.test(pg) && /Scan to open this record online/.test(pg));
+check("print: a fill-in box - name, address, power company and outage report number", /<table class="fill">/.test(pg) && /outage report number/.test(pg) && /not one address/.test(pg));
+check("print: the site footer stays off the paper; the summary table may break across pages", pg.includes("footer{display:none}") && !pg.includes(".card,table,tr{break-inside"));
+check("a range with today: link to the same record through yesterday, for claims", new RegExp(`for an insurance claim or other proof, use <a href="[^"]*\\?from=${from}&amp;to=${mdDay(Date.now() - 864e5)}">this record through`).test(pg));
+check("each outage links to a record of just its day(s)", /record for this outage<\/a>/.test(pg) && /class="noprint src" href="https:\/\/ls\.test\/evidence\/21201\?from=\d{4}-\d\d-\d\d&amp;to=\d{4}-\d\d-\d\d"/.test(pg), (pg.match(/href="[^"]*"[^>]*>record for this outage/) || [])[0]);
 check("llms.txt mentions records", (await (await get("/llms.txt")).text()).includes("get_outage_record"));
 console.log(`${pass}/${pass + fail} pass`);
 if (fail) { console.log("EVIDENCE TESTS FAILED"); process.exit(1); }

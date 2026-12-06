@@ -1,4 +1,12 @@
 # Changelog
+## 0.4.3 - 2026-12-06
+- Printed outage records, for the people who receive them (insurers, landlords, employers, the PSC):
+  - a QR code back to the live record, so anyone holding the paper can check its number and fingerprint;
+  - a fill-in box (name, address, power company and outage report number, what happened) - printed blank, nothing stored; the outage report number ties a ZIP-wide record to one address;
+  - each outage links to a record of just its day(s), for a claim about one outage;
+  - a record that includes today links to the same record through yesterday, whose fingerprint stays fixed;
+  - cleaner pages: the site footer stays off the paper and the summary can break across pages (page 1 had been half empty).
+- New dependency: qrcode-generator (MIT).
 ## 0.4.2 - 2026-12-06
 - Outage records whose dates start before LocalSig's archive (Nov 12, 2026) say so on their own line, instead of counting those days as a gap; coverage counts from the archive's first reading (a printed record had read "82.8%" and "1, 120.5 h" of gaps for an archive with 99.7% of its readings).
 - "1 gap, 120.5 h in all" rather than "1, 120.5 h"; the citation's dates read "Nov 7 to Dec 6, 2026".

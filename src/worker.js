@@ -17,10 +17,11 @@ import { PUBLIC_SANS_WOFF2 } from "./font.js";
 import { MD_PATHS, MAP_W, MAP_H } from "./mdmap.js";
 import { ZIPS_BY_COUNTY } from "./zipcounty.js";
 import { updateForecast } from "./forecast.js";
+import qrcode from "qrcode-generator";
 import { outageHelp, COLD_SOURCES } from "./outage_help.js";
 import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText, busyBin, restoreFor } from "./reliability.js";
 
-export const VERSION = "0.4.2";
+export const VERSION = "0.4.3";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "LocalSig answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
@@ -583,20 +584,31 @@ ${d0.early ? `<p class="sub"><span class="lvl notable">early</span> LocalSig has
 }
 // (Dec 4, owner: "Go") the evidence record - printable, with its source, gaps, fingerprint, citation and limits
 const EV_CSS = `<style>.ev th{width:44%;font-weight:600}.fp{font-family:ui-monospace,Consolas,monospace;overflow-wrap:anywhere;font-size:13px}.cite{font-size:14px;overflow-wrap:anywhere}.ev td,.ev th{overflow-wrap:anywhere}.card a{overflow-wrap:anywhere}
-@media print{header nav,.noprint{display:none!important}body{background:#fff}.card,table,tr{break-inside:avoid}a{color:inherit;text-decoration:none}h2{break-after:avoid}}</style>`;
+.printonly{display:none}.qr{display:flex;gap:12px;align-items:center;font-size:12px}.qr svg{width:96px;height:96px}.fill td{height:30px;border-bottom:1px solid #565c65}.fill th{width:34%;font-weight:600;vertical-align:bottom}
+@media print{header nav,.noprint{display:none!important}.printonly{display:block!important}.qr.printonly{display:flex!important}footer{display:none}body{background:#fff}.card,tr{break-inside:avoid}a{color:inherit;text-decoration:none}h2{break-after:avoid}}</style>`;
+// (Dec 6, owner: "yes" to the printing check) on paper: a QR code back to the live record, so anyone holding it can check it
+export function qrSvg(url) {
+  try { const q = qrcode(0, "M"); q.addData(url); q.make(); return q.createSvgTag({ cellSize: 2, margin: 2, scalable: true, title: "Link to this record online" }); } catch (e) { return ""; }
+}
 const noYr = ts => mdWhen(ts).replace(/, \d{4},/, ",");   // in the tables - the year is in the heading
 function evidencePage(origin, d) {
   const s = d.summary, L = esc(d.label), county = d.kind === "county";
   const row = (k, v) => `<tr><th>${k}</th><td>${v}</td></tr>`;
   const live = d.range.to === mdDay(Date.now());
   const outs = d.outages.slice(-300).reverse();
+  const base = d.links.page.split("?")[0], yday = mdDay(Date.now() - 864e5);
+  const oneLink = e => { const a = mdDay(Date.parse(e.start)), b = mdDay(Date.parse(e.end));
+    return a === d.range.from && b === d.range.to ? "" : ` <a class="noprint src" href="${esc(base)}?from=${a}&amp;to=${b}">record for this outage</a>`; };
   const shareText = `Power outage record for ${d.label}, ${mdDate(d.range.from + "T12:00:00Z")} to ${mdDate(d.range.to + "T12:00:00Z")}: ${fmtN(s.outages)} outage${s.outages === 1 ? "" : "s"}, ${dur(s.hours_out)} with an outage.`;
   return page(origin, `Power outage record · ${d.label} · ${mdDate(d.range.from + "T12:00:00Z")} to ${mdDate(d.range.to + "T12:00:00Z")} - LocalSig`, `${EV_CSS}
 <h1>Power outage record · ${L}</h1>
 <p class="sub">${esc(mdDate(d.range.from + "T12:00:00Z"))} to ${esc(mdDate(d.range.to + "T12:00:00Z"))} (Maryland time, both days included) · Record <b>${esc(d.id)}</b> · made ${esc(mdWhen(d.generated))}</p>
+<div class="printonly qr">${qrSvg(d.links.page)}<span>Scan to open this record online and check it: the same record number (${esc(d.id)}) and fingerprint mean it hasn't been changed.</span></div>
+<div class="printonly"><h2>Filled in by the person using this record</h2><table class="fill"><tr><th>Name</th><td></td></tr><tr><th>Address</th><td></td></tr><tr><th>Power company and account or outage report number</th><td></td></tr><tr><th>What happened (food lost, work missed...)</th><td></td></tr></table>
+<p class="src">LocalSig shows outages for a whole ZIP code or county, not one address - the power company's outage report number ties it to yours.</p></div>
 <p class="noprint"><button type="button" onclick="(b=>{const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&amp;&amp;navigator.maxTouchPoints>1),app=navigator.standalone===true||(window.matchMedia&amp;&amp;matchMedia('(display-mode: standalone)').matches);if(ios&amp;&amp;app){document.getElementById('pn').style.display='block';window.open(location.href,'_blank')}else print()})(this)">Print or save as PDF</button> <button type="button" class="share" data-text="${esc(shareText)}" data-url="${esc(d.links.page)}" onclick="(async b=>{const x={title:'LocalSig',text:b.dataset.text,url:b.dataset.url};try{if(navigator.share){await navigator.share(x);return}await navigator.clipboard.writeText(x.text+' '+x.url);b.textContent='Link copied'}catch(e){if(e&&e.name!=='AbortError'){b.textContent='Copy failed - use the address bar'}}})(this)">Share</button> &nbsp; <a rel="nofollow noopener" target="_blank" href="${esc(d.links.csv)}">Download the readings (CSV)</a> · <a rel="nofollow noopener" target="_blank" href="${esc(d.links.json)}">JSON</a> · <a href="${origin}/evidence">Another record</a></p>
 <p id="pn" class="noprint card" style="display:none">The home-screen app on iPhone can't print, so the record opened in Safari: tap <b>Share</b>, then <b>Print</b> (or <b>Save to Files</b> for a PDF). Then switch back to LocalSig - tap <b>Done</b> if you see it.</p>
-${live ? `<p class="sub"><b>This range includes today</b>, so the record changes as new readings arrive. A record for past days stays the same.</p>` : ""}
+${live ? `<p class="sub"><b>This range includes today</b>, so the record changes as new readings arrive. A record for past days stays the same${d.range.from <= yday ? ` - for an insurance claim or other proof, use <a href="${esc(base)}?from=${d.range.from}&amp;to=${yday}">this record through ${esc(mdDate(yday + "T12:00:00Z"))}</a>` : ""}.</p>` : ""}
 <h2>Summary</h2><table class="ev">
 ${row("Outages", `${fmtN(s.outages)} <span class="src">(${esc(d.outage_means)})</span>`)}
 ${row("Time with an outage, in all", dur(s.hours_out))}
@@ -607,7 +619,7 @@ ${d.before_archive ? row("Before the archive", `LocalSig's archive began ${esc(m
 ${row("Gaps with no reading", d.gaps.count ? `${fmtN(d.gaps.count)} gap${d.gaps.count === 1 ? "" : "s"}, ${dur(d.gaps.hours)} in all (listed below)` : "none")}
 ${row("First and last reading", d.first_reading ? `${esc(mdWhen(d.first_reading))} · ${esc(mdWhen(d.last_reading))}` : "none in this range")}
 </table>
-<h2>Outages</h2>${outs.length ? `<table><tr><th>Started (first reading out)</th><th>Last reading out</th><th>Lasted, about</th><th>Most out</th></tr>${outs.map(e => `<tr><td>${esc(noYr(e.start))}</td><td>${esc(noYr(e.end))}</td><td>${dur(e.hours)}${staleTag(e)}</td><td>${fmtN(e.peak)}${county ? " (" + esc(e.peak_percent) + "%)" : ""}</td></tr>`).join("")}</table>${staleNote(outs)}${d.outages.length > outs.length ? `<p class="src">The latest ${outs.length} of ${fmtN(d.outages.length)} are shown; the CSV has every reading.</p>` : ""}` : `<p class="sub">No outages in the readings for this range.</p>`}
+<h2>Outages</h2>${outs.length ? `<table><tr><th>Started (first reading out)</th><th>Last reading out</th><th>Lasted, about</th><th>Most out</th></tr>${outs.map(e => `<tr><td>${esc(noYr(e.start))}${oneLink(e)}</td><td>${esc(noYr(e.end))}</td><td>${dur(e.hours)}${staleTag(e)}</td><td>${fmtN(e.peak)}${county ? " (" + esc(e.peak_percent) + "%)" : ""}</td></tr>`).join("")}</table>${staleNote(outs)}${d.outages.length > outs.length ? `<p class="src">The latest ${outs.length} of ${fmtN(d.outages.length)} are shown; the CSV has every reading.</p>` : ""}` : `<p class="sub">No outages in the readings for this range.</p>`}
 ${d.gaps.count ? `<h2>Gaps</h2><p class="src">No reading was kept for these stretches, so this record says nothing about them either way.</p><table><tr><th>From</th><th>To</th><th>Length</th></tr>${d.gaps.list.map(g => `<tr><td>${esc(noYr(g.from))}</td><td>${esc(noYr(g.to))}</td><td>${dur(g.hours)}</td></tr>`).join("")}</table>` : ""}
 <h2>Source</h2><div class="card"><p style="margin:0">${esc(d.source.name)}, published by the State of Maryland: <a href="${esc(d.source.page)}">${esc(d.source.page)}</a>. Data from ${esc(d.source.data_from)}; the utilities report their outage counts to the State.</p><p class="src">${esc(d.source.archive)} ${esc(d.source.credit)}.</p></div>
 <h2>Fingerprint</h2><div class="card"><p style="margin:0">SHA-256 of the CSV download, byte for byte:</p><p class="fp">${esc(d.fingerprint.value)}</p>
