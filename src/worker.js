@@ -20,7 +20,7 @@ import { updateForecast } from "./forecast.js";
 import { outageHelp, COLD_SOURCES } from "./outage_help.js";
 import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText, busyBin, restoreFor } from "./reliability.js";
 
-export const VERSION = "0.4.0";
+export const VERSION = "0.4.1";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "LocalSig answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
@@ -594,7 +594,8 @@ function evidencePage(origin, d) {
   return page(origin, `Power outage record · ${d.label} · ${mdDate(d.range.from + "T12:00:00Z")} to ${mdDate(d.range.to + "T12:00:00Z")} - LocalSig`, `${EV_CSS}
 <h1>Power outage record · ${L}</h1>
 <p class="sub">${esc(mdDate(d.range.from + "T12:00:00Z"))} to ${esc(mdDate(d.range.to + "T12:00:00Z"))} (Maryland time, both days included) · Record <b>${esc(d.id)}</b> · made ${esc(mdWhen(d.generated))}</p>
-<p class="noprint"><button onclick="print()">Print or save as PDF</button> <button type="button" class="share" data-text="${esc(shareText)}" data-url="${esc(d.links.page)}" onclick="(async b=>{const x={title:'LocalSig',text:b.dataset.text,url:b.dataset.url};try{if(navigator.share){await navigator.share(x);return}await navigator.clipboard.writeText(x.text+' '+x.url);b.textContent='Link copied'}catch(e){if(e&&e.name!=='AbortError'){b.textContent='Copy failed - use the address bar'}}})(this)">Share</button> &nbsp; <a rel="nofollow" href="${esc(d.links.csv)}">Download the readings (CSV)</a> · <a rel="nofollow" href="${esc(d.links.json)}">JSON</a> · <a href="${origin}/evidence">Another record</a></p>
+<p class="noprint"><button type="button" onclick="(b=>{const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&amp;&amp;navigator.maxTouchPoints>1),app=navigator.standalone===true||(window.matchMedia&amp;&amp;matchMedia('(display-mode: standalone)').matches);if(ios&amp;&amp;app){document.getElementById('pn').style.display='block';window.open(location.href,'_blank')}else print()})(this)">Print or save as PDF</button> <button type="button" class="share" data-text="${esc(shareText)}" data-url="${esc(d.links.page)}" onclick="(async b=>{const x={title:'LocalSig',text:b.dataset.text,url:b.dataset.url};try{if(navigator.share){await navigator.share(x);return}await navigator.clipboard.writeText(x.text+' '+x.url);b.textContent='Link copied'}catch(e){if(e&&e.name!=='AbortError'){b.textContent='Copy failed - use the address bar'}}})(this)">Share</button> &nbsp; <a rel="nofollow noopener" target="_blank" href="${esc(d.links.csv)}">Download the readings (CSV)</a> · <a rel="nofollow noopener" target="_blank" href="${esc(d.links.json)}">JSON</a> · <a href="${origin}/evidence">Another record</a></p>
+<p id="pn" class="noprint card" style="display:none">The home-screen app on iPhone can't print, so the record opened in Safari: tap <b>Share</b>, then <b>Print</b> (or <b>Save to Files</b> for a PDF). Then switch back to LocalSig - tap <b>Done</b> if you see it.</p>
 ${live ? `<p class="sub"><b>This range includes today</b>, so the record changes as new readings arrive. A record for past days stays the same.</p>` : ""}
 <h2>Summary</h2><table class="ev">
 ${row("Outages", `${fmtN(s.outages)} <span class="src">(${esc(d.outage_means)})</span>`)}

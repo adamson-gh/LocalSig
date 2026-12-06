@@ -86,6 +86,9 @@ let m = await mcp("get_outage_record", { zip: "21201", from, to: today });
 check("MCP get_outage_record: outages, fingerprint, citation, limits", !m.isError && /4 outages/.test(m.content[0].text) && m.content[0].text.includes(j.fingerprint.value) && /Cite as/.test(m.content[0].text) && /not an official certification/.test(m.content[0].text), m.content && m.content[0].text);
 check("MCP record for a county", !(await mcp("get_outage_record", { county: "Montgomery" })).isError);
 check("MCP record: neither ZIP nor county -> error", (await mcp("get_outage_record", {})).isError && (await mcp("get_outage_record", { county: "Narnia" })).isError);
+// (Dec 6, owner on iPhone: "print is unresponsive" and the CSV opened over the home-screen app with no way out)
+check("iPhone home-screen app: Print opens the record in Safari, with the steps shown", /matchMedia\('\(display-mode: standalone\)'\)/.test(pg) && /window\.open\(location\.href,'_blank'\)/.test(pg) && /id="pn"[^>]*display:none[^>]*>The home-screen app on iPhone can't print/.test(pg) && /else print\(\)/.test(pg));
+check("CSV and JSON open outside the app (Safari has a way back)", /target="_blank" href="[^"]*format=csv"/.test(pg) && /target="_blank" href="[^"]*format=json"/.test(pg));
 check("llms.txt mentions records", (await (await get("/llms.txt")).text()).includes("get_outage_record"));
 console.log(`${pass}/${pass + fail} pass`);
 if (fail) { console.log("EVIDENCE TESTS FAILED"); process.exit(1); }

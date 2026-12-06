@@ -1,4 +1,6 @@
 # Changelog
+## 0.4.1 - 2026-12-06
+- iPhone home-screen app: "Print or save as PDF" on an outage record did nothing (the app can't print) - it now opens the record in Safari with the Share > Print steps shown. The CSV and JSON links open in Safari too, instead of over the app with no way back.
 ## 0.4.0 - 2026-12-06
 - Staying warm: during an outage in cold weather (November-March, or a forecast low of 50°F or less), the ZIP page shows tonight's low for the county and the steps that matter - carbon monoxide first (never a generator, grill or camp stove indoors; generators 20 feet from doors, windows and vents), no heating with the oven, one warm room, dripping faucets in a hard freeze, 211 for warming centers.
 - AI agents get the same: during an outage, get_zip and /api/zip add outage_help - how long outages like it lasted, the food clock, and the cold-weather steps with tonight's low.
