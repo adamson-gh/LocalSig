@@ -1,4 +1,6 @@
 # Changelog
+## 0.5.34 - 2026-12-07
+- ZIP pages: the Lasted column doesn't wrap ("4.75 h", not "4.75 / h") - the history pages were fixed in 0.5.30.
 ## 0.5.33 - 2026-12-07
 - Reliability counts only the hours an outage had a neighborhood-sized number out (the owner: "Yes") - not the days one home waited after the rest came back. Each stored outage keeps its full length for histories and records, plus its significant hours (big_hours). Migration: migrations_2026-12-07_big_hours.sql; the archive's outages are worked out again.
 ## 0.5.32 - 2026-12-07
