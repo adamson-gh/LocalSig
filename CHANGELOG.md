@@ -1,4 +1,6 @@
 # Changelog
+## 0.5.5 - 2026-12-06
+- iPhone Home Screen app: "Print or save as PDF" no longer opens anything (opening the record got trapped inside the app). It shows how: Copy link, open Safari, paste, Share → Print - with Copy link and Share buttons.
 ## 0.5.4 - 2026-12-06
 - Local Signal Weekly's script, made relatable (the owner's edits): "homes and businesses" instead of customers; "Maryland homes and businesses had 159 significant power outages" (no "25 or more" line); "That's down from the prior week's 414."; "about" for every rounded number; long outages as "about 48 hours - two full days"; place names from the State's own ZIP list (Towson, not the Census's Eudowood); a "what it means for you" line for power and water; "Charge your phones and power banks before the storm."
 ## 0.5.3 - 2026-12-06
