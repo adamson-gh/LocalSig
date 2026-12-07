@@ -42,7 +42,9 @@ About 90 seconds, published Sunday evening or Monday morning.
 unknown, how long outages like this usually last here.
 
 **Steps**
-1. Ask Morty: `weekly script`. It writes the week's script from the archive and saves it.
+1. Ask Morty: `weekly script`. It writes the week's script from the archive in the three beats, picks the week's demo
+   (the season's list, or getting ready when a storm is in the forecast, or freeze protection in a hard freeze) and lists
+   what to film for it. When a storm warning is out it writes the short storm version instead.
 2. Record it (tips below) and put the video file in the owner's **Movies** folder.
 3. Ask Claude to edit it: cut the stumbles, add the intro card, the localsignals.org panel, the number cards and
    the end card (widescreen, presenter on the left, numbers on the right - so YouTube captions never cover them).

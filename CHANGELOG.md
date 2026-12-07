@@ -1,4 +1,6 @@
 # Changelog
+## 0.5.22 - 2026-12-07
+- Local Signals Weekly in three beats (the owner: "build the three beat"): the week in numbers (shorter), one thing to do (a seasonal demonstration with camera notes for the presenter - water shut-off, frozen pipes, CO alarm, fridge thermometer, garage door, breaker, GFCI, storm prep, sump pump, storm drain) and one good thing (a reassuring number from the archive, or thanks to the crews). With a storm warning out, a short storm version: what we know, what to do tonight, how long outages here usually last.
 ## 0.5.21 - 2026-12-07
 - docs/SOP.md: how Local Signals is run - voice and tone, the weekly episode, keeping the site up. Its machine-checkable rules are tested on every page (test/test_style.mjs): no dash before a number, no alert threshold, the name Local Signals. The share sheet title said "Local Signal"; fixed.
 ## 0.5.20 - 2026-12-07

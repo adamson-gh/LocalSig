@@ -22,7 +22,7 @@ import { updateForecast } from "./forecast.js";
 let QR = null;
 export async function loadQr() { if (!QR) { try { QR = (await import("qrcode-generator")).default; } catch (e) { QR = false; } } return QR; }
 import { surveyCard, houseAd, saveAnswer } from "./survey.js";
-import { weeklyData, weeklyScript } from "./weekly.js";
+import { weeklyData, weeklyScript, stormWarnings } from "./weekly.js";
 import { publish as publishEpisode, episodes, episodeHtml, EPISODE_CSS, EPISODE_JS } from "./episodes.js";
 import { outageHelp, COLD_SOURCES } from "./outage_help.js";
 import { moved, originFor, SITE, PRINT_HOST, OLD_HOST } from "./domain.js";
@@ -37,7 +37,7 @@ const MOVED_NOTE = `<div class="card" style="border:2px solid #c05600"><b>Local 
 import { readyBody, READY_CSS } from "./ready.js";
 import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText, busyBin, restoreFor, rankText, rankShort } from "./reliability.js";
 
-export const VERSION = "0.5.21";
+export const VERSION = "0.5.22";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "Local Signals answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
@@ -811,6 +811,10 @@ ${EPISODE_JS}`, null, { desc: eps.length ? `Local Signals Weekly, ${md(eps[0].da
       if (!env.STATS_KEY || key !== env.STATS_KEY) return json({ error: "not allowed" }, 403);
       if (!env.DB) return json({ error: "no database bound" }, 500);
       const d = await weeklyData(env, Date.now(), ctx && ctx.fetcher);
+      try {   // (Dec 7) a storm warning out now makes it the short storm version
+        const snap = await snapFn();
+        d.warnings = stormWarnings(snap.weather && snap.weather.v).map(w => ({ event: w.event, until: w.until, counties: COUNTIES.filter(c => w.same.includes(c.same)).map(c => c.name) }));
+      } catch (e) { d.warnings = []; }
       return json({ ...weeklyScript(d, origin), data: d });
     }
     if (path === "/access/list") {   // (Dec 4) the owner's view of the "get access" sign-ups - same key as /stats

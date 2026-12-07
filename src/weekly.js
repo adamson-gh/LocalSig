@@ -36,6 +36,10 @@ export async function weeklyData(env, now = Date.now(), fetcher = null) {
     const c = (PLACE[r.k] || {}).county; if (c) byCounty[c] = (byCounty[c] || 0) + 1;
   }
   d.top_county = Object.entries(byCounty).sort((x, y) => y[1] - x[1])[0] || null;
+  // (Dec 7, owner: "build the three beat") the good news and the storm base rate come from the archive
+  d.quick3 = (await one(`SELECT count(*) n FROM outage_event WHERE ${big} AND start >= ? AND start < ? AND hours <= 3`, STALE, a, b)).n || 0;
+  const hs = (await q(`SELECT hours FROM outage_event WHERE ${big} AND start >= ? AND start < ? ORDER BY hours`, STALE, iso(now - 90 * 864e5), b)).map(r => r.hours);
+  d.usual = hs.length >= 20 ? { n: hs.length, p75: hs[Math.floor(hs.length * 0.75)] } : null;
   try {
     d.breaks = (await one("SELECT sum(kind = 'break') b, sum(kind = 'leak') l FROM water_wo WHERE reported >= ? AND reported < ?", a, b));
     d.breaks_before = (await one("SELECT sum(kind = 'break') b FROM water_wo WHERE reported >= ? AND reported < ?", a0, a)).b || 0;
@@ -85,51 +89,121 @@ export function spokenHours(h) {
   return `${w}${frac} ${w === 1 && !frac ? "hour" : "hours"}`;
 }
 const sameAsCounty = (place, county) => place && county && countyName(county).toLowerCase().startsWith(String(place).toLowerCase());
+// (Dec 7, owner: "build the three beat") three beats: the week in numbers, one thing to do (a short demonstration that fits the
+// season), one good thing (a reassuring number from the archive, or thanks) - and a shorter storm version when a warning is out.
+// The demo's camera notes ("film") are for the presenter only: they're not in the text, so they never reach the transcript.
+export const DEMOS = [
+  { id: "shutoff", months: [11, 12, 1, 2, 3], title: "Find your main water shut-off valve",
+    say: ["Here's one thing to do this week: find your home's main water shut-off valve.", "It's usually where the water line comes in - in the basement, a utility closet, or near the water heater.", "Turn it clockwise to close it. If a pipe ever bursts, this is what stops the water.", "Show everyone at home where it is."],
+    film: ["The valve where the water line comes in (basement, utility room or closet)", "A hand turning it clockwise to close it, then back open", "Optional: a tag on the valve so it's easy to find"] },
+  { id: "drip", months: [12, 1, 2], title: "Keep pipes from freezing",
+    say: ["Here's one thing to do on freezing nights: keep your pipes from freezing.", "Let a faucet on an outside wall drip, just a little.", "And open the cabinet doors under the sink, so warm air reaches the pipes."],
+    film: ["A faucet with a slow, steady drip", "Opening the cabinet doors under a kitchen or bathroom sink"] },
+  { id: "co", months: [10, 11, 12, 1, 2, 3], title: "Test your carbon monoxide alarm",
+    say: ["Here's one thing to do this week: test your carbon monoxide alarm.", "Press and hold the test button until it beeps.", "Carbon monoxide has no smell. Never run a generator, a grill or a camp stove indoors or in a garage."],
+    film: ["Pressing the test button on a carbon monoxide alarm until it beeps", "Optional: replacing its battery"] },
+  { id: "fridge", months: [], title: "Know if your food is still safe",
+    say: ["Here's one thing to do this week: put a thermometer in your fridge and your freezer.", "After an outage, 40 degrees or colder in the fridge means your food is fine.", "If it's been warmer than that for more than two hours, throw out the meat, milk and leftovers."],
+    film: ["Setting a thermometer on a fridge shelf", "A close-up of it reading 40 degrees or less", "Optional: one in the freezer too"] },
+  { id: "garage", months: [], title: "Open your garage door without power",
+    say: ["Here's one thing to do this week: learn to open your garage door when the power's out.", "Pull the red cord that hangs from the opener. That lets you lift the door by hand.", "Do it once now, with the door closed, so you're not figuring it out in the dark."],
+    film: ["The red release cord hanging from the garage door opener", "Pulling it with the door closed, then lifting the door by hand"] },
+  { id: "breaker", months: [], title: "Reset a tripped breaker",
+    say: ["Here's one thing to do this week: learn to reset a tripped breaker.", "If only part of your home goes dark, open the breaker panel door.", "A tripped switch sits in the middle. Push it all the way off, then back on.", "If it trips again, leave it off and call an electrician."],
+    film: ["Opening the breaker panel door - the door only, never the cover behind it", "A switch pushed all the way off, then back on"] },
+  { id: "gfci", months: [], title: "Reset an outlet that stopped working",
+    say: ["Here's one thing to do this week: fix an outlet that stopped working.", "Kitchen, bathroom and outdoor outlets have two small buttons.", "Press Reset firmly. If the outlet works again, you're done."],
+    film: ["A kitchen or bathroom outlet with Test and Reset buttons", "Pressing Reset, then a lamp or charger working"] },
+  { id: "charge", months: [], title: "Get ready before a storm",
+    say: ["Here's one thing to do before a storm: get your home ready the night before.", "Charge your phones and power banks.", "Fill a few bottles with water and put them in the freezer - a full freezer stays cold longer.", "And find your flashlights before you need them."],
+    film: ["Phones and a power bank charging", "Water bottles going into the freezer", "A flashlight in a drawer, switched on"] },
+  { id: "sump", months: [3, 4, 5, 6, 7, 8, 9], title: "Test your sump pump",
+    say: ["Here's one thing to do this week: test your sump pump, if you have one.", "Slowly pour a bucket of water into the pit.", "The pump should turn on and empty it. If it doesn't, get it fixed before the next heavy rain."],
+    film: ["Pouring a bucket of water into the sump pit", "The pump switching on and the water level dropping"] },
+  { id: "drain", months: [3, 4, 5, 9, 10, 11], title: "Clear your storm drain",
+    say: ["Here's one thing to do this week: clear the storm drain near your home.", "Rake away leaves and trash from the grate - it keeps your street from flooding in heavy rain.", "Never reach inside, and stay out of the street when there's traffic."],
+    film: ["Raking leaves off a storm drain grate from the curb"] },
+];
+const weekNo = t => Math.floor((Date.parse(t) - Date.UTC(2026, 0, 4)) / (7 * 864e5));
+export function pickDemo(d) {
+  const a = d.ahead || {}, m = mdParts(d.to).month;
+  if (a.gust >= 40 || a.snow >= 1 || a.ice >= 0.1) return DEMOS.find(x => x.id === "charge");
+  if (a.low != null && a.low <= 20 && [12, 1, 2].includes(m)) return DEMOS.find(x => x.id === "drip");
+  const season = DEMOS.filter(x => (!x.months.length || x.months.includes(m)) && x.id !== "charge");
+  return season[((weekNo(d.to) % season.length) + season.length) % season.length];
+}
+export function goodThing(d) {
+  if (d.big >= 5 && d.quick3 / d.big >= 0.6) {
+    const n = Math.round(10 * d.quick3 / d.big);
+    return n >= 10 ? `Here's the good news: every outage this week was fixed within three hours.` : `Here's the good news: ${n} in 10 outages this week were fixed within three hours.`;
+  }
+  if (d.longest && d.longest.hours >= 12) return `And a thank-you to the line crews and water crews who worked through the nights to get things back.`;
+  if (d.big_before && d.big < d.big_before) return `Here's the good news: fewer outages than the week before.`;
+  return `A quiet week is a good time to get ready - and to check on a neighbor who might need help if the power goes out.`;
+}
+const CLOSE = `Check your own ZIP code, see how long outages there usually last, and get an alert when the power goes out, at Local Signals dot org. Link below. See you next week.`;
+const STORM_RX = /winter storm warning|ice storm warning|blizzard warning|high wind warning|extreme cold warning|hurricane warning|tropical storm warning|flood warning/i;
+export const stormWarnings = weather => (weather || []).filter(w => w.kind === "warning" && STORM_RX.test(w.event));
+function tonight(events) {
+  const e = events.join(" "), out = ["Charge your phones and power banks tonight."];
+  if (/wind|hurricane|tropical/i.test(e)) out.push("Bring in or tie down anything loose outside, and stay far away from downed lines.");
+  if (/winter|ice|blizzard|cold/i.test(e)) out.push("Let a faucet drip on freezing nights, and never run a generator or grill indoors or in a garage.");
+  if (/flood|hurricane|tropical/i.test(e)) out.push("Never drive through water on a road - turn around.");
+  out.push("And check on a neighbor who might need help.");
+  return out;
+}
+function stormScript(d, origin) {
+  const ws = d.warnings, byEvent = {};
+  for (const w of ws) (byEvent[w.event] = byEvent[w.event] || { until: w.until, counties: new Set() }), (w.counties || []).forEach(c => byEvent[w.event].counties.add(c));
+  const known = Object.entries(byEvent).slice(0, 2).map(([ev, x]) => {
+    const cs = [...x.counties], list = cs.length > 3 ? `${cs.slice(0, 3).join(", ")} and ${cs.length - 3} more counties` : cs.length > 1 ? cs.slice(0, -1).join(", ") + " and " + cs[cs.length - 1] : cs[0] || "parts of Maryland";
+    return `The National Weather Service has a ${ev} for ${list}${x.until ? `, until ${x.until}` : ""}.`;
+  });
+  const sections = [
+    { label: "Open", lines: [`This is ${SHOW}, with a storm update for ${spokenDay(d.to)}.`] },
+    { label: "What we know", lines: [...known, `How many homes lose power depends on where trees and lines come down. We'll know more as it arrives.`] },
+    { label: "Tonight", lines: tonight(Object.keys(byEvent)) },
+    ...(d.usual ? [{ label: "How long it may last", lines: [`Over the last three months, 3 in 4 outages here were fixed within ${spokenLong(d.usual.p75)}.`, `Plan for that, and a little more.`] }] : []),
+    { label: "Close", lines: [`Check your ZIP code, and get an alert when the power goes out, at Local Signals dot org. Stay safe.`] },
+  ];
+  const text = sections.map(x => x.lines.join("\n")).join("\n\n"), words = text.split(/\s+/).length;
+  return { mode: "storm", text, sections, words, seconds: Math.round(words / 2.5), link: `${origin}/?ref=weekly`, show: SHOW, demo: null,
+           film: ["Optional: your own storm kit on a table - a charged power bank, a flashlight, water"] };
+}
 export function weeklyScript(d, origin) {
-  // beats: open, power, water, coming up, close - one sentence a line. (Dec 6, owner's edits) "Local Signals Weekly"; ordinal dates;
-  // "about" for rounded numbers; homes and businesses, not "customers"; the prior week in the same breath; long outages in hours
-  // and days; place names people use (the State's own ZIP names); a "what it means for you" line for power and water.
-  const open = [], power = [], water = [], ahead = [], close = [];
+  if (d.warnings && d.warnings.length) return stormScript(d, origin);
+  const open = [], numbers = [], ahead = [];
   const names = d.names || {};
   const placeOf = k => { const s = names[k] || (PLACE[k] || {}).place; return s ? title(s) : ""; };
   const cmp = (now, before) => !before ? "" : now === before ? `That's the same as the prior week.` : `That's ${now > before ? "up" : "down"} from the prior week's ${spokenCount(before)}.`;
   open.push(`This is ${SHOW}, for ${spokenDay(Date.parse(d.from) + 864e5)} to ${spokenDay(d.to)}.`);
   if (d.big) {
-    power.push(`Maryland homes and businesses had ${spokenCount(d.big)} significant power outage${d.big === 1 ? "" : "s"}.`);
-    if (d.big_before) power.push(cmp(d.big, d.big_before));
-  } else power.push(`A quiet week: no significant power outages in Maryland.`);
-  if (d.peak && d.peak.n) power.push(`At the worst moment, on ${spokenDay(d.peak.ts_utc)}, ${spokenCount(d.peak.n)} homes and businesses statewide were without power at once.`);
+    numbers.push(`Maryland homes and businesses had ${spokenCount(d.big)} significant power outage${d.big === 1 ? "" : "s"}.`);
+    if (d.big_before) numbers.push(cmp(d.big, d.big_before));
+  } else numbers.push(`A quiet week: no significant power outages in Maryland.`);
+  if (d.peak && d.peak.n) numbers.push(`At the worst moment, on ${spokenDay(d.peak.ts_utc)}, ${spokenCount(d.peak.n)} homes and businesses statewide were without power at once.`);
   if (d.longest && d.longest.hours >= 2) {
     const p = PLACE[d.longest.k] || {}, pl = placeOf(d.longest.k), pl2 = pl && !sameAsCounty(pl, p.county) ? pl + ", " : "";
-    power.push(`The longest: ${spokenLong(d.longest.hours)} - in ${pl2}ZIP ${d.longest.k}${p.county ? ", " + countyName(p.county) : ""}.`);
+    numbers.push(`The longest: ${spokenLong(d.longest.hours)} - in ${pl2}ZIP ${d.longest.k}${p.county ? ", " + countyName(p.county) : ""}.`);
   }
-  if (d.largest && d.longest && d.largest.k !== d.longest.k && d.largest.peak >= 100) {
-    const pl = placeOf(d.largest.k);
-    power.push(`The largest: ${spokenCount(d.largest.peak)} homes and businesses out at once in ${pl ? pl + ", " : ""}ZIP ${d.largest.k}.`);
-  }
-  if (d.top_county && d.top_county[1] >= 3) power.push(`${countyName(d.top_county[0])} had the most, with ${spokenCount(d.top_county[1])} outages.`);
-  if (d.big) power.push(`If your power goes out, Local Signals shows how long outages like yours usually last.`);
   if (d.breaks && (d.breaks.b || d.breaks.l)) {
-    const b = d.breaks.b || 0, before = d.breaks_before || 0;
-    water.push(`WSSC reported ${spokenCount(b)} water main break${b === 1 ? "" : "s"}${before ? (b === before ? ", the same as the prior week" : ` - ${b > before ? "up" : "down"} from the prior week's ${spokenCount(before)}`) : ""}.`);
-    if (d.breaks.l) water.push(`There ${d.breaks.l === 1 ? "was" : "were"} also ${spokenCount(d.breaks.l)} leak${d.breaks.l === 1 ? "" : "s"} on water mains.`);
+    const b = d.breaks.b || 0, before = d.breaks_before || 0, l = d.breaks.l || 0;
+    numbers.push(`WSSC reported ${spokenCount(b)} water main break${b === 1 ? "" : "s"}${before ? (b === before ? ", the same as the prior week" : `, ${b > before ? "up" : "down"} from the prior week's ${spokenCount(before)}`) : ""}${l ? `, and ${spokenCount(l)} leak${l === 1 ? "" : "s"} on water mains` : ""}.`);
   }
-  if (d.river && d.river.latest_f) water.push(`Most of our tap water comes from the Potomac, and it's down to ${d.river.latest_f} degrees. When the river hits its coldest point of the season, old water mains are more likely to crack - so breaks tend to rise a few days later.`);
-  if (water.length) water.push(`It's a good week to find your home's main water shut-off valve.`);
+  if (d.river && d.river.latest_f && d.river.latest_f <= 45) numbers.push(`The Potomac is down to ${d.river.latest_f} degrees, and water main breaks tend to rise a few days after the river's coldest point.`);
   if (d.ahead) {
-    const bits = [], storm = d.ahead.gust >= 30 || d.ahead.snow >= 1 || d.ahead.ice >= 0.1;
+    const bits = [];
     if (d.ahead.gust >= 30) bits.push(`gusts up to ${Math.round(d.ahead.gust)} miles an hour in ${countyName(d.ahead.gust_county)}`);
     if (d.ahead.low != null && d.ahead.low <= 32) bits.push(`lows near ${Math.round(d.ahead.low)} in ${countyName(d.ahead.low_county)}`);
     if (d.ahead.snow >= 1) bits.push(`up to ${Math.round(d.ahead.snow)} inches of snow`);
     if (d.ahead.ice >= 0.1) bits.push(`some ice`);
     const list = bits.length > 1 ? bits.slice(0, -1).join(", ") + ", and " + bits[bits.length - 1] : bits[0];
-    if (bits.length) { ahead.push(`The forecast has ${list}.`); ahead.push(storm ? `Charge your phones and power banks before the storm.` : `Keep your phones and power banks charged.`); }
-    else ahead.push(`The next few days look calm.`);
+    ahead.push(bits.length ? `Coming up, the forecast has ${list}.` : `The next few days look calm.`);
   }
-  close.push(`Check your own ZIP code, and get an alert when the power goes out, at Local Signals. Link below. See you next week.`);
-  const sections = [["Open", open], ["Power", power], ["Water", water], ["Coming up", ahead], ["Close", close]]
+  const demo = pickDemo(d);
+  const sections = [["Open", open], ["The week in numbers", numbers], ["Coming up", ahead], ["One thing to do", demo.say], ["One good thing", [goodThing(d)]], ["Close", [CLOSE]]]
     .filter(([, l]) => l.length).map(([label, l]) => ({ label, lines: l }));
   const text = sections.map(x => x.lines.join("\n")).join("\n\n");
   const words = text.split(/\s+/).length;
-  return { text, sections, words, seconds: Math.round(words / 2.5), link: `${origin}/?ref=weekly`, show: SHOW };
+  return { mode: "weekly", text, sections, words, seconds: Math.round(words / 2.5), link: `${origin}/?ref=weekly`, show: SHOW, demo: demo.title, film: demo.film };
 }
