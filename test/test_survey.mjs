@@ -17,7 +17,7 @@ const st = (q, a) => ({ run: async () => sql.prepare(q).run(...a), first: async 
 const DB = { prepare: q => ({ bind: (...a) => st(q, a), first: async () => sql.prepare(q).get() ?? null, all: async () => ({ results: sql.prepare(q).all() }), run: async () => sql.prepare(q).run() }),
              batch: async xs => { for (const x of xs) await x.run(); } };
 const env = { DB, STATS_KEY: "made-up-key" };
-await saveAnswer(env, { q: "helped", a: "Somewhat", page: "zip", zip: "20852", name: "someone", email: "x@y.z" });
+await saveAnswer(env, { q: "helped", a: "Somewhat", page: "zip", zip: "20852", name: "someone", phone: "made-up" });
 const row = sql.prepare("SELECT * FROM survey").get();
 check("kept: time, question, answer, page, ZIP3 - nothing else", Object.keys(row).sort().join() === "a,page,q,ts,zip3" && row.zip3 === "208" && row.a === "Somewhat", row);
 
