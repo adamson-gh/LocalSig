@@ -4,7 +4,7 @@
 // (the "Outages likely" card), instead of guessed from a fixed threshold. Public data; no key.
 import { COUNTIES } from "./counties.js";
 
-const UA = { "User-Agent": "Local Signal (public Maryland signals archive)", Accept: "application/geo+json" };
+const UA = { "User-Agent": "Local Signals (public Maryland signals archive)", Accept: "application/geo+json" };
 // a point inside each county, near its middle (the forecast grid is 2.5 km, so near enough)
 export const POINTS = {
   "allegany": [39.62, -78.70], "anne-arundel": [39.00, -76.60], "baltimore-county": [39.45, -76.63], "baltimore-city": [39.30, -76.61],

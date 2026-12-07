@@ -3,8 +3,10 @@ main = "src/worker.js"
 compatibility_date = "2026-11-01"
 workers_dev = true
 preview_urls = false
-# (Dec 7) the owner's own addresses - Cloudflare makes their DNS records on deploy. .org is the main one; the rest forward (src/domain.js)
+# (Dec 7) the owner's own addresses - Cloudflare makes their DNS records on deploy. localsignals.org is the main one; the rest forward (src/domain.js)
 routes = [
+  { pattern = "localsignals.org", custom_domain = true },
+  { pattern = "www.localsignals.org", custom_domain = true },
   { pattern = "localsignalmd.org", custom_domain = true },
   { pattern = "www.localsignalmd.org", custom_domain = true },
   { pattern = "localsignalmd.com", custom_domain = true },

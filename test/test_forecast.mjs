@@ -28,7 +28,7 @@ const env = { DB };
 const asked = [];
 const fake = async (u, o) => {
   asked.push(u);
-  if (!o || !o.headers || !/Local Signal/.test(o.headers["User-Agent"])) return new Response("no UA", { status: 403 });
+  if (!o || !o.headers || !/Local Signals/.test(o.headers["User-Agent"])) return new Response("no UA", { status: 403 });
   if (u.includes("/points/")) return u.includes("39.24,-76.1") ? new Response("{}", { status: 404 }) : new Response(JSON.stringify({ properties: { forecastGridData: "https://api.weather.gov/gridpoints/LWX/" + u.split("/points/")[1] } }));
   return new Response(JSON.stringify({ properties: props }));
 };

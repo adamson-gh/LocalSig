@@ -1,4 +1,4 @@
-// (Dec 3, plan #315) Local Signal's outage archive: Maryland's public outage feeds keep only 3 weeks, so Local Signal keeps every
+// (Dec 3, plan #315) Local Signals' outage archive: Maryland's public outage feeds keep only 3 weeks, so Local Signals keeps every
 // 15-minute reading. Minimal on purpose - nothing public is built on it until people ask.
 //   outage_county(ts_utc, area, outages, customers)  - all 24 areas every reading (zeros included: 24 rows is small)
 //   outage_zip(ts_utc, zip, outages)                   - only ZIPs with outages > 0 (owner: "Use implied zeros")
@@ -100,7 +100,7 @@ const run = async (env, status, detail) => {
   try { await env.DB.prepare("INSERT INTO collector_runs (ts, name, status, detail) VALUES (?, ?, ?, ?)").bind(new Date().toISOString(), "outage_archive", status, String(detail).slice(0, 300)).run(); } catch {}
 };
 export async function pull(feed, since, fetcher, limit = 2000) {
-  const r = await fetcher(feedUrl(feed, since, limit), { headers: { "User-Agent": "Local Signal (public Maryland outage archive)", Accept: "application/json" } });
+  const r = await fetcher(feedUrl(feed, since, limit), { headers: { "User-Agent": "Local Signals (public Maryland outage archive)", Accept: "application/json" } });
   if (!r.ok) throw new Error(`${feed} HTTP ${r.status}`);
   const rows = await r.json();
   if (!Array.isArray(rows)) throw new Error(`${feed} unreadable`);

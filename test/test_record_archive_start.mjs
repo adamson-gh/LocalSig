@@ -1,4 +1,4 @@
-// (Dec 6, owner's printout) a record whose dates start before Local Signal's archive: those days are said apart, not counted as a gap;
+// (Dec 6, owner's printout) a record whose dates start before Local Signals' archive: those days are said apart, not counted as a gap;
 // coverage counts from the archive's first reading; "1 gap" not "1, 120.5 h"; the citation reads "Nov 7 to Dec 6, 2026".
 // node test/test_record_archive_start.mjs
 import { buildRecord, spanText, dayText } from "../src/evidence.js";

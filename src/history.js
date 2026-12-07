@@ -236,7 +236,7 @@ let NAMES = null;   // kept for the Worker's life; the cached pages mean this ru
 export async function zipNames(fetcher) {
   if (NAMES) return NAMES;
   try {
-    const r = await (fetcher || fetch)(NAMES_URL, { headers: { "user-agent": "Local Signal (Maryland outage guidance)" } });
+    const r = await (fetcher || fetch)(NAMES_URL, { headers: { "user-agent": "Local Signals (Maryland outage guidance)" } });
     const j = await r.json(), out = {};
     for (const f of j.features || []) { const a = f.attributes || {}; const z = String(a.ZIPCODE1 || "").padStart(5, "0"); if (a.ZIPName) out[z] = String(a.ZIPName).trim(); }
     if (Object.keys(out).length > 100) NAMES = out;

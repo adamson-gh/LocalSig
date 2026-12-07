@@ -1,4 +1,4 @@
-// Local Signal's doors on a fake network (made-up source copies): pages, JSON API, MCP. node test/test_worker.mjs
+// Local Signals' doors on a fake network (made-up source copies): pages, JSON API, MCP. node test/test_worker.mjs
 import W, { VERSION } from "../src/worker.js";
 let pass = 0, fail = 0;
 const check = (name, ok, got) => { if (ok) pass++; else { fail++; console.log("  FAIL", name, got === undefined ? "" : String(typeof got === "string" ? got : JSON.stringify(got)).slice(0, 300)); } };

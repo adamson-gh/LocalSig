@@ -1,6 +1,6 @@
-// (Dec 6, owner: "yes" to: "every 6 hours Local Signal reads the Potomac's temperature near Washington, DC. When a day's low beats the season's
+// (Dec 6, owner: "yes" to: "every 6 hours Local Signals reads the Potomac's temperature near Washington, DC. When a day's low beats the season's
 // lowest since Oct 1, Montgomery and Prince George's pages show for 5 days: 'The Potomac hit a new low for the season (45°F on Dec 2).
-// WSSC says water main breaks rise a few days after - know where your shut-off valve is and keep some water on hand.' Local Signal's own
+// WSSC says water main breaks rise a few days after - know where your shut-off valve is and keep some water on hand.' Local Signals' own
 // break archive then tracks whether breaks actually rose, and after the winter the page says how often the pattern held.")
 // Source: USGS 01646500, Potomac River near Washington, DC - water temperature (00010), via USGS's Water Data
 // API (the older NWIS service refused connections on Dec 6). Public domain US government data.
@@ -44,7 +44,7 @@ async function fetchReadings(fetcher, sinceIso, maxPages = 12) {
   let url = API + "?" + new URLSearchParams({ f: "json", monitoring_location_id: GAUGE, parameter_code: "00010", time: sinceIso + "/..", limit: "10000" });
   const out = [];
   for (let p = 0; url && p < maxPages; p++) {
-    const r = await fetcher(url, { headers: { "User-Agent": "Local Signal (public Maryland signals archive)" } });
+    const r = await fetcher(url, { headers: { "User-Agent": "Local Signals (public Maryland signals archive)" } });
     if (!r.ok) throw new Error("USGS HTTP " + r.status);
     const j = await r.json();
     for (const f of j.features || []) out.push({ time: f.properties && f.properties.time, value: f.properties && f.properties.value });
@@ -96,7 +96,7 @@ const md = day => MONTHS[+day.slice(5, 7) - 1] + " " + +day.slice(8, 10);
 /** The card on Montgomery and Prince George's pages, or "". */
 export function riverCard(s, esc = x => x) {
   if (!s || !s.warning) return "";
-  const rec = s.checked >= 3 ? ` So far this winter, Local Signal's own break records show breaks rose in the week after ${s.held} of ${s.checked} new lows.` : "";
+  const rec = s.checked >= 3 ? ` So far this winter, Local Signals' own break records show breaks rose in the week after ${s.held} of ${s.checked} new lows.` : "";
   return `<div class="card" style="border-left:4px solid var(--warn)"><b>Water main breaks likely to rise</b> - The Potomac hit a new low for the season (${esc(String(Math.round(s.warning.f)))}°F on ${esc(md(s.warning.day))}). WSSC says water main breaks rise a few days after.${rec}
 <p class="todo"><b>What to do:</b> know where your home's main water shut-off valve is, and keep some drinking water on hand.</p><div class="src">Source: <a href="${GAUGE_PAGE}">USGS, Potomac River near Washington, DC</a> (water temperature) · WSSC Water on river temperature and breaks</div></div>`;
 }

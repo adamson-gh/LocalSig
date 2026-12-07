@@ -1,4 +1,6 @@
 # Changelog
+## 0.5.8 - 2026-12-07
+- Renamed Local Signals, at https://localsignals.org (the owner: "go local signals" - the name now matches the address). localsignalmd.org, localsignalmd.com and the www names forward to it; the old workers.dev address works as in 0.5.7. Local Signal Weekly is now Local Signals Weekly.
 ## 0.5.7 - 2026-12-07
 - Local Signal has its own address: https://localsignalmd.org (localsignalmd.com and the www names forward to it). Pages on the old workers.dev address forward there; its MCP endpoint, JSON API and alerts keep working as they are, so apps already using them don't break. Links, previews and the weekly script use the new address.
 ## 0.5.6 - 2026-12-06

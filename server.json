@@ -1,16 +1,16 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.adamson-gh/localsig",
-  "title": "Local Signal - Local Outage Guidance",
+  "title": "Local Signals - Local Outage Guidance",
   "description": "Maryland power outages, weather, water and grid alerts by ZIP or county - and what to do about each.",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "remotes": [
     {
       "type": "streamable-http",
-      "url": "https://localsignalmd.org/mcp"
+      "url": "https://localsignals.org/mcp"
     }
   ],
-  "websiteUrl": "https://localsignalmd.org/about",
+  "websiteUrl": "https://localsignals.org/about",
   "repository": {
     "url": "https://github.com/adamson-gh/localsig",
     "source": "github"

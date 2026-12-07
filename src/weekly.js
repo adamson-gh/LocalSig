@@ -1,4 +1,4 @@
-// (Dec 6, 2026, owner: "Yes") "Local Signal Weekly": a 60-second script for a short video report, written from the archive each week -
+// (Dec 6, 2026, owner: "Yes") "Local Signals Weekly": a 60-second script for a short video report, written from the archive each week -
 // the week's numbers, the outages that stood out, water and the river, and the days ahead. Numbers and context only: no blame, no
 // politics (the same impartial rule as the rank wording). Owner-only (/weekly/script with the stats key); the owner records it.
 import { COUNTIES } from "./counties.js";
@@ -58,7 +58,7 @@ export async function weeklyData(env, now = Date.now(), fetcher = null) {
 
 /** Pure: the 60-second script (about 150 words) from the numbers. */
 // (Dec 6, owner's marked-up printout) said the way a person reads it aloud
-export const SHOW = "Local Signal Weekly";
+export const SHOW = "Local Signals Weekly";
 const ord = n => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");
 const spokenDay = t => { const p = mdParts(t); return `${MON[p.month - 1]} ${ord(p.day)}`; };
 // "nearly 29,000" for 28,808; "about 7,300"-style for thousands; small numbers as they are
@@ -86,7 +86,7 @@ export function spokenHours(h) {
 }
 const sameAsCounty = (place, county) => place && county && countyName(county).toLowerCase().startsWith(String(place).toLowerCase());
 export function weeklyScript(d, origin) {
-  // beats: open, power, water, coming up, close - one sentence a line. (Dec 6, owner's edits) "Local Signal Weekly"; ordinal dates;
+  // beats: open, power, water, coming up, close - one sentence a line. (Dec 6, owner's edits) "Local Signals Weekly"; ordinal dates;
   // "about" for rounded numbers; homes and businesses, not "customers"; the prior week in the same breath; long outages in hours
   // and days; place names people use (the State's own ZIP names); a "what it means for you" line for power and water.
   const open = [], power = [], water = [], ahead = [], close = [];
@@ -108,7 +108,7 @@ export function weeklyScript(d, origin) {
     power.push(`The largest: ${spokenCount(d.largest.peak)} homes and businesses out at once in ${pl ? pl + ", " : ""}ZIP ${d.largest.k}.`);
   }
   if (d.top_county && d.top_county[1] >= 3) power.push(`${countyName(d.top_county[0])} had the most, with ${spokenCount(d.top_county[1])} outages.`);
-  if (d.big) power.push(`If your power goes out, Local Signal shows how long outages like yours usually last.`);
+  if (d.big) power.push(`If your power goes out, Local Signals shows how long outages like yours usually last.`);
   if (d.breaks && (d.breaks.b || d.breaks.l)) {
     const b = d.breaks.b || 0, before = d.breaks_before || 0;
     water.push(`WSSC reported ${spokenCount(b)} water main break${b === 1 ? "" : "s"}${before ? (b === before ? ", the same as the prior week" : ` - ${b > before ? "up" : "down"} from the prior week's ${spokenCount(before)}`) : ""}.`);
@@ -126,7 +126,7 @@ export function weeklyScript(d, origin) {
     if (bits.length) { ahead.push(`The forecast has ${list}.`); ahead.push(storm ? `Charge your phones and power banks before the storm.` : `Keep your phones and power banks charged.`); }
     else ahead.push(`The next few days look calm.`);
   }
-  close.push(`Check your own ZIP code, and get an alert when the power goes out, at Local Signal. Link below. See you next week.`);
+  close.push(`Check your own ZIP code, and get an alert when the power goes out, at Local Signals. Link below. See you next week.`);
   const sections = [["Open", open], ["Power", power], ["Water", water], ["Coming up", ahead], ["Close", close]]
     .filter(([, l]) => l.length).map(([label, l]) => ({ label, lines: l }));
   const text = sections.map(x => x.lines.join("\n")).join("\n\n");

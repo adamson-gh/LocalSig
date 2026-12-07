@@ -1,5 +1,5 @@
 // (Dec 6, owner: "yes") the Potomac's new seasonal low -> "water main breaks likely to rise" on Montgomery and Prince George's pages
-// for 5 days; Local Signal's own break records say how often it held. Made-up readings and breaks. node test/test_river.mjs
+// for 5 days; Local Signals' own break records say how often it held. Made-up readings and breaks. node test/test_river.mjs
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { seasonStart, dailyLows, newLows, warningFor, updateRiver, riverStatus, riverCard } from "../src/river.js";

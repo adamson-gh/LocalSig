@@ -1,5 +1,5 @@
 // (Dec 4, 2026, owner: "Yes" to outage alerts by push - free, no domain, no texts) Web Push from the Worker, standard only:
-// VAPID (RFC 8292) proves the message is Local Signal's; the payload is encrypted for the one browser (RFC 8291, aes128gcm).
+// VAPID (RFC 8292) proves the message is Local Signals'; the payload is encrypted for the one browser (RFC 8291, aes128gcm).
 // The key is one secret, VAPID_JWK (a P-256 private JWK; its public half is in it). Nothing here keeps anything.
 
 const enc = new TextEncoder();
@@ -36,7 +36,7 @@ export async function encrypt(payload, p256dh, auth, test = {}) {
 }
 
 /** RFC 8292: the Authorization header for one push service. */
-export async function vapid(endpoint, jwk, subject = "https://localsignalmd.org") {
+export async function vapid(endpoint, jwk, subject = "https://localsignals.org") {
   const k = typeof jwk === "string" ? JSON.parse(jwk) : jwk;
   const aud = new URL(endpoint).origin;
   const head = b64u(enc.encode(JSON.stringify({ typ: "JWT", alg: "ES256" })));

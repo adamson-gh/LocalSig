@@ -27,7 +27,7 @@ export function foodTimes(start, now = Date.now()) {
 /** Pure: is it cold-weather season for this card - November to March, or a forecast low of 50°F or less. */
 export const coldSeason = (now, low) => [10, 11, 0, 1, 2].includes(new Date(now).getUTCMonth()) || (low != null && low <= 50);
 
-/** Tonight's low (°F) for a county from the latest forecast Local Signal recorded, or null. */
+/** Tonight's low (°F) for a county from the latest forecast Local Signals recorded, or null. */
 export async function tonightLow(env, county, now = Date.now()) {
   try {
     const r = await env.DB.prepare("SELECT low_f FROM forecast_day WHERE county = ? AND day = ? AND low_f IS NOT NULL ORDER BY issued DESC LIMIT 1").bind(county, mdDay(now)).first();

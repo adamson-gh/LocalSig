@@ -1,4 +1,4 @@
-// Local Signal's sources: each parser takes what the source sent and returns plain records. Fetching is separate (fetchAll), so the
+// Local Signals' sources: each parser takes what the source sent and returns plain records. Fetching is separate (fetchAll), so the
 // parsers are tested on made-up copies. Public data only; each record keeps its source and link.
 import { COUNTIES, key } from "./counties.js";
 
@@ -27,7 +27,7 @@ export function parseOutages(rows) {
   return by;
 }
 
-// (Nov 27, owner: "inconsistent date and time formats") every time Local Signal keeps is a Maryland clock time, "YYYY-MM-DDTHH:MM";
+// (Nov 27, owner: "inconsistent date and time formats") every time Local Signals keeps is a Maryland clock time, "YYYY-MM-DDTHH:MM";
 // MD iMAP's stamps, the Weather Service's end times and PJM's dates are converted; the county data's stamps already are
 export const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 // "Fri Nov 27, 9:00 AM" (or "Thu Nov 26" with date only) - the one way a time is written on pages and in answers
@@ -102,7 +102,7 @@ export function parseGrid(xml, now = new Date()) {
 
 // fetch every source (Cloudflare keeps each answer 5 minutes, so a busy minute costs one request per source)
 export async function fetchAll(fetcher = fetch) {
-  const UA = { "User-Agent": "Local Signal (public Maryland signals)", "Accept": "application/json, application/geo+json, text/xml, text/html, */*" };
+  const UA = { "User-Agent": "Local Signals (public Maryland signals)", "Accept": "application/json, application/geo+json, text/xml, text/html, */*" };
   const get = async (k, as) => {
     try {
       const r = await fetcher(SRC[k].url, { headers: UA, cf: { cacheTtl: 300, cacheEverything: true } });

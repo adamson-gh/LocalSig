@@ -1,4 +1,4 @@
-// (Dec 7, owner bought localsignalmd.org) the new address, and what the old one forwards or keeps. node test/test_domain.mjs
+// (Dec 7, owner bought localsignalmd.org, then localsignals.org) the new address, and what the old one forwards or keeps. node test/test_domain.mjs
 import W from "../src/worker.js";
 import { moved, originFor, SITE } from "../src/domain.js";
 let pass = 0, fail = 0;
@@ -9,6 +9,9 @@ check("main address answers itself", loc(SITE + "/zip/20850") === null);
 check("old home page forwards", loc(OLD + "/") === SITE + "/", loc(OLD + "/"));
 check("old page keeps its path and query", loc(OLD + "/evidence/20850?from=2026-11-01&to=2026-11-30") === SITE + "/evidence/20850?from=2026-11-01&to=2026-11-30");
 check(".com forwards", loc("https://localsignalmd.com/county/montgomery") === SITE + "/county/montgomery");
+check("localsignalmd.org forwards", loc("https://localsignalmd.org/zip/20850?x=1") === SITE + "/zip/20850?x=1");
+check("www.localsignals.org forwards", loc("https://www.localsignals.org/") === SITE + "/");
+check("the main address is localsignals.org", SITE === "https://localsignals.org");
 check("www.org forwards", loc("https://www.localsignalmd.org/about") === SITE + "/about");
 check("www.com forwards", loc("https://www.localsignalmd.com/") === SITE + "/");
 for (const p of ["/mcp", "/api/zip?zip=20850", "/api/signals?county=montgomery", "/alerts", "/alerts/mine", "/sw.js", "/manifest.webmanifest", "/stats", "/health", "/weekly/script", "/owner/abcdef12"])
