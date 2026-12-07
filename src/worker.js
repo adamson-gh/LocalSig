@@ -32,12 +32,12 @@ const BACK_BTN = `<p class="noprint" id="bk" hidden style="margin:0 0 8px"><a hr
 <script>(function(){var s=navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);if(s&&location.pathname!=='/'){document.getElementById('bk').hidden=false}})()</script>`;
 // (Dec 7, owner: "Yes") the alerts app installed from the old address opens every link outside itself now - say how to move it
 const MOVED_NOTE = `<div class="card" style="border:2px solid #c05600"><b>Local Signals has moved to localsignals.org.</b> This app is on the old address, so its links open outside it. To move it:
-<ol class="steps" style="margin:8px 0 0"><li>Stop your places below, so you don't get every alert twice.</li><li>Delete this app: press and hold its icon, then Remove App.</li>
+<ol class="steps" style="margin:8px 0 0"><li>Tap <b>Stop alerts</b> below, so you don't get every alert twice.</li><li>Delete this app: press and hold its icon, then Remove App.</li>
 <li>In Safari, open <b>localsignals.org</b>, tap Share, then Add to Home Screen.</li><li>Open the new app and turn alerts on again.</li></ol></div>`;
 import { readyBody, READY_CSS } from "./ready.js";
 import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText, busyBin, restoreFor, rankText, rankShort } from "./reliability.js";
 
-export const VERSION = "0.5.19";
+export const VERSION = "0.5.20";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "Local Signals answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
@@ -338,7 +338,7 @@ ${mdMap(origin, rows)}
 function countyPage(origin, r, snap, river = null) {
   return page(origin, `${r.county.name} - Local Signals`, `<h1>${esc(r.county.name)}</h1><p class="sub">${lvl(r.status === "all clear" ? "ok" : r.status === "act now" ? "major" : r.status === "can't tell" ? "unknown" : "notable")} ${esc(r.answer)}</p>
 ${shareButton(`${r.county.name}: ${r.answer}`, `${origin}/county/${r.county.slug}`)}
-${r.signals.map(s => `<div class="card">${lvl(s.level)}<b>${esc({ power: "Power", weather: "Weather", water: "Water", grid: "Grid" }[s.kind])}</b> - ${esc(s.text)}
+${r.signals.map(s => `<div class="card">${lvl(s.level)}<b>${esc({ power: "Power", weather: "Weather", water: "Water", grid: "Grid" }[s.kind])}</b>: ${esc(s.text)}
 ${s.what_to_do ? `<p class="todo"><b>What to do:</b> ${esc(s.what_to_do)}</p>` : ""}${s.kind === "power" && (s.level === "notable" || s.level === "major") ? outBlock() : ""}<div class="src">Source: <a href="${esc(s.link)}" rel="noopener">${esc(s.source)}</a></div></div>`).join("")}
 ${r.signals.some(s => s.kind === "power" && (s.level === "notable" || s.level === "major")) ? "" : `<details class="card"><summary><b>If your power goes out</b></summary>${outBlock(null)}</details>`}
 ${riverCard(river, esc)}
@@ -447,10 +447,10 @@ export function foodClock(start, now = Date.now()) {
   const h = (now - Date.parse(start)) / 36e5;
   if (!(h >= 0)) return "";
   const fridge = h < 4 ? `safe about 4 hours in all - <b>about ${left(4 - h)} left</b>. Keep the door shut.`
-    : `<b>past 4 hours</b> - throw out meat, poultry, fish, eggs, milk and leftovers. Anything with an odd smell, color or texture goes too.`;
+    : `<b>past 4 hours</b>: throw out meat, poultry, fish, eggs, milk and leftovers. Anything with an odd smell, color or texture goes too.`;
   const freezer = h < 24 ? `about ${left(48 - h)} left if full, ${left(24 - h)} if half full. Keep it shut.`
     : h < 48 ? `a half-full freezer is <b>past 24 hours</b>; a full one has about ${left(48 - h)} left. Food with ice crystals can be refrozen.`
-    : `<b>past 48 hours</b> - check each item: refreeze or cook only what still has ice crystals or is 40°F or colder.`;
+    : `<b>past 48 hours</b>: check each item: refreeze or cook only what still has ice crystals or is 40°F or colder.`;
   return `<div class="card"><b>Food clock</b> <span class="src">(from when this ZIP's outage began, ${esc(h < 12 ? mdWhen(start).replace(/^\w{3} \d{1,2}, \d{4}, /, "") : mdWhen(start).replace(/, \d{4},/, ","))})</span>
 <ul class="steps"><li><b>Fridge:</b> ${fridge}</li><li><b>Freezer:</b> ${freezer}</li></ul>
 <p class="src">When in doubt, throw it out - never taste to check. Source: <a href="https://www.cdc.gov/food-safety/foods/keep-food-safe-after-emergency.html" rel="noopener">CDC</a>, <a href="https://www.foodsafety.gov/food-safety-charts/food-safety-during-power-outage" rel="noopener">FoodSafety.gov</a>.</p></div>`;
@@ -673,7 +673,7 @@ ${msg ? `<p class="sub" style="color:var(--bad)">${esc(msg)}</p>` : ""}
 <div class="two"><label>From <input type="date" name="from" max="${today}"></label><label>To <input type="date" name="to" max="${today}"></label></div>
 <button>Make the record</button><p class="src" style="margin:0">Leave the dates empty for the last 30 days.</p></form></div>`, null);
 }
-const historyBox = (origin, c) => `<div class="card"><b>Outage history</b> - how often ${esc(c.name)} loses power, and for how long: <a href="${origin}/history/county/${c.slug}">county history</a>
+const historyBox = (origin, c) => `<div class="card"><b>Outage history</b>: how often ${esc(c.name)} loses power, and for how long: <a href="${origin}/history/county/${c.slug}">county history</a>
 <form action="${origin}/history" method="get" style="margin-top:8px"><label>Or a ZIP code: <input name="zip" inputmode="numeric" pattern="2[01][0-9]{3}" placeholder="ZIP" required></label><button>Show its history</button></form></div>`;
 function alertsPage(origin, env) {
   const on = !!(env && env.DB && env.VAPID_JWK);
@@ -715,12 +715,12 @@ function agentsPage(origin, snap) {
 function aboutPage(origin, snap) {
   return page(origin, "About Local Signals", `<h1>About &amp; sources</h1>
 <p>Local Signals puts Maryland's public signals in one place, with plain advice. It reads these sources and links back to each:</p>
-<div class="card"><b>Power outages</b> - ${esc(SRC.outages.name)}. The utilities send their numbers every 15 minutes; counties and ZIP codes. <a href="${SRC.outages.page}">State outage map</a>. Data: State of Maryland.</div>
-<div class="card"><b>Weather alerts</b> - National Weather Service warnings, watches and advisories, by county. <a href="https://www.weather.gov/">weather.gov</a></div>
-<div class="card"><b>Water notices</b> - WSSC Water's live notices (Montgomery and Prince George's). <a href="${SRC.water.page}">wsscwater.com/news</a></div>
-<div class="card"><b>Water main break heads-up</b> - the Potomac's water temperature near Washington, DC (USGS gauge 01646500, public domain), read every 6 hours. WSSC Water says water main breaks rise a few days after the river hits a new low for the season (since Oct 1); when it does, Montgomery and Prince George's pages say so for 5 days. Local Signals' own break records check how often that holds. <a href="https://waterdata.usgs.gov/monitoring-location/USGS-01646500/">USGS gauge</a></div>
-<div class="card"><b>Water main breaks</b> - WSSC Water's public map of reported water main breaks and leaks (Montgomery and Prince George's), read every 30 minutes since Dec 6, 2026. WSSC shows only what's open and about 4 weeks of finished repairs; Local Signals keeps the history - each work order's ZIP code, kind (main break or leak) and when it was reported and fixed. Never the address, and none of the names or account numbers in WSSC's data. WSSC states no license for the map; if WSSC objects, Local Signals will stop. <a href="${WSSC_MAP}">WSSC's map</a></div>
-<div class="card"><b>Grid alerts</b> - PJM, the regional grid operator: hot and cold weather alerts, maximum generation, load management. <a href="${SRC.grid.page}">PJM Inside Lines</a></div>
+<div class="card"><b>Power outages</b>: ${esc(SRC.outages.name)}. The utilities send their numbers every 15 minutes; counties and ZIP codes. <a href="${SRC.outages.page}">State outage map</a>. Data: State of Maryland.</div>
+<div class="card"><b>Weather alerts</b>: National Weather Service warnings, watches and advisories, by county. <a href="https://www.weather.gov/">weather.gov</a></div>
+<div class="card"><b>Water notices</b>: WSSC Water's live notices (Montgomery and Prince George's). <a href="${SRC.water.page}">wsscwater.com/news</a></div>
+<div class="card"><b>Water main break heads-up</b>: the Potomac's water temperature near Washington, DC (USGS gauge 01646500, public domain), read every 6 hours. WSSC Water says water main breaks rise a few days after the river hits a new low for the season (since Oct 1); when it does, Montgomery and Prince George's pages say so for 5 days. Local Signals' own break records check how often that holds. <a href="https://waterdata.usgs.gov/monitoring-location/USGS-01646500/">USGS gauge</a></div>
+<div class="card"><b>Water main breaks</b>: WSSC Water's public map of reported water main breaks and leaks (Montgomery and Prince George's), read every 30 minutes since Dec 6, 2026. WSSC shows only what's open and about 4 weeks of finished repairs; Local Signals keeps the history - each work order's ZIP code, kind (main break or leak) and when it was reported and fixed. Never the address, and none of the names or account numbers in WSSC's data. WSSC states no license for the map; if WSSC objects, Local Signals will stop. <a href="${WSSC_MAP}">WSSC's map</a></div>
+<div class="card"><b>Grid alerts</b>: PJM, the regional grid operator: hot and cold weather alerts, maximum generation, load management. <a href="${SRC.grid.page}">PJM Inside Lines</a></div>
 <p><b>Be ready:</b> <a href="${origin}/ready">how much backup power would you need?</a></p>
 <h2>Support</h2>
 <p>Local Signals is free and run by one person. If it helped you, you can <a href="${SUPPORT_URL}">chip in on Buy Me a Coffee</a> toward hosting and new features. Buy Me a Coffee handles the payment; Local Signals never sees it. Local Signals isn't a charity, so gifts aren't tax-deductible.</p>

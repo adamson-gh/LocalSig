@@ -66,7 +66,7 @@ export function forCounty(q, snap) {
   const lvl = snap.outages.error ? "unknown" : outageLevel(o);
   sig.push({ kind: "power", level: lvl,
     text: lvl === "unknown" ? "Power outage numbers couldn't be read right now." :
-      `${fmt(o.out)} of ${fmt(o.customers)} customers without power (${o.percent}%) as of ${when(o.as_of)}` + (lvl === "ok" ? " - normal." : "."),
+      `${fmt(o.out)} of ${fmt(o.customers)} customers without power (${o.percent}%) as of ${when(o.as_of)}` + (lvl === "ok" ? ", which is normal." : "."),
     what_to_do: lvl === "notable" || lvl === "major" ? ADVICE.power : "", if_out: ADVICE.power_out, report: UTILITIES,
     source: SRC.outages.name, link: SRC.outages.page, as_of: o ? o.as_of : "",
     out: o ? o.out : null, customers: o ? o.customers : null, percent: o ? o.percent : null });

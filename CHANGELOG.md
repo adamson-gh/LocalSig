@@ -1,4 +1,6 @@
 # Changelog
+## 0.5.20 - 2026-12-07
+- Card labels read "Power: 508 of 391,132 customers..." with a colon, and "..., which is normal." - a dash before a number looked like a minus sign (the owner). The old app's moved note says "Tap Stop alerts below" (a tester asked whether "Stop your places" meant texts).
 ## 0.5.19 - 2026-12-07
 - The Home Screen app opens on the home page, not Alerts (the owner: "every time I open it it starts on that page"), and is called just "Local Signals". Alerts still work from anywhere in it. Apps already installed from the old address keep starting on Alerts, where their moved note is.
 ## 0.5.18 - 2026-12-07
