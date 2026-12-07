@@ -1,0 +1,49 @@
+// (Dec 7, owner: "Yes") Be ready: how much backup power would you need? Two taps - how long (from the ZIP's own typical outage)
+// and what to keep running (typical averages built in). Nobody types watts. No products yet: a slot for labeled paid links later.
+export const DEVICES = [   // average watts over a day of normal use, so a fridge's on-off cycling is counted, not its peak
+  { id: "fridge", name: "Fridge", w: 50, on: true },
+  { id: "phones", name: "Phones (2)", w: 1.3, on: true },
+  { id: "wifi", name: "Wi-Fi router", w: 12, on: true },
+  { id: "lights", name: "A few LED lights", w: 10 },
+  { id: "laptop", name: "Laptop", w: 15 },
+  { id: "cpap", name: "CPAP (overnight)", w: 17 },
+  { id: "freezer", name: "Chest freezer", w: 40 },
+  { id: "tv", name: "TV", w: 25 },
+];
+export const EFFICIENCY = 0.85;   // a battery loses some charge running its inverter
+export function whNeeded(watts, hours) { return watts > 0 ? Math.ceil(watts * hours / EFFICIENCY / 50) * 50 : 0; }
+export function sizeOf(wh) { return !wh ? "" : wh <= 300 ? "a large power bank" : wh <= 1000 ? "a small power station" : wh <= 2500 ? "a medium power station" : "a large power station"; }
+// the preset lengths: the place's typical outage (rounded up, at least 2 hours) when known, then half a day, a day, two days
+export function lengths(typical) {
+  const t = Number(typical) > 0 ? Math.max(2, Math.ceil(Number(typical))) : 0;
+  const out = t && t < 12 ? [{ h: t, label: `${t} hours (typical here)` }] : [];
+  for (const [h, label] of [[12, "12 hours"], [24, "1 day"], [48, "2 days (big storm)"]]) if (!out.some(o => o.h === h)) out.push({ h, label });
+  return out;
+}
+export const READY_CSS = `.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}.chips button{font:inherit;font-weight:500;background:#fff;color:inherit;border:1px solid #888;border-radius:999px;padding:9px 14px;min-height:44px;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--brand,#1a4480);border-color:var(--brand,#1a4480);color:#fff}.need{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 6px}.need div{background:#f0f0f0;border-radius:8px;padding:12px}.need b{display:block;font-size:24px}`;
+export function readyBody({ origin, zip, place, typical, esc }) {
+  const ls = lengths(typical), first = ls[0].h;
+  const where = zip ? `ZIP ${esc(zip)}${place ? " (" + esc(place) + ")" : ""}` : "";
+  return `<h1>Be ready: backup power</h1>
+<p class="sub">How much battery would keep what matters running through an outage? Two taps - no need to know your home's electricity use.</p>
+<div class="card"><p><b>1. How long?</b>${zip && Number(typical) > 0 ? ` Outages in ${where} have typically lasted about ${esc(Math.round(Number(typical) * 10) / 10)} hours.` : ""}</p>
+<div class="chips" id="hrs">${ls.map(o => `<button type="button" data-h="${o.h}" aria-pressed="${o.h === first}">${esc(o.label)}</button>`).join("")}</div>
+<p style="margin-top:16px"><b>2. What do you want to keep running?</b></p>
+<div class="chips" id="dev">${DEVICES.map(d => `<button type="button" data-w="${d.w}" aria-pressed="${!!d.on}">${esc(d.name)}</button>`).join("")}</div>
+<div class="need" aria-live="polite"><div>You'd need about<b id="wh"></b></div><div>That's<b id="sz" style="font-size:18px"></b></div></div>
+<p class="src" id="rn"></p></div>
+<h2>Good to know</h2><ul class="steps">
+<li>These are estimates from typical use. A fridge cycles on and off; a battery loses about 15% running its outlets, which is counted here.</li>
+<li>Space heaters, well pumps, sump pumps and central air draw too much for a portable battery. They need a generator or a whole-home battery - ask an electrician.</li>
+<li>If you depend on a medical device, register with your power company as a medical-needs customer, and keep a backup plan with your doctor.</li>
+<li>Never run a generator or grill indoors or in a garage - carbon monoxide kills. Use a battery-powered CO alarm.</li></ul>
+${zip ? `<p><a href="${origin}/zip/${esc(zip)}">Back to ${where}</a></p>` : ""}
+<script>(function(){var H=${first};function on(b){return b.getAttribute('aria-pressed')==='true'}
+function calc(){var w=0;document.querySelectorAll('#dev button').forEach(function(b){if(on(b))w+=+b.dataset.w});
+var wh=w>0?Math.ceil(w*H/${EFFICIENCY}/50)*50:0;document.getElementById('wh').textContent=wh?wh.toLocaleString('en-US')+' Wh':'-';
+document.getElementById('sz').textContent=!wh?'-':wh<=300?'a large power bank':wh<=1000?'a small power station':wh<=2500?'a medium power station':'a large power station';
+document.getElementById('rn').textContent=w>0?'A 1,000 Wh power station would run these for about '+Math.round(1000*${EFFICIENCY}/w)+' hours.':'Pick something to keep running.'}
+document.querySelectorAll('#hrs button').forEach(function(b){b.onclick=function(){document.querySelectorAll('#hrs button').forEach(function(x){x.setAttribute('aria-pressed','false')});b.setAttribute('aria-pressed','true');H=+b.dataset.h;calc()}});
+document.querySelectorAll('#dev button').forEach(function(b){b.onclick=function(){b.setAttribute('aria-pressed',on(b)?'false':'true');calc()}});calc()})()</script>`;
+}

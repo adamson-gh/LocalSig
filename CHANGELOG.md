@@ -1,4 +1,6 @@
 # Changelog
+## 0.5.12 - 2026-12-07
+- Be ready: a backup power calculator at /ready (the owner: "Yes"). Two taps - how long (a ZIP page fills in that ZIP's typical outage) and what to keep running (typical averages built in) - give the battery size in plain words. Linked from ZIP pages and About. Notes on heaters and pumps, medical devices and carbon monoxide. No products or paid links yet.
 ## 0.5.11 - 2026-12-07
 - iPhone Home Screen app: "Print or save as PDF" works. The app opens other addresses in a browser sheet with Share → Print (the owner noticed the Buy Me a Coffee link does), so the button opens the same record on print.localsignals.org, with a note: tap Share, then Print; X goes back. No more copy-the-link steps.
 ## 0.5.10 - 2026-12-07
