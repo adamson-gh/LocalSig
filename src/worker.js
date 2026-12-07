@@ -38,7 +38,7 @@ const MOVED_NOTE = `<div class="card" style="border:2px solid #c05600"><b>Local 
 import { readyBody, READY_CSS } from "./ready.js";
 import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText, busyBin, restoreFor, rankText, rankShort } from "./reliability.js";
 
-export const VERSION = "0.5.28";
+export const VERSION = "0.5.29";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "Local Signals answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
@@ -247,7 +247,7 @@ function json(obj, status = 200) {
 }
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 // (Dec 4, owner: "Pick A") the Civic look: Public Sans (served from here), one navy accent, plain sections and rules, few cards
-const CSS = `/* (Dec 7, owner: alignment) every form: label above a full-width box, full-width button */.recform{display:grid;gap:14px}.recform label{display:grid;gap:6px;font-weight:600}.recform .two{display:grid;grid-template-columns:1fr 1fr;gap:12px} .recform input,.recform select{font:inherit;font-weight:400;width:100%;box-sizing:border-box;min-height:48px;padding:10px 12px;border:1px solid #888;border-radius:8px;background:#fff;color:inherit;-webkit-appearance:none;appearance:none} .recform select{background-image:linear-gradient(45deg,transparent 50%,#555 50%),linear-gradient(135deg,#555 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 12px) 50%;background-size:6px 6px;background-repeat:no-repeat} .recform .or{color:#666;font-size:.9em;margin:-6px 0}.recform button{width:100%;min-height:50px}@font-face{font-family:"Public Sans";src:url(/font/public-sans-v1.woff2) format("woff2");font-weight:100 900;font-display:swap}
+const CSS = `.fc{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}.fc div{border-radius:10px;padding:12px;background:#e7f4ea;color:#1b1b1b}.fc div *{color:inherit}.fc .warn{background:#fff1d6}.fc .bad{background:#fde4e4}.fc span{display:block;font-size:14px;font-weight:600;color:#3d4551}.fc b{display:block;font-size:24px;line-height:1.15;margin:4px 0}.fc small{display:block;font-size:14px;line-height:1.35}/* (Dec 7, owner: alignment) every form: label above a full-width box, full-width button */.recform{display:grid;gap:14px}.recform label{display:grid;gap:6px;font-weight:600}.recform .two{display:grid;grid-template-columns:1fr 1fr;gap:12px} .recform input,.recform select{font:inherit;font-weight:400;width:100%;box-sizing:border-box;min-height:48px;padding:10px 12px;border:1px solid #888;border-radius:8px;background:#fff;color:inherit;-webkit-appearance:none;appearance:none} .recform select{background-image:linear-gradient(45deg,transparent 50%,#555 50%),linear-gradient(135deg,#555 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 12px) 50%;background-size:6px 6px;background-repeat:no-repeat} .recform .or{color:#666;font-size:.9em;margin:-6px 0}.recform button{width:100%;min-height:50px}@font-face{font-family:"Public Sans";src:url(/font/public-sans-v1.woff2) format("woff2");font-weight:100 900;font-display:swap}
 :root{--ink:#1b1b1b;--mute:#565c65;--soft:#3d4551;--line:#dfe1e2;--accent:#1a4480;--accentd:#162e51;--ok:#00703c;--okbg:#ecf3ec;--warn:#8a4b00;--warnbg:#fef0c8;--bad:#b50909;--badbg:#f8e1de;--band:#f0f0f0}
 *{box-sizing:border-box}body{margin:0;font:16px/1.45 "Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:#fff}a{color:var(--accent)}a:hover{color:var(--accentd)}
 .in{max-width:760px;margin:0 auto;padding:0 18px}header{border-bottom:1px solid var(--line);background:#fff}header .in{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;justify-content:space-between;padding:12px 18px}
@@ -369,10 +369,10 @@ function zipPage(origin, z, snap, x = {}) {
 <p class="sub">${c ? `<a href="${origin}/county/${c.slug}">${esc(c.name)}</a> · ` : ""}checked ${esc(when(snap.fetched))}</p>
 <section class="status" style="border-color:${st[0]}"><div class="bar" style="background:${st[0]}">${st[1]}${st[2]}</div><div class="body">
 ${z.out > 0 ? `<p class="big num">${fmtN(z.out)} <span style="font-size:16px;font-weight:600">${z.out === 1 ? "customer" : "customers"} out</span></p>` : ""}
-<p${z.out > 0 ? ' style="font-size:14px;color:var(--soft)"' : ""}>${esc(z.answer)}${ongoing ? ` Out since about ${esc(mdWhen(ongoing.start).replace(/^\w{3} \d{1,2}, \d{4}, /, ""))}.` : ""}</p>
+<p${z.out > 0 ? ' style="font-size:14px;color:var(--soft)"' : ""}>${esc(z.answer)}${ongoing ? (x.help && x.help.since && x.help.since !== ongoing.start ? ` Most of it out since about ${esc(mdWhen(x.help.since).replace(/^\w{3} \d{1,2}, \d{4}, /, ""))}; a few since ${esc(mdWhen(ongoing.start).replace(/^\w{3} \d{1,2}, \d{4}, /, ""))}.` : ` Out since about ${esc(mdWhen(ongoing.start).replace(/^\w{3} \d{1,2}, \d{4}, /, ""))}.`) : ""}</p>
 ${few ? `<p style="font-size:15px">Probably one home or one street, not the whole area. If it's yours, report it to your power company.</p>` : ""}
 ${z.out > 0 && x.restore ? `<p style="font-size:15px">${restoreLine(x.restore, x.county)}</p>` : ""}
-${few && (ongoing || (x.help && x.help.cold)) ? `<details class="card"><summary><b>If it's your home</b></summary>` : ""}${ongoing ? foodClock(ongoing.start) : ""}
+${few && (ongoing || (x.help && x.help.cold)) ? `<details class="card"><summary><b>If it's your home</b></summary>` : ""}${ongoing ? foodClock((x.help && x.help.since) || ongoing.start) : ""}
 ${x.help && x.help.cold ? coldCard(x.help.cold) : ""}${few && (ongoing || (x.help && x.help.cold)) ? `</details>` : ""}
 ${z.out >= ZIP_FEW ? `<p style="font-size:15px"><b>Out at your place?</b> Report it to your power company - the numbers are below.</p>` : ""}</div></section>${shareButton(shareText, `${origin}/zip/${z.zip}`)}
 ${z.out > 0 ? `<h2>What to do</h2>${z.what_to_do ? `<p><b>If you still have power:</b> ${esc(z.what_to_do.replace(/^If you still have power: /i, ""))}</p>` : ""}${outBlock()}`
@@ -447,17 +447,20 @@ export function coldCard(c) {
 // (Dec 6, owner: "yea all") the food clock during an outage: CDC/USDA - a closed fridge keeps food safe about 4 hours, a full freezer
 // about 48 (24 half full). Counted from when this ZIP's outage began; the reader's own may have started later.
 const left = h => h <= 0 ? "" : h < 1 ? Math.max(5, Math.round(h * 12) * 5) + " min" : (h < 10 ? (Math.floor(h * 4) / 4) : Math.floor(h)) + " h";
+// (Dec 7, owner: "the food clock needed to be clearer to read at a glance") two tiles - Fridge and Freezer - each with one big status
+// (green while safe, amber near the end, red past it) and one small line; it counts from when most of the ZIP went out.
 export function foodClock(start, now = Date.now()) {
   const h = (now - Date.parse(start)) / 36e5;
   if (!(h >= 0)) return "";
-  const fridge = h < 4 ? `safe about 4 hours in all - <b>about ${left(4 - h)} left</b>. Keep the door shut.`
-    : `<b>past 4 hours</b>: throw out meat, poultry, fish, eggs, milk and leftovers. Anything with an odd smell, color or texture goes too.`;
-  const freezer = h < 24 ? `about ${left(48 - h)} left if full, ${left(24 - h)} if half full. Keep it shut.`
-    : h < 48 ? `a half-full freezer is <b>past 24 hours</b>; a full one has about ${left(48 - h)} left. Food with ice crystals can be refrozen.`
-    : `<b>past 48 hours</b>: check each item: refreeze or cook only what still has ice crystals or is 40°F or colder.`;
-  return `<div class="card"><b>Food clock</b> <span class="src">(from when this ZIP's outage began, ${esc(h < 12 ? mdWhen(start).replace(/^\w{3} \d{1,2}, \d{4}, /, "") : mdWhen(start).replace(/, \d{4},/, ","))})</span>
-<ul class="steps"><li><b>Fridge:</b> ${fridge}</li><li><b>Freezer:</b> ${freezer}</li></ul>
-<p class="src">When in doubt, throw it out - never taste to check. Source: <a href="https://www.cdc.gov/food-safety/foods/keep-food-safe-after-emergency.html" rel="noopener">CDC</a>, <a href="https://www.foodsafety.gov/food-safety-charts/food-safety-during-power-outage" rel="noopener">FoodSafety.gov</a>.</p></div>`;
+  const fr = h < 4 ? [h < 3 ? "ok" : "warn", `${left(4 - h)} left`, "safe about 4 hours in all · keep the door shut"]
+    : ["bad", "Past 4 hours", "throw out meat, poultry, fish, eggs, milk and leftovers"];
+  const fz = h < 24 ? ["ok", `${left(48 - h)} left`, `if full · ${left(24 - h)} if half full · keep it shut`]
+    : h < 48 ? ["warn", `${left(48 - h)} left`, "if full · a half-full one is past 24 hours"]
+    : ["bad", "Past 48 hours", "refreeze or cook only what still has ice crystals or is 40°F or colder"];
+  const tile = (name, [cls, big, small]) => `<div class="${cls}"><span>${name}</span><b>${big}</b><small>${small}</small></div>`;
+  return `<div class="card"><b>Food clock</b> <span class="src">counting from ${esc(h < 12 ? mdWhen(start).replace(/^\w{3} \d{1,2}, \d{4}, /, "") : mdWhen(start).replace(/, \d{4},/, ","))}, when power went out for most of this ZIP</span>
+<div class="fc">${tile("Fridge", fr)}${tile("Freezer", fz)}</div>
+<p class="src">Your power went out at another time? Count from then. Food with ice crystals can be refrozen. Anything with an odd smell, color or texture goes. When in doubt, throw it out - never taste to check. Source: <a href="https://www.cdc.gov/food-safety/foods/keep-food-safe-after-emergency.html" rel="noopener">CDC</a>, <a href="https://www.foodsafety.gov/food-safety-charts/food-safety-during-power-outage" rel="noopener">FoodSafety.gov</a>.</p></div>`;
 }
 // (Dec 6) "usually over within 2 h of starting; 1 in 6 took over 8 h (based on 41 ...)" - the counts behind it always said
 export function restoreLine(e, county) {

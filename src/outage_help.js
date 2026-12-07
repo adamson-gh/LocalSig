@@ -43,6 +43,12 @@ export async function outageHelp(env, r, county, snap, now = Date.now(), hist = 
     const h = hist || await zipHistory(env, r.zip, 3, now);
     const on = h && h.recent && h.recent[0] && h.recent[0].end === h.to ? h.recent[0] : null;
     since = on ? on.start : null;
+    // (Dec 7, the owner's 20871 page: 1 out from 11:31, 88 from 3:16) when a few were out before most of the ZIP went dark, count
+    // from when it reached the significant line - the food clock, the estimate's "already lasted" and "out since" all use it
+    if (since && r.out >= 25) {
+      const b = await env.DB.prepare("SELECT MIN(ts_utc) t FROM outage_zip WHERE zip = ? AND ts_utc >= ? AND outages >= 25").bind(r.zip, since).first();
+      if (b && b.t && b.t > since) since = b.t;
+    }
   } catch (e) {}
   const out = { since };
   if (county) {

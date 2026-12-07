@@ -1,4 +1,7 @@
 # Changelog
+## 0.5.29 - 2026-12-07
+- The food clock reads at a glance (the owner): two tiles, Fridge and Freezer, each with one big status - green while safe, amber near the end, red past it - and one short line.
+- When a few homes were out before most of the ZIP went dark (20871: 1 from 11:31 AM, 88 from 3:16 PM), the food clock, the estimate and "out since" count from when most went out ("Most of it out since about 3:16 PM; a few since 11:31 AM").
 ## 0.5.28 - 2026-12-07
 - Reliability ranks only significant outages - 25 or more customers at the peak, the same line as alerts and the weekly episode (the owner: "Yes"). Smaller ones are counted apart ("plus 21 small outages"), stay in the history and records, and don't move the rank. Migration: migrations_2026-12-07_small.sql.
 ## 0.5.27 - 2026-12-07
