@@ -76,6 +76,7 @@ CREATE INDEX IF NOT EXISTS outage_event_start ON outage_event (start);
 CREATE TABLE IF NOT EXISTS reliability (
   kind TEXT NOT NULL, k TEXT NOT NULL, days INTEGER, outages INTEGER, hours REAL, typical REAL,   -- over the last 365 days (or since the archive began)
   better_hours_pct REAL, better_outages_pct REAL, peers INTEGER, computed TEXT,                   -- share of the other places with more
+  small INTEGER,                                                                                  -- (Dec 7) outages under 25 customers: counted apart, not ranked
   PRIMARY KEY (kind, k)
 );
 -- (Dec 6, owner: "yes") WSSC water main breaks and leaks: kind, area, times only - never addresses or names

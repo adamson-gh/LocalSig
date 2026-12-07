@@ -31,9 +31,9 @@ const T = []; for (let i = 0; i < 4 * 96; i++) T.push(new Date(t0 + i * 9e5).toI
 sql.prepare("INSERT INTO zip_set (set_id, zips) VALUES ('s1', '21201,21202,21205')").run();
 for (const t of T) sql.prepare("INSERT INTO outage_time (ts_utc, ts_src, set_id, status) VALUES (?, ?, 's1', 'ok')").run(t, t);
 const out = (zip, from, n, v = 5) => T.slice(from, from + n).forEach(t => sql.prepare("INSERT INTO outage_zip (ts_utc, zip, outages) VALUES (?, ?, ?)").run(t, zip, v));
-out("21201", 20, 4); out("21201", 200, 12, 30);   // 1 h, then 3 h
-out("21201", 300, 2); out("21201", 303, 2);       // a reading with nobody out between: two outages, 30 min each
-out("21202", 100, 2);                              // 30 min
+out("21201", 20, 4, 26); out("21201", 200, 12, 30);   // 1 h, then 3 h
+out("21201", 300, 2, 26); out("21201", 303, 2, 26);       // a reading with nobody out between: two outages, 30 min each
+out("21202", 100, 2, 26);                              // 30 min
 for (const [i, t] of T.entries()) sql.prepare("INSERT INTO outage_county (ts_utc, area, outages, customers) VALUES (?, 'Montgomery', ?, 400000)").run(t, i >= 50 && i < 58 ? 6000 : 200);
 const iso = t => new Date(t).toISOString().slice(0, 19) + "Z";
 
@@ -79,7 +79,7 @@ const rb = await (await get("/reliability/rebuild?days=10", { method: "POST", he
 check("rebuild with the key: events and places", rb.events === 6 && rb.places === 27, rb);
 const mcp = async (name, args) => (await (await get("/mcp", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: args } }) })).json()).result;
 const m = await mcp("get_zip_history", { zip: "21201" });
-check("MCP history answers carry reliability", /Reliability: 4 outages/.test(m.content[0].text) && m.structuredContent.reliability.outages === 4, m.content[0].text.slice(-300));
+check("MCP history answers carry reliability", /Reliability: 4 significant outages and/.test(m.content[0].text) && m.structuredContent.reliability.outages === 4, m.content[0].text.slice(-300));
 check("llms.txt mentions reliability", (await (await get("/llms.txt")).text()).includes("/reliability"));
 // (Dec 4, owner: "Pick A") the ZIP page as the hub, in the Civic look
 const zh = await (await get("/zip/21201")).text();
@@ -112,11 +112,11 @@ const rb2 = await (await get("/robots.txt")).text();
 check("robots.txt keeps crawlers off records, the API and MCP", /Disallow: \/evidence/.test(rb2) && /Disallow: \/api\//.test(rb2) && /Disallow: \/mcp/.test(rb2));
 check("links to records are nofollow", zh.includes('rel="nofollow" href="https://ls.test/evidence/21201"'));
 const { hourly, lastEvents } = await import("../src/reliability.js");
-out("21205", T.length - 3, 3, 9);   // an outage in the last hour
+out("21205", T.length - 3, 3, 40);   // an outage in the last hour
 const hr = await hourly(env, NOW + 6e4);
 check("hourly: the new outage stored, the run marked; the ZIP page sees it", hr.events >= 1 && sql.prepare("SELECT count(*) n FROM outage_event WHERE k='21205'").get().n === 1 && Date.parse(await lastEvents(env)) >= NOW + 6e4 && sql.prepare("SELECT count(*) n FROM collector_runs WHERE name='outage_events'").get().n >= 2, hr);
 // (Dec 5, owner: "Yes") the same count for 24 hours or more: possibly a stale report - out of reliability, noted, never deleted
-out("21202", 120, 110, 7);   // 110 readings (27.5 h) at exactly 7
+out("21202", 120, 110, 30);   // 110 readings (27.5 h) at exactly 30
 await storeEvents(env, iso(t0), iso(NOW + 6e4), { rebuild: true }); await buildReliability(env, NOW);
 const stl = sql.prepare("SELECT flat, hours FROM outage_event WHERE kind='zip' AND k='21202' ORDER BY start").all();
 check("stored outages carry their longest same-count run; the long flat one is 110 readings", stl.length === 2 && stl[0].flat === 2 && stl[1].flat === 110, stl);
@@ -160,4 +160,10 @@ check("stats: 3 real (2 visitors + the person's agent); his 1 apart; 2 bots", sv
 check("stats: pages by name; alert phones and sign-ups", (sv.by_page || []).some(r => r.tool === "zip" && r.n === 1) && sv.alert_subscribers === 0 && typeof sv.signups === "number", sv.by_page);
 check("robots.txt keeps the owner link out of search", /Disallow: \/owner\//.test(await (await get("/robots.txt")).text()));
 console.log(`${pass}/${pass + fail} pass`);
-if (fail) { console.log("RELIABILITY TESTS FAILED"); process.exit(1); }
+if (fail) { // (Dec 7, owner: "Yes") a small outage (4 customers): counted apart, not ranked
+{ const before = sql.prepare("SELECT outages, hours FROM reliability WHERE kind='zip' AND k='21201'").get();
+  out("21201", 330, 2, 4);
+  await storeEvents(env, iso(t0), iso(NOW + 6e4), { rebuild: true }); await buildReliability(env, NOW);
+  const rs = sql.prepare("SELECT outages, hours, small FROM reliability WHERE kind='zip' AND k='21201'").get();
+  check("a small outage (under 25) is counted apart and doesn't change the rank's numbers", rs.outages === before.outages && rs.hours === before.hours && rs.small === 1, [before, rs]); }
+console.log("RELIABILITY TESTS FAILED"); process.exit(1); }

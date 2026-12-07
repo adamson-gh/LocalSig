@@ -20,6 +20,8 @@ Local Signals is a calm, plain-spoken neighbor who reads the State's numbers so 
   - a dash right before a number - it reads as a minus sign ("Power - 508", "ZIP codes - 65%"). Use a colon or a comma.
   - the alert threshold (25 customers). It's a rule inside the site, not something people need to read.
   - the old names "LocalSig" or "Local Signal". The name is **Local Signals**; the address is **localsignals.org**.
+- "Significant" outages are the ones the site ranks and reports in the weekly episode (the same line as alerts); smaller
+  ones are "small outages, likely one home or one street" - counted, shown in histories and records, never ranked.
 - Card labels end in a colon: "**Power:** 508 of 391,132 customers..." (tested in `test_food_clock.mjs` and here).
 - Product links, when there are any, say "Paid link" next to them, and never appear on outage records, rankings or
   in a storm (see the Be ready page). A power bank is never suggested for anything that plugs into the wall (`test_ready.mjs`).

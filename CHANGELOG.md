@@ -1,4 +1,6 @@
 # Changelog
+## 0.5.28 - 2026-12-07
+- Reliability ranks only significant outages - 25 or more customers at the peak, the same line as alerts and the weekly episode (the owner: "Yes"). Smaller ones are counted apart ("plus 21 small outages"), stay in the history and records, and don't move the rank. Migration: migrations_2026-12-07_small.sql.
 ## 0.5.27 - 2026-12-07
 - "How long it may last" adds "1 in N took over 8 h" only when long outages are rare - it said "usually over within 8.5 h; most took over 8 h". "Probably one home or one street" comes right after the count. Hours from 10 up are whole: "151 h", not "150.75 h".
 ## 0.5.26 - 2026-12-07

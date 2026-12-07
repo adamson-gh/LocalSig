@@ -85,17 +85,23 @@ export function rank(stats, peers, days) {
 }
 
 /** Work out every place's numbers from the last 365 days of events and store them. */
+// (Dec 7, owner: "Yes") rank on outages a neighborhood notices - 25 or more customers at the peak, the alerts' line. Smaller ones
+// (one home, one street, often the same few homes over and over) are counted on their own as "small" and don't move the rank.
+export const SIGNIFICANT = 25;
 export async function buildReliability(env, now = Date.now()) {
   const since = iso(now - YEAR * 864e5);
   const first = (await env.DB.prepare("SELECT MIN(ts_utc) m FROM outage_time WHERE ts_utc >= ?").bind(since).first()) || {};
   if (!first.m) return 0;
   const days = Math.max(1, Math.min(YEAR, Math.round((now - Date.parse(first.m)) / 864e5)));
   const stats = { zip: {}, county: {} };
-  for (const r of (await env.DB.prepare("SELECT kind, k, COUNT(*) n, SUM(hours) h FROM outage_event WHERE start >= ? AND COALESCE(flat, 0) < " + STALE + " GROUP BY kind, k").bind(since).all()).results || [])
+  for (const r of (await env.DB.prepare("SELECT kind, k, COUNT(*) n, SUM(hours) h FROM outage_event WHERE start >= ? AND COALESCE(flat, 0) < " + STALE + " AND peak >= " + SIGNIFICANT + " GROUP BY kind, k").bind(since).all()).results || [])
     if (stats[r.kind]) stats[r.kind][r.k] = { outages: r.n, hours: Math.round(r.h * 4) / 4, typical: 0 };
+  const small = { zip: {}, county: {} };
+  for (const r of (await env.DB.prepare("SELECT kind, k, COUNT(*) n FROM outage_event WHERE start >= ? AND COALESCE(flat, 0) < " + STALE + " AND peak < " + SIGNIFICANT + " GROUP BY kind, k").bind(since).all()).results || [])
+    if (small[r.kind]) small[r.kind][r.k] = r.n;
   const mid = {};
   for (const r of (await env.DB.prepare(`SELECT kind, k, hours FROM (SELECT kind, k, hours, ROW_NUMBER() OVER (PARTITION BY kind, k ORDER BY hours) rn, COUNT(*) OVER (PARTITION BY kind, k) c
-      FROM outage_event WHERE start >= ? AND COALESCE(flat, 0) < ${STALE}) WHERE rn = (c + 1) / 2 OR rn = (c + 2) / 2`).bind(since).all()).results || [])
+      FROM outage_event WHERE start >= ? AND COALESCE(flat, 0) < ${STALE} AND peak >= ${SIGNIFICANT}) WHERE rn = (c + 1) / 2 OR rn = (c + 2) / 2`).bind(since).all()).results || [])
     (mid[r.kind + ":" + r.k] = mid[r.kind + ":" + r.k] || []).push(r.hours);
   for (const kind of ["zip", "county"]) for (const [k, s] of Object.entries(stats[kind])) {
     const m = mid[kind + ":" + k] || [];
@@ -108,8 +114,8 @@ export async function buildReliability(env, now = Date.now()) {
   const at = iso(now);
   for (let i = 0; i < rows.length; i += 100)
     await env.DB.batch(rows.slice(i, i + 100).map(([kind, r]) => env.DB.prepare(
-      "INSERT OR REPLACE INTO reliability (kind, k, days, outages, hours, typical, better_hours_pct, better_outages_pct, peers, computed) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
-      .bind(kind, r.k, r.days, r.outages, r.hours, r.typical, r.better_hours_pct, r.better_outages_pct, r.peers, at)));
+      "INSERT OR REPLACE INTO reliability (kind, k, days, outages, hours, typical, better_hours_pct, better_outages_pct, peers, computed, small) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+      .bind(kind, r.k, r.days, r.outages, r.hours, r.typical, r.better_hours_pct, r.better_outages_pct, r.peers, at, small[kind][r.k] || 0)));
   return rows.length;
 }
 
@@ -169,7 +175,8 @@ export function describe(r, what) {
   const o = one(r.outages), h = one(r.hours);
   return {
     early, span, outages: o, hours: h, typical: r.typical,
-    text: `${o} outage${o === 1 ? "" : "s"} and ${hrsText(h)} with an outage ${span}` + (r.outages ? `; a typical outage lasts ${hrsText(r.typical)}` : "") +
+    small: Number(r.small) || 0,
+    text: `${o} significant outage${o === 1 ? "" : "s"} and ${hrsText(h)} with one ${span}` + (Number(r.small) ? `, plus ${r.small} small outage${r.small == 1 ? "" : "s"}` : "") + (r.outages ? `; a typical outage lasts ${hrsText(r.typical)}` : "") +
       `. ${rankText(r.better_hours_pct, r.hours, what)}; ${rankShort(r.better_outages_pct, r.outages)}` +
       (early ? ` - early: Local Signals has only been recording for ${r.days} days; these numbers get fairer after 6 months, once storms and every season are counted.` : "."),
   };
