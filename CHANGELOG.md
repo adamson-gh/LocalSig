@@ -1,4 +1,6 @@
 # Changelog
+## 0.5.10 - 2026-12-07
+- The Records form lines up on a phone (the owner: "I don't like the way the alignment looks"): labels above full-width boxes of one height, From and To side by side, "Choose a county", a full-width button.
 ## 0.5.9 - 2026-12-07
 - A quiet "Support Local Signals" link (Buy Me a Coffee) in the footer and a Support section on the About page. No pop-ups; the payment happens on Buy Me a Coffee, never here.
 ## 0.5.8 - 2026-12-07

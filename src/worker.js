@@ -28,7 +28,7 @@ import { outageHelp, COLD_SOURCES } from "./outage_help.js";
 import { moved, originFor, SITE } from "./domain.js";
 import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText, busyBin, restoreFor, rankText, rankShort } from "./reliability.js";
 
-export const VERSION = "0.5.9";
+export const VERSION = "0.5.10";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "Local Signals answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
@@ -652,11 +652,16 @@ function evidenceAsk(origin, msg) {
   return page(origin, "Power outage records - Local Signals", `<h1>Power outage records</h1>
 <p class="sub">A printable record of what the State of Maryland's outage feed reported for a ZIP code or county over up to ${MAX_DAYS} days - with the source, any gaps, a fingerprint anyone can check, and a citation. For an insurance claim, a complaint or a report.</p>
 ${msg ? `<p class="sub" style="color:var(--bad)">${esc(msg)}</p>` : ""}
-<div class="card"><form action="${origin}/evidence" method="get">
-<label>ZIP code: <input name="zip" inputmode="numeric" pattern="2[01][0-9]{3}" placeholder="21201"></label>
-<label>or county: <select name="county" style="font:inherit;padding:8px"><option value="">-</option>${COUNTIES.map(c => `<option value="${c.slug}">${esc(c.name)}</option>`).join("")}</select></label>
-<label>From: <input type="date" name="from" max="${today}" style="width:auto"></label><label>To: <input type="date" name="to" max="${today}" style="width:auto"></label>
-<button>Make the record</button></form><p class="src">Leave the dates empty for the last 30 days.</p></div>`, null);
+<style>.recform{display:grid;gap:14px}.recform label{display:grid;gap:6px;font-weight:600}.recform .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.recform input,.recform select{font:inherit;font-weight:400;width:100%;box-sizing:border-box;min-height:48px;padding:10px 12px;border:1px solid #888;border-radius:8px;background:#fff;color:inherit;-webkit-appearance:none;appearance:none}
+.recform select{background-image:linear-gradient(45deg,transparent 50%,#555 50%),linear-gradient(135deg,#555 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 12px) 50%;background-size:6px 6px;background-repeat:no-repeat}
+.recform .or{color:#666;font-size:.9em;margin:-6px 0}.recform button{width:100%;min-height:50px}</style>
+<div class="card"><form class="recform" action="${origin}/evidence" method="get">
+<label>ZIP code <input name="zip" inputmode="numeric" pattern="2[01][0-9]{3}" placeholder="21201"></label>
+<p class="or">or</p>
+<label>County <select name="county"><option value="">Choose a county</option>${COUNTIES.map(c => `<option value="${c.slug}">${esc(c.name)}</option>`).join("")}</select></label>
+<div class="two"><label>From <input type="date" name="from" max="${today}"></label><label>To <input type="date" name="to" max="${today}"></label></div>
+<button>Make the record</button><p class="src" style="margin:0">Leave the dates empty for the last 30 days.</p></form></div>`, null);
 }
 const historyBox = (origin, c) => `<div class="card"><b>Outage history</b> - how often ${esc(c.name)} loses power, and for how long: <a href="${origin}/history/county/${c.slug}">county history</a>
 <form action="${origin}/history" method="get" style="margin-top:8px"><label>Or a ZIP code: <input name="zip" inputmode="numeric" pattern="2[01][0-9]{3}" placeholder="ZIP" required></label><button>Show its history</button></form></div>`;
