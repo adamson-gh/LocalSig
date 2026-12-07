@@ -27,7 +27,7 @@ import { publish as publishEpisode, episodes, episodeHtml, EPISODE_CSS, EPISODE_
 import { outageHelp, COLD_SOURCES } from "./outage_help.js";
 import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText, busyBin, restoreFor, rankText, rankShort } from "./reliability.js";
 
-export const VERSION = "0.5.5";
+export const VERSION = "0.5.6";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "Local Signal answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
@@ -247,7 +247,7 @@ h1{font-size:28px;line-height:1.15;font-weight:800;margin:22px 0 6px}h2{font-siz
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{padding:8px 10px 8px 0;border-bottom:1px solid var(--line);text-align:left;font-size:15px;vertical-align:top}th{font-size:13px;font-weight:600;color:var(--mute);border-bottom:2px solid var(--ink)}
 td a{text-decoration:none}td a:hover{text-decoration:underline}form{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}label{font-size:14px;color:var(--soft)}
 input,select{font:inherit;font-size:17px;padding:9px 12px;border:1px solid var(--mute);border-radius:4px;min-height:44px;width:9em;color:var(--ink);background:#fff}
-button{font:inherit;font-weight:700;min-height:44px;padding:0 18px;border:0;border-radius:4px;background:var(--accent);color:#fff;cursor:pointer}button:hover{background:var(--accentd)}.sv-opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}button.share{background:transparent;color:var(--accent);border:2px solid var(--accent)}button.share:hover{background:var(--accent);color:#fff}
+button{font:inherit;font-weight:700;min-height:44px;padding:0 18px;border:0;border-radius:4px;background:var(--accent);color:#fff;cursor:pointer}button:hover{background:var(--accentd)}.sv-opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.rec{font-size:13px;margin-left:6px;white-space:nowrap}button.share{background:transparent;color:var(--accent);border:2px solid var(--accent)}button.share:hover{background:var(--accent);color:#fff}
 code{overflow-wrap:anywhere;font-size:14px}summary{cursor:pointer;font-weight:700;color:var(--accent);min-height:32px}details.card p{margin:8px 0 0}
 ul.steps,ul.utl{margin:4px 0 8px;padding-left:22px}ul.steps li,ul.utl li{margin:3px 0}ul.utl{font-size:15px}
 .status{border:2px solid;border-radius:6px;overflow:hidden;margin:14px 0}.status .bar{color:#fff;font-weight:700;padding:10px 14px;display:flex;gap:8px;align-items:center}.status .body{padding:12px 14px}.status .body p{margin:6px 0 0}
@@ -270,7 +270,7 @@ function page(origin, title, body, snap, meta = {}) {
   const desc = meta.desc || "Power outages, weather alerts, water notices, and grid alerts for any Maryland ZIP code or county – and what to do about each.", ogt = meta.title || title.replace(/ - Local Signal.*$/, "");
   return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <title>${esc(title)}</title><link rel="manifest" href="${origin}/manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#1a4480"><meta name="description" content="${esc(desc)}"><meta property="og:site_name" content="Local Signal"><meta property="og:type" content="website"><meta property="og:title" content="${esc(ogt)}"><meta property="og:description" content="${esc(desc)}">${meta.url ? `<meta property="og:url" content="${esc(meta.url)}">` : ""}<meta property="og:image" content="${origin}/apple-touch-icon.png"><meta name="twitter:card" content="summary"><style>${CSS}</style></head><body>
-<header><div class="in"><a class="mark" href="${origin}/">${GLYPH}<span>Local Signal</span></a><nav><a href="${origin}/">Maryland</a><a href="${origin}/alerts">Alerts</a><a href="${origin}/about">About &amp; sources</a><a href="${origin}/agents">For agents</a></nav></div></header>
+<header><div class="in"><a class="mark" href="${origin}/">${GLYPH}<span>Local Signal</span></a><nav><a href="${origin}/">Maryland</a><a href="${origin}/alerts">Alerts</a><a href="${origin}/evidence">Records</a><a href="${origin}/about">About</a><a href="${origin}/agents">For agents</a></nav></div></header>
 <main class="in">${body}</main><footer><div class="in"><p>${snap ? "Checked " + esc(when(snap.fetched)) + " (Maryland time). " : ""}Outage counts come from the utilities through the State of Maryland, every 15 minutes; Local Signal keeps every reading. ${esc(SRC.outages.credit)}. Weather: National Weather Service.</p>
 <p>Public data only. Nothing about you is kept, unless you sign up for access or alerts.</p><p><a href="${origin}/about">About the data</a> · <a href="${origin}/agents">For developers and AI agents</a> · <a href="${origin}/embed">Put it on your site</a> · Local Signal ${VERSION}</p></div></footer></body></html>`,
     { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=120" } });
@@ -374,7 +374,7 @@ ${d ? `<h2>How reliable is power here?</h2>
 <p class="src">${d.early ? `Local Signal has only been recording for ${fmtN(rel.days)} days, so these numbers are a first look - they get fairer after 6 months, once storms and every season are counted. ` : ""}These are plain counts compared with other ZIP codes, not a score. An outage whose count didn't change for 24 hours or more is left out, because it's probably a stale report. <a href="${origin}/reliability">Compare with other places</a></p>` : ""}
 ${h && h.readings ? `<h2>Last 30 days</h2><div>${dailyChart(h.daily)}</div>
 ${worst && worst.max ? `<p class="src">Worst day: ${esc(mdDate(worst.d + "T12:00:00Z"))}, ${esc(cust(worst.max))} out at once.</p>` : ""}
-${recent.length ? `<table><tr><th>Started</th><th>Lasted</th><th style="text-align:right">Most out</th></tr>${recent.map(e => `<tr><td>${esc(mdWhen(e.start).replace(/, \d{4},/, ","))}</td><td>${ongoing && e.start === ongoing.start ? "ongoing" : esc(dur(e.hours))}${staleTag(e)}</td><td style="text-align:right">${fmtN(e.peak)}${esc(mostlyTag(e))}</td></tr>`).join("")}</table>${staleNote(recent)}${h.outages > recent.length ? `<p class="src">The ${recent.length} most recent - all ${fmtN(h.outages)} are in the <a href="${origin}/history/${zip}">outage history</a>.</p>` : ""}`
+${recent.length ? `<table><tr><th>Started</th><th>Lasted</th><th style="text-align:right">Most out</th></tr>${recent.map(e => `<tr><td>${esc(mdWhen(e.start).replace(/, \d{4},/, ","))}${ongoing && e.start === ongoing.start ? "" : recLink(`${origin}/evidence/${z.zip}`, e)}</td><td>${ongoing && e.start === ongoing.start ? "ongoing" : esc(dur(e.hours))}${staleTag(e)}</td><td style="text-align:right">${fmtN(e.peak)}${esc(mostlyTag(e))}</td></tr>`).join("")}</table>${staleNote(recent)}${h.outages > recent.length ? `<p class="src">The ${recent.length} most recent - all ${fmtN(h.outages)} are in the <a href="${origin}/history/${zip}">outage history</a>.</p>` : ""}`
   : `<p>No outages in this ZIP in the last 30 days.</p>`}
 <p><a href="${origin}/history/${zip}">Outage history for ZIP ${zip}</a></p>` : `<p><a href="${origin}/history/${zip}">Outage history for ZIP ${zip}</a></p>`}
 <h2 style="margin-bottom:0">More for ${zip}</h2>
@@ -513,6 +513,7 @@ function historyPage(origin, h, rel = null, w = null) {
   return page(origin, `ZIP ${h.zip} power outage history - Local Signal`, `<h1>Power outage history · ZIP ${z}</h1><!--LIVE-->
 <p class="sub">Since ${esc(mdDate(h.from))} - ${fmtN(h.days)} days of readings, every 15 minutes. The state's own feed keeps about 3 weeks; Local Signal keeps every reading.</p>
 ${relCard(origin, rel, "ZIP codes")}
+${proofCard(`${origin}/evidence/${h.zip}`)}
 <div style="display:flex;flex-wrap:wrap;gap:10px;margin:12px 0">
 ${stat(fmtN(h.outages), h.outages === 1 ? "outage" : "outages")}
 ${stat(dur(h.hours_out), "without power in all")}
@@ -521,7 +522,7 @@ ${stat(h.longest ? dur(h.longest.hours) : "-", h.longest ? "longest, " + esc(mdD
 ${stat(h.worst ? fmtN(h.worst.outages) : "0", h.worst ? (h.worst.outages === 1 ? "customer" : "customers") + " out at the worst reading, " + esc(mdDate(h.worst.ts)) : "customers out at the worst reading")}
 </div>
 <h2>Each day's worst reading</h2><div class="card">${dailyChart(h.daily)}</div>
-${h.recent.length ? `<h2>Recent outages</h2><table><tr><th>Started</th><th>Lasted</th><th>Most customers out</th></tr>${h.recent.map(e => `<tr><td>${esc(thisYear(e.start))}</td><td>${dur(e.hours)}${staleTag(e)}</td><td>${fmtN(e.peak)}${esc(mostlyTag(e))}</td></tr>`).join("")}</table>${staleNote(h.recent)}` : `<p class="sub">No outages reported in this ZIP since the archive began.</p>`}
+${h.recent.length ? `<h2>Recent outages</h2><table><tr><th>Started</th><th>Lasted</th><th>Most customers out</th></tr>${h.recent.map(e => `<tr><td>${esc(thisYear(e.start))}${recLink(`${origin}/evidence/${h.zip}`, e)}</td><td>${dur(e.hours)}${staleTag(e)}</td><td>${fmtN(e.peak)}${esc(mostlyTag(e))}</td></tr>`).join("")}</table>${staleNote(h.recent)}` : `<p class="sub">No outages reported in this ZIP since the archive began.</p>`}
 ${young ? `<p class="sub" style="margin-top:12px"><b>The history is new.</b> It grows every hour - storms and seasons show up as it fills in.</p>` : ""}
 ${waterSection(origin, w)}
 ${signupCard(origin, h.zip)}
@@ -535,6 +536,7 @@ ${signupCard(origin, "")}`, null);
   return page(origin, `${h.name} power outage history - Local Signal`, `<h1>Power outage history · ${n}</h1><!--LIVE-->
 <p class="sub">Since ${esc(mdDate(h.from))} - ${fmtN(h.days)} days of readings, every 15 minutes, for ${fmtN(h.customers)} customers. An outage here means 1% of the county's customers or 1,000 customers out, or more; a few out somewhere is normal.</p>
 ${relCard(origin, rel, "counties")}
+${proofCard(`${origin}/evidence/county/${h.county}`)}
 <div style="display:flex;flex-wrap:wrap;gap:10px;margin:12px 0">
 ${stat(fmtN(h.outages), h.outages === 1 ? "outage" : "outages")}
 ${stat(dur(h.hours_out), "at that level in all")}
@@ -543,7 +545,7 @@ ${stat(h.worst ? fmtN(h.worst.outages) : "0", (h.worst && h.worst.outages === 1 
 ${stat(fmtN(h.typical_out), (h.typical_out === 1 ? "customer" : "customers") + " out on a typical reading")}
 </div>
 <h2>Each day's worst reading</h2><div class="card">${dailyChart(h.daily)}</div>
-${h.recent.length ? `<h2>Recent outages</h2><table><tr><th>Started</th><th>Lasted</th><th>Most customers out</th></tr>${h.recent.map(e => `<tr><td>${esc(thisYear(e.start))}</td><td>${dur(e.hours)}${staleTag(e)}</td><td>${fmtN(e.peak)} (${esc(e.peak_percent)}%)</td></tr>`).join("")}</table>${staleNote(h.recent)}` : `<p class="sub">No outage at that level since the archive began.</p>`}
+${h.recent.length ? `<h2>Recent outages</h2><table><tr><th>Started</th><th>Lasted</th><th>Most customers out</th></tr>${h.recent.map(e => `<tr><td>${esc(thisYear(e.start))}${recLink(`${origin}/evidence/county/${h.county}`, e)}</td><td>${dur(e.hours)}${staleTag(e)}</td><td>${fmtN(e.peak)} (${esc(e.peak_percent)}%)</td></tr>`).join("")}</table>${staleNote(h.recent)}` : `<p class="sub">No outage at that level since the archive began.</p>`}
 ${h.days < 60 ? `<p class="sub" style="margin-top:12px"><b>The history is new.</b> It grows every hour - storms and seasons show up as it fills in.</p>` : ""}
 ${zipTable(origin, h, zips)}
 <div class="card"><form action="${origin}/history" method="get"><label>A ZIP code in ${n}: <input name="zip" inputmode="numeric" pattern="2[01][0-9]{3}" placeholder="ZIP" required></label><button>Show its history</button></form></div>
@@ -601,6 +603,9 @@ export function qrSvg(url) {
 }
 // (Dec 6, owner's phone screenshot) "Dec 4, 2026, 11:31 AM" on every row squeezed the table - the year only when it isn't this year
 const thisYear = ts => { const s = mdWhen(ts), y = String(new Date().getFullYear()); return s.includes(", " + y + ",") ? s.replace(", " + y + ",", ",") : s; };
+// (Dec 6, owner: "The printable outage record was a little bit hard to find") a "record" link on each outage row
+const recLink = (base, e) => ` <a class="rec noprint" rel="nofollow" href="${esc(base)}?from=${mdDay(Date.parse(e.start))}&amp;to=${mdDay(Date.parse(e.end))}">record</a>`;
+const proofCard = base => `<a class="act noprint" rel="nofollow" href="${esc(base)}">${SVGI.doc}<span><b>Need proof of an outage?</b><small>A printable record with its source - for an insurer, landlord or employer</small></span></a>`;
 const noYr = ts => mdWhen(ts).replace(/, \d{4},/, ",");   // in the tables - the year is in the heading
 function evidencePage(origin, d) {
   const s = d.summary, L = esc(d.label), county = d.kind === "county";

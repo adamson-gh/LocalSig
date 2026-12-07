@@ -1,4 +1,6 @@
 # Changelog
+## 0.5.6 - 2026-12-06
+- Printable outage records are easier to find (the owner found them hard to): "Records" in the top menu ("About & sources" is now "About", so the menu fits a phone on one line), a "record" link on each outage in the recent-outages tables, and a "Need proof of an outage?" card near the top of the history pages.
 ## 0.5.5 - 2026-12-06
 - iPhone Home Screen app: "Print or save as PDF" no longer opens anything (opening the record got trapped inside the app). It shows how: Copy link, open Safari, paste, Share → Print - with Copy link and Share buttons.
 ## 0.5.4 - 2026-12-06

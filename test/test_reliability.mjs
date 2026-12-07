@@ -125,6 +125,9 @@ check("reliability leaves the possibly stale outage out (1 outage, 0.5 h - not 2
 check("...and keeps it stored (never deleted)", sql.prepare("SELECT count(*) n FROM outage_event WHERE k='21202'").get().n === 2);
 const hz = await (await get("/history/21202")).text();
 check("the history page shows it, marked possibly a stale report, with the explanation", hz.includes("possibly a stale report") && hz.includes("left out of the reliability numbers"), hz.match(/Recent outages[\s\S]{0,400}/));
+// (Dec 6, owner: "The printable outage record was a little bit hard to find") Records in the menu, a proof card, a record per outage
+check("history page: the proof card near the top and a 'record' link on each recent outage", hz.indexOf("Need proof of an outage?") > 0 && hz.indexOf("Need proof of an outage?") < hz.indexOf("<h2>Recent outages</h2>") && /class="rec noprint" rel="nofollow" href="[^"]*\/evidence\/21202\?from=\d{4}-\d\d-\d\d&amp;to=\d{4}-\d\d-\d\d">record<\/a>/.test(hz));
+check("Records in the top menu", /<nav>[^]*?<a href="[^"]*\/evidence">Records<\/a>/.test(hz));
 // (Dec 6, owner's phone screenshot) the recent outages table: no "2026," on rows from this year
 { const y = String(new Date().getFullYear()); const rows = (hz.split("<h2>Recent outages</h2>")[1] || "").split("</table>")[0];
   check("recent outages: this year's rows without the year", rows.includes("<td>") && !rows.includes(", " + y + ","), rows.slice(0, 200)); }
