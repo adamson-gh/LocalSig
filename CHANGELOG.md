@@ -1,4 +1,8 @@
 # Changelog
+## 0.5.17 - 2026-12-07
+- A Back button in the Home Screen app (the owner: "Should we have some sort of back button?"), which has no browser bar. Only there, not on the home page, never printed; it goes home when there's nothing to go back to.
+## 0.5.16 - 2026-12-07
+- The reliability rank reads "Fewer outage hours than most Maryland ZIP codes: 65% had more" - a colon, so the number no longer looks negative (the owner: "The -65 looks like a negative").
 ## 0.5.15 - 2026-12-07
 - The alerts ad and the alerts page no longer mention the 25-customer threshold (the owner: "Users don't need to know"). The rule itself is unchanged.
 ## 0.5.14 - 2026-12-07

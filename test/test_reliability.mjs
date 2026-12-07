@@ -59,12 +59,12 @@ await storeEvents(env, iso(t0), iso(NOW + 6e4), { rebuild: true }); await buildR
 // ---- pages, JSON, agents
 const get = async (path, init) => W.fetch(new Request("https://ls.test" + path, init), env, { waitUntil: () => {} }, async () => new Response("[]"));
 const hp = await (await get("/history/21201")).text();
-check("ZIP history page: the reliability card, early, the rank, a link to compare", hp.includes("<b>Reliability</b>") && hp.includes(">early<") && hp.includes("More outage hours than most Maryland ZIP codes - only 0% had more") && hp.includes("/reliability"), hp.match(/Reliability[\s\S]{0,300}/));
+check("ZIP history page: the reliability card, early, the rank, a link to compare", hp.includes("<b>Reliability</b>") && hp.includes(">early<") && hp.includes("More outage hours than most Maryland ZIP codes: only 0% had more") && hp.includes("/reliability"), hp.match(/Reliability[\s\S]{0,300}/));
 check("county history page: the card", (await (await get("/history/county/montgomery")).text()).includes("Maryland counties"));
 // (Dec 6, owner: "reads like a positive") the rank said plainly either way
 import { rankText, rankShort } from "../src/reliability.js";
-check("rank: a bad record says so", rankText(20, 5, "ZIP codes") === "More outage hours than most Maryland ZIP codes - only 20% had more" && rankShort(9, 3) === "more outages than most (only 9% had more)");
-check("rank: a good record says so", rankText(76, 5, "ZIP codes") === "Fewer outage hours than most Maryland ZIP codes - 76% had more");
+check("rank: a bad record says so", rankText(20, 5, "ZIP codes") === "More outage hours than most Maryland ZIP codes: only 20% had more" && rankShort(9, 3) === "more outages than most (only 9% had more)");
+check("rank: a good record says so", rankText(76, 5, "ZIP codes") === "Fewer outage hours than most Maryland ZIP codes: 76% had more");
 check("rank: the middle, and none at all", /^About the middle/.test(rankText(50, 5, "ZIP codes")) && rankText(60, 0, "ZIP codes") === "No outage hours here so far");
 check("no 'Fewer outage hours than N%' left on the pages", !/Fewer outage hours than <b>/.test(hp));
 const rp = await (await get("/reliability")).text();

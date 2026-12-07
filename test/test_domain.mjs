@@ -35,5 +35,7 @@ const oa = await (await W.fetch(new Request(OLD + "/alerts"), {}, { waitUntil: (
 check("the old alerts app says it moved and how to reinstall", /Local Signals has moved to localsignals\.org/.test(oa) && /Add to Home Screen/.test(oa));
 const na = await (await W.fetch(new Request(SITE + "/alerts"), {}, { waitUntil: () => {} }, fake)).text();
 check("the new address doesn't", !/has moved to/.test(na));
+const bp = await (await W.fetch(new Request(SITE + "/county/montgomery"), {}, { waitUntil: () => {} }, fake)).text();
+check("a Back button, hidden until the Home Screen app shows it, never printed", /<p class="noprint" id="bk" hidden/.test(bp) && /display-mode: standalone/.test(bp) && /location\.pathname!=='\/'/.test(bp) && /history\.back\(\)/.test(bp));
 console.log(fail ? `${fail} failed, ${pass} passed` : `all ${pass} passed`);
 if (fail) process.exit(1);
