@@ -125,6 +125,9 @@ check("reliability leaves the possibly stale outage out (1 outage, 0.5 h - not 2
 check("...and keeps it stored (never deleted)", sql.prepare("SELECT count(*) n FROM outage_event WHERE k='21202'").get().n === 2);
 const hz = await (await get("/history/21202")).text();
 check("the history page shows it, marked possibly a stale report, with the explanation", hz.includes("possibly a stale report") && hz.includes("left out of the reliability numbers"), hz.match(/Recent outages[\s\S]{0,400}/));
+// (Dec 6, owner's phone screenshot) the recent outages table: no "2026," on rows from this year
+{ const y = String(new Date().getFullYear()); const rows = (hz.split("<h2>Recent outages</h2>")[1] || "").split("</table>")[0];
+  check("recent outages: this year's rows without the year", rows.includes("<td>") && !rows.includes(", " + y + ","), rows.slice(0, 200)); }
 const { mdDay: mdd } = await import("../src/history.js");
 const ejd = await (await get("/evidence/21202?from=" + mdd(t0 - 864e5) + "&to=" + mdd(Date.now()) + "&format=json")).json();
 check("the record keeps it, flagged possibly_stale", (ejd.outages || []).some(o => o.possibly_stale && o.flat >= 96) && (ejd.outages || []).some(o => !o.possibly_stale), (ejd.outages || []).map(o => [o.flat, o.possibly_stale]));

@@ -27,7 +27,7 @@ import { publish as publishEpisode, episodes, episodeHtml, EPISODE_CSS, EPISODE_
 import { outageHelp, COLD_SOURCES } from "./outage_help.js";
 import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText, busyBin, restoreFor, rankText, rankShort } from "./reliability.js";
 
-export const VERSION = "0.5.2";
+export const VERSION = "0.5.3";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "Local Signal answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
@@ -521,7 +521,7 @@ ${stat(h.longest ? dur(h.longest.hours) : "-", h.longest ? "longest, " + esc(mdD
 ${stat(h.worst ? fmtN(h.worst.outages) : "0", h.worst ? (h.worst.outages === 1 ? "customer" : "customers") + " out at the worst reading, " + esc(mdDate(h.worst.ts)) : "customers out at the worst reading")}
 </div>
 <h2>Each day's worst reading</h2><div class="card">${dailyChart(h.daily)}</div>
-${h.recent.length ? `<h2>Recent outages</h2><table><tr><th>Started</th><th>Lasted</th><th>Most customers out</th></tr>${h.recent.map(e => `<tr><td>${esc(mdWhen(e.start))}</td><td>${dur(e.hours)}${staleTag(e)}</td><td>${fmtN(e.peak)}${esc(mostlyTag(e))}</td></tr>`).join("")}</table>${staleNote(h.recent)}` : `<p class="sub">No outages reported in this ZIP since the archive began.</p>`}
+${h.recent.length ? `<h2>Recent outages</h2><table><tr><th>Started</th><th>Lasted</th><th>Most customers out</th></tr>${h.recent.map(e => `<tr><td>${esc(thisYear(e.start))}</td><td>${dur(e.hours)}${staleTag(e)}</td><td>${fmtN(e.peak)}${esc(mostlyTag(e))}</td></tr>`).join("")}</table>${staleNote(h.recent)}` : `<p class="sub">No outages reported in this ZIP since the archive began.</p>`}
 ${young ? `<p class="sub" style="margin-top:12px"><b>The history is new.</b> It grows every hour - storms and seasons show up as it fills in.</p>` : ""}
 ${waterSection(origin, w)}
 ${signupCard(origin, h.zip)}
@@ -543,7 +543,7 @@ ${stat(h.worst ? fmtN(h.worst.outages) : "0", (h.worst && h.worst.outages === 1 
 ${stat(fmtN(h.typical_out), (h.typical_out === 1 ? "customer" : "customers") + " out on a typical reading")}
 </div>
 <h2>Each day's worst reading</h2><div class="card">${dailyChart(h.daily)}</div>
-${h.recent.length ? `<h2>Recent outages</h2><table><tr><th>Started</th><th>Lasted</th><th>Most customers out</th></tr>${h.recent.map(e => `<tr><td>${esc(mdWhen(e.start))}</td><td>${dur(e.hours)}${staleTag(e)}</td><td>${fmtN(e.peak)} (${esc(e.peak_percent)}%)</td></tr>`).join("")}</table>${staleNote(h.recent)}` : `<p class="sub">No outage at that level since the archive began.</p>`}
+${h.recent.length ? `<h2>Recent outages</h2><table><tr><th>Started</th><th>Lasted</th><th>Most customers out</th></tr>${h.recent.map(e => `<tr><td>${esc(thisYear(e.start))}</td><td>${dur(e.hours)}${staleTag(e)}</td><td>${fmtN(e.peak)} (${esc(e.peak_percent)}%)</td></tr>`).join("")}</table>${staleNote(h.recent)}` : `<p class="sub">No outage at that level since the archive began.</p>`}
 ${h.days < 60 ? `<p class="sub" style="margin-top:12px"><b>The history is new.</b> It grows every hour - storms and seasons show up as it fills in.</p>` : ""}
 ${zipTable(origin, h, zips)}
 <div class="card"><form action="${origin}/history" method="get"><label>A ZIP code in ${n}: <input name="zip" inputmode="numeric" pattern="2[01][0-9]{3}" placeholder="ZIP" required></label><button>Show its history</button></form></div>
@@ -599,6 +599,8 @@ export function qrSvg(url) {
   if (!QR) return "";   // the library isn't there (a run without installing): no QR code, the record still works
   try { const q = QR(0, "M"); q.addData(url); q.make(); return q.createSvgTag({ cellSize: 2, margin: 2, scalable: true, title: "Link to this record online" }); } catch (e) { return ""; }
 }
+// (Dec 6, owner's phone screenshot) "Dec 4, 2026, 11:31 AM" on every row squeezed the table - the year only when it isn't this year
+const thisYear = ts => { const s = mdWhen(ts), y = String(new Date().getFullYear()); return s.includes(", " + y + ",") ? s.replace(", " + y + ",", ",") : s; };
 const noYr = ts => mdWhen(ts).replace(/, \d{4},/, ",");   // in the tables - the year is in the heading
 function evidencePage(origin, d) {
   const s = d.summary, L = esc(d.label), county = d.kind === "county";

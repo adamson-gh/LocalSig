@@ -1,4 +1,6 @@
 # Changelog
+## 0.5.3 - 2026-12-06
+- The history pages' recent outages leave off this year ("Dec 4, 11:31 AM"), so the table fits a phone; other years still show theirs.
 ## 0.5.2 - 2026-12-06
 - The stdio MCP server starts again when run straight from git without installing packages (Glama's build): the QR code library loads only when a printable record is made.
 ## 0.5.1 - 2026-12-06
