@@ -1,4 +1,6 @@
 # Changelog
+## 0.5.35 - 2026-12-07
+- Support line: "independent and free" (the owner chose it over "free, run by one person"), in the footer and on About.
 ## 0.5.34 - 2026-12-07
 - ZIP pages: the Lasted column doesn't wrap ("4.75 h", not "4.75 / h") - the history pages were fixed in 0.5.30.
 ## 0.5.33 - 2026-12-07

@@ -43,7 +43,7 @@ const MOVED_NOTE = `<div class="card" style="border:2px solid #c05600"><b>Local 
 import { readyBody, READY_CSS } from "./ready.js";
 import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText, busyBin, restoreFor, rankText, rankShort } from "./reliability.js";
 
-export const VERSION = "0.5.34";
+export const VERSION = "0.5.35";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "Local Signals answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
@@ -289,7 +289,7 @@ function page(origin, title, body, snap, meta = {}) {
   return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <title>${esc(title)}</title><link rel="manifest" href="${origin}/manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#1a4480"><meta name="description" content="${esc(desc)}"><meta property="og:site_name" content="Local Signals"><meta property="og:type" content="website"><meta property="og:title" content="${esc(ogt)}"><meta property="og:description" content="${esc(desc)}">${meta.url ? `<meta property="og:url" content="${esc(meta.url)}">` : ""}<meta property="og:image" content="${origin}/apple-touch-icon.png"><meta name="twitter:card" content="summary"><style>${CSS}</style></head><body>
 <header><div class="in"><a class="mark" href="${origin}/">${GLYPH}<span>Local Signals</span></a><nav><a href="${origin}/">Maryland</a><a href="${origin}/alerts">Alerts</a><a href="${origin}/evidence">Records</a><a href="${origin}/about">About</a><a href="${origin}/agents">For agents</a></nav></div></header>
-<main class="in">${BACK_BTN}${origin === "https://" + OLD_HOST ? MOVED_NOTE : ""}${body}</main><footer><div class="in"><p>${snap ? "Checked " + esc(when(snap.fetched)) + " (Maryland time). " : ""}Outage counts come from the utilities through the State of Maryland, every 15 minutes; Local Signals keeps every reading. ${esc(SRC.outages.credit)}. Weather: National Weather Service.</p><p><a href="${SUPPORT_URL}">Support Local Signals</a> - free, run by one person.</p>
+<main class="in">${BACK_BTN}${origin === "https://" + OLD_HOST ? MOVED_NOTE : ""}${body}</main><footer><div class="in"><p>${snap ? "Checked " + esc(when(snap.fetched)) + " (Maryland time). " : ""}Outage counts come from the utilities through the State of Maryland, every 15 minutes; Local Signals keeps every reading. ${esc(SRC.outages.credit)}. Weather: National Weather Service.</p><p><a href="${SUPPORT_URL}">Support Local Signals</a> · independent and free</p>
 <p>Public data only. Nothing about you is kept, unless you sign up for access or alerts.</p><p><a href="${origin}/about">About the data</a> · <a href="${origin}/agents">For developers and AI agents</a> · <a href="${origin}/embed">Put it on your site</a> · Local Signals ${VERSION}</p></div></footer></body></html>`,
     { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=120" } });
 }
@@ -733,7 +733,7 @@ function aboutPage(origin, snap) {
 <div class="card"><b>Grid alerts</b>: PJM, the regional grid operator: hot and cold weather alerts, maximum generation, load management. <a href="${SRC.grid.page}">PJM Inside Lines</a></div>
 <p><b>Be ready:</b> <a href="${origin}/ready">how much backup power would you need?</a></p>
 <h2>Support</h2>
-<p>Local Signals is free and run by one person. If it helped you, you can <a href="${SUPPORT_URL}">chip in on Buy Me a Coffee</a> toward hosting and new features. Buy Me a Coffee handles the payment; Local Signals never sees it. Local Signals isn't a charity, so gifts aren't tax-deductible.</p>
+<p>Local Signals is independent and free. If it helped you, you can <a href="${SUPPORT_URL}">chip in on Buy Me a Coffee</a> toward hosting and new features. Buy Me a Coffee handles the payment; Local Signals never sees it. Local Signals isn't a charity, so gifts aren't tax-deductible.</p>
 <p>The advice is general - follow your utility's and emergency officials' instructions first. In an emergency call 911.</p>
 <p>Privacy: Local Signals counts what was asked - which county, which tool or page, which kind of agent - never who. No IP addresses, no accounts, and a ZIP code is kept only as its first 3 digits. Two exceptions, both optional: the <a href="${origin}/access">get access</a> form keeps the email you give it, only to reply to you; <a href="${origin}/alerts">outage alerts</a> keep your phone's notification address and the places you picked, only to send the alerts - "Stop alerts" deletes them.</p>`, snap);
 }
