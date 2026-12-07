@@ -4,6 +4,7 @@
 import { COUNTIES } from "./counties.js";
 import { slugOfArea, STALE } from "./reliability.js";
 import { ZIPS_BY_COUNTY } from "./zipcounty.js";
+import { zipNames } from "./history.js";
 
 const iso = t => new Date(t).toISOString().slice(0, 19) + "Z";
 const MON = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -19,7 +20,7 @@ const title = s => String(s || "").toLowerCase().replace(/\b\w/g, c => c.toUpper
 const change = (a, b) => !b ? "" : a === b ? ", the same as the week before" : a > b ? `, up from ${fmt(b)} the week before` : `, down from ${fmt(b)} the week before`;
 
 /** The week's numbers from D1: the 7 days up to `now` and the 7 before them. */
-export async function weeklyData(env, now = Date.now()) {
+export async function weeklyData(env, now = Date.now(), fetcher = null) {
   const a = iso(now - 7 * 864e5), b = iso(now), a0 = iso(now - 14 * 864e5);
   const q = (sql, ...v) => env.DB.prepare(sql).bind(...v).all().then(r => r.results || []);
   const one = async (sql, ...v) => (await q(sql, ...v))[0] || {};
@@ -51,6 +52,7 @@ export async function weeklyData(env, now = Date.now()) {
                   snow: Math.max(...f.map(r => r.sn || 0)), ice: Math.max(...f.map(r => r.ice || 0)) };
     }
   } catch (e) { d.ahead = null; }
+  try { const n = await zipNames(fetcher); d.names = {}; for (const k of [d.longest && d.longest.k, d.largest && d.largest.k]) if (k && n[k]) d.names[k] = n[k]; } catch (e) { d.names = {}; }
   return d;
 }
 
@@ -64,7 +66,16 @@ export function spokenCount(n) {
   n = Math.round(Number(n) || 0);
   if (n < 1000) return fmt(n);
   const step = n >= 10000 ? 1000 : 100, r = Math.round(n / step) * step;
-  return r === n ? fmt(n) : `${r > n ? "nearly" : "over"} ${fmt(r > n ? r : Math.floor(n / step) * step)}`;
+  return r === n ? fmt(n) : `about ${fmt(r)}`;   // (Dec 6, owner: "About.") always true, whichever way it rounds
+}
+// (Dec 6, owner) 10 hours and up said "about 48 hours", and whole days when it's close: "about 48 hours - two full days"
+const DAYS = ["", "one", "two", "three", "four", "five", "six", "seven"];
+export function spokenLong(h) {
+  const x = Number(h || 0);
+  if (x < 10) return spokenHours(x);
+  const r = Math.round(x), n = Math.round(x / 24);
+  const days = x >= 23 && Math.abs(x - 24 * n) <= 2 && n < DAYS.length ? ` - ${n === 1 ? "a full day" : DAYS[n] + " full days"}` : "";
+  return `${r === x ? "" : "about "}${r} hours${days}`;
 }
 // "47 and three-quarter hours", "9 and a half hours", "45 minutes"
 export function spokenHours(h) {
@@ -75,41 +86,44 @@ export function spokenHours(h) {
 }
 const sameAsCounty = (place, county) => place && county && countyName(county).toLowerCase().startsWith(String(place).toLowerCase());
 export function weeklyScript(d, origin) {
-  // (Dec 6, owner: "Break up the script") beats: open, power, water, coming up, close - one sentence a line
-  // (Dec 6, owner's edits) "Local Signal Weekly"; ordinal dates; rounded big numbers; the week before in its own sentence;
-  // place before ZIP; no "Water:" or "Coming up:" read aloud; the Potomac line explained
+  // beats: open, power, water, coming up, close - one sentence a line. (Dec 6, owner's edits) "Local Signal Weekly"; ordinal dates;
+  // "about" for rounded numbers; homes and businesses, not "customers"; the prior week in the same breath; long outages in hours
+  // and days; place names people use (the State's own ZIP names); a "what it means for you" line for power and water.
   const open = [], power = [], water = [], ahead = [], close = [];
+  const names = d.names || {};
+  const placeOf = k => { const s = names[k] || (PLACE[k] || {}).place; return s ? title(s) : ""; };
+  const cmp = (now, before) => !before ? "" : now === before ? `That's the same as the prior week.` : `That's ${now > before ? "up" : "down"} from the prior week's ${spokenCount(before)}.`;
   open.push(`This is ${SHOW}, for ${spokenDay(Date.parse(d.from) + 864e5)} to ${spokenDay(d.to)}.`);
   if (d.big) {
-    power.push(`Maryland had ${spokenCount(d.big)} power outage${d.big === 1 ? "" : "s"} that hit 25 or more customers at once.`);
-    if (d.big_before) power.push(`The week before, there ${d.big_before === 1 ? "was" : "were"} ${spokenCount(d.big_before)}.`);
-  } else power.push(`A quiet week: no outage hit 25 or more customers in any Maryland ZIP code.`);
-  if (d.peak && d.peak.n) power.push(`At the worst moment, on ${spokenDay(d.peak.ts_utc)}, ${spokenCount(d.peak.n)} customers statewide were without power at once.`);
+    power.push(`Maryland homes and businesses had ${spokenCount(d.big)} significant power outage${d.big === 1 ? "" : "s"}.`);
+    if (d.big_before) power.push(cmp(d.big, d.big_before));
+  } else power.push(`A quiet week: no significant power outages in Maryland.`);
+  if (d.peak && d.peak.n) power.push(`At the worst moment, on ${spokenDay(d.peak.ts_utc)}, ${spokenCount(d.peak.n)} homes and businesses statewide were without power at once.`);
   if (d.longest && d.longest.hours >= 2) {
-    const p = PLACE[d.longest.k] || {}, pl = p.place && !sameAsCounty(p.place, p.county) ? title(p.place) + ", " : "";
-    power.push(`The longest: ${spokenHours(d.longest.hours)} in ${pl}ZIP ${d.longest.k}${p.county ? ", " + countyName(p.county) : ""}, on ${spokenDay(d.longest.start)}.`);
+    const p = PLACE[d.longest.k] || {}, pl = placeOf(d.longest.k), pl2 = pl && !sameAsCounty(pl, p.county) ? pl + ", " : "";
+    power.push(`The longest: ${spokenLong(d.longest.hours)} - in ${pl2}ZIP ${d.longest.k}${p.county ? ", " + countyName(p.county) : ""}.`);
   }
   if (d.largest && d.longest && d.largest.k !== d.longest.k && d.largest.peak >= 100) {
-    const p = PLACE[d.largest.k] || {};
-    power.push(`The largest: ${spokenCount(d.largest.peak)} customers out at once in ${p.place ? title(p.place) + ", " : ""}ZIP ${d.largest.k}.`);
+    const pl = placeOf(d.largest.k);
+    power.push(`The largest: ${spokenCount(d.largest.peak)} homes and businesses out at once in ${pl ? pl + ", " : ""}ZIP ${d.largest.k}.`);
   }
   if (d.top_county && d.top_county[1] >= 3) power.push(`${countyName(d.top_county[0])} had the most, with ${spokenCount(d.top_county[1])} outages.`);
+  if (d.big) power.push(`If your power goes out, Local Signal shows how long outages like yours usually last.`);
   if (d.breaks && (d.breaks.b || d.breaks.l)) {
-    water.push(`WSSC reported ${spokenCount(d.breaks.b || 0)} water main break${d.breaks.b === 1 ? "" : "s"}.`);
-    if (d.breaks_before) water.push(`The week before, there ${d.breaks_before === 1 ? "was" : "were"} ${spokenCount(d.breaks_before)}.`);
+    const b = d.breaks.b || 0, before = d.breaks_before || 0;
+    water.push(`WSSC reported ${spokenCount(b)} water main break${b === 1 ? "" : "s"}${before ? (b === before ? ", the same as the prior week" : ` - ${b > before ? "up" : "down"} from the prior week's ${spokenCount(before)}`) : ""}.`);
     if (d.breaks.l) water.push(`There ${d.breaks.l === 1 ? "was" : "were"} also ${spokenCount(d.breaks.l)} leak${d.breaks.l === 1 ? "" : "s"} on water mains.`);
   }
-  if (d.river && d.river.latest_f) {
-    water.push(`Most of our tap water comes from the Potomac, and it's down to ${d.river.latest_f} degrees.`);
-    water.push(`When the river hits its coldest point of the season, the cold water makes old water mains more likely to crack - so breaks tend to rise a few days later.`);
-  }
+  if (d.river && d.river.latest_f) water.push(`Most of our tap water comes from the Potomac, and it's down to ${d.river.latest_f} degrees. When the river hits its coldest point of the season, old water mains are more likely to crack - so breaks tend to rise a few days later.`);
+  if (water.length) water.push(`It's a good week to find your home's main water shut-off valve.`);
   if (d.ahead) {
-    const bits = [];
+    const bits = [], storm = d.ahead.gust >= 30 || d.ahead.snow >= 1 || d.ahead.ice >= 0.1;
     if (d.ahead.gust >= 30) bits.push(`gusts up to ${Math.round(d.ahead.gust)} miles an hour in ${countyName(d.ahead.gust_county)}`);
     if (d.ahead.low != null && d.ahead.low <= 32) bits.push(`lows near ${Math.round(d.ahead.low)} in ${countyName(d.ahead.low_county)}`);
     if (d.ahead.snow >= 1) bits.push(`up to ${Math.round(d.ahead.snow)} inches of snow`);
     if (d.ahead.ice >= 0.1) bits.push(`some ice`);
-    if (bits.length) { ahead.push(`The forecast has ${bits.join(", ")}.`); ahead.push(`Charge your phones and power banks ahead of it.`); }
+    const list = bits.length > 1 ? bits.slice(0, -1).join(", ") + ", and " + bits[bits.length - 1] : bits[0];
+    if (bits.length) { ahead.push(`The forecast has ${list}.`); ahead.push(storm ? `Charge your phones and power banks before the storm.` : `Keep your phones and power banks charged.`); }
     else ahead.push(`The next few days look calm.`);
   }
   close.push(`Check your own ZIP code, and get an alert when the power goes out, at Local Signal. Link below. See you next week.`);

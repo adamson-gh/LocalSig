@@ -1,4 +1,6 @@
 # Changelog
+## 0.5.4 - 2026-12-06
+- Local Signal Weekly's script, made relatable (the owner's edits): "homes and businesses" instead of customers; "Maryland homes and businesses had 159 significant power outages" (no "25 or more" line); "That's down from the prior week's 414."; "about" for every rounded number; long outages as "about 48 hours - two full days"; place names from the State's own ZIP list (Towson, not the Census's Eudowood); a "what it means for you" line for power and water; "Charge your phones and power banks before the storm."
 ## 0.5.3 - 2026-12-06
 - The history pages' recent outages leave off this year ("Dec 4, 11:31 AM"), so the table fits a phone; other years still show theirs.
 ## 0.5.2 - 2026-12-06
