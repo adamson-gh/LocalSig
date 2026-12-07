@@ -1,4 +1,6 @@
 # Changelog
+## 0.5.19 - 2026-12-07
+- The Home Screen app opens on the home page, not Alerts (the owner: "every time I open it it starts on that page"), and is called just "Local Signals". Alerts still work from anywhere in it. Apps already installed from the old address keep starting on Alerts, where their moved note is.
 ## 0.5.18 - 2026-12-07
 - A record opened on print.localsignals.org without dates stays there when it fills in the last 30 days (it went back to localsignals.org, inside the app).
 ## 0.5.17 - 2026-12-07

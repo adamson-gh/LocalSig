@@ -91,7 +91,7 @@ check_("alerts page without the key: 'not switched on yet'", (await (await get("
 const sw = await get("/sw.js");
 check_("service worker: JavaScript, shows the notification, opens its link", /javascript/.test(sw.headers.get("content-type")) && (await sw.text()).includes("showNotification") && SW.includes("openWindow"));
 const mf = JSON.parse(await (await get("/manifest.webmanifest")).text());
-check_("manifest: standalone, starts at /alerts", mf.display === "standalone" && /\/alerts$/.test(mf.start_url));
+check_("manifest: standalone, opens on the home page", mf.display === "standalone" && /\/$/.test(mf.start_url) && !/alerts/.test(mf.start_url), mf.start_url);
 const sub = await (await get("/alerts/subscribe", { method: "POST", body: JSON.stringify({ subscription: good, places: "Frederick" }) })).json();
 check_("POST /alerts/subscribe", sub.ok && sub.places[0].key === "frederick", sub);
 check_("GET /alerts/subscribe is refused", (await get("/alerts/subscribe")).status === 405);

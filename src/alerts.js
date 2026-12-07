@@ -119,7 +119,8 @@ export async function check(env, snap, { origin = "https://localsignals.org", se
 }
 
 // ---- what the browser needs: a manifest (so iPhone can add it to the Home Screen) and a service worker that shows the alerts
-export const MANIFEST = origin => JSON.stringify({ name: "Local Signals outage alerts", short_name: "Local Signals", start_url: origin + "/alerts", scope: origin + "/",
+// (Dec 7, owner: "every time I open it it starts on that page") the app opens on the home page; alerts work from anywhere in it
+export const MANIFEST = (origin, start = "/") => JSON.stringify({ name: "Local Signals", short_name: "Local Signals", start_url: origin + start, scope: origin + "/",
   display: "standalone", background_color: "#fafaf8", theme_color: "#2457d6", icons: [{ src: origin + "/icon.svg", sizes: "any", type: "image/svg+xml" }] });
 export const ICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#2457d6"/><path d="M56 12 28 56h20l-6 32 30-46H52z" fill="#fff"/></svg>`;
 export const SW = `self.addEventListener("push", e => { let m = {}; try { m = e.data.json(); } catch (x) { m = { title: "Local Signals", body: e.data ? e.data.text() : "" }; }

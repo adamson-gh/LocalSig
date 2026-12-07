@@ -33,11 +33,11 @@ const BACK_BTN = `<p class="noprint" id="bk" hidden style="margin:0 0 8px"><a hr
 // (Dec 7, owner: "Yes") the alerts app installed from the old address opens every link outside itself now - say how to move it
 const MOVED_NOTE = `<div class="card" style="border:2px solid #c05600"><b>Local Signals has moved to localsignals.org.</b> This app is on the old address, so its links open outside it. To move it:
 <ol class="steps" style="margin:8px 0 0"><li>Stop your places below, so you don't get every alert twice.</li><li>Delete this app: press and hold its icon, then Remove App.</li>
-<li>In Safari, open <b>localsignals.org/alerts</b>, tap Share, then Add to Home Screen.</li><li>Open the new app and turn alerts on again.</li></ol></div>`;
+<li>In Safari, open <b>localsignals.org</b>, tap Share, then Add to Home Screen.</li><li>Open the new app and turn alerts on again.</li></ol></div>`;
 import { readyBody, READY_CSS } from "./ready.js";
 import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText, busyBin, restoreFor, rankText, rankShort } from "./reliability.js";
 
-export const VERSION = "0.5.18";
+export const VERSION = "0.5.19";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "Local Signals answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
@@ -820,7 +820,7 @@ ${EPISODE_JS}`, null, { desc: eps.length ? `Local Signals Weekly, ${md(eps[0].da
       return json({ signups: (await env.DB.prepare("SELECT ts, email, use, zip3 FROM access_requests ORDER BY ts DESC LIMIT 500").all()).results || [] });
     }
     // (Dec 4, owner: "Yes") outage alerts by push - the page, its manifest/service worker/icon, and subscribe/stop
-    if (path === "/manifest.webmanifest") return new Response(MANIFEST(origin), { headers: { "content-type": "application/manifest+json", "cache-control": "public, max-age=3600" } });
+    if (path === "/manifest.webmanifest") return new Response(MANIFEST(origin, origin === "https://" + OLD_HOST ? "/alerts" : "/"), { headers: { "content-type": "application/manifest+json", "cache-control": "public, max-age=3600" } });
     if (path === "/sw.js") return new Response(SW, { headers: { "content-type": "application/javascript; charset=utf-8", "service-worker-allowed": "/", "cache-control": "no-cache" } });
     if (path === "/icon.svg") return new Response(ICON, { headers: { "content-type": "image/svg+xml", "cache-control": "public, max-age=86400" } });
     if (path === "/alerts") { log({ kind: "page", tool: "alerts" }); return alertsPage(origin, env); }
