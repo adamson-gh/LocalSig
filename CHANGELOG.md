@@ -1,4 +1,6 @@
 # Changelog
+## 0.5.31 - 2026-12-07
+- Pull down to refresh in the Home Screen app (the owner). Only there - Safari already does it.
 ## 0.5.30 - 2026-12-07
 - History pages: "Right now ... as of" showed 10:46 AM for a 3:46 PM reading (the State's time was read as UTC); fixed for ZIP and county. The reliability card says "significant" with the small ones apart, like the ZIP page; 10 hours and up in whole hours; the Lasted column doesn't wrap.
 ## 0.5.29 - 2026-12-07

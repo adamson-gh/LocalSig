@@ -30,7 +30,12 @@ import { moved, originFor, SITE, PRINT_HOST, OLD_HOST } from "./domain.js";
 // (Dec 7, owner: "Should we have some sort of back button?") the Home Screen app has no browser bar, so a Back button shows there
 // only - not in a browser, not on the home page, not on paper. It goes back a page, or home when there's nothing to go back to.
 const BACK_BTN = `<p class="noprint" id="bk" hidden style="margin:0 0 8px"><a href="/" style="display:inline-block;padding:8px 0;font-weight:600;text-decoration:none" onclick="if(history.length>1){history.back();return false}">&#8592; Back</a></p>
-<script>(function(){var i=/iPad|iPhone|iPod/.test(navigator.userAgent),s=i?navigator.standalone===true:!!(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);if(s&&location.pathname!=='/'){document.getElementById('bk').hidden=false}})()</script>`;
+<script>(function(){var i=/iPad|iPhone|iPod/.test(navigator.userAgent),s=i?navigator.standalone===true:!!(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);if(s&&location.pathname!=='/'){document.getElementById('bk').hidden=false}
+// (Dec 7, owner: "Can we refresh the page on a downward pull of the screen?") Safari has pull-to-refresh; the Home Screen app doesn't
+if(s){var y0=null,pull=0,ind=document.createElement('div');ind.id='ptr';ind.setAttribute('aria-hidden','true');ind.style.cssText='position:fixed;left:0;right:0;top:0;text-align:center;font:600 14px/1 system-ui;color:#1a4480;padding:10px;transform:translateY(-100%);transition:transform .15s;z-index:9';document.body.appendChild(ind);
+addEventListener('touchstart',function(e){y0=scrollY<=0?e.touches[0].clientY:null;pull=0},{passive:true});
+addEventListener('touchmove',function(e){if(y0===null)return;pull=e.touches[0].clientY-y0;if(pull>10){ind.style.transform='translateY('+Math.min(0,pull-110)+'px)';ind.textContent=pull>90?'Release to refresh':'Pull to refresh'}},{passive:true});
+addEventListener('touchend',function(){if(y0!==null&&pull>90){ind.textContent='Refreshing…';ind.style.transform='translateY(0)';location.reload()}else{ind.style.transform='translateY(-100%)'}y0=null;pull=0},{passive:true})}})()</script>`;
 // (Dec 7, owner: "Yes") the alerts app installed from the old address opens every link outside itself now - say how to move it
 const MOVED_NOTE = `<div class="card" style="border:2px solid #c05600"><b>Local Signals has moved to localsignals.org.</b> This app is on the old address, so its links open outside it. To move it:
 <ol class="steps" style="margin:8px 0 0"><li>Tap <b>Stop alerts</b> below, so you don't get every alert twice.</li><li>Delete this app: press and hold its icon, then Remove App.</li>
@@ -38,7 +43,7 @@ const MOVED_NOTE = `<div class="card" style="border:2px solid #c05600"><b>Local 
 import { readyBody, READY_CSS } from "./ready.js";
 import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText, busyBin, restoreFor, rankText, rankShort } from "./reliability.js";
 
-export const VERSION = "0.5.30";
+export const VERSION = "0.5.31";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "Local Signals answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
