@@ -70,6 +70,7 @@ CREATE TABLE IF NOT EXISTS outage_event (
   start TEXT NOT NULL, end TEXT NOT NULL, hours REAL NOT NULL, peak INTEGER NOT NULL,   -- first and last reading out (UTC), length, most out
   flat INTEGER NOT NULL DEFAULT 0,   -- (Dec 5) its longest run of the exact same count, in readings; 96+ (24 h) = possibly a stale report
   busy REAL,                         -- (Dec 6) zip events: % of the county's customers out when it began (migrations_2026-12-06_busy.sql)
+  big_hours REAL,                    -- (Dec 7) hours with 25+ out - what reliability ranks (migrations_2026-12-07_big_hours.sql)
   PRIMARY KEY (kind, k, start)
 );
 CREATE INDEX IF NOT EXISTS outage_event_start ON outage_event (start);

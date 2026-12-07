@@ -1,4 +1,6 @@
 # Changelog
+## 0.5.33 - 2026-12-07
+- Reliability counts only the hours an outage had a neighborhood-sized number out (the owner: "Yes") - not the days one home waited after the rest came back. Each stored outage keeps its full length for histories and records, plus its significant hours (big_hours). Migration: migrations_2026-12-07_big_hours.sql; the archive's outages are worked out again.
 ## 0.5.32 - 2026-12-07
 - Pull to refresh needs a longer pull (the owner: "A bit short"). The Compare page says it ranks significant outages (it still said "any customers out").
 ## 0.5.31 - 2026-12-07

@@ -19,7 +19,7 @@ g AS (SELECT k, ts_utc, outages, SUM(brk) OVER (PARTITION BY k ORDER BY ts_utc R
 v AS (SELECT k, ts_utc, outages, grp, CASE WHEN outages = LAG(outages) OVER (PARTITION BY k, grp ORDER BY ts_utc) THEN 0 ELSE 1 END AS vb FROM g),
 w AS (SELECT k, grp, SUM(vb) OVER (PARTITION BY k, grp ORDER BY ts_utc ROWS UNBOUNDED PRECEDING) AS vg FROM v),
 runs AS (SELECT k, grp, MAX(n) AS flat FROM (SELECT k, grp, vg, COUNT(*) AS n FROM w GROUP BY k, grp, vg) GROUP BY k, grp)
-SELECT g.k AS k, MIN(g.ts_utc) AS start, MAX(g.ts_utc) AS end, MAX(g.outages) AS peak, MAX(runs.flat) AS flat FROM g JOIN runs ON runs.k = g.k AND runs.grp = g.grp GROUP BY g.k, g.grp`;
+SELECT g.k AS k, MIN(g.ts_utc) AS start, MAX(g.ts_utc) AS end, MAX(g.outages) AS peak, MAX(runs.flat) AS flat, SUM(CASE WHEN g.outages >= 25 THEN 1 ELSE 0 END) AS big_n FROM g JOIN runs ON runs.k = g.k AND runs.grp = g.grp GROUP BY g.k, g.grp`;
 export const STALE = 96;
 const COUNTY_OF_ZIP = {};
 for (const [slug, zs] of Object.entries(ZIPS_BY_COUNTY)) for (const z of zs) COUNTY_OF_ZIP[z[0]] = slug;
@@ -62,7 +62,7 @@ export async function storeEvents(env, since, until, { rebuild = false, changedA
     for (const r of (await env.DB.prepare(q).bind(a, b).all()).results || []) {
       const k = kind === "zip" ? r.k : slugOfArea(r.k);
       if (!k || r.start < since || r.start >= until || (changedAfter && r.end < changedAfter)) continue;
-      out.push([kind, k, r.start, r.end, hoursOf(r), r.peak, r.flat || 0]);
+      out.push([kind, k, r.start, r.end, hoursOf(r), r.peak, r.flat || 0, Math.round((r.big_n || 0) * 0.25 * 4) / 4]);   // (Dec 7, owner: "Yes") big_hours: the readings with 25+ out
     }
   }
   // (Dec 6, owner: "yes") how busy the ZIP's county was when each ZIP outage began (% of its customers out) - storm outages last longer
@@ -71,7 +71,7 @@ export async function storeEvents(env, since, until, { rebuild = false, changedA
     busy.set(slugOfArea(r.area) + "|" + r.ts_utc, Math.round(r.outages * 10000 / r.customers) / 100);
   for (const e of out) e.push(e[0] === "zip" ? (busy.get(COUNTY_OF_ZIP[e[1]] + "|" + e[2]) || 0) : null);
   for (let i = 0; i < out.length; i += 100)
-    await env.DB.batch(out.slice(i, i + 100).map(e => env.DB.prepare("INSERT OR REPLACE INTO outage_event (kind, k, start, end, hours, peak, flat, busy) VALUES (?, ?, ?, ?, ?, ?, ?, ?)").bind(...e)));
+    await env.DB.batch(out.slice(i, i + 100).map(e => env.DB.prepare("INSERT OR REPLACE INTO outage_event (kind, k, start, end, hours, peak, flat, big_hours, busy) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)").bind(...e)));
   return out.length;
 }
 
@@ -85,6 +85,8 @@ export function rank(stats, peers, days) {
 }
 
 /** Work out every place's numbers from the last 365 days of events and store them. */
+// (Dec 7, owner: "Yes", twice) rank on outages a neighborhood notices, counting only the hours a neighborhood-sized number was out
+// (big_hours) - not the days one home with its own damage waited after the rest came back. Histories and records keep the full length.
 // (Dec 7, owner: "Yes") rank on outages a neighborhood notices - 25 or more customers at the peak, the alerts' line. Smaller ones
 // (one home, one street, often the same few homes over and over) are counted on their own as "small" and don't move the rank.
 export const SIGNIFICANT = 25;
@@ -94,13 +96,13 @@ export async function buildReliability(env, now = Date.now()) {
   if (!first.m) return 0;
   const days = Math.max(1, Math.min(YEAR, Math.round((now - Date.parse(first.m)) / 864e5)));
   const stats = { zip: {}, county: {} };
-  for (const r of (await env.DB.prepare("SELECT kind, k, COUNT(*) n, SUM(hours) h FROM outage_event WHERE start >= ? AND COALESCE(flat, 0) < " + STALE + " AND peak >= " + SIGNIFICANT + " GROUP BY kind, k").bind(since).all()).results || [])
+  for (const r of (await env.DB.prepare("SELECT kind, k, COUNT(*) n, SUM(COALESCE(big_hours, hours)) h FROM outage_event WHERE start >= ? AND COALESCE(flat, 0) < " + STALE + " AND peak >= " + SIGNIFICANT + " GROUP BY kind, k").bind(since).all()).results || [])
     if (stats[r.kind]) stats[r.kind][r.k] = { outages: r.n, hours: Math.round(r.h * 4) / 4, typical: 0 };
   const small = { zip: {}, county: {} };
   for (const r of (await env.DB.prepare("SELECT kind, k, COUNT(*) n FROM outage_event WHERE start >= ? AND COALESCE(flat, 0) < " + STALE + " AND peak < " + SIGNIFICANT + " GROUP BY kind, k").bind(since).all()).results || [])
     if (small[r.kind]) small[r.kind][r.k] = r.n;
   const mid = {};
-  for (const r of (await env.DB.prepare(`SELECT kind, k, hours FROM (SELECT kind, k, hours, ROW_NUMBER() OVER (PARTITION BY kind, k ORDER BY hours) rn, COUNT(*) OVER (PARTITION BY kind, k) c
+  for (const r of (await env.DB.prepare(`SELECT kind, k, hours FROM (SELECT kind, k, COALESCE(big_hours, hours) hours, ROW_NUMBER() OVER (PARTITION BY kind, k ORDER BY COALESCE(big_hours, hours)) rn, COUNT(*) OVER (PARTITION BY kind, k) c
       FROM outage_event WHERE start >= ? AND COALESCE(flat, 0) < ${STALE} AND peak >= ${SIGNIFICANT}) WHERE rn = (c + 1) / 2 OR rn = (c + 2) / 2`).bind(since).all()).results || [])
     (mid[r.kind + ":" + r.k] = mid[r.kind + ":" + r.k] || []).push(r.hours);
   for (const kind of ["zip", "county"]) for (const [k, s] of Object.entries(stats[kind])) {

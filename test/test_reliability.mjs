@@ -166,4 +166,10 @@ if (fail) { // (Dec 7, owner: "Yes") a small outage (4 customers): counted apart
   await storeEvents(env, iso(t0), iso(NOW + 6e4), { rebuild: true }); await buildReliability(env, NOW);
   const rs = sql.prepare("SELECT outages, hours, small FROM reliability WHERE kind='zip' AND k='21201'").get();
   check("a small outage (under 25) is counted apart and doesn't change the rank's numbers", rs.outages === before.outages && rs.hours === before.hours && rs.small === 1, [before, rs]); }
+// (Dec 7, owner: "Yes") a big outage with a long one-home tail: the rank counts only the hours with 25+ out
+{ out("21205", 30, 4, 300); out("21205", 34, 40, 1);   // 1 h with 300 out, then 10 h with 1 out - one outage
+  await storeEvents(env, iso(t0), iso(NOW + 6e4), { rebuild: true }); await buildReliability(env, NOW);
+  const e = sql.prepare("SELECT hours, big_hours, peak FROM outage_event WHERE kind='zip' AND k='21205' AND peak = 300").get();
+  const r = sql.prepare("SELECT hours FROM reliability WHERE kind='zip' AND k='21205'").get();
+  check("the event keeps its full length (11 h) and its significant hours (1 h); the rank uses the 1 h", e && e.hours === 11 && e.big_hours === 1 && r.hours >= 1 && r.hours < 3, [e, r]); }
 console.log("RELIABILITY TESTS FAILED"); process.exit(1); }
