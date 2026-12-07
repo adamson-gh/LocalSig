@@ -1,4 +1,6 @@
 # Changelog
+## 0.5.30 - 2026-12-07
+- History pages: "Right now ... as of" showed 10:46 AM for a 3:46 PM reading (the State's time was read as UTC); fixed for ZIP and county. The reliability card says "significant" with the small ones apart, like the ZIP page; 10 hours and up in whole hours; the Lasted column doesn't wrap.
 ## 0.5.29 - 2026-12-07
 - The food clock reads at a glance (the owner): two tiles, Fridge and Freezer, each with one big status - green while safe, amber near the end, red past it - and one short line.
 - When a few homes were out before most of the ZIP went dark (20871: 1 from 11:31 AM, 88 from 3:16 PM), the food clock, the estimate and "out since" count from when most went out ("Most of it out since about 3:16 PM; a few since 11:31 AM").
