@@ -1,4 +1,6 @@
 # Changelog
+## 0.5.11 - 2026-12-07
+- iPhone Home Screen app: "Print or save as PDF" works. The app opens other addresses in a browser sheet with Share → Print (the owner noticed the Buy Me a Coffee link does), so the button opens the same record on print.localsignals.org, with a note: tap Share, then Print; X goes back. No more copy-the-link steps.
 ## 0.5.10 - 2026-12-07
 - The Records form lines up on a phone (the owner: "I don't like the way the alignment looks"): labels above full-width boxes of one height, From and To side by side, "Choose a county", a full-width button.
 ## 0.5.9 - 2026-12-07
