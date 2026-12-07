@@ -137,7 +137,7 @@ export async function mine(env, endpoint) {
 export const PAGE_JS = (origin, key) => `(function () {
   var $ = function (id) { return document.getElementById(id); };
   var KEY = ${JSON.stringify(key)};
-  var ios = /iPad|iPhone|iPod/.test(navigator.userAgent), standalone = window.navigator.standalone === true || (window.matchMedia && matchMedia("(display-mode: standalone)").matches);
+  var ios = /iPad|iPhone|iPod/.test(navigator.userAgent), standalone = ios ? window.navigator.standalone === true : !!(window.matchMedia && matchMedia("(display-mode: standalone)").matches);   // (Dec 7) on iPhone only navigator.standalone: a page opened from another Home Screen app's browser sheet also matches display-mode standalone, but can't get notifications
   var ok = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
   function say(t, bad) { var m = $("al-msg"); m.textContent = t; m.style.color = bad ? "var(--bad)" : "var(--ok)"; }
   function key8(s) { var p = "=".repeat((4 - s.length % 4) % 4), b = atob((s + p).replace(/-/g, "+").replace(/_/g, "/")), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
@@ -159,7 +159,7 @@ export const PAGE_JS = (origin, key) => `(function () {
     if (!places.trim()) { say("Type a ZIP code or a county first.", true); return; }
     say("Asking for permission...");
     Notification.requestPermission().then(function (perm) {
-      if (perm !== "granted") { say("Notifications are off for Local Signals - allow them in Settings to get alerts.", true); return; }
+      if (perm !== "granted") { say(ios ? "Notifications are off for Local Signals. To turn them on: Settings, Notifications, Local Signals, Allow Notifications. Then tap Alert me again." : "Notifications are off for Local Signals. Allow them for this site in your browser's settings, then tap Alert me again.", true); return; }
       return navigator.serviceWorker.ready.then(function (reg) {
         return reg.pushManager.getSubscription().then(function (s) { return s || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key8(KEY) }); });
       }).then(function (s) {

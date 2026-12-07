@@ -1,4 +1,6 @@
 # Changelog
+## 0.5.23 - 2026-12-07
+- iPhone: a page opened from another Home Screen app's browser sheet no longer counts as the Local Signals app (it matched "standalone" but can't get notifications - a tester got "Notifications are off"). It now shows how to add the app to the Home Screen; the Back button follows the same check. "Notifications are off" now says where to turn them on.
 ## 0.5.22 - 2026-12-07
 - Local Signals Weekly in three beats (the owner: "build the three beat"): the week in numbers (shorter), one thing to do (a seasonal demonstration with camera notes for the presenter - water shut-off, frozen pipes, CO alarm, fridge thermometer, garage door, breaker, GFCI, storm prep, sump pump, storm drain) and one good thing (a reassuring number from the archive, or thanks to the crews). With a storm warning out, a short storm version: what we know, what to do tonight, how long outages here usually last.
 ## 0.5.21 - 2026-12-07

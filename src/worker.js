@@ -29,7 +29,7 @@ import { moved, originFor, SITE, PRINT_HOST, OLD_HOST } from "./domain.js";
 // (Dec 7, owner: "Should we have some sort of back button?") the Home Screen app has no browser bar, so a Back button shows there
 // only - not in a browser, not on the home page, not on paper. It goes back a page, or home when there's nothing to go back to.
 const BACK_BTN = `<p class="noprint" id="bk" hidden style="margin:0 0 8px"><a href="/" style="display:inline-block;padding:8px 0;font-weight:600;text-decoration:none" onclick="if(history.length>1){history.back();return false}">&#8592; Back</a></p>
-<script>(function(){var s=navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);if(s&&location.pathname!=='/'){document.getElementById('bk').hidden=false}})()</script>`;
+<script>(function(){var i=/iPad|iPhone|iPod/.test(navigator.userAgent),s=i?navigator.standalone===true:!!(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);if(s&&location.pathname!=='/'){document.getElementById('bk').hidden=false}})()</script>`;
 // (Dec 7, owner: "Yes") the alerts app installed from the old address opens every link outside itself now - say how to move it
 const MOVED_NOTE = `<div class="card" style="border:2px solid #c05600"><b>Local Signals has moved to localsignals.org.</b> This app is on the old address, so its links open outside it. To move it:
 <ol class="steps" style="margin:8px 0 0"><li>Tap <b>Stop alerts</b> below, so you don't get every alert twice.</li><li>Delete this app: press and hold its icon, then Remove App.</li>
@@ -37,7 +37,7 @@ const MOVED_NOTE = `<div class="card" style="border:2px solid #c05600"><b>Local 
 import { readyBody, READY_CSS } from "./ready.js";
 import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText, busyBin, restoreFor, rankText, rankShort } from "./reliability.js";
 
-export const VERSION = "0.5.22";
+export const VERSION = "0.5.23";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "Local Signals answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
