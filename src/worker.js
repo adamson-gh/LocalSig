@@ -37,7 +37,7 @@ const MOVED_NOTE = `<div class="card" style="border:2px solid #c05600"><b>Local 
 import { readyBody, READY_CSS } from "./ready.js";
 import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText, busyBin, restoreFor, rankText, rankShort } from "./reliability.js";
 
-export const VERSION = "0.5.23";
+export const VERSION = "0.5.24";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "Local Signals answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
@@ -246,7 +246,7 @@ function json(obj, status = 200) {
 }
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 // (Dec 4, owner: "Pick A") the Civic look: Public Sans (served from here), one navy accent, plain sections and rules, few cards
-const CSS = `@font-face{font-family:"Public Sans";src:url(/font/public-sans-v1.woff2) format("woff2");font-weight:100 900;font-display:swap}
+const CSS = `/* (Dec 7, owner: alignment) every form: label above a full-width box, full-width button */.recform{display:grid;gap:14px}.recform label{display:grid;gap:6px;font-weight:600}.recform .two{display:grid;grid-template-columns:1fr 1fr;gap:12px} .recform input,.recform select{font:inherit;font-weight:400;width:100%;box-sizing:border-box;min-height:48px;padding:10px 12px;border:1px solid #888;border-radius:8px;background:#fff;color:inherit;-webkit-appearance:none;appearance:none} .recform select{background-image:linear-gradient(45deg,transparent 50%,#555 50%),linear-gradient(135deg,#555 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 12px) 50%;background-size:6px 6px;background-repeat:no-repeat} .recform .or{color:#666;font-size:.9em;margin:-6px 0}.recform button{width:100%;min-height:50px}@font-face{font-family:"Public Sans";src:url(/font/public-sans-v1.woff2) format("woff2");font-weight:100 900;font-display:swap}
 :root{--ink:#1b1b1b;--mute:#565c65;--soft:#3d4551;--line:#dfe1e2;--accent:#1a4480;--accentd:#162e51;--ok:#00703c;--okbg:#ecf3ec;--warn:#8a4b00;--warnbg:#fef0c8;--bad:#b50909;--badbg:#f8e1de;--band:#f0f0f0}
 *{box-sizing:border-box}body{margin:0;font:16px/1.45 "Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:#fff}a{color:var(--accent)}a:hover{color:var(--accentd)}
 .in{max-width:760px;margin:0 auto;padding:0 18px}header{border-bottom:1px solid var(--line);background:#fff}header .in{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;justify-content:space-between;padding:12px 18px}
@@ -417,7 +417,7 @@ function dailyChart(daily) {
 }
 const signupCard = (origin, zip) => `<div class="card" id="access"><b>Need more than this?</b> The full history for every Maryland ZIP code and county, as a download or an API, is being planned.
 Tell us what you'd use it for and we'll let you know.
-<form action="${origin}/access" method="post" style="margin-top:10px">
+<form class="recform" action="${origin}/access" method="post" style="margin-top:10px">
 <input type="hidden" name="zip" value="${esc(zip)}"><input name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
 <label style="flex:1 1 220px">Email <input name="email" type="email" required style="width:100%"></label>
 <label style="flex:2 1 300px">What would you use it for? <input name="use" maxlength="400" style="width:100%" placeholder="e.g. generator installs, insurance, research"></label>
@@ -561,7 +561,7 @@ ${stat(fmtN(h.typical_out), (h.typical_out === 1 ? "customer" : "customers") + "
 ${h.recent.length ? `<h2>Recent outages</h2><table><tr><th>Started</th><th>Lasted</th><th>Most customers out</th></tr>${h.recent.map(e => `<tr><td>${esc(thisYear(e.start))}${recLink(`${origin}/evidence/county/${h.county}`, e)}</td><td>${dur(e.hours)}${staleTag(e)}</td><td>${fmtN(e.peak)} (${esc(e.peak_percent)}%)</td></tr>`).join("")}</table>${staleNote(h.recent)}` : `<p class="sub">No outage at that level since the archive began.</p>`}
 ${h.days < 60 ? `<p class="sub" style="margin-top:12px"><b>The history is new.</b> It grows every hour - storms and seasons show up as it fills in.</p>` : ""}
 ${zipTable(origin, h, zips)}
-<div class="card"><form action="${origin}/history" method="get"><label>A ZIP code in ${n}: <input name="zip" inputmode="numeric" pattern="2[01][0-9]{3}" placeholder="ZIP" required></label><button>Show its history</button></form></div>
+<div class="card"><form class="recform" action="${origin}/history" method="get"><label>A ZIP code in ${n} <input name="zip" inputmode="numeric" pattern="2[01][0-9]{3}" placeholder="ZIP" required></label><button>Show its history</button></form></div>
 ${signupCard(origin, "")}
 <p class="src"><a rel="nofollow" href="${origin}/evidence/county/${esc(h.county)}">Printable outage record</a> (with source and fingerprint) · JSON: <a href="${origin}/api/history?county=${esc(h.county)}">/api/history?county=${esc(h.county)}</a> · <a href="${origin}/county/${esc(h.county)}">Right now in ${n}</a></p>`, null);
 }
@@ -602,7 +602,7 @@ ${d0.early ? `<p class="sub"><span class="lvl notable">early</span> Local Signal
 <h2>Counties</h2><p class="src">An outage here is 1% of the county's customers or 1,000 customers out, or more.</p><table>${head}${counties.map(r => row(`${origin}/history/county/${esc(r.k)}`, name(r.k), r, "counties")).join("")}</table>
 <h2>ZIP codes with the most outage hours</h2><p class="src">An outage here is any customers out in the ZIP code. ${fmtN(zips.length ? zips[0].peers : 0)} ZIP codes compared; your ZIP's page shows where it stands.</p>
 <table>${head}${zips.slice(0, 25).map(r => row(`${origin}/history/${esc(r.k)}`, r.k, r, "ZIP codes")).join("")}</table>
-<div class="card" style="margin-top:14px"><form action="${origin}/history" method="get"><label>Your ZIP code: <input name="zip" inputmode="numeric" pattern="2[01][0-9]{3}" placeholder="21201" required></label><button>Show</button></form></div>
+<div class="card" style="margin-top:14px"><form class="recform" action="${origin}/history" method="get"><label>Your ZIP code <input name="zip" inputmode="numeric" pattern="2[01][0-9]{3}" placeholder="21201" required></label><button>Show</button></form></div>
 <p class="src">No grades or blended scores: outages, hours with an outage and the typical (median) length, ranked. An outage whose count stayed exactly the same for 24 hours or more is left out as possibly a stale report (still shown in history and records). ${d0.early ? "Counts are for the days so far; per-year figures start at 6 months." : "Figures are per year."} Utility-reported data, by area - not any one address. JSON: <a href="${origin}/api/reliability">/api/reliability</a></p>`, null);
 }
 // (Dec 4, owner: "Go") the evidence record - printable, with its source, gaps, fingerprint, citation and limits
@@ -662,10 +662,7 @@ function evidenceAsk(origin, msg) {
   return page(origin, "Power outage records - Local Signals", `<h1>Power outage records</h1>
 <p class="sub">A printable record of what the State of Maryland's outage feed reported for a ZIP code or county over up to ${MAX_DAYS} days - with the source, any gaps, a fingerprint anyone can check, and a citation. For an insurance claim, a complaint or a report.</p>
 ${msg ? `<p class="sub" style="color:var(--bad)">${esc(msg)}</p>` : ""}
-<style>.recform{display:grid;gap:14px}.recform label{display:grid;gap:6px;font-weight:600}.recform .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.recform input,.recform select{font:inherit;font-weight:400;width:100%;box-sizing:border-box;min-height:48px;padding:10px 12px;border:1px solid #888;border-radius:8px;background:#fff;color:inherit;-webkit-appearance:none;appearance:none}
-.recform select{background-image:linear-gradient(45deg,transparent 50%,#555 50%),linear-gradient(135deg,#555 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 12px) 50%;background-size:6px 6px;background-repeat:no-repeat}
-.recform .or{color:#666;font-size:.9em;margin:-6px 0}.recform button{width:100%;min-height:50px}</style>
+
 <div class="card"><form class="recform" action="${origin}/evidence" method="get">
 <label>ZIP code <input name="zip" inputmode="numeric" pattern="2[01][0-9]{3}" placeholder="21201"></label>
 <p class="or">or</p>
@@ -674,7 +671,7 @@ ${msg ? `<p class="sub" style="color:var(--bad)">${esc(msg)}</p>` : ""}
 <button>Make the record</button><p class="src" style="margin:0">Leave the dates empty for the last 30 days.</p></form></div>`, null);
 }
 const historyBox = (origin, c) => `<div class="card"><b>Outage history</b>: how often ${esc(c.name)} loses power, and for how long: <a href="${origin}/history/county/${c.slug}">county history</a>
-<form action="${origin}/history" method="get" style="margin-top:8px"><label>Or a ZIP code: <input name="zip" inputmode="numeric" pattern="2[01][0-9]{3}" placeholder="ZIP" required></label><button>Show its history</button></form></div>`;
+<form class="recform" action="${origin}/history" method="get" style="margin-top:12px"><label>Or a ZIP code <input name="zip" inputmode="numeric" pattern="2[01][0-9]{3}" placeholder="ZIP" required></label><button>Show its history</button></form></div>`;
 function alertsPage(origin, env) {
   const on = !!(env && env.DB && env.VAPID_JWK);
   const body = `<h1>Outage alerts</h1>
@@ -691,7 +688,7 @@ ${on ? `<div class="card" id="al-ios" style="display:none"><b>On iPhone, one ste
 function historyAsk(origin, zip) {
   return page(origin, "Outage history - Local Signals", `<h1>Power outage history</h1><p class="sub">How often a Maryland ZIP code loses power, and for how long.</p>
 ${zip ? `<p class="sub">"${esc(zip)}" isn't a Maryland ZIP code - they start 206-219.</p>` : ""}
-<div class="card"><form action="${origin}/history" method="get"><label>ZIP code: <input name="zip" inputmode="numeric" pattern="2[01][0-9]{3}" placeholder="21201" required></label><button>Show history</button></form></div>
+<div class="card"><form class="recform" action="${origin}/history" method="get"><label>ZIP code <input name="zip" inputmode="numeric" pattern="2[01][0-9]{3}" placeholder="21201" required></label><button>Show history</button></form></div>
 <h2>By county</h2><p>${COUNTIES.map(c => `<a href="${origin}/history/county/${c.slug}">${esc(c.name)}</a>`).join(" · ")}</p>`, null);
 }
 function accessPage(origin, zip, error, code = 200, thanks = false) {

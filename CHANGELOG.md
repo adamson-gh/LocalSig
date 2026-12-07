@@ -1,4 +1,6 @@
 # Changelog
+## 0.5.24 - 2026-12-07
+- Every ZIP code form lines up like the Records form (the owner: "I don't like the text input box and the button alignment"): the label above a full-width box, a full-width button. The style is shared by all forms now.
 ## 0.5.23 - 2026-12-07
 - iPhone: a page opened from another Home Screen app's browser sheet no longer counts as the Local Signals app (it matched "standalone" but can't get notifications - a tester got "Notifications are off"). It now shows how to add the app to the Home Screen; the Back button follows the same check. "Notifications are off" now says where to turn them on.
 ## 0.5.22 - 2026-12-07
