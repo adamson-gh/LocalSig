@@ -1,4 +1,6 @@
 # Changelog
+## 0.5.36 - 2026-12-07
+- /sitemap.xml for search engines on localsignals.org (every county and ZIP page and history page), named in robots.txt.
 ## 0.5.35 - 2026-12-07
 - Support line: "independent and free" (the owner chose it over "free, run by one person"), in the footer and on About.
 ## 0.5.34 - 2026-12-07

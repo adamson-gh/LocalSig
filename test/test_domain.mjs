@@ -40,5 +40,9 @@ check("a Back button, hidden until the Home Screen app shows it, never printed",
 const pr = await W.fetch(new Request("https://print.localsignals.org/evidence/20850"), {}, { waitUntil: () => {} }, fake);
 check("a record on the print address without dates stays on the print address", pr.status === 302 && (pr.headers.get("location") || "").startsWith("https://print.localsignals.org/evidence/20850?from="), pr.headers.get("location"));
 check("pull to refresh in the Home Screen app only (Safari has its own)", /if\(s\)\{var y0=null/.test(bp) && /Release to refresh/.test(bp) && /location\.reload\(\)/.test(bp));
+{ const sm = await (await W.fetch(new Request(SITE + "/sitemap.xml"), {}, { waitUntil: () => {} }, fake)).text();
+  const rb = await (await W.fetch(new Request(SITE + "/robots.txt"), {}, { waitUntil: () => {} }, fake)).text();
+  check("sitemap: localsignals.org pages - counties, ZIP pages and histories; no records, API or widgets; robots points to it",
+    /<loc>https:\/\/localsignals\.org\/county\/montgomery<\/loc>/.test(sm) && /<loc>https:\/\/localsignals\.org\/zip\/20850<\/loc>/.test(sm) && /\/history\/20850</.test(sm) && !/evidence|\/api\/|widget|workers\.dev/.test(sm) && /Sitemap: https:\/\/localsignals\.org\/sitemap\.xml/.test(rb), sm.slice(0, 200)); }
 console.log(fail ? `${fail} failed, ${pass} passed` : `all ${pass} passed`);
 if (fail) process.exit(1);
