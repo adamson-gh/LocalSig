@@ -1,4 +1,8 @@
 # Changelog
+## 0.5.15 - 2026-12-07
+- The alerts ad and the alerts page no longer mention the 25-customer threshold (the owner: "Users don't need to know"). The rule itself is unchanged.
+## 0.5.14 - 2026-12-07
+- Be ready: anything that plugs into the wall now needs a power station - "a power bank" only for phones and a laptop (the owner saw a fridge sized as a power bank). With a fridge or freezer it says to pick at least 500 W of output, for the start-up draw.
 ## 0.5.13 - 2026-12-07
 - The alerts app installed from the old workers.dev address says Local Signals has moved and how to reinstall it from localsignals.org (its links now open outside it).
 ## 0.5.12 - 2026-12-07

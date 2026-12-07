@@ -33,7 +33,7 @@ const MOVED_NOTE = `<div class="card" style="border:2px solid #c05600"><b>Local 
 import { readyBody, READY_CSS } from "./ready.js";
 import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText, busyBin, restoreFor, rankText, rankShort } from "./reliability.js";
 
-export const VERSION = "0.5.13";
+export const VERSION = "0.5.15";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "Local Signals answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
@@ -674,7 +674,7 @@ const historyBox = (origin, c) => `<div class="card"><b>Outage history</b> - how
 function alertsPage(origin, env) {
   const on = !!(env && env.DB && env.VAPID_JWK);
   const body = `<h1>Outage alerts</h1>
-<p class="sub">A notification on your phone when the power goes out in a Maryland ZIP code (25 or more customers out) or county you pick, if it's still out after an hour, and when it's back. Free. Checked every 15 minutes from the State's outage feed.</p>
+<p class="sub">A notification on your phone when the power goes out in a Maryland ZIP code or county you pick, if it's still out after an hour, and when it's back. Free. Checked every 15 minutes from the State's outage feed.</p>
 ${on ? `<div class="card" id="al-ios" style="display:none"><b>On iPhone, one step first:</b><ul class="steps"><li>Open this page in <b>Safari</b>, tap the Share button, then <b>Add to Home Screen</b>.</li><li>Open <b>Local Signals</b> from your Home Screen and come back to this page.</li></ul><p class="src">iPhones only let a site send notifications once it's on the Home Screen (iOS 16.4 or newer).</p></div>
 <div class="card" id="al-form"><form><label style="flex:1 1 240px">ZIP codes or counties (up to ${MAX_PLACES}) <input id="al-places" style="width:100%" placeholder="e.g. 21209, Montgomery"></label><button id="al-go">Alert me</button></form>
 <p id="al-msg" class="src" style="margin-top:8px"></p>

@@ -41,6 +41,6 @@ check("a bad answer is refused", (await get("/survey", { method: "POST", body: "
 const s = await (await get("/stats", { headers: { authorization: "Bearer made-up-key" } })).json();
 check("the owner's stats show the answers", Array.isArray(s.survey) && s.survey.some(r => r.q === "helped" && r.a === "Somewhat" && r.n === 1), s.survey);
 check("without the key: no answers", (await get("/stats")).status === 403);
-check("ad wording: alerts at 25+", /25 or more customers are out in 20850/.test(houseAd("https://x", "20850", { out: false, recentOutage: false, esc: x => x })));
+check("ad wording: no threshold shown (owner: users don't need to know)", !/25 or more/.test(houseAd("https://x", "20850", { out: false, recentOutage: false, esc: x => x })) && /when the power goes out in 20850/.test(houseAd("https://x", "20850", { out: false, recentOutage: false, esc: x => x })));
 console.log(`${pass}/${pass + fail} pass`);
 if (fail) { console.log("SURVEY TESTS FAILED"); process.exit(1); }
