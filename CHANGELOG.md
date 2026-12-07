@@ -1,4 +1,6 @@
 # Changelog
+## 0.5.27 - 2026-12-07
+- "How long it may last" adds "1 in N took over 8 h" only when long outages are rare - it said "usually over within 8.5 h; most took over 8 h". "Probably one home or one street" comes right after the count. Hours from 10 up are whole: "151 h", not "150.75 h".
 ## 0.5.26 - 2026-12-07
 - ZIP pages with fewer than 25 customers out are calm: a grey "A few homes out" banner, "Probably one home or one street", and the food clock and staying-warm card folded under "If it's your home" (the owner: one customer got the full alarm). 25 and up are unchanged - the same line the alerts use.
 - WSSC water: the site's own notices (a supplier portal login) no longer show as water notices.

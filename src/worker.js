@@ -38,7 +38,7 @@ const MOVED_NOTE = `<div class="card" style="border:2px solid #c05600"><b>Local 
 import { readyBody, READY_CSS } from "./ready.js";
 import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText, busyBin, restoreFor, rankText, rankShort } from "./reliability.js";
 
-export const VERSION = "0.5.26";
+export const VERSION = "0.5.27";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "Local Signals answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
@@ -370,8 +370,8 @@ function zipPage(origin, z, snap, x = {}) {
 <section class="status" style="border-color:${st[0]}"><div class="bar" style="background:${st[0]}">${st[1]}${st[2]}</div><div class="body">
 ${z.out > 0 ? `<p class="big num">${fmtN(z.out)} <span style="font-size:16px;font-weight:600">${z.out === 1 ? "customer" : "customers"} out</span></p>` : ""}
 <p${z.out > 0 ? ' style="font-size:14px;color:var(--soft)"' : ""}>${esc(z.answer)}${ongoing ? ` Out since about ${esc(mdWhen(ongoing.start).replace(/^\w{3} \d{1,2}, \d{4}, /, ""))}.` : ""}</p>
-${z.out > 0 && x.restore ? `<p style="font-size:15px">${restoreLine(x.restore, x.county)}</p>` : ""}
 ${few ? `<p style="font-size:15px">Probably one home or one street, not the whole area. If it's yours, report it to your power company.</p>` : ""}
+${z.out > 0 && x.restore ? `<p style="font-size:15px">${restoreLine(x.restore, x.county)}</p>` : ""}
 ${few && (ongoing || (x.help && x.help.cold)) ? `<details class="card"><summary><b>If it's your home</b></summary>` : ""}${ongoing ? foodClock(ongoing.start) : ""}
 ${x.help && x.help.cold ? coldCard(x.help.cold) : ""}${few && (ongoing || (x.help && x.help.cold)) ? `</details>` : ""}
 ${z.out >= ZIP_FEW ? `<p style="font-size:15px"><b>Out at your place?</b> Report it to your power company - the numbers are below.</p>` : ""}</div></section>${shareButton(shareText, `${origin}/zip/${z.zip}`)}
@@ -407,7 +407,7 @@ async function cachedJson(ctx, key, make) {   // (Dec 4) the slow parts of the Z
 }
 // (Dec 4) the outage history pages and the sign-up
 const fmtN = n => Number(n || 0).toLocaleString("en-US");
-const dur = h => !Number(h) ? "0 h" : Number(h) < 1 ? Math.max(15, Math.round(Number(h) * 60 / 5) * 5) + " min" : fmtN(Math.round(Number(h) * 4) / 4) + " h";   // (Dec 4, owner's screenshot: "0.3 h") under an hour reads as minutes
+const dur = h => !Number(h) ? "0 h" : Number(h) < 1 ? Math.max(15, Math.round(Number(h) * 60 / 5) * 5) + " min" : Number(h) >= 10 ? fmtN(Math.round(Number(h))) + " h" : fmtN(Math.round(Number(h) * 4) / 4) + " h";   // (Dec 7) 10 h and up in whole hours: "151 h", not "150.75 h"   // (Dec 4, owner's screenshot: "0.3 h") under an hour reads as minutes
 const cust = n => fmtN(n) + (Number(n) === 1 ? " customer" : " customers");   // (Dec 4, owner's page: "1 customers")
 const mdDate = ts => mdWhen(ts).replace(/, \d{1,2}:\d{2}\s?[AP]M$/, "");
 export const shortDay = day => mdDate(day + "T12:00:00Z").replace(/, \d{4}$/, "");   // "Nov 12" - people read dates this way, not 2026-11-12
@@ -460,8 +460,9 @@ export function foodClock(start, now = Date.now()) {
 }
 // (Dec 6) "usually over within 2 h of starting; 1 in 6 took over 8 h (based on 41 ...)" - the counts behind it always said
 export function restoreLine(e, county) {
-  const p = e.over8, tail = p === 0 ? "none took over 8 h" : p >= 0.5 ? "most took over 8 h" : `1 in ${Math.round(1 / p)} took over 8 h`;
-  return `<b>How long it may last:</b> outages like this ${e.scope === "zip" ? "in this ZIP" : "in Maryland"} were usually over within ${esc(dur(e.typical))} of starting; ${tail}. <span class="src">(Based on ${fmtN(e.n)} past outages of similar size that had already lasted this long, while ${esc(county ? county.name : "the county")} had a similar share of customers out. A guide from past outages, not a promise.)</span>`;
+  // (Dec 7, owner's screenshot: "usually over within 8.5 h ... most took over 8 h") the long-outage share only when it adds something: when long ones are rare
+  const p = e.over8, tail = p === 0 ? "; none took over 8 h" : p > 0 && p <= 0.34 && Number(e.typical) < 8 ? `; 1 in ${Math.round(1 / p)} took over 8 h` : "";
+  return `<b>How long it may last:</b> outages like this ${e.scope === "zip" ? "in this ZIP" : "in Maryland"} were usually over within ${esc(dur(e.typical))} of starting${tail}. <span class="src">(Based on ${fmtN(e.n)} past outages of similar size that had already lasted this long, while ${esc(county ? county.name : "the county")} had a similar share of customers out. A guide from past outages, not a promise.)</span>`;
 }
 export function widgetHtml(origin, r, pl, rel) {
   const d = rel ? describe(rel, "ZIP codes") : null;
