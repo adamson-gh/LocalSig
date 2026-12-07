@@ -1,4 +1,6 @@
 # Changelog
+## 0.5.32 - 2026-12-07
+- Pull to refresh needs a longer pull (the owner: "A bit short"). The Compare page says it ranks significant outages (it still said "any customers out").
 ## 0.5.31 - 2026-12-07
 - Pull down to refresh in the Home Screen app (the owner). Only there - Safari already does it.
 ## 0.5.30 - 2026-12-07

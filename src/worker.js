@@ -34,8 +34,8 @@ const BACK_BTN = `<p class="noprint" id="bk" hidden style="margin:0 0 8px"><a hr
 // (Dec 7, owner: "Can we refresh the page on a downward pull of the screen?") Safari has pull-to-refresh; the Home Screen app doesn't
 if(s){var y0=null,pull=0,ind=document.createElement('div');ind.id='ptr';ind.setAttribute('aria-hidden','true');ind.style.cssText='position:fixed;left:0;right:0;top:0;text-align:center;font:600 14px/1 system-ui;color:#1a4480;padding:10px;transform:translateY(-100%);transition:transform .15s;z-index:9';document.body.appendChild(ind);
 addEventListener('touchstart',function(e){y0=scrollY<=0?e.touches[0].clientY:null;pull=0},{passive:true});
-addEventListener('touchmove',function(e){if(y0===null)return;pull=e.touches[0].clientY-y0;if(pull>10){ind.style.transform='translateY('+Math.min(0,pull-110)+'px)';ind.textContent=pull>90?'Release to refresh':'Pull to refresh'}},{passive:true});
-addEventListener('touchend',function(){if(y0!==null&&pull>90){ind.textContent='Refreshing…';ind.style.transform='translateY(0)';location.reload()}else{ind.style.transform='translateY(-100%)'}y0=null;pull=0},{passive:true})}})()</script>`;
+addEventListener('touchmove',function(e){if(y0===null)return;pull=e.touches[0].clientY-y0;if(pull>10){ind.style.transform='translateY('+Math.min(0,pull-150)+'px)';ind.textContent=pull>130?'Release to refresh':'Pull to refresh'}},{passive:true});
+addEventListener('touchend',function(){if(y0!==null&&pull>130){ind.textContent='Refreshing…';ind.style.transform='translateY(0)';location.reload()}else{ind.style.transform='translateY(-100%)'}y0=null;pull=0},{passive:true})}})()</script>`;
 // (Dec 7, owner: "Yes") the alerts app installed from the old address opens every link outside itself now - say how to move it
 const MOVED_NOTE = `<div class="card" style="border:2px solid #c05600"><b>Local Signals has moved to localsignals.org.</b> This app is on the old address, so its links open outside it. To move it:
 <ol class="steps" style="margin:8px 0 0"><li>Tap <b>Stop alerts</b> below, so you don't get every alert twice.</li><li>Delete this app: press and hold its icon, then Remove App.</li>
@@ -43,7 +43,7 @@ const MOVED_NOTE = `<div class="card" style="border:2px solid #c05600"><b>Local 
 import { readyBody, READY_CSS } from "./ready.js";
 import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText, busyBin, restoreFor, rankText, rankShort } from "./reliability.js";
 
-export const VERSION = "0.5.31";
+export const VERSION = "0.5.32";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "Local Signals answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
@@ -613,7 +613,7 @@ function reliabilityPage(origin, counties, zips) {
 <p class="sub">How often each county and ZIP code has outages, and for how long, ${esc(span)} - most hours first. From Local Signals' archive of the State's 15-minute readings.</p>
 ${d0.early ? `<p class="sub"><span class="lvl notable">early</span> Local Signals has only been recording for ${fmtN(counties[0].days)} days. These rankings get fairer after 6 months, once storms and every season are counted - a quiet few weeks can make anywhere look reliable.</p>` : ""}
 <h2>Counties</h2><p class="src">An outage here is 1% of the county's customers or 1,000 customers out, or more.</p><table>${head}${counties.map(r => row(`${origin}/history/county/${esc(r.k)}`, name(r.k), r, "counties")).join("")}</table>
-<h2>ZIP codes with the most outage hours</h2><p class="src">An outage here is any customers out in the ZIP code. ${fmtN(zips.length ? zips[0].peers : 0)} ZIP codes compared; your ZIP's page shows where it stands.</p>
+<h2>ZIP codes with the most outage hours</h2><p class="src">Significant outages only - the ones a neighborhood notices, not one home or one street. ${fmtN(zips.length ? zips[0].peers : 0)} ZIP codes compared; your ZIP's page shows where it stands.</p>
 <table>${head}${zips.slice(0, 25).map(r => row(`${origin}/history/${esc(r.k)}`, r.k, r, "ZIP codes")).join("")}</table>
 <div class="card" style="margin-top:14px"><form class="recform" action="${origin}/history" method="get"><label>Your ZIP code <input name="zip" inputmode="numeric" pattern="2[01][0-9]{3}" placeholder="21201" required></label><button>Show</button></form></div>
 <p class="src">No grades or blended scores: outages, hours with an outage and the typical (median) length, ranked. An outage whose count stayed exactly the same for 24 hours or more is left out as possibly a stale report (still shown in history and records). ${d0.early ? "Counts are for the days so far; per-year figures start at 6 months." : "Figures are per year."} Utility-reported data, by area - not any one address. JSON: <a href="${origin}/api/reliability">/api/reliability</a></p>`, null);
