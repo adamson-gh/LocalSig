@@ -171,6 +171,6 @@ export function describe(r, what) {
     early, span, outages: o, hours: h, typical: r.typical,
     text: `${o} outage${o === 1 ? "" : "s"} and ${hrsText(h)} with an outage ${span}` + (r.outages ? `; a typical outage lasts ${hrsText(r.typical)}` : "") +
       `. ${rankText(r.better_hours_pct, r.hours, what)}; ${rankShort(r.better_outages_pct, r.outages)}` +
-      (early ? ` - early: LocalSig has only been recording for ${r.days} days; these numbers get fairer after 6 months, once storms and every season are counted.` : "."),
+      (early ? ` - early: Local Signal has only been recording for ${r.days} days; these numbers get fairer after 6 months, once storms and every season are counted.` : "."),
   };
 }

@@ -1,4 +1,4 @@
-// (Dec 6, owner: "localsig need an icon on its browser tab") the tab icon: LocalSig's pulse mark (the header's GLYPH) in white on
+// (Dec 6, owner: "localsig need an icon on its browser tab") the tab icon: Local Signal's pulse mark (the header's GLYPH) in white on
 // the site's navy. SVG for current browsers, a 16/32/48 .ico for the rest, a 180px PNG for phones' home screens.
 export const FAVICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#1a4480"/><path d="M5 18.5h4.5l3-11 4.5 17 3-10 3 4.5H27" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));

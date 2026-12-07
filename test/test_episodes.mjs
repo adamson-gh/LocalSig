@@ -1,4 +1,4 @@
-// (Dec 6, owner: "Yes") LocalSig Weekly's page: episodes from Morty (owner key), a play card that loads YouTube only on tap, the
+// (Dec 6, owner: "Yes") Local Signal Weekly's page: episodes from Morty (owner key), a play card that loads YouTube only on tap, the
 // script as the transcript. In-memory SQLite. node test/test_episodes.mjs
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
@@ -6,7 +6,7 @@ import W from "../src/worker.js";
 import { readEpisode } from "../src/episodes.js";
 let pass = 0, fail = 0;
 const check = (name, ok, got) => { if (ok) pass++; else { fail++; console.log("  FAIL", name, got === undefined ? "" : JSON.stringify(got).slice(0, 300)); } };
-const S = "This is LocalSig Weekly, for a made-up week. Maryland had 41 power outages big enough for a neighborhood to notice.";
+const S = "This is Local Signal Weekly, for a made-up week. Maryland had 41 power outages big enough for a neighborhood to notice.";
 for (const u of ["https://www.youtube.com/watch?v=abcdefghijk", "https://youtu.be/abcdefghijk?si=x", "https://youtube.com/shorts/abcdefghijk", "https://m.youtube.com/watch?feature=x&v=abcdefghijk"])
   check("YouTube link -> its id: " + u, readEpisode({ url: u, day: "2026-12-07", script: S }).video_id === "abcdefghijk");
 check("another site: kept as a plain link", readEpisode({ url: "https://www.tiktok.com/@x/video/1", day: "2026-12-07", script: S }).video_id === null);
@@ -32,8 +32,8 @@ check("the script as the transcript, escaped", /Read it instead \(transcript\)/.
 check("another site's video: a plain link", /<a href="https:\/\/www\.tiktok\.com\/@x\/video\/1" rel="noopener">Watch Local Signal Weekly<\/a>/.test(pg));
 check("each episode can be shared, with its own anchor", /data-url="https:\/\/ls\.test\/weekly#w2026-12-07"/.test(pg));
 check("the link preview names the newest episode", /<meta property="og:description" content="Local Signal Weekly, Dec 7, 2026/.test(pg));
-await post({ url: "https://youtu.be/bcdefghijkl", day: "2026-12-14", script: "This is LocalSig Weekly, for a made-up week.\n\nMaryland had 5 outages.\nThe longest: 3 hours.\n\nSee you next week." });
+await post({ url: "https://youtu.be/bcdefghijkl", day: "2026-12-14", script: "This is Local Signal Weekly, for a made-up week.\n\nMaryland had 5 outages.\nThe longest: 3 hours.\n\nSee you next week." });
 const pg2 = await (await get("/weekly")).text();
-check("the transcript keeps the beats: a paragraph each, a line a sentence", /<p>This is LocalSig Weekly, for a made-up week\.<\/p><p>Maryland had 5 outages\.<br>The longest: 3 hours\.<\/p><p>See you next week\.<\/p>/.test(pg2));
+check("the transcript keeps the beats: a paragraph each, a line a sentence", /<p>This is Local Signal Weekly, for a made-up week\.<\/p><p>Maryland had 5 outages\.<br>The longest: 3 hours\.<\/p><p>See you next week\.<\/p>/.test(pg2));
 console.log(`${pass}/${pass + fail} pass`);
 if (fail) { console.log("EPISODE TESTS FAILED"); process.exit(1); }

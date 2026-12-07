@@ -1,4 +1,6 @@
 # Changelog
+## 0.5.1 - 2026-12-06
+- Renamed: LocalSig is now **Local Signal** - the header, page titles, link previews, the home-screen app name, the About and agents pages, llms.txt, and the MCP server's title. The address, the MCP server id ("localsig") and the API stay the same, so existing links, alerts and agent setups keep working.
 ## 0.5.0 - 2026-12-06
 - The weekly show is "Local Signal Weekly", and its script reads the way it's said aloud (the owner's marked-up printout): ordinal dates ("December 3rd"), big numbers rounded ("nearly 29,000"), hours in words ("47 and three-quarter hours"), the week before in its own sentence ("The week before, there were 414."), place before ZIP, no "Water:" or "Coming up:" read out, and the Potomac line explained (most tap water comes from the river; when it hits its coldest point, old mains crack more).
 ## 0.4.9 - 2026-12-06

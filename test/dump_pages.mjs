@@ -1,4 +1,4 @@
-// Writes each LocalSig page (made-up sources) to a folder for the phone test: p0.html ... first line "<!-- /path -->".
+// Writes each Local Signal page (made-up sources) to a folder for the phone test: p0.html ... first line "<!-- /path -->".
 import W from "../src/worker.js";
 import { writeFileSync, readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";

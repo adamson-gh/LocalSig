@@ -1,4 +1,4 @@
-// (Dec 6, 2026, owner: "Yes") LocalSig Weekly's page: each published episode with its script as the transcript. A video plays only
+// (Dec 6, 2026, owner: "Yes") Local Signal Weekly's page: each published episode with its script as the transcript. A video plays only
 // when tapped - until then nothing loads from YouTube (no player, no thumbnail), so the page keeps "nothing about you is kept".
 // The owner adds an episode from Morty ("weekly published <link>"), which POSTs here with the stats key.
 const YT = /^(?:https?:\/\/)?(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|live\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{11})(?:[?&#/].*)?$/;

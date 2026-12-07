@@ -1,4 +1,4 @@
-// (Dec 6, owner: "yes" to: "LocalSig reads WSSC's public break map every 30 minutes and keeps each break's ZIP, kind (break or leak),
+// (Dec 6, owner: "yes" to: "Local Signal reads WSSC's public break map every 30 minutes and keeps each break's ZIP, kind (break or leak),
 // and when it was reported and fixed - never names, account numbers or addresses. Pages show water main breaks by ZIP and county next
 // to power.") WSSC's "Reported Water Main Breaks and Leaks" map lists what's open now plus about 4 weeks of finished repairs; nobody
 // keeps the history. Layers (WSSC's Trimble Unity GIS): 105 open main breaks, 108 open leaks on mains, 110 finished work orders
@@ -26,7 +26,7 @@ export function toLonLat(x, y) {
 }
 const iso = ms => (Number.isFinite(+ms) && +ms > 0 ? new Date(+ms).toISOString().slice(0, 19) + "Z" : null);
 
-/** Pure: one map feature -> the row LocalSig keeps (no address, no names). */
+/** Pure: one map feature -> the row Local Signal keeps (no address, no names). */
 export function shapeWO(f, layer) {
   const a = (f && f.attributes) || {};
   if (a.WorkOrderSid == null) return null;
@@ -40,7 +40,7 @@ export function shapeWO(f, layer) {
 
 async function getJson(fetcher, url, params) {
   const u = url + "?" + new URLSearchParams({ f: "json", ...params });
-  const r = await fetcher(u, { headers: { "User-Agent": "LocalSig (public Maryland signals archive)" } });
+  const r = await fetcher(u, { headers: { "User-Agent": "Local Signal (public Maryland signals archive)" } });
   if (!r.ok) throw new Error("HTTP " + r.status);
   return r.json();
 }

@@ -1,6 +1,6 @@
 // (Dec 6, 2026, owner: "yes both" - "make the survey a one answer touch responds with thank you") One card on the ZIP page, chosen
-// by the situation: a one-tap question or a house ad for LocalSig's own features, never both, never anyone else's ads.
-// The rule, as agreed: a phone sees each question once; LocalSig keeps only the answer, the question, the page, the
+// by the situation: a one-tap question or a house ad for Local Signal's own features, never both, never anyone else's ads.
+// The rule, as agreed: a phone sees each question once; Local Signal keeps only the answer, the question, the page, the
 // first 3 digits of the ZIP and the time - never who answered. Answers show on the owner's /stats.
 export const QUESTIONS = {
   helped: { text: "Did this page help?", options: ["Yes", "Somewhat", "No"] },
@@ -47,10 +47,10 @@ if(done||seen>=1)return;c.style.display="block";h.style.display="none";
 c.addEventListener("click",function(e){var b=e.target.closest("button[data-a]");if(!b)return;
 try{localStorage.setItem(k,"1")}catch(x){}
 try{fetch("/survey",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({q:q,a:b.dataset.a,page:"zip",zip:c.dataset.zip}),keepalive:true})}catch(x){}
-c.innerHTML="<b>Thank you!</b> <span class=\\"src\\">That helps make LocalSig better.</span>"});})();</script>`;
+c.innerHTML="<b>Thank you!</b> <span class=\\"src\\">That helps make Local Signal better.</span>"});})();</script>`;
 }
 
-/** The house ad for the situation - LocalSig's own next useful thing. */
+/** The house ad for the situation - Local Signal's own next useful thing. */
 export function houseAd(origin, zip, { out, recentOutage, esc }) {
   if (out || recentOutage) return `<b>Need proof of this outage?</b> A printable record with its source and fingerprint, for an insurer, landlord or employer. <a href="${origin}/evidence/${esc(zip)}">Make a record</a>`;
   return `<b>Know when the power goes out here.</b> A notification on your phone when 25 or more customers are out in ${esc(zip)}, and when it's back. Free, nothing about you kept. <a href="${origin}/alerts">Get alerts</a>`;

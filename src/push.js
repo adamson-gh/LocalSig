@@ -1,5 +1,5 @@
 // (Dec 4, 2026, owner: "Yes" to outage alerts by push - free, no domain, no texts) Web Push from the Worker, standard only:
-// VAPID (RFC 8292) proves the message is LocalSig's; the payload is encrypted for the one browser (RFC 8291, aes128gcm).
+// VAPID (RFC 8292) proves the message is Local Signal's; the payload is encrypted for the one browser (RFC 8291, aes128gcm).
 // The key is one secret, VAPID_JWK (a P-256 private JWK; its public half is in it). Nothing here keeps anything.
 
 const enc = new TextEncoder();

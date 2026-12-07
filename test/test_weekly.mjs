@@ -1,4 +1,4 @@
-// (Dec 6, owner: "Yes") LocalSig Weekly: a 60-second script from the week's numbers, owner-only; ?ref=weekly visits counted.
+// (Dec 6, owner: "Yes") Local Signal Weekly: a 60-second script from the week's numbers, owner-only; ?ref=weekly visits counted.
 // Made-up readings in in-memory SQLite. node test/test_weekly.mjs
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";

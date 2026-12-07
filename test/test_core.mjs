@@ -1,4 +1,4 @@
-// LocalSig core on made-up copies of each source (no network). node test/test_core.mjs
+// Local Signal core on made-up copies of each source (no network). node test/test_core.mjs
 import { parseOutages, parseZips, parseWeather, parseWater, parseGrid, fetchAll, when } from "../src/sources.js";
 import { forCounty, forZip, statewide, outageLevel } from "../src/signals.js";
 import { COUNTIES, findCounty } from "../src/counties.js";

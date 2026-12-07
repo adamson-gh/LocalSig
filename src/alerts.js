@@ -1,4 +1,4 @@
-// (Dec 4, 2026, owner: "Yes") outage alerts by push. The rule, as agreed: LocalSig may keep a push subscription and the ZIP codes
+// (Dec 4, 2026, owner: "Yes") outage alerts by push. The rule, as agreed: Local Signal may keep a push subscription and the ZIP codes
 // (or counties) a person asked to watch, only to send them those alerts; nothing else about them, never shared or published, and
 // "stop alerts" deletes it. Every 15 minutes the Worker reads the State's live feed and, for each watched place, sends at most:
 // "power is out", "still out after an hour", "power is back". Table alert_subs (schema.sql); never in the public snapshots.
@@ -119,11 +119,11 @@ export async function check(env, snap, { origin = "https://localsig.adamson-cf.w
 }
 
 // ---- what the browser needs: a manifest (so iPhone can add it to the Home Screen) and a service worker that shows the alerts
-export const MANIFEST = origin => JSON.stringify({ name: "LocalSig outage alerts", short_name: "LocalSig", start_url: origin + "/alerts", scope: origin + "/",
+export const MANIFEST = origin => JSON.stringify({ name: "Local Signal outage alerts", short_name: "Local Signal", start_url: origin + "/alerts", scope: origin + "/",
   display: "standalone", background_color: "#fafaf8", theme_color: "#2457d6", icons: [{ src: origin + "/icon.svg", sizes: "any", type: "image/svg+xml" }] });
 export const ICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#2457d6"/><path d="M56 12 28 56h20l-6 32 30-46H52z" fill="#fff"/></svg>`;
-export const SW = `self.addEventListener("push", e => { let m = {}; try { m = e.data.json(); } catch (x) { m = { title: "LocalSig", body: e.data ? e.data.text() : "" }; }
-  e.waitUntil(self.registration.showNotification(m.title || "LocalSig", { body: m.body || "", data: { url: m.url || "/alerts" }, tag: m.title || "localsig" })); });
+export const SW = `self.addEventListener("push", e => { let m = {}; try { m = e.data.json(); } catch (x) { m = { title: "Local Signal", body: e.data ? e.data.text() : "" }; }
+  e.waitUntil(self.registration.showNotification(m.title || "Local Signal", { body: m.body || "", data: { url: m.url || "/alerts" }, tag: m.title || "localsig" })); });
 self.addEventListener("notificationclick", e => { e.notification.close(); e.waitUntil(clients.openWindow((e.notification.data && e.notification.data.url) || "/alerts")); });`;
 
 export async function mine(env, endpoint) {
@@ -158,7 +158,7 @@ export const PAGE_JS = (origin, key) => `(function () {
     if (!places.trim()) { say("Type a ZIP code or a county first.", true); return; }
     say("Asking for permission...");
     Notification.requestPermission().then(function (perm) {
-      if (perm !== "granted") { say("Notifications are off for LocalSig - allow them in Settings to get alerts.", true); return; }
+      if (perm !== "granted") { say("Notifications are off for Local Signal - allow them in Settings to get alerts.", true); return; }
       return navigator.serviceWorker.ready.then(function (reg) {
         return reg.pushManager.getSubscription().then(function (s) { return s || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key8(KEY) }); });
       }).then(function (s) {
@@ -173,7 +173,7 @@ export const PAGE_JS = (origin, key) => `(function () {
     ev.preventDefault();
     navigator.serviceWorker.ready.then(function (reg) { return reg.pushManager.getSubscription(); }).then(function (s) {
       if (!s) { show([]); say("No alerts were on."); return; }
-      return post("/alerts/stop", { endpoint: s.endpoint }).then(function () { return s.unsubscribe(); }).then(function () { show([]); say("Alerts stopped - LocalSig deleted your subscription."); });
+      return post("/alerts/stop", { endpoint: s.endpoint }).then(function () { return s.unsubscribe(); }).then(function () { show([]); say("Alerts stopped - Local Signal deleted your subscription."); });
     });
   });
 })();`;

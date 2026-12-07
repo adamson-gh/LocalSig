@@ -13,7 +13,7 @@ const by = Object.fromEntries(rk.map(r => [r.k, r]));
 check("rank: share of the other places with more", by.a.better_hours_pct === 0 && by.b.better_hours_pct === 33 && by.c.better_hours_pct === 67 && by.c.outages === 0 && by.a.peers === 4, rk);
 check("the State's area names map to counties", slugOfArea("Prince Georges") === "prince-georges" && slugOfArea("Baltimore") === "baltimore-county" && slugOfArea("Baltimore City") === "baltimore-city" && slugOfArea("Narnia") === null);
 const early = describe({ days: 30, outages: 4, hours: 6, typical: 1.5, better_hours_pct: 40, better_outages_pct: 35 }, "ZIP codes");
-check("under 6 months: counts for the days so far, marked early", early.early && early.outages === 4 && /in the last 30 days/.test(early.text) && /early: LocalSig has only been recording for 30 days/.test(early.text), early.text);
+check("under 6 months: counts for the days so far, marked early", early.early && early.outages === 4 && /in the last 30 days/.test(early.text) && /early: Local Signal has only been recording for 30 days/.test(early.text), early.text);
 const year = describe({ days: 200, outages: 4, hours: 6, typical: 1.5, better_hours_pct: 40, better_outages_pct: 35 }, "ZIP codes");
 check("6 months on: per year, not early", !year.early && year.outages === 7.3 && /a year/.test(year.text) && !/early/.test(year.text), year.text);
 check("no grades in the words", !/\b(grade|score|[A-F][+-]?\s*rating)\b/i.test(early.text + year.text));
@@ -89,7 +89,7 @@ check("ZIP hub: /zip?zip= and /zip/ give the same page", (await (await get("/zip
 const zr = await get("/zip?zip=montgomery", { redirect: "manual" });
 check("a county typed in the ZIP box goes to the county page", zr.status === 302 && /\/county\/montgomery$/.test(zr.headers.get("location")), zr.headers.get("location"));
 const fr = await get("/font/public-sans-v1.woff2");
-check("the font is served by LocalSig itself, cached for a year", fr.headers.get("content-type") === "font/woff2" && (await fr.arrayBuffer()).byteLength === 26832 && /immutable/.test(fr.headers.get("cache-control")));
+check("the font is served by Local Signal itself, cached for a year", fr.headers.get("content-type") === "font/woff2" && (await fr.arrayBuffer()).byteLength === 26832 && /immutable/.test(fr.headers.get("cache-control")));
 check("no page loads anything from a font service (nobody else sees visitors)", ![zh, hp, rp, await (await get("/")).text()].some(t => /fonts\.(googleapis|gstatic)/.test(t)));
 check("one accent, the wordmark, the footer's privacy line", zh.includes('class="mark"') && zh.includes("Nothing about you is kept"));
 // (Dec 5, the D1 read limit) a ZIP's history from the stored outages + today's readings; pages survive the database refusing reads

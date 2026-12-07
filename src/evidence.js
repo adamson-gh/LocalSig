@@ -1,5 +1,5 @@
 // (Dec 4, owner: "Go") Evidence records: a printable, citable record of what the State's outage feed reported for one ZIP code or
-// county over a date range - with its source, the times LocalSig read it, the gaps, a SHA-256 fingerprint of the exact readings
+// county over a date range - with its source, the times Local Signal read it, the gaps, a SHA-256 fingerprint of the exact readings
 // (the CSV download, byte for byte) and a ready-made citation.
 // The rule: a record shows only what the state feed reported, with source, retrieval times and a checkable fingerprint, and never
 // claims more than ZIP-level (or county-level), utility-reported data supports.
@@ -36,7 +36,7 @@ export function parseRange(from, to, now = Date.now()) {
   return { from, to, days, start: mdMidnight(from), end: mdMidnight(addDays(to, 1)) };
 }
 
-/** The canonical readings file: one line per reading LocalSig has in the range, 0 when no customers were out. Its SHA-256 is the
+/** The canonical readings file: one line per reading Local Signal has in the range, 0 when no customers were out. Its SHA-256 is the
  *  record's fingerprint, so anyone can check a downloaded copy. Pure. */
 export function readingsCsv(kind, subject, times, rows) {
   if (kind === "zip") {
@@ -66,12 +66,12 @@ export function gapsIn(times, start, end, now = Date.now()) {
 }
 
 export const LIMITS = [
-  "This shows what the utilities reported to the State of Maryland, as the State published it, read by LocalSig every 15 minutes. LocalSig did not check it on the ground.",
+  "This shows what the utilities reported to the State of Maryland, as the State published it, read by Local Signal every 15 minutes. Local Signal did not check it on the ground.",
   "It counts customers out across the whole area named. It does not show whether any one address lost power.",
   "Readings are 15 minutes apart, so starts and ends are accurate to about 15 minutes, and an outage shorter than that may not appear.",
-  "Where LocalSig has no reading (see Gaps), this record says nothing either way.",
+  "Where Local Signal has no reading (see Gaps), this record says nothing either way.",
   "This is not an official record or certification from the State or any utility. For one, ask your utility or the Maryland Public Service Commission.",
-  "If LocalSig later fills a gap from the State's records, a new record for the same dates gets a new fingerprint. Keep the CSV you downloaded with this record.",
+  "If Local Signal later fills a gap from the State's records, a new record for the same dates gets a new fingerprint. Keep the CSV you downloaded with this record.",
 ];
 
 /** Pure: the record from the readings. meta: { origin, version, now, name, place } */
@@ -81,7 +81,7 @@ export async function buildRecord(kind, subject, range, times, rows, meta) {
   const csv = readingsCsv(kind, subject, kind === "zip" ? times : null, rows);
   const hash = await sha256(csv);
   const readT = kind === "zip" ? times : rows.map(r => r.ts_utc);
-  // (Dec 6, owner's printout: "1, 120.5 h" of gaps, 82.8% of readings) days before LocalSig's archive began aren't missing readings:
+  // (Dec 6, owner's printout: "1, 120.5 h" of gaps, 82.8% of readings) days before Local Signal's archive began aren't missing readings:
   // they're said apart, and the coverage and gaps count from the archive's first reading
   const a0 = meta.archive_start && Date.parse(meta.archive_start) > Date.parse(range.start) ? meta.archive_start : null;
   const from0 = a0 && Date.parse(a0) < Math.min(Date.parse(range.end), now) ? a0 : a0 ? iso(Math.min(Date.parse(range.end), now)) : range.start;
@@ -93,10 +93,10 @@ export async function buildRecord(kind, subject, range, times, rows, meta) {
   const id = hash.slice(0, 12);
   const page = meta.origin + path + q;
   return {
-    record: "LocalSig power outage record", id, version: meta.version, generated: iso(now),
+    record: "Local Signal power outage record", id, version: meta.version, generated: iso(now),
     kind, subject, label, range: { from: range.from, to: range.to, days: range.days, timezone: "America/New_York (dates); UTC (ts)" },
     source: { name: kind === "zip" ? "Maryland power outages by ZIP code" : "Maryland power outages by county", data_from: SRC.outages.name,
-              page: SRC.outages.page, credit: SRC.outages.credit, archive: "LocalSig keeps every 15-minute reading the State publishes (the State's feed keeps about 3 weeks)." },
+              page: SRC.outages.page, credit: SRC.outages.credit, archive: "Local Signal keeps every 15-minute reading the State publishes (the State's feed keeps about 3 weeks)." },
     outage_means: kind === "zip" ? "a stretch of readings with any customers out in this ZIP code" : "a stretch of readings with 1% of the county's customers or 1,000 customers out, or more",
     readings: readT.length, expected_readings: expected, coverage_pct: Math.min(100, Math.round(1000 * readT.length / expected) / 10),
     first_reading: readT[0] || null, last_reading: readT[readT.length - 1] || null,
@@ -107,7 +107,7 @@ export async function buildRecord(kind, subject, range, times, rows, meta) {
     outages: (s.events || []).map(x => ({ ...x, possibly_stale: (x.flat || 0) >= 96 })),   // (Dec 5) the same count 24 h or more: possibly a stale report
     fingerprint: { algorithm: "SHA-256", of: "the CSV download of this record, byte for byte", value: hash },
     links: { page, csv: page + "&format=csv", json: page + "&format=json" },
-    citation: `LocalSig. "Power outage record: ${label}, ${spanText(range.from, range.to)}." Data: ${SRC.outages.credit.replace(/^Power outage data: /, "")}, archived by LocalSig. Record ${id}, SHA-256 ${hash}. ${page}. Retrieved ${dayText(mdDay(now))}.`,
+    citation: `Local Signal. "Power outage record: ${label}, ${spanText(range.from, range.to)}." Data: ${SRC.outages.credit.replace(/^Power outage data: /, "")}, archived by Local Signal. Record ${id}, SHA-256 ${hash}. ${page}. Retrieved ${dayText(mdDay(now))}.`,
     limits: LIMITS,
     csv,
   };

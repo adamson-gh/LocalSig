@@ -1,4 +1,4 @@
-// (Dec 6, 2026, owner: "Yes") "LocalSig Weekly": a 60-second script for a short video report, written from the archive each week -
+// (Dec 6, 2026, owner: "Yes") "Local Signal Weekly": a 60-second script for a short video report, written from the archive each week -
 // the week's numbers, the outages that stood out, water and the river, and the days ahead. Numbers and context only: no blame, no
 // politics (the same impartial rule as the rank wording). Owner-only (/weekly/script with the stats key); the owner records it.
 import { COUNTIES } from "./counties.js";

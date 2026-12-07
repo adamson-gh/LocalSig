@@ -98,7 +98,7 @@ export function forCounty(q, snap) {
   const quiet = sig.filter(s => s.level !== "unknown");
   return { county: { slug: c.slug, name: c.name }, status, unread,
     answer: status === "all clear" ? `All clear in ${c.name}: ${sig[0].text.replace(/\.$/, "")}; no weather alerts or notices that need action.`
-          : status === "can't tell" ? `LocalSig can't tell for ${c.name} right now: it couldn't read ${unread.join(" and ")} data${quiet.length ? "; " + quiet.map(s => s.text.replace(/\.$/, "")).join("; ") : ""}. Check the sources linked below.`
+          : status === "can't tell" ? `Local Signal can't tell for ${c.name} right now: it couldn't read ${unread.join(" and ")} data${quiet.length ? "; " + quiet.map(s => s.text.replace(/\.$/, "")).join("; ") : ""}. Check the sources linked below.`
           : `${status === "act now" ? "Act now" : "Heads up"} in ${c.name}: ${lead}.`,
     signals: sig, checked: snap.fetched, timezone: "America/New_York", credit: SRC.outages.credit };
 }
