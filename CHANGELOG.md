@@ -1,4 +1,7 @@
 # Changelog
+## 0.5.26 - 2026-12-07
+- ZIP pages with fewer than 25 customers out are calm: a grey "A few homes out" banner, "Probably one home or one street", and the food clock and staying-warm card folded under "If it's your home" (the owner: one customer got the full alarm). 25 and up are unchanged - the same line the alerts use.
+- WSSC water: the site's own notices (a supplier portal login) no longer show as water notices.
 ## 0.5.25 - 2026-12-07
 - "1 customer without power", not "1 customers".
 ## 0.5.24 - 2026-12-07

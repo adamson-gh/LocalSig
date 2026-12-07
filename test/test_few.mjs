@@ -1,0 +1,21 @@
+// (Dec 7, owner: "Both") a ZIP with a few customers out is said calmly; WSSC's website notices aren't water notices. node test/test_few.mjs
+import W from "../src/worker.js";
+import { parseWater } from "../src/sources.js";
+let pass = 0, fail = 0;
+const check = (name, ok, got) => { if (ok) pass++; else { fail++; console.log("  FAIL", name, got === undefined ? "" : String(got).slice(0, 300)); } };
+const feed = n => async u => {
+  if (u.includes("arcgis")) return new Response(JSON.stringify({ features: [{ attributes: { ZIPCODE1: "20850", ZIPName: "Rockville", outages: n, dt_stamp: Date.UTC(2026, 11, 7, 17, 0) } }] }));
+  if (u.includes("opendata")) return new Response(JSON.stringify([{ area: "Montgomery", outages: String(n), customers: "391132", percent_out: "0.01", dt_stamp: "2026-12-07T12:00:00.000" }]));
+  return new Response("{}");
+};
+const page = async n => (await W.fetch(new Request("https://localsignals.org/zip/20850"), {}, { waitUntil: () => {} }, feed(n))).text();
+const one = await page(1), many = await page(310);
+check("1 out: a calm grey banner, 'A few homes out'", /background:#565c65">[\s\S]{0,400}A few homes out/.test(one), (one.match(/class="bar"[^<]*<[^]{0,300}/) || [])[0]);
+check("1 out: says it's probably one home or one street", /Probably one home or one street, not the whole area\./.test(one));
+check("1 out: no 'Out at your place?' line twice, and no orange alarm", !/Power out for some customers/.test(one) && !/Out at your place\?/.test(one));
+check("310 out: unchanged - the orange banner, no fold", /Power out for some customers/.test(many) && !/If it's your home/.test(many) && /Out at your place\?/.test(many));
+const banner = (title, red = true) => `<div class="alert-item alert-8252${red ? " color-red" : ""}"><div><div><a href="/news/x"><div class="message-banner__title">${title} <div class="time">1764200000</div></div></a></div></div></div>\n`;
+const w = parseWater(banner("Supplier Portal Login Temporarily Unavailable") + banner("Boil Water Advisory for parts of Laurel") + banner("Online payments down; low pressure in Olney"));
+check("WSSC: the supplier portal notice is left out; water notices stay", w.length === 2 && w[0].title.startsWith("Boil Water") && /low pressure/.test(w[1].title), JSON.stringify(w.map(x => x.title)));
+console.log(fail ? `${fail} failed, ${pass} passed` : `all ${pass} passed`);
+if (fail) process.exit(1);

@@ -10,6 +10,7 @@ import { forCounty, forZip, statewide, ADVICE, UTILITIES, REPORT_SRC } from "./s
 import { logCall, agentOf, stats, ownerToken, isOwner, OWNER_UA } from "./log.js";
 import { collect, status as archiveStatus } from "./archive.js";
 import { publicKey } from "./push.js";
+import { ZIP_MIN as ZIP_FEW } from "./alerts.js";
 import { subscribe as alertSubscribe, unsubscribe as alertStop, mine as alertMine, check as alertCheck, MANIFEST, ICON, SW, PAGE_JS, MAX_PLACES } from "./alerts.js";
 import { zipHistory, countyHistory, countyZips, cached, isZip, mdWhen, mdDay, readSignup, saveSignup, isStale, mostlyTag } from "./history.js";
 import { parseRange, zipRecord, countyRecord, MAX_DAYS } from "./evidence.js";
@@ -37,7 +38,7 @@ const MOVED_NOTE = `<div class="card" style="border:2px solid #c05600"><b>Local 
 import { readyBody, READY_CSS } from "./ready.js";
 import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText, busyBin, restoreFor, rankText, rankShort } from "./reliability.js";
 
-export const VERSION = "0.5.25";
+export const VERSION = "0.5.26";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "Local Signals answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
@@ -351,7 +352,8 @@ function zipPage(origin, z, snap, x = {}) {
   const zip = esc(z.zip), c = x.county, place = z.name || x.place || "", h = x.hist, rel = x.rel;
   const ongoing = h && h.recent && h.recent[0] && z.out > 0 && h.recent[0].end === h.to ? h.recent[0] : null;
   const st = snap.zips.error ? ["#565c65", SVGI.bolt, "Outage numbers can't be read right now"] : z.out >= 1000 ? ["#b50909", SVGI.bolt, "Major outage"]
-    : z.out > 0 ? ["#c05600", SVGI.bolt, "Power out for some customers"] : ["#00703c", SVGI.check, "No outages reported"];
+    : z.out >= ZIP_FEW ? ["#c05600", SVGI.bolt, "Power out for some customers"] : z.out > 0 ? ["#565c65", SVGI.bolt, "A few homes out"] : ["#00703c", SVGI.check, "No outages reported"];
+  const few = z.out > 0 && z.out < ZIP_FEW;   // (Dec 7, owner: "Both") a home or a street, not a neighborhood - said calmly; the help folds under "If it's your home"
   const sig = x.cr ? x.cr.signals : [];
   const row = (label, s0, okWord) => !s0 ? "" : `<div><span>${label}</span><span style="text-align:right">${s0.level === "ok" ? `<b style="color:var(--ok)">${okWord}</b>` : s0.level === "unknown" ? `<span style="color:var(--mute)">Can't tell</span>`
     : `<b style="color:var(--warn)">${esc(short(s0.text.replace(/^WSSC Water: /, ""), 70))}</b>`}</span></div>`;
@@ -369,9 +371,10 @@ function zipPage(origin, z, snap, x = {}) {
 ${z.out > 0 ? `<p class="big num">${fmtN(z.out)} <span style="font-size:16px;font-weight:600">${z.out === 1 ? "customer" : "customers"} out</span></p>` : ""}
 <p${z.out > 0 ? ' style="font-size:14px;color:var(--soft)"' : ""}>${esc(z.answer)}${ongoing ? ` Out since about ${esc(mdWhen(ongoing.start).replace(/^\w{3} \d{1,2}, \d{4}, /, ""))}.` : ""}</p>
 ${z.out > 0 && x.restore ? `<p style="font-size:15px">${restoreLine(x.restore, x.county)}</p>` : ""}
-${ongoing ? foodClock(ongoing.start) : ""}
-${x.help && x.help.cold ? coldCard(x.help.cold) : ""}
-${z.out > 0 ? `<p style="font-size:15px"><b>Out at your place?</b> Report it to your power company - the numbers are below.</p>` : ""}</div></section>${shareButton(shareText, `${origin}/zip/${z.zip}`)}
+${few ? `<p style="font-size:15px">Probably one home or one street, not the whole area. If it's yours, report it to your power company.</p>` : ""}
+${few && (ongoing || (x.help && x.help.cold)) ? `<details class="card"><summary><b>If it's your home</b></summary>` : ""}${ongoing ? foodClock(ongoing.start) : ""}
+${x.help && x.help.cold ? coldCard(x.help.cold) : ""}${few && (ongoing || (x.help && x.help.cold)) ? `</details>` : ""}
+${z.out >= ZIP_FEW ? `<p style="font-size:15px"><b>Out at your place?</b> Report it to your power company - the numbers are below.</p>` : ""}</div></section>${shareButton(shareText, `${origin}/zip/${z.zip}`)}
 ${z.out > 0 ? `<h2>What to do</h2>${z.what_to_do ? `<p><b>If you still have power:</b> ${esc(z.what_to_do.replace(/^If you still have power: /i, ""))}</p>` : ""}${outBlock()}`
   : `<details class="card"><summary><b>If your power goes out</b></summary>${outBlock(null)}</details>`}
 <div class="rows">${row("Weather alerts", sig.find(s0 => s0.kind === "weather"), "None")}${row("Water (WSSC)", water, "None")}${row("Grid (PJM)", sig.find(s0 => s0.kind === "grid"), "Normal")}</div>
