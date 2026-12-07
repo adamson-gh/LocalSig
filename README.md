@@ -5,6 +5,7 @@
 Local outage guidance for a Maryland county or ZIP code - power outages, weather alerts, water notices and grid alerts right now - each with
 plain advice on what to do, its source and a link. Public data only. Local Signals counts what was asked (county, tool, kind of agent), never who: no IPs, no accounts, ZIP codes cut to 3 digits.
 
+- **How it is run:** [docs/SOP.md](docs/SOP.md) - voice and tone, the weekly episode, keeping the site up
 - **Site:** https://localsignals.org
 - **MCP** (Streamable HTTP, no key): `https://localsignals.org/mcp` (the old `https://localsig.adamson-cf.workers.dev/mcp` keeps working) - listed in the [MCP Registry](https://registry.modelcontextprotocol.io) as `io.github.adamson-gh/localsig` - tools `get_signals(county)`, `get_zip(zip)`, `list_counties()`, `get_advice(event)`
 - **JSON:** `/api/signals?county=montgomery`, `/api/zip?zip=21201`, `/api/counties`, `/api/history?zip=21201` (a ZIP's outage history from the archive)

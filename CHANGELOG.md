@@ -1,4 +1,6 @@
 # Changelog
+## 0.5.21 - 2026-12-07
+- docs/SOP.md: how Local Signals is run - voice and tone, the weekly episode, keeping the site up. Its machine-checkable rules are tested on every page (test/test_style.mjs): no dash before a number, no alert threshold, the name Local Signals. The share sheet title said "Local Signal"; fixed.
 ## 0.5.20 - 2026-12-07
 - Card labels read "Power: 508 of 391,132 customers..." with a colon, and "..., which is normal." - a dash before a number looked like a minus sign (the owner). The old app's moved note says "Tap Stop alerts below" (a tester asked whether "Stop your places" meant texts).
 ## 0.5.19 - 2026-12-07

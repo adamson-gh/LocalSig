@@ -1,0 +1,93 @@
+# Local Signals - how we run it
+
+How the site is kept up, how each week's episode is made, and the voice everything is written in.
+Every change to the site updates this page in the same commit. The rules marked **(tested)** are checked by
+`test/test_style.mjs` (and the tests named next to them): a change that breaks one stops before it goes live.
+
+## 1. Voice and tone
+
+Local Signals is a calm, plain-spoken neighbor who reads the State's numbers so you don't have to.
+
+- **Plain words.** "Homes and businesses", not "customers"; "about 48 hours - two full days", not "47.75 h".
+  Round big numbers and say "about".
+- **Numbers people can picture.** One comparison is better than three figures: "down from 414 the week before".
+- **Impartial.** No place or utility is good or bad. Rankings say "more than most" or "fewer than most" with the
+  share, never praise or blame. No opinions about utilities, officials or policy.
+- **Something to do.** Every warning comes with an action: charge phones, find the water shut-off, check on a neighbor.
+- **Calm in a storm.** Lead with what to do tonight. Say what's known and what isn't. Don't over-reassure, and don't
+  dramatize. Use the archive calmly: "outages like this usually last about X hours here."
+- **Never** (tested):
+  - a dash right before a number - it reads as a minus sign ("Power - 508", "ZIP codes - 65%"). Use a colon or a comma.
+  - the alert threshold (25 customers). It's a rule inside the site, not something people need to read.
+  - the old names "LocalSig" or "Local Signal". The name is **Local Signals**; the address is **localsignals.org**.
+- Card labels end in a colon: "**Power:** 508 of 391,132 customers..." (tested in `test_food_clock.mjs` and here).
+- Product links, when there are any, say "Paid link" next to them, and never appear on outage records, rankings or
+  in a storm (see the Be ready page). A power bank is never suggested for anything that plugs into the wall (`test_ready.mjs`).
+
+## 2. The weekly episode (Local Signals Weekly)
+
+About 90 seconds, published Sunday evening or Monday morning.
+
+**Format**
+1. **The week in numbers (about 30 seconds):** 3 or 4 figures that matter - outages and how that compares,
+   the worst moment, the longest, water main breaks.
+2. **One thing to do (30-45 seconds):** a short demonstration that fits the season - find and shut the main water
+   valve, drip a faucet on freezing nights, test the CO alarm, open the garage door by hand, reset a breaker or a
+   GFCI outlet. Never open an electrical panel's cover or turn gas back on on camera; show where the gas shut-off
+   is and say only the gas company turns it back on.
+3. **One good thing (about 15 seconds):** a reassuring number from the archive ("9 in 10 outages here were back
+   within 3 hours"), thanks to the crews who worked overnight, or a neighbor helping a neighbor.
+
+**Storm week:** a shorter episode (about 45 seconds) the evening before - what to do tonight, what's known and
+unknown, how long outages like this usually last here.
+
+**Steps**
+1. Ask Morty: `weekly script`. It writes the week's script from the archive and saves it.
+2. Record it (tips below) and put the video file in the owner's **Movies** folder.
+3. Ask Claude to edit it: cut the stumbles, add the intro card, the localsignals.org panel, the number cards and
+   the end card (widescreen, presenter on the left, numbers on the right - so YouTube captions never cover them).
+4. Watch the edit all the way through. Check every number card against what was said.
+5. Upload to YouTube. Title: `Local Signals Weekly · Maryland outages, <dates>`. Description: one line on what it
+   covers, then `https://localsignals.org/?ref=weekly` and `https://buymeacoffee.com/localsignals`.
+   Not made for kids. Unlisted to check it, then Public.
+6. Tell Morty: `weekly published <YouTube link>`. The episode appears on localsignals.org/weekly. Publishing again
+   on the same day replaces that day's episode.
+7. Share the episode link. Visits from it show as "from the weekly link" in `localsig counts`.
+
+**Recording tips**
+- Phone upright, at eye level, a little above the shoulders; light in front of the presenter, not behind.
+- Read from the script. After a stumble, pause two seconds and start the sentence again - the pause makes it easy
+  to cut. Don't apologize on camera; the edit takes care of it.
+- Say the name and address the way viewers will type them: "Local Signals, at local signals dot org".
+- Stop recording before the chat afterward.
+
+## 3. Keeping the site up
+
+- **How changes go out.** Claude writes the change and its tests, then a file in Morty's `queue` folder. Morty's
+  `.\do` runs on its own: tests first, then commit, publish (`wrangler deploy`) and a live check. The `AT live:`
+  line in `logs\terminal.log` should be all `True`. A file that fails stays in the queue and runs again; nothing
+  is published when tests fail.
+- **"check".** Asking Claude to check reads those `AT` lines and says what went live and what didn't.
+- **GitHub "All jobs have failed" email.** The public repository runs the same tests on every push. One failure
+  followed by passing pushes is usually code pushed a few minutes before its tests. A second failure in a row is
+  real: forward the email.
+- **Addresses.** localsignals.org is the main address. localsignalmd.org, localsignalmd.com and the www names forward
+  to it. print.localsignals.org shows records only, so the iPhone app can print. The old workers.dev address forwards
+  its pages but keeps its MCP endpoint, API and alerts working for apps that already use them.
+- **MCP Registry.** After `server.json` changes: `C:\Projects\localbit\tools\mcp-publisher.exe login github`,
+  then `...mcp-publisher.exe publish` from the Local Signals folder, right away (the sign-in lasts only minutes).
+  The description must be 100 characters or fewer.
+- **Glama.** After a release worth listing: in Glama, open the server, check the latest commit, build, then publish.
+- **Home Screen app.** Add it from localsignals.org in Safari (Share, Add to Home Screen). It opens on the home page
+  and has its own Back button. Print opens the record in a browser sheet: Share, then Print.
+- **Owner's browser.** Visits from the owner's marked browser don't count as visitors; Morty gives the marking link.
+
+## 4. When something breaks
+
+| What you see | Usually | Who |
+| --- | --- | --- |
+| Numbers stop updating | The State's feed is down; the page says so | Wait; Claude checks if it lasts hours |
+| A page looks wrong on a phone | Layout | Screenshot to Claude |
+| Links open outside the app | App installed from an old address | Reinstall from localsignals.org |
+| Alerts arrive twice | Old and new app both subscribed | Tap Stop alerts in the old one |
+| A queue file keeps failing | A test or a check | Say "check" to Claude |
