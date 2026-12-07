@@ -1,4 +1,6 @@
 # Changelog
+## 0.5.18 - 2026-12-07
+- A record opened on print.localsignals.org without dates stays there when it fills in the last 30 days (it went back to localsignals.org, inside the app).
 ## 0.5.17 - 2026-12-07
 - A Back button in the Home Screen app (the owner: "Should we have some sort of back button?"), which has no browser bar. Only there, not on the home page, never printed; it goes home when there's nothing to go back to.
 ## 0.5.16 - 2026-12-07

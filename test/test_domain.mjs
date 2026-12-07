@@ -37,5 +37,7 @@ const na = await (await W.fetch(new Request(SITE + "/alerts"), {}, { waitUntil: 
 check("the new address doesn't", !/has moved to/.test(na));
 const bp = await (await W.fetch(new Request(SITE + "/county/montgomery"), {}, { waitUntil: () => {} }, fake)).text();
 check("a Back button, hidden until the Home Screen app shows it, never printed", /<p class="noprint" id="bk" hidden/.test(bp) && /display-mode: standalone/.test(bp) && /location\.pathname!=='\/'/.test(bp) && /history\.back\(\)/.test(bp));
+const pr = await W.fetch(new Request("https://print.localsignals.org/evidence/20850"), {}, { waitUntil: () => {} }, fake);
+check("a record on the print address without dates stays on the print address", pr.status === 302 && (pr.headers.get("location") || "").startsWith("https://print.localsignals.org/evidence/20850?from="), pr.headers.get("location"));
 console.log(fail ? `${fail} failed, ${pass} passed` : `all ${pass} passed`);
 if (fail) process.exit(1);

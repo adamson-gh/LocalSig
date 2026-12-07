@@ -37,7 +37,7 @@ const MOVED_NOTE = `<div class="card" style="border:2px solid #c05600"><b>Local 
 import { readyBody, READY_CSS } from "./ready.js";
 import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText, busyBin, restoreFor, rankText, rankShort } from "./reliability.js";
 
-export const VERSION = "0.5.17";
+export const VERSION = "0.5.18";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "Local Signals answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
@@ -889,7 +889,7 @@ ${EPISODE_JS}`, null, { desc: eps.length ? `Local Signals Weekly, ${md(eps[0].da
       const where = c ? "county/" + c.slug : asked;
       // one link per record: explicit dates, nothing extra - so a saved or printed link always gives the same record
       if (!ev[1] || asked !== where || sp.get("from") !== r.from || sp.get("to") !== r.to || [...sp.keys()].some(k => !["from", "to", "format"].includes(k)))
-        return Response.redirect(`${origin}/evidence/${where}?from=${r.from}&to=${r.to}${fmt ? "&format=" + fmt : ""}`, 302);
+        return Response.redirect(`${url.hostname === PRINT_HOST ? url.origin : origin}/evidence/${where}?from=${r.from}&to=${r.to}${fmt ? "&format=" + fmt : ""}`, 302);   // (Dec 7) a record opened on the print address stays there
       log({ kind: fmt ? "api" : "page", tool: "evidence", county: c ? c.slug : undefined, zip: c ? undefined : asked, status: "ok" });
       return cached(request, ctx, async () => {
         const meta = { origin, version: VERSION };
