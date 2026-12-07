@@ -1,4 +1,6 @@
 # Changelog
+## 0.5.25 - 2026-12-07
+- "1 customer without power", not "1 customers".
 ## 0.5.24 - 2026-12-07
 - Every ZIP code form lines up like the Records form (the owner: "I don't like the text input box and the button alignment"): the label above a full-width box, a full-width button. The style is shared by all forms now.
 ## 0.5.23 - 2026-12-07
