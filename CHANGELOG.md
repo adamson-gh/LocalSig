@@ -1,4 +1,6 @@
 # Changelog
+## 0.5.9 - 2026-12-07
+- A quiet "Support Local Signals" link (Buy Me a Coffee) in the footer and a Support section on the About page. No pop-ups; the payment happens on Buy Me a Coffee, never here.
 ## 0.5.8 - 2026-12-07
 - Renamed Local Signals, at https://localsignals.org (the owner: "go local signals" - the name now matches the address). localsignalmd.org, localsignalmd.com and the www names forward to it; the old workers.dev address works as in 0.5.7. Local Signal Weekly is now Local Signals Weekly.
 ## 0.5.7 - 2026-12-07
