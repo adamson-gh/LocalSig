@@ -1,4 +1,6 @@
 # Changelog
+## 0.5.13 - 2026-12-07
+- The alerts app installed from the old workers.dev address says Local Signals has moved and how to reinstall it from localsignals.org (its links now open outside it).
 ## 0.5.12 - 2026-12-07
 - Be ready: a backup power calculator at /ready (the owner: "Yes"). Two taps - how long (a ZIP page fills in that ZIP's typical outage) and what to keep running (typical averages built in) - give the battery size in plain words. Linked from ZIP pages and About. Notes on heaters and pumps, medical devices and carbon monoxide. No products or paid links yet.
 ## 0.5.11 - 2026-12-07

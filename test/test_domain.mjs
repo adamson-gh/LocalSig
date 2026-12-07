@@ -16,6 +16,10 @@ check("www.org forwards", loc("https://www.localsignalmd.org/about") === SITE + 
 check("www.com forwards", loc("https://www.localsignalmd.com/") === SITE + "/");
 for (const p of ["/mcp", "/api/zip?zip=20850", "/api/signals?county=montgomery", "/alerts", "/alerts/mine", "/sw.js", "/manifest.webmanifest", "/stats", "/health", "/weekly/script", "/owner/abcdef12"])
   check("old address keeps " + p, loc(OLD + p) === null, loc(OLD + p));
+check("print address keeps records", loc("https://print.localsignals.org/evidence/20850?from=2026-12-01&to=2026-12-06") === null);
+check("print address keeps the font", loc("https://print.localsignals.org/font/public-sans-v1.woff2") === null);
+check("print address forwards everything else", loc("https://print.localsignals.org/") === SITE + "/" && loc("https://print.localsignals.org/zip/20850") === SITE + "/zip/20850");
+check("links on the print address point to the main one", originFor(new URL("https://print.localsignals.org/evidence/20850")) === SITE);
 check("a POST is never forwarded", loc(OLD + "/", "POST") === null);
 check("other hosts (tests, previews) never forward", loc("https://localsig.test/") === null);
 check("/alertsx is not the alerts app", loc(OLD + "/alertsx") !== null);
@@ -27,5 +31,9 @@ const r = await W.fetch(new Request(OLD + "/county/montgomery"), {}, { waitUntil
 check("the worker answers the old page with a 301", r.status === 301 && r.headers.get("location") === SITE + "/county/montgomery", r.status);
 const h = await W.fetch(new Request(OLD + "/health"), {}, { waitUntil: () => {} }, fake);
 check("the worker still answers /health on the old address", h.status === 200, h.status);
+const oa = await (await W.fetch(new Request(OLD + "/alerts"), {}, { waitUntil: () => {} }, fake)).text();
+check("the old alerts app says it moved and how to reinstall", /Local Signals has moved to localsignals\.org/.test(oa) && /Add to Home Screen/.test(oa));
+const na = await (await W.fetch(new Request(SITE + "/alerts"), {}, { waitUntil: () => {} }, fake)).text();
+check("the new address doesn't", !/has moved to/.test(na));
 console.log(fail ? `${fail} failed, ${pass} passed` : `all ${pass} passed`);
 if (fail) process.exit(1);

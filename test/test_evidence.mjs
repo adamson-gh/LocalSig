@@ -87,7 +87,8 @@ check("MCP get_outage_record: outages, fingerprint, citation, limits", !m.isErro
 check("MCP record for a county", !(await mcp("get_outage_record", { county: "Montgomery" })).isError);
 check("MCP record: neither ZIP nor county -> error", (await mcp("get_outage_record", {})).isError && (await mcp("get_outage_record", { county: "Narnia" })).isError);
 // (Dec 6, owner on iPhone: "print is unresponsive" and the CSV opened over the home-screen app with no way out)
-check("iPhone home-screen app: Print shows how (copy link -> Safari -> Print) and opens nothing - no trap", /matchMedia\('\(display-mode: standalone\)'\)/.test(pg) && !/window\.open\(/.test(pg) && /id="pn"[^>]*display:none[^>]*><b>The Home Screen app can't print\.<\/b>/.test(pg) && /Copy link<\/button>/.test(pg) && /else print\(\)/.test(pg));
+check("iPhone home-screen app: Print opens the record on print.localsignals.org (a browser sheet with Share -> Print), no window.open, no copy-link steps", /matchMedia\('\(display-mode: standalone\)'\)/.test(pg) && !/window\.open\(/.test(pg) && /location\.href='https:\/\/print\.localsignals\.org'\+location\.pathname\+location\.search/.test(pg) && /else print\(\)/.test(pg) && !/Copy link<\/button>/.test(pg));
+check("on the print address an iPhone sees: tap Share, then Print; X goes back", /id="pn"[^>]*display:none[^>]*><b>To print:<\/b> tap <b>Share<\/b>/.test(pg) && /location\.hostname==='print\.localsignals\.org'/.test(pg));
 check("CSV and JSON open outside the app (Safari has a way back)", /target="_blank" href="[^"]*format=csv"/.test(pg) && /target="_blank" href="[^"]*format=json"/.test(pg));
 // (Dec 6, owner: "yes" to the printing check) on paper: a QR code to the live record, a fill-in box, a fixed range for claims, one outage's record
 check("print: a QR code back to this record, with its number", /<div class="printonly qr"><svg[^>]*>/.test(pg) && /Scan to open this record online/.test(pg));

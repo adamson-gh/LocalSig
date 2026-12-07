@@ -1,0 +1,22 @@
+// (Dec 7, owner: "Yes") the backup power calculator: two taps, typical averages, plain sizes. node test/test_ready.mjs
+import W from "../src/worker.js";
+import { whNeeded, sizeOf, lengths, DEVICES } from "../src/ready.js";
+let pass = 0, fail = 0;
+const check = (name, ok, got) => { if (ok) pass++; else { fail++; console.log("  FAIL", name, got === undefined ? "" : String(got).slice(0, 300)); } };
+check("fridge + phones + Wi-Fi for 6 h is about 450 Wh", whNeeded(50 + 1.3 + 12, 6) === 450, whNeeded(63.3, 6));
+check("nothing picked -> 0", whNeeded(0, 24) === 0 && sizeOf(0) === "");
+check("sizes in plain words", sizeOf(250) === "a large power bank" && sizeOf(450) === "a small power station" && sizeOf(1800) === "a medium power station" && sizeOf(4000) === "a large power station");
+check("the ZIP's typical outage comes first, rounded up, at least 2 h", lengths(4.3)[0].h === 5 && /typical here/.test(lengths(4.3)[0].label) && lengths(0.5)[0].h === 2, JSON.stringify(lengths(4.3)));
+check("no history -> 12 h, a day, two days", lengths(0).map(o => o.h).join() === "12,24,48");
+check("a long typical outage doesn't duplicate a preset", lengths(30).map(o => o.h).join() === "12,24,48");
+check("fridge, phones and Wi-Fi start picked", DEVICES.filter(d => d.on).map(d => d.id).join() === "fridge,phones,wifi");
+const get = async p => (await W.fetch(new Request("https://localsig.test" + p), {}, { waitUntil: () => {} }, async () => new Response("{}"))).text();
+const r = await get("/ready?zip=20850");
+check("/ready answers with the two steps and no typed numbers", /1\. How long\?/.test(r) && /2\. What do you want to keep running\?/.test(r) && !/<input/.test(r));
+check("notes: heaters and pumps, medical devices, carbon monoxide", /Space heaters/.test(r) && /medical-needs customer/.test(r) && /carbon monoxide/.test(r));
+check("back link to the ZIP", /href="https:\/\/localsig\.test\/zip\/20850">Back to ZIP 20850/.test(r));
+check("no paid links yet", !/Paid link|amazon|ecoflow|jackery/i.test(r));
+check("a bad zip is ignored", !/Back to/.test(await get("/ready?zip=<x>")));
+check("About links to it", /href="https:\/\/localsig\.test\/ready">how much backup power/.test(await get("/about")));
+console.log(fail ? `${fail} failed, ${pass} passed` : `all ${pass} passed`);
+if (fail) process.exit(1);

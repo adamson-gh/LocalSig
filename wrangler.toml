@@ -7,6 +7,7 @@ preview_urls = false
 routes = [
   { pattern = "localsignals.org", custom_domain = true },
   { pattern = "www.localsignals.org", custom_domain = true },
+  { pattern = "print.localsignals.org", custom_domain = true },   # (Dec 7) records open here from the iPhone app, which can't print its own pages
   { pattern = "localsignalmd.org", custom_domain = true },
   { pattern = "www.localsignalmd.org", custom_domain = true },
   { pattern = "localsignalmd.com", custom_domain = true },
