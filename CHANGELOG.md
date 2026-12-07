@@ -1,4 +1,6 @@
 # Changelog
+## 0.5.2 - 2026-12-06
+- The stdio MCP server starts again when run straight from git without installing packages (Glama's build): the QR code library loads only when a printable record is made.
 ## 0.5.1 - 2026-12-06
 - Renamed: LocalSig is now **Local Signal** - the header, page titles, link previews, the home-screen app name, the About and agents pages, llms.txt, and the MCP server's title. The address, the MCP server id ("localsig") and the API stay the same, so existing links, alerts and agent setups keep working.
 ## 0.5.0 - 2026-12-06

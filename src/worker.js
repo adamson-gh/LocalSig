@@ -17,14 +17,17 @@ import { PUBLIC_SANS_WOFF2 } from "./font.js";
 import { MD_PATHS, MAP_W, MAP_H } from "./mdmap.js";
 import { ZIPS_BY_COUNTY } from "./zipcounty.js";
 import { updateForecast } from "./forecast.js";
-import qrcode from "qrcode-generator";
+// (Dec 6, Glama build: "Cannot find package 'qrcode-generator'") loaded only when a printable record is made - the stdio
+// server (bin/localsig-stdio.mjs, run straight from git without installing) never needs it
+let QR = null;
+export async function loadQr() { if (!QR) { try { QR = (await import("qrcode-generator")).default; } catch (e) { QR = false; } } return QR; }
 import { surveyCard, houseAd, saveAnswer } from "./survey.js";
 import { weeklyData, weeklyScript } from "./weekly.js";
 import { publish as publishEpisode, episodes, episodeHtml, EPISODE_CSS, EPISODE_JS } from "./episodes.js";
 import { outageHelp, COLD_SOURCES } from "./outage_help.js";
 import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText, busyBin, restoreFor, rankText, rankShort } from "./reliability.js";
 
-export const VERSION = "0.5.1";
+export const VERSION = "0.5.2";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "Local Signal answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
@@ -593,7 +596,8 @@ const EV_CSS = `<style>.ev th{width:44%;font-weight:600}.fp{font-family:ui-monos
 @media print{header nav,.noprint{display:none!important}.printonly{display:block!important}.qr.printonly{display:flex!important}footer{display:none}body{background:#fff}.card,tr{break-inside:avoid}a{color:inherit;text-decoration:none}h2{break-after:avoid}}</style>`;
 // (Dec 6, owner: "yes" to the printing check) on paper: a QR code back to the live record, so anyone holding it can check it
 export function qrSvg(url) {
-  try { const q = qrcode(0, "M"); q.addData(url); q.make(); return q.createSvgTag({ cellSize: 2, margin: 2, scalable: true, title: "Link to this record online" }); } catch (e) { return ""; }
+  if (!QR) return "";   // the library isn't there (a run without installing): no QR code, the record still works
+  try { const q = QR(0, "M"); q.addData(url); q.make(); return q.createSvgTag({ cellSize: 2, margin: 2, scalable: true, title: "Link to this record online" }); } catch (e) { return ""; }
 }
 const noYr = ts => mdWhen(ts).replace(/, \d{4},/, ",");   // in the tables - the year is in the heading
 function evidencePage(origin, d) {
@@ -864,6 +868,7 @@ ${EPISODE_JS}`, null, { desc: eps.length ? `Local Signal Weekly, ${md(eps[0].day
         if (fmt === "csv") return new Response(rec.csv, { headers: { "content-type": "text/csv; charset=utf-8", "access-control-allow-origin": "*",
           "content-disposition": `attachment; filename="localsig_${rec.subject}_${r.from}_${r.to}.csv"` } });
         const { csv, ...d } = rec;
+        if (fmt !== "json") await loadQr();
         return fmt === "json" ? json(d) : evidencePage(origin, d);
       });
     }

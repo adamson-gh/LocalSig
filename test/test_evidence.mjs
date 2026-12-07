@@ -95,6 +95,8 @@ check("print: a fill-in box - name, address, power company and outage report num
 check("print: the site footer stays off the paper; the summary table may break across pages", pg.includes("footer{display:none}") && !pg.includes(".card,table,tr{break-inside"));
 check("a range with today: link to the same record through yesterday, for claims", new RegExp(`for an insurance claim or other proof, use <a href="[^"]*\\?from=${from}&amp;to=${mdDay(Date.now() - 864e5)}">this record through`).test(pg));
 check("each outage links to a record of just its day(s)", /record for this outage<\/a>/.test(pg) && /class="noprint src" href="https:\/\/ls\.test\/evidence\/21201\?from=\d{4}-\d\d-\d\d&amp;to=\d{4}-\d\d-\d\d"/.test(pg), (pg.match(/href="[^"]*"[^>]*>record for this outage/) || [])[0]);
+// (Dec 6, Glama build failed: "Cannot find package 'qrcode-generator'") the stdio server runs from git without installing
+check("no top-level import of the QR library - it loads only for a printable record", !/^import [^;]*qrcode-generator/m.test(readFileSync(new URL("../src/worker.js", import.meta.url), "utf-8")));
 check("llms.txt mentions records", (await (await get("/llms.txt")).text()).includes("get_outage_record"));
 console.log(`${pass}/${pass + fail} pass`);
 if (fail) { console.log("EVIDENCE TESTS FAILED"); process.exit(1); }
