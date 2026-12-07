@@ -3,14 +3,14 @@
   "name": "io.github.adamson-gh/localsig",
   "title": "Local Signal - Local Outage Guidance",
   "description": "Power outages, weather alerts, water notices, and grid alerts for any Maryland ZIP code or county - and what to do about each.",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "remotes": [
     {
       "type": "streamable-http",
-      "url": "https://localsig.adamson-cf.workers.dev/mcp"
+      "url": "https://localsignalmd.org/mcp"
     }
   ],
-  "websiteUrl": "https://localsig.adamson-cf.workers.dev/about",
+  "websiteUrl": "https://localsignalmd.org/about",
   "repository": {
     "url": "https://github.com/adamson-gh/localsig",
     "source": "github"

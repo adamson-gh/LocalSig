@@ -3,6 +3,13 @@ main = "src/worker.js"
 compatibility_date = "2026-11-01"
 workers_dev = true
 preview_urls = false
+# (Dec 7) the owner's own addresses - Cloudflare makes their DNS records on deploy. .org is the main one; the rest forward (src/domain.js)
+routes = [
+  { pattern = "localsignalmd.org", custom_domain = true },
+  { pattern = "www.localsignalmd.org", custom_domain = true },
+  { pattern = "localsignalmd.com", custom_domain = true },
+  { pattern = "www.localsignalmd.com", custom_domain = true },
+]
 
 # The log of what was asked (schema.sql). The owner's key for /stats is a secret: npx wrangler secret put STATS_KEY
 [[d1_databases]]

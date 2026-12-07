@@ -36,7 +36,7 @@ export async function encrypt(payload, p256dh, auth, test = {}) {
 }
 
 /** RFC 8292: the Authorization header for one push service. */
-export async function vapid(endpoint, jwk, subject = "https://localsig.adamson-cf.workers.dev") {
+export async function vapid(endpoint, jwk, subject = "https://localsignalmd.org") {
   const k = typeof jwk === "string" ? JSON.parse(jwk) : jwk;
   const aud = new URL(endpoint).origin;
   const head = b64u(enc.encode(JSON.stringify({ typ: "JWT", alg: "ES256" })));

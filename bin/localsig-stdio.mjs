@@ -2,12 +2,12 @@
 // LocalSig over stdio, for MCP clients that start a local process (and for Glama's build checks). Each JSON-RPC message on stdin
 // goes to the same handler the live site runs, in this process. Tools that need today's signals read the same public sources the
 // site does (the state's outage feeds, the National Weather Service, WSSC, PJM); get_advice and tools/list need no network.
-// Nothing is logged and no keys are used. The live service is Streamable HTTP: https://localsig.adamson-cf.workers.dev/mcp
+// Nothing is logged and no keys are used. The live service is Streamable HTTP: https://localsignalmd.org/mcp
 // Run: node bin/localsig-stdio.mjs
 import readline from "node:readline";
 import W from "../src/worker.js";
 
-const SITE = "https://localsig.adamson-cf.workers.dev";
+const SITE = "https://localsignalmd.org";
 const ctx = { waitUntil() {}, passThroughOnException() {} };
 const out = obj => process.stdout.write(JSON.stringify(obj) + "\n");
 

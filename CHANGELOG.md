@@ -1,4 +1,6 @@
 # Changelog
+## 0.5.7 - 2026-12-07
+- Local Signal has its own address: https://localsignalmd.org (localsignalmd.com and the www names forward to it). Pages on the old workers.dev address forward there; its MCP endpoint, JSON API and alerts keep working as they are, so apps already using them don't break. Links, previews and the weekly script use the new address.
 ## 0.5.6 - 2026-12-06
 - Printable outage records are easier to find (the owner found them hard to): "Records" in the top menu ("About & sources" is now "About", so the menu fits a phone on one line), a "record" link on each outage in the recent-outages tables, and a "Need proof of an outage?" card near the top of the history pages.
 ## 0.5.5 - 2026-12-06

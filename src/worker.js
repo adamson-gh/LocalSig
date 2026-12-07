@@ -25,9 +25,10 @@ import { surveyCard, houseAd, saveAnswer } from "./survey.js";
 import { weeklyData, weeklyScript } from "./weekly.js";
 import { publish as publishEpisode, episodes, episodeHtml, EPISODE_CSS, EPISODE_JS } from "./episodes.js";
 import { outageHelp, COLD_SOURCES } from "./outage_help.js";
+import { moved, originFor, SITE } from "./domain.js";
 import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText, busyBin, restoreFor, rankText, rankShort } from "./reliability.js";
 
-export const VERSION = "0.5.6";
+export const VERSION = "0.5.7";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "Local Signal answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
@@ -69,7 +70,7 @@ const TOOLS = [
     annotations: { readOnlyHint: true, openWorldHint: false } },
 ];
 
-const HIST = "https://localsig.adamson-cf.workers.dev";
+const HIST = SITE;   // (Dec 7) localsignalmd.org
 const hrs = h => (Number(h) < 1 && Number(h) > 0 ? Math.round(Number(h) * 60) + " min" : Math.round(Number(h || 0) * 4) / 4 + " h");   // (Dec 6, owner: "the outages of these two pages aren't consistent") outage lengths round to the nearest quarter hour everywhere - readings come every 15 minutes
 export async function runHistory(name, args, env, fetcher) {
   if (!env || !env.DB) return { error: true, text: "History needs Local Signal's archive - use the hosted server (" + HIST + "/mcp).", data: {} };
@@ -735,7 +736,8 @@ export default {
     }
   },
   async fetch(request, env, ctx, fetcher) {
-    const url = new URL(request.url), path = url.pathname.replace(/\/+$/, "") || "/", origin = url.origin;
+    const go = moved(request); if (go) return go;   // (Dec 7) localsignalmd.org is the one address
+    const url = new URL(request.url), path = url.pathname.replace(/\/+$/, "") || "/", origin = originFor(url);
     let snap = null;
     const snapFn = async () => (snap = snap || await fetchAll(fetcher || fetch));
     if (path === "/mcp") return mcp(request, snapFn, env, ctx);

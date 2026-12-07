@@ -93,7 +93,7 @@ export async function unsubscribe(env, endpoint) {
 }
 
 /** Every 15 minutes: compare each watched place with the live feed; send what changed. -> counts. */
-export async function check(env, snap, { origin = "https://localsig.adamson-cf.workers.dev", sender = send, nowMs = Date.now() } = {}) {
+export async function check(env, snap, { origin = "https://localsignalmd.org", sender = send, nowMs = Date.now() } = {}) {
   const out = { subs: 0, sent: 0, gone: 0, failed: 0 };
   if (!env || !env.DB || !env.VAPID_JWK) return { ...out, skipped: "no database or key" };
   const subs = (await env.DB.prepare("SELECT id, endpoint, p256dh, auth, places, state FROM alert_subs").all()).results || [];
