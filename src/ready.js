@@ -45,7 +45,7 @@ export function longestLine(lg, mdDate) {
 const n = x => Number(x).toLocaleString("en-US");
 export function specLine(p) {
   if (p.kind === "bank") return `${n(p.wh)} Wh · ${n(p.w)} W over USB · no wall outlet · about ${n(p.lbs)} lb`;
-  if (p.kind === "battery") return `${n(p.wh)} Wh · ${n(p.w)} W (${n(p.surge)} W surge) · ${p.ac} wall outlets · ${n(p.lbs)} lb`;
+  if (p.kind === "battery") return `${n(p.wh)} Wh · ${n(p.w)} W${p.surge ? ` (${n(p.surge)} W surge)` : ""} · ${p.ac} wall outlets · ${n(p.lbs)} lb`;
   if (p.kind === "gas") return `${n(p.w)} W running (${n(p.surge)} W starting) · gasoline · about ${n(p.lbs)} lb`;
   return "";
 }
@@ -60,7 +60,7 @@ export function fitsHtml(esc, products = PRODUCTS) {
 <p class="pn"><b>${esc(p.name).replace(/ (\S{1,3})$/, "\u00a0$1")}</b></p>
 <p class="ps">${esc(specLine(p))}</p>` : ""}
 <p class="pr"></p>${p.short ? `\n<p class="sh">${esc(p.short)}</p>` : ""}${p.kind === "gas" ? `
-<p class="safe">Outdoors only, 20 ft away.</p>` : ""}
+<p class="safe">Outdoors only, 20\u00a0ft\u00a0away.</p>` : ""}
 <p class="pw">${esc(p.why)}${/\.$/.test(p.why) ? "" : "."}${p.kind === "gas" ? " It's 120 V: no central air or heat pump." : ""}</p>
 ${p.url ? `<p class="pl"><a class="go" href="${esc(p.url)}" target="_blank" rel="sponsored noopener" data-id="${esc(p.id)}">See on Amazon</a><span class="paid">Paid link</span></p>` : ""}</div>`).join("")}</div>
 <p class="src">${esc(ASSOCIATE_NOTE)}</p></section>`;

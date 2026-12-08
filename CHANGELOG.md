@@ -1,4 +1,6 @@
 # Changelog
+## 0.5.57 - 2026-12-08
+- Be ready lineup: the Jackery Explorer 300 is gone; the Anker SOLIX C1000 Gen 2 is now the small power station, the EcoFlow DELTA 3 Max the medium, and the EcoFlow TITAN 5000 Classic (5,018 Wh, 4,000 W, 4 wall outlets, about 100 lb, adds batteries up to 30 kWh, 120 V only) the large. Each size takes the drawing one size up; the solar one goes to the TITAN. "20 ft away" stays on one line in the gas tile.
 ## 0.5.56 - 2026-12-08
 - Be ready: the gas tile says its safety line once, in red ("Outdoors only, 20 ft away."); the reason no longer repeats it or the hours per tank. The length and keep-running choices now look like the tile buttons (navy outline, square-ish corners, filled when picked) instead of grey pills. Every reason ends with a period.
 ## 0.5.55 - 2026-12-08
