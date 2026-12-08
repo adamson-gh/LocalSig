@@ -83,8 +83,8 @@ await callE("/mcp", { method: "POST", body: JSON.stringify({ jsonrpc: "2.0", id:
 await new Promise(r => setTimeout(r, 20));
 const flat = JSON.stringify(rows);
 check("log: three asks recorded, the agent named", rows.length === 3 && rows.every(r => r.v[3] === "Claude-User"), rows.map(r => r.v));
-check("log: never the IP; a ZIP only as its first 3 digits", !flat.includes("203.0.113.9") && !flat.includes("21201") && rows[0].v[6] === "212", rows[0].v);
-check("log: the county and status of an answer", rows[2].v[4] === "get_signals" && rows[2].v[5] === "montgomery" && rows[2].v[7] === "heads up", rows[2].v);
+check("log: never the IP; a ZIP only as its first 3 digits", !flat.includes("203.0.113.9") && !flat.includes("21201") && (rows.find(r => r.v[1] === "api") || { v: [] }).v[6] === "212", rows.map(r => r.v));   // (Dec 8) page/API rows are written after the burst check, so order varies
+{ const m = (rows.find(r => r.v[1] === "mcp_call") || { v: [] }).v; check("log: the county and status of an answer", m[4] === "get_signals" && m[5] === "montgomery" && m[7] === "heads up", m); }
 check("stats: not without the key", (await callE("/stats")).status === 403 && (await callE("/stats", { headers: { authorization: "Bearer wrong" } })).status === 403);
 const st = await (await callE("/stats?days=7", { headers: { authorization: "Bearer made-up-key" } })).json();
 check("stats: counts with the key", st.days === 7 && st.real_questions === 3 && Array.isArray(st.top_counties), st);

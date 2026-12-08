@@ -120,6 +120,9 @@ unknown, how long outages like this usually last here.
   numbers says so, with the reading's time. A snapshot with a failed or stale outage feed is cached 10 seconds, not 60.
 - **Times.** Lengths of time read as hours and minutes ("3 h 45 min"), whole hours from 10 h, minutes under an hour.
   All of it goes through `src/hours.js`; never write decimal hours on a page.
+- **Automatic visitors.** More than 30 page or API views in 10 minutes from one visitor (a daily hash of address and
+  browser, held only as an edge counter, never stored) are logged with ua `auto-burst`, left out of visitor counts and
+  counted in `/stats` as `automatic`.
 - **Owner's browser.** Visits from the owner's marked browser don't count as visitors; Morty gives the marking link.
 
 - **Speed.** Pages read one live snapshot kept at the edge for a minute; each source gets 6 seconds and falls back to its

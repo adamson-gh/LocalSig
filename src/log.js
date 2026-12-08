@@ -6,6 +6,26 @@ export const SELF_UA = "localsig-self-test";   // the owner's fresh-agent test -
 // (Dec 5, owner: "Yes all") the owner's own browsers: a cookie set by a link only Morty can make (from the stats key) - their visits are
 // counted on their own, not as visitors. It marks his browser only; nothing about anyone else changes.
 export const OWNER_UA = "localsig-owner";
+// (Dec 8, owner: "Yes" - the Dec 7 spike walked every county at 4 AM as a plain browser) a visitor loading more than BURST_LIMIT
+// pages or API answers in BURST_MIN minutes is logged as automatic. The visitor is told apart by a hash of address + browser + day,
+// kept only as a counter at the edge for those minutes - never in the database, gone the next day.
+export const BURST_UA = "auto-burst", BURST_LIMIT = 30, BURST_MIN = 10;
+const burstMem = new Map();   // where there's no edge cache (tests), and a first count within one worker
+export async function burstCheck(request, origin, ctx, now = Date.now()) {
+  try {
+    const who = (request.headers.get("cf-connecting-ip") || request.headers.get("x-forwarded-for") || "") + "|" + (request.headers.get("user-agent") || "") + "|" + new Date(now).toISOString().slice(0, 10);
+    const h = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(who)))).slice(0, 8).map(b => b.toString(16).padStart(2, "0")).join("");
+    const key = `${origin}/__burst/${h}/${Math.floor(now / (BURST_MIN * 60e3))}`;
+    const c = typeof caches !== "undefined" && caches.default;
+    let n = 0;
+    if (c) { const hit = await c.match(key); n = hit ? (await hit.json()).n || 0 : 0; }
+    else n = burstMem.get(key) || 0;
+    n += 1;
+    if (c) { const p = c.put(key, new Response(JSON.stringify({ n }), { headers: { "content-type": "application/json", "cache-control": "public, max-age=" + (BURST_MIN * 60 + 60) } })); if (ctx && ctx.waitUntil) ctx.waitUntil(p); }
+    else { burstMem.set(key, n); if (burstMem.size > 5000) burstMem.clear(); }
+    return n > BURST_LIMIT;
+  } catch { return false; }
+}
 export async function ownerToken(key) {
   if (!key) return null;
   const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(key + "|owner"));
@@ -40,7 +60,7 @@ export function logCall(env, ctx, row) {
 const WHO = "lower(coalesce(client, '') || ' ' || coalesce(ua, ''))";
 const IS_CRAWL = "((" + CRAWLERS.map(c => `coalesce(ua, '') LIKE '%${c}%'`).join(" OR ") + " OR " + GENERIC_BOT.map(w => `${WHO} LIKE '%${w}%'`).join(" OR ") +
   ") AND NOT (" + USER_AGENTS.map(c => `coalesce(ua, '') LIKE '%${c}%'`).join(" OR ") + "))";
-const NOT_CRAWL = `(NOT ${IS_CRAWL} AND coalesce(ua, '') NOT LIKE '%${SELF_UA}%' AND coalesce(ua, '') NOT LIKE '%${OWNER_UA}%')`;
+const NOT_CRAWL = `(NOT ${IS_CRAWL} AND coalesce(ua, '') NOT LIKE '%${SELF_UA}%' AND coalesce(ua, '') NOT LIKE '%${OWNER_UA}%' AND coalesce(ua, '') <> '${BURST_UA}')`;
 const PROBE_SQL = "(" + ["probe", "monitor", "mcpbeat", "sentinel", "uptime", "healthcheck", "statuscake", "pingdom"].map(w => `lower(coalesce(client, '') || ' ' || coalesce(ua, '')) LIKE '%${w}%'`).join(" OR ") + ")";
 const REAL = `${NOT_CRAWL} AND NOT ${PROBE_SQL} AND kind IN ('mcp_call', 'api', 'page')`;
 
@@ -74,6 +94,8 @@ export async function stats(request, env, json) {
     alert_subscribers: await countAll(env, "alert_subs"),
     signups: await countAll(env, "access_requests"),
     survey: await surveyCounts(env, since),
+    // (Dec 8, owner: "Yes") views logged as automatic - a visitor going faster than BURST_LIMIT in BURST_MIN minutes
+    automatic: await one(`SELECT count(*) n FROM calls WHERE ts >= ? AND ua = '${BURST_UA}'`),
     // (Dec 8, owner: "probably me and the testers yesterday") the shape of page views, to tell people from something automatic:
     // views per hour (people come in bursts and sleep; a loop is flat), and how many different counties/ZIP areas were viewed
     by_hour: await q(`SELECT substr(ts,1,13) hour, count(*) n FROM calls WHERE ts >= ? AND ${REAL} AND kind = 'page' GROUP BY hour ORDER BY hour`),

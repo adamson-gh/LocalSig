@@ -7,7 +7,7 @@ import { FAVICON_SVG, FAVICON_ICO, APPLE_TOUCH } from "./icons.js";
 import { COUNTIES, findCounty } from "./counties.js";
 import { SRC, fetchAll, when } from "./sources.js";
 import { forCounty, forZip, statewide, ADVICE, UTILITIES, REPORT_SRC } from "./signals.js";
-import { logCall, agentOf, stats, ownerToken, isOwner, OWNER_UA } from "./log.js";
+import { logCall, agentOf, stats, ownerToken, isOwner, OWNER_UA, SELF_UA, BURST_UA, burstCheck } from "./log.js";
 import { collect, status as archiveStatus } from "./archive.js";
 import { publicKey } from "./push.js";
 import { ZIP_MIN as ZIP_FEW } from "./alerts.js";
@@ -45,7 +45,7 @@ import { PRODUCTS, ASSOCIATE_NOTE } from "./products.js";
 import { hm } from "./hours.js";
 import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText, busyBin, restoreFor, rankText, rankShort, EARLY_NOTE } from "./reliability.js";
 
-export const VERSION = "0.5.53";
+export const VERSION = "0.5.54";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "Local Signals answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
@@ -850,7 +850,14 @@ export default {
     }
     let ua = agentOf(request.headers.get("user-agent"));
     if (/ls_owner=/.test(request.headers.get("cookie") || "") && await isOwner(request, env)) ua = OWNER_UA;   // (Dec 5) the owner's own browser
-    const log = row => logCall(env, ctx, { ua, ...row });
+    // (Dec 8, owner: "Yes") page and API views from a visitor going faster than a person are logged as automatic (log.js burstCheck)
+    let burst = null;
+    const log = row => {
+      if ((row.kind !== "page" && row.kind !== "api") || ua === OWNER_UA || ua === SELF_UA) return logCall(env, ctx, { ua, ...row });
+      burst = burst || burstCheck(request, origin, ctx);
+      const p = burst.then(b => logCall(env, ctx, { ua: b ? BURST_UA : ua, ...row }));
+      if (ctx && ctx.waitUntil) ctx.waitUntil(p);
+    };
     // (Dec 6) visits from Local Signals Weekly's link (?ref=weekly) are counted on their own - the place's name only, nothing about the visitor
     { const ref = (url.searchParams.get("ref") || "").replace(/[^a-z0-9_-]/gi, "").slice(0, 20); if (ref && request.method === "GET") log({ kind: "ref", tool: ref }); }
     // (Dec 5, owner: "Yes all") mark this browser as the owner's - the link comes from Morty (made from the stats key); /owner/forget unmarks it

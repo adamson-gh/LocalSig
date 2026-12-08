@@ -1,4 +1,6 @@
 # Changelog
+## 0.5.54 - 2026-12-08
+- Visitor counts: a visitor loading more than 30 pages or API answers in 10 minutes is logged as automatic from then on, and /stats counts those apart (`automatic`). Told apart by a hash of address, browser and day kept only as an edge counter for those minutes - never in the database. Why: on Dec 7 something calling itself a plain browser walked every county and history page at 4 AM and 10 PM (about 1,800 views), which counted as visitors.
 ## 0.5.53 - 2026-12-08
 - Be ready tiles: livelier drawings, same style for all six - navy outline, light-blue fill, white details, amber for power (bolts, the sun over the solar panel, the fuel drop) - and larger (52 px on phones, 64 px wider).
 ## 0.5.52 - 2026-12-08

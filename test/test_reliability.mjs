@@ -163,6 +163,15 @@ check("stats: 3 real (2 visitors + the person's agent); his 1 apart; 2 bots", sv
 check("stats: pages by name; alert phones and sign-ups", (sv.by_page || []).some(r => r.tool === "zip" && r.n === 1) && sv.alert_subscribers === 0 && typeof sv.signups === "number", sv.by_page);
 check("stats: Be ready tile clicks by product id, unknown ids not kept", JSON.stringify(sv.clicks) === '[{"tool":"anker-c1000-g2","n":1}]', sv.clicks);
 check("stats: page views per hour and how many places each page kind covered (people vs something automatic)", Array.isArray(sv.by_hour) && sv.by_hour.reduce((a, r) => a + r.n, 0) === 3 && (sv.page_spread || []).some(r => r.tool === "zip" && r.places === 1), [sv.by_hour, sv.page_spread]);
+// (Dec 8, owner: "Yes") a visitor going faster than a person: after 30 views in 10 minutes the rest are logged as automatic
+sql.prepare("DELETE FROM calls").run();
+const fast = { headers: { "user-agent": "Mozilla/5.0 (X11) Chrome", "cf-connecting-ip": "203.0.113.9" } };
+for (let i = 0; i < 35; i++) await get("/county/montgomery", fast);
+await get("/county/montgomery", { headers: { "user-agent": "Mozilla/5.0 (iPhone) Safari", "cf-connecting-ip": "198.51.100.4" } });   // someone else, once
+await new Promise(r => setTimeout(r, 50));
+const sb = await (await get("/stats?days=7", { headers: { authorization: "Bearer made-up-key" } })).json();
+check("a burst: the first 30 count as visitors, the rest as automatic; another visitor is unaffected", sb.automatic === 5 && sb.real_questions === 31, [sb.automatic, sb.real_questions]);
+check("nothing about the visitor is stored: no address, no tag", !JSON.stringify(sql.prepare("SELECT * FROM calls").all()).includes("203.0.113"));
 check("robots.txt keeps the owner link out of search", /Disallow: \/owner\//.test(await (await get("/robots.txt")).text()));
 console.log(`${pass}/${pass + fail} pass`);
 if (fail) { // (Dec 7, owner: "Yes") a small outage (4 customers): counted apart, not ranked
