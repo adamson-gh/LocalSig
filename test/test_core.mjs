@@ -81,5 +81,15 @@ const fake = async u => {
 };
 const live = await fetchAll(fake);
 check("fetchAll: each source read on its own; one down is an error, not a crash", live.outages.v.montgomery && live.zips.error === "HTTP 503" && live.weather.v.length === 2 && live.water.v.length === 1, live.zips);
+// (Dec 8, owner: "a 30 second delay") a feed that hangs doesn't hold the page: it times out, and its last good copy is used
+{ const store = new Map();
+  const lg = { get: async k => store.has(k) ? store.get(k) : null, put: async (k, d) => store.set(k, d) };
+  await fetchAll(fake, { lastGood: lg });
+  const hang = async (u, o) => /weather|alerts/.test(u) ? new Promise(() => {}) : fake(u, o);
+  const t0 = Date.now(), slow = await fetchAll(hang, { timeoutMs: 300, lastGood: lg });
+  check("a hanging feed: the page waits only the limit, then uses the last good copy", Date.now() - t0 < 2000 && slow.weather.v && slow.weather.v.length === 2, { ms: Date.now() - t0, w: slow.weather });
+  const t1 = Date.now(), none = await fetchAll(hang, { timeoutMs: 300 });
+  check("a hanging feed with no last good copy: an error, not a wait", Date.now() - t1 < 2000 && none.weather.error === "TimeoutError", none.weather);
+  check("the snapshot survives a trip through the edge cache (plain JSON)", JSON.stringify(JSON.parse(JSON.stringify(live))) === JSON.stringify(live)); }
 console.log(`${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

@@ -106,14 +106,28 @@ export function parseGrid(xml, now = new Date()) {
 }
 
 // fetch every source (Cloudflare keeps each answer 5 minutes, so a busy minute costs one request per source)
-export async function fetchAll(fetcher = fetch) {
+// (Dec 8, owner: "like a 30 second delay from when i refreshed and clicked the zip lookup") every page waited for all five
+// sources, with no limit - one slow feed held the whole page. Each source now gets SOURCE_TIMEOUT_MS; a slow or failed one
+// falls back to its last good copy (kept by the worker for an hour) instead of holding the page.
+export const SOURCE_TIMEOUT_MS = 6000;
+export async function fetchAll(fetcher = fetch, { timeoutMs = SOURCE_TIMEOUT_MS, lastGood = null } = {}) {
   const UA = { "User-Agent": "Local Signals (public Maryland signals)", "Accept": "application/json, application/geo+json, text/xml, text/html, */*" };
   const get = async (k, as) => {
+    let timer;
     try {
-      const r = await fetcher(SRC[k].url, { headers: UA, cf: { cacheTtl: 300, cacheEverything: true } });
-      if (!r.ok) return { error: "HTTP " + r.status };
-      return { data: as === "json" ? await r.json() : await r.text() };
-    } catch (e) { return { error: String(e && e.name || e).slice(0, 60) }; }
+      const limit = new Promise((_, no) => { timer = setTimeout(() => no(Object.assign(new Error("timeout"), { name: "TimeoutError" })), timeoutMs); });
+      const data = await Promise.race([(async () => {
+        const r = await fetcher(SRC[k].url, { headers: UA, cf: { cacheTtl: 300, cacheEverything: true } });
+        if (!r.ok) throw Object.assign(new Error("HTTP " + r.status), { name: "HTTP " + r.status });
+        return as === "json" ? await r.json() : await r.text();
+      })(), limit]);
+      if (lastGood) { try { await lastGood.put(k, data); } catch {} }
+      return { data };
+    } catch (e) {
+      const err = String(e && e.name || e).slice(0, 60);
+      if (lastGood) { try { const old = await lastGood.get(k); if (old != null) return { data: old, stale: err }; } catch {} }
+      return { error: err };
+    } finally { clearTimeout(timer); }
   };
   const [o, z, w, wa, g] = await Promise.all([get("outages", "json"), get("zips", "json"), get("weather", "json"), get("water", "text"), get("grid", "text")]);
   const safe = (r, fn) => { if (r.error) return { error: r.error }; try { return { v: fn(r.data) }; } catch (e) { return { error: "unreadable" }; } };

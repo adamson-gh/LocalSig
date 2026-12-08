@@ -109,6 +109,10 @@ unknown, how long outages like this usually last here.
   All of it goes through `src/hours.js`; never write decimal hours on a page.
 - **Owner's browser.** Visits from the owner's marked browser don't count as visitors; Morty gives the marking link.
 
+- **Speed.** Pages read one live snapshot kept at the edge for a minute; each source gets 6 seconds and falls back to its
+  last good copy (an hour old at most). A page slower than a few seconds means a feed is down or the cache was just
+  emptied by a deploy - check again a minute later before changing anything.
+
 ## 4. When something breaks
 
 | What you see | Usually | Who |

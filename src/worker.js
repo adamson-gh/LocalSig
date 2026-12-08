@@ -45,7 +45,7 @@ import { PRODUCTS, ASSOCIATE_NOTE } from "./products.js";
 import { hm } from "./hours.js";
 import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText, busyBin, restoreFor, rankText, rankShort, EARLY_NOTE } from "./reliability.js";
 
-export const VERSION = "0.5.44";
+export const VERSION = "0.5.45";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "Local Signals answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
@@ -406,12 +406,21 @@ ${recent.length ? `<table><tr><th>Started</th><th>Lasted</th><th style="text-ali
 <a class="act" href="${origin}/alerts">${SVGI.bell}<span><b>Get an alert when it goes out</b><small>On your phone, for up to 5 places</small></span></a>
 <p class="src">Source: <a href="${esc(z.link)}" rel="noopener">${esc(z.source)}</a>. Counts are by ZIP code, not any one address.</p>`, snap, { desc: shareText, url: `${origin}/zip/${z.zip}` });
 }
-async function cachedJson(ctx, key, make) {   // (Dec 4) the slow parts of the ZIP page (history, reliability) are kept 15 minutes at the edge
+async function cachedJson(ctx, key, make, maxAge = 900) {   // (Dec 4) the slow parts of the ZIP page (history, reliability) are kept 15 minutes at the edge
   const c = typeof caches !== "undefined" && caches.default;
   if (c) { const hit = await c.match(key); if (hit) return hit.json(); }
   const v = await make();
-  if (c && ctx && ctx.waitUntil) ctx.waitUntil(c.put(key, new Response(JSON.stringify(v), { headers: { "content-type": "application/json", "cache-control": "public, max-age=900" } })));
+  if (c && ctx && ctx.waitUntil) ctx.waitUntil(c.put(key, new Response(JSON.stringify(v), { headers: { "content-type": "application/json", "cache-control": "public, max-age=" + maxAge } })));
   return v;
+}
+// (Dec 8) each source's last good copy, an hour at the edge - used only when the live fetch is slow or fails
+function lastGoodStore(origin, ctx) {
+  const c = typeof caches !== "undefined" && caches.default;
+  const key = k => `${origin}/__src/${k}`;
+  return {
+    get: async k => { if (!c) return null; const h = await c.match(key(k)); return h ? (await h.json()).d : null; },
+    put: async (k, d) => { if (c) { const p = c.put(key(k), new Response(JSON.stringify({ d }), { headers: { "content-type": "application/json", "cache-control": "public, max-age=3600" } })); if (ctx && ctx.waitUntil) ctx.waitUntil(p); else await p; } },
+  };
 }
 // (Dec 4) the outage history pages and the sign-up
 const fmtN = n => Number(n || 0).toLocaleString("en-US");
@@ -794,7 +803,10 @@ export default {
     const go = moved(request); if (go) return go;   // (Dec 7) localsignals.org is the one address
     const url = new URL(request.url), path = url.pathname.replace(/\/+$/, "") || "/", origin = originFor(url);
     let snap = null;
-    const snapFn = async () => (snap = snap || await fetchAll(fetcher || fetch));
+    // (Dec 8) the snapshot is kept at the edge for a minute (most page views read it instantly), and each source's last good
+    // copy for an hour - a slow feed falls back to it after SOURCE_TIMEOUT_MS instead of holding the page (sources.js)
+    const snapFn = async () => (snap = snap || (fetcher ? await fetchAll(fetcher, { timeoutMs: 6000 }) :
+      await cachedJson(ctx, `${origin}/__snap`, () => fetchAll(fetch, { lastGood: lastGoodStore(origin, ctx) }), 60)));
     if (path === "/mcp") return mcp(request, snapFn, env, ctx);
     if (path === "/stats") return stats(request, env, json);
     if (path === "/archive/status") {   // (Dec 3) the owner's view of the outage archive - same key as /stats
