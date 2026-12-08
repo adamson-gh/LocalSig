@@ -17,7 +17,7 @@ check("quiet ZIP: 'No reported outages right now'", /No reported outages right n
 check("not a Maryland ZIP: 404", (await get("/widget/90210")).status === 404);
 const rel = { days: 24, outages: 11, hours: 113.5, typical: 2, better_hours_pct: 24, better_outages_pct: 30 };
 const h = widgetHtml("https://x.test", { zip: "20882", out: 0 }, { place: "Gaithersburg" }, rel);
-check("reliability line: early says the days, numbers, rank", /Recent weeks: 11 significant outages, 114 h with one · more outage hours than most Maryland ZIP codes: only 24% had more/.test(h), h);
+check("reliability line: early says the days, numbers, rank", /Recent weeks: 11 significant outages, 114 h with one<\/div>/.test(h) && !/had more/.test(h), h);
 check("place name and MD", /ZIP 20882 · Gaithersburg, MD/.test(h));
 check("no reliability yet: no line", !/outage hours than/.test(widgetHtml("https://x.test", { zip: "20882", out: 0 }, {}, null)));
 const e = await (await get("/embed")).text();
@@ -36,4 +36,6 @@ if (fail) { // (Dec 7, owner: HOA sites) the card can match a host site's look; 
   check("young record: 'Recent weeks', then months", /Recent weeks:/.test(w(26)) && !/26 days/.test(w(26)) && /Last 3 months:/.test(w(95)), "");
   check("hours and minutes, not decimals", /3 h 45 min with one/.test(widgetHtml("https://x.test", { zip: "20882", out: 0 }, { place: "G" }, { ...rel, hours: 3.75 })), "");
   check("standalone: padded, not edge to edge", /self===top/.test(w(26)) && /\.top body\{padding:16px/.test(w(26)), ""); }
+// (Dec 7, owner: "dubious of the percentage" - two neighborhoods 74% vs 84% on a few weeks of data) no ranking under 90 days
+check("rank appears from 90 days", /74% had more/.test(widgetHtml("https://x.test", { zip: "20882", out: 0 }, { place: "G" }, { ...rel, days: 95, better_hours_pct: 74, hours: 3.75 })), "");
 console.log("WIDGET TESTS FAILED"); process.exit(1); }

@@ -1,4 +1,6 @@
 # Changelog
+## 0.5.39 - 2026-12-07
+- The embeddable card leaves out the comparison with other ZIP codes until the record covers 90 days; a few weeks of data swings it too much.
 ## 0.5.38 - 2026-12-07
 - Times read as hours and minutes everywhere ("3 h 45 min", not "3.75 h"); one formatter in src/hours.js.
 - The embeddable card says "Recent weeks" while the record is under two months, then "Last N months", then "Past year". Opened on its own page, it has room at the edges.
