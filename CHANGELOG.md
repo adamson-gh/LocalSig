@@ -1,4 +1,6 @@
 # Changelog
+## 0.5.43 - 2026-12-08
+- Be ready: the ZIP's longest outage, said honestly ("most of this ZIP was back within 2 hours 45 min, but the last home waited about 32 hours") with a Plan for that button that picks the matching length; a "What to look for" list (enough Wh, 500 W for a fridge, LiFePO4, solar input). Typical length reads in hours and minutes.
 ## 0.5.42 - 2026-12-07
 - The early note is one short line: "Early numbers, still settling."
 ## 0.5.41 - 2026-12-07

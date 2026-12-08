@@ -1,6 +1,6 @@
 // (Dec 7, owner: "Yes") the backup power calculator: two taps, typical averages, plain sizes. node test/test_ready.mjs
 import W from "../src/worker.js";
-import { whNeeded, sizeOf, lengths, DEVICES } from "../src/ready.js";
+import { whNeeded, sizeOf, lengths, DEVICES, longestLine, planFor, readyBody } from "../src/ready.js";
 let pass = 0, fail = 0;
 const check = (name, ok, got) => { if (ok) pass++; else { fail++; console.log("  FAIL", name, got === undefined ? "" : String(got).slice(0, 300)); } };
 check("fridge + phones + Wi-Fi for 6 h is about 450 Wh", whNeeded(50 + 1.3 + 12, 6) === 450, whNeeded(63.3, 6));
@@ -21,5 +21,19 @@ check("the page says why: outlets and start-up power", /at least 500 W of output
 check("no paid links yet", !/Paid link|amazon|ecoflow|jackery/i.test(r));
 check("a bad zip is ignored", !/Back to/.test(await get("/ready?zip=<x>")));
 check("About links to it", /href="https:\/\/localsig\.test\/ready">how much backup power/.test(await get("/about")));
+// (Dec 8, owner: "Let's do it") the longest outage here, said honestly, with "Plan for that"; what to look for in a power station
+{ const d = t => "Nov 26";
+  const L = longestLine({ start: "2026-11-26T14:00:56Z", hours: 31.75, big_hours: 2.75 }, d);
+  check("longest: most back with the neighborhood, the last home much later", L && L.text === "On Nov 26, most of this ZIP was back within 2 hours 45 min, but the last home waited about 32 hours." && L.plan === 48, L);
+  const W = longestLine({ start: "x", hours: 15.5, big_hours: 15.5 }, d);
+  check("longest: everyone out about as long - one plain sentence; plan picks 1 day", W && W.text === "On Nov 26, homes here were out for about 16 hours." && W.plan === 24, W);
+  check("a short longest outage isn't shown", longestLine({ start: "x", hours: 4, big_hours: 4 }, d) === null && longestLine(null, d) === null);
+  check("plan lengths: the next option up", planFor(9) === 12 && planFor(12) === 12 && planFor(30) === 48 && planFor(100) === 48);
+  const esc = x => String(x);
+  const body = readyBody({ origin: "https://x.test", zip: "20871", place: "Clarksburg", typical: 2, esc, longest: L });
+  check("the page shows the line and a Plan for that button tied to a length option", /class="worst"/.test(body) && /id="plan" data-plan="48"/.test(body) && /data-h="48"/.test(body));
+  check("what to look for: Wh, 500 W, LiFePO4, solar", /What to look for/.test(body) && /500 W or more/.test(body) && /LiFePO4/.test(body) && /solar input/.test(body));
+  check("typical reads in words, no decimals", /typically lasted about 2 hours\./.test(body), body.slice(0, 600));
+  check("no longest: no callout", !/class="worst"/.test(readyBody({ origin: "o", zip: "", place: "", typical: 0, esc, longest: null }))); }
 console.log(fail ? `${fail} failed, ${pass} passed` : `all ${pass} passed`);
 if (fail) process.exit(1);

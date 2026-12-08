@@ -1,3 +1,4 @@
+import { hm } from "./hours.js";
 // (Dec 7, owner: "Yes") Be ready: how much backup power would you need? Two taps - how long (from the ZIP's own typical outage)
 // and what to keep running (typical averages built in). Nobody types watts. No products yet: a slot for labeled paid links later.
 export const DEVICES = [   // average watts over a day of normal use, so a fridge's on-off cycling is counted, not its peak
@@ -22,19 +23,38 @@ export function lengths(typical) {
   for (const [h, label] of [[12, "12 hours"], [24, "1 day"], [48, "2 days (big storm)"]]) if (!out.some(o => o.h === h)) out.push({ h, label });
   return out;
 }
-export const READY_CSS = `.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}.chips button{font:inherit;font-weight:500;background:#fff;color:inherit;border:1px solid #888;border-radius:999px;padding:9px 14px;min-height:44px;cursor:pointer}
+export const READY_CSS = `.worst{background:#fef0c8;color:#1b1b1b;border-radius:8px;padding:12px 14px;margin:10px 0 12px}.worst p{margin:0 0 6px}.worst button{font:inherit;font-weight:700;background:none;border:0;padding:4px 0;color:#1a4480;text-decoration:underline;cursor:pointer;min-height:44px}.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}.chips button{font:inherit;font-weight:500;background:#fff;color:inherit;border:1px solid #888;border-radius:999px;padding:9px 14px;min-height:44px;cursor:pointer}
 .chips button[aria-pressed=true]{background:var(--brand,#1a4480);border-color:var(--brand,#1a4480);color:#fff}.need{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 6px}.need div{background:#f0f0f0;border-radius:8px;padding:12px}.need b{display:block;font-size:24px}`;
-export function readyBody({ origin, zip, place, typical, esc }) {
+// (Dec 8, owner: "Let's do it") the ZIP's longest outage: a typical 2 hours makes backup power look unneeded. Said honestly - most
+// homes are back when the neighborhood is (big_hours), the last ones can wait much longer (hours) - and "Plan for that" picks a length.
+export function planFor(hours) {
+  return [12, 24, 48].find(h => h >= hours) || 48;
+}
+export function longestLine(lg, mdDate) {
+  if (!lg || !(Number(lg.hours) >= 8)) return null;
+  const all = Number(lg.hours), most = Number(lg.big_hours) || all;
+  const when = mdDate(lg.start);
+  const text = all - most >= 1 ? `On ${when}, most of this ZIP was back within ${hm(most, { long: true })}, but the last home waited about ${hm(all, { long: true })}.`
+                               : `On ${when}, homes here were out for about ${hm(all, { long: true })}.`;
+  return { text, plan: planFor(all) };
+}
+export function readyBody({ origin, zip, place, typical, esc, longest }) {
   const ls = lengths(typical), first = ls[0].h;
   const where = zip ? `ZIP ${esc(zip)}${place ? " (" + esc(place) + ")" : ""}` : "";
   return `<h1>Be ready: backup power</h1>
 <p class="sub">How much battery would keep what matters running through an outage? Two taps - no need to know your home's electricity use.</p>
-<div class="card"><p><b>1. How long?</b>${zip && Number(typical) > 0 ? ` Outages in ${where} have typically lasted about ${esc(Math.round(Number(typical) * 10) / 10)} hours.` : ""}</p>
+<div class="card"><p><b>1. How long?</b>${zip && Number(typical) > 0 ? ` Outages in ${where} have typically lasted about ${esc(hm(Number(typical), { long: true }))}.` : ""}</p>
+${longest ? `<div class="worst"><p>${esc(longest.text)}</p><button type="button" id="plan" data-plan="${longest.plan}">Plan for that</button></div>` : ""}
 <div class="chips" id="hrs">${ls.map(o => `<button type="button" data-h="${o.h}" aria-pressed="${o.h === first}">${esc(o.label)}</button>`).join("")}</div>
 <p style="margin-top:16px"><b>2. What do you want to keep running?</b></p>
 <div class="chips" id="dev">${DEVICES.map(d => `<button type="button" data-w="${d.w}"${d.ac ? ' data-ac="1"' : ""}${d.motor ? ' data-m="1"' : ""} aria-pressed="${!!d.on}">${esc(d.name)}</button>`).join("")}</div>
 <div class="need" aria-live="polite"><div>You'd need about<b id="wh"></b></div><div>That's<b id="sz" style="font-size:18px"></b></div></div>
 <p class="src" id="rn"></p></div>
+<h2>What to look for</h2><ul class="steps look">
+<li><b>Enough Wh</b> for your hours - the number above.</li>
+<li><b>500 W or more</b> of output if it runs a fridge or freezer.</li>
+<li><b>A LiFePO4 battery:</b> it lasts thousands of charges, not hundreds.</li>
+<li><b>A solar input</b> if an outage could run into a second day.</li></ul>
 <h2>Good to know</h2><ul class="steps">
 <li>These are estimates from typical use. A fridge cycles on and off; a battery loses about 15% running its outlets, which is counted here.</li>
 <li>Space heaters, well pumps, sump pumps and central air draw too much for a portable battery. They need a generator or a whole-home battery - ask an electrician.</li>
@@ -47,5 +67,6 @@ var wh=w>0?Math.ceil(w*H/${EFFICIENCY}/50)*50:0;document.getElementById('wh').te
 document.getElementById('sz').textContent=!wh?'-':!ac&&wh<=300?'a power bank':wh<=1000?'a small power station':wh<=2500?'a medium power station':'a large power station';
 document.getElementById('rn').textContent=w>0?(m?'Pick one with at least 500 W of output: a fridge or freezer draws several times more for a moment when it starts. ':ac?'It needs wall outlets (AC), so a power station, not a power bank. ':'')+'A 1,000 Wh power station would run these for about '+Math.round(1000*${EFFICIENCY}/w)+' hours.':'Pick something to keep running.'}
 document.querySelectorAll('#hrs button').forEach(function(b){b.onclick=function(){document.querySelectorAll('#hrs button').forEach(function(x){x.setAttribute('aria-pressed','false')});b.setAttribute('aria-pressed','true');H=+b.dataset.h;calc()}});
-document.querySelectorAll('#dev button').forEach(function(b){b.onclick=function(){b.setAttribute('aria-pressed',on(b)?'false':'true');calc()}});calc()})()</script>`;
+document.querySelectorAll('#dev button').forEach(function(b){b.onclick=function(){b.setAttribute('aria-pressed',on(b)?'false':'true');calc()}});
+var pl=document.getElementById('plan');if(pl)pl.onclick=function(){var t=document.querySelector('#hrs button[data-h="'+pl.dataset.plan+'"]');if(t)t.click()};calc()})()</script>`;
 }

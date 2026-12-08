@@ -93,6 +93,9 @@ unknown, how long outages like this usually last here.
   beside a site's emergency or utility information, never in its header. Keep the iframe about 170 px tall.
   The card shows no ZIP-code ranking until its record covers 90 days. It says its numbers cover the whole ZIP and names
   the biggest outage's size, so residents who weren't out don't doubt it.
+- **Be ready page.** The "longest here" line uses the ZIP's longest significant outage: how long most homes were out
+  (big_hours) and how long the last home waited (hours) - never the long tail alone as if it were everyone's. Shown only at
+  8 hours or more. Product picks, when added, follow the Paid link rules above.
 - **Times.** Lengths of time read as hours and minutes ("3 h 45 min"), whole hours from 10 h, minutes under an hour.
   All of it goes through `src/hours.js`; never write decimal hours on a page.
 - **Owner's browser.** Visits from the owner's marked browser don't count as visitors; Morty gives the marking link.
