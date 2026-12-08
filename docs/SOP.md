@@ -97,7 +97,14 @@ unknown, how long outages like this usually last here.
   the biggest outage's size, so residents who weren't out don't doubt it.
 - **Be ready page.** The "longest here" line uses the ZIP's longest significant outage: how long most homes were out
   (big_hours) and how long the last home waited (hours) - never the long tail alone as if it were everyone's. Shown only at
-  8 hours or more. Product picks, when added, follow the Paid link rules above.
+  8 hours or more.
+- **Product picks (Amazon Associates, since Dec 8).** They live in `src/products.js`: name, specs from the maker, one
+  plain reason, the Amazon link, the date checked. Shown in "What fits" only once the answer is a power station, and never
+  while that ZIP has an outage. Rules: "Paid link" beside every link; the line "As an Amazon Associate I earn from
+  qualifying purchases." with the picks and on About; **no prices** (Amazon allows only live prices from Amazon); links
+  go straight to Amazon (its own `link.amazon` or `amzn.to` short links) - never through a redirect of ours; picks are
+  for fit, never commission. Clicks are counted by product id only (`kind = click` in the calls table). To add one: give
+  Claude the link and the exact product; Claude checks the maker's specs and adds it with tests.
 - **Times.** Lengths of time read as hours and minutes ("3 h 45 min"), whole hours from 10 h, minutes under an hour.
   All of it goes through `src/hours.js`; never write decimal hours on a page.
 - **Owner's browser.** Visits from the owner's marked browser don't count as visitors; Morty gives the marking link.

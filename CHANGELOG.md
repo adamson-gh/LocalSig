@@ -1,4 +1,6 @@
 # Changelog
+## 0.5.44 - 2026-12-08
+- Be ready: "What fits" - power stations that cover the answer, with how long each runs the picks and whether that covers the length chosen. Each marked Paid link, no prices, straight to Amazon, the Associates statement shown with them and on About. Hidden while the ZIP has an outage. Clicks counted by product id only.
 ## 0.5.43 - 2026-12-08
 - Be ready: the ZIP's longest outage, said honestly ("most of this ZIP was back within 2 hours 45 min, but the last home waited about 32 hours") with a Plan for that button that picks the matching length; a "What to look for" list (enough Wh, 500 W for a fridge, LiFePO4, solar input). Typical length reads in hours and minutes.
 ## 0.5.42 - 2026-12-07

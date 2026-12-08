@@ -41,10 +41,11 @@ const MOVED_NOTE = `<div class="card" style="border:2px solid #c05600"><b>Local 
 <ol class="steps" style="margin:8px 0 0"><li>Tap <b>Stop alerts</b> below, so you don't get every alert twice.</li><li>Delete this app: press and hold its icon, then Remove App.</li>
 <li>In Safari, open <b>localsignals.org</b>, tap Share, then Add to Home Screen.</li><li>Open the new app and turn alerts on again.</li></ol></div>`;
 import { readyBody, READY_CSS, longestLine } from "./ready.js";
+import { PRODUCTS, ASSOCIATE_NOTE } from "./products.js";
 import { hm } from "./hours.js";
 import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText, busyBin, restoreFor, rankText, rankShort, EARLY_NOTE } from "./reliability.js";
 
-export const VERSION = "0.5.43";
+export const VERSION = "0.5.44";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "Local Signals answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
@@ -757,6 +758,7 @@ function aboutPage(origin, snap) {
 <p><b>Be ready:</b> <a href="${origin}/ready">how much backup power would you need?</a></p>
 <h2>Support</h2>
 <p>Local Signals is independent and free. If it helped you, you can <a href="${SUPPORT_URL}">chip in on Buy Me a Coffee</a> toward hosting and new features. Buy Me a Coffee handles the payment; Local Signals never sees it. Local Signals isn't a charity, so gifts aren't tax-deductible.</p>
+<p>The <a href="${origin}/ready">Be ready</a> page suggests a few power stations, each marked Paid link. ${ASSOCIATE_NOTE} Picks are chosen for fit, never commission, and never shown while your area has an outage.</p>
 <p>The advice is general - follow your utility's and emergency officials' instructions first. In an emergency call 911.</p>
 <p>Privacy: Local Signals counts what was asked - which county, which tool or page, which kind of agent - never who. No IP addresses, no accounts, and a ZIP code is kept only as its first 3 digits. Two exceptions, both optional: the <a href="${origin}/access">get access</a> form keeps the email you give it, only to reply to you; <a href="${origin}/alerts">outage alerts</a> keep your phone's notification address and the places you picked, only to send the alerts - "Stop alerts" deletes them.</p>`, snap);
 }
@@ -995,6 +997,11 @@ ${EPISODE_JS}`, null, { desc: eps.length ? `Local Signals Weekly, ${md(eps[0].da
     if (path === "/") { log({ kind: "page", tool: "home" }); return homePage(origin, await snapFn()); }
     if (path === "/about") return aboutPage(origin, await snapFn());
     if (path === "/agents") { log({ kind: "page", tool: "agents" }); return agentsPage(origin, null); }
+    if (path === "/api/click" && request.method === "POST") {   // (Dec 8, owner) which product picks people open - an id, nothing about them
+      const id = (await request.text()).slice(0, 40);
+      if (PRODUCTS.some(p => p.id === id)) log({ kind: "click", tool: id });
+      return new Response(null, { status: 204 });
+    }
     if (path === "/survey" && request.method === "POST") {   // (Dec 6, owner: "yes") the one-tap question - anonymous
       let b = {};
       try { b = JSON.parse((await request.text()).slice(0, 1000)); } catch (e) {}
@@ -1006,7 +1013,8 @@ ${EPISODE_JS}`, null, { desc: eps.length ? `Local Signals Weekly, ${md(eps[0].da
       const rel = zr && env && env.DB ? await reliabilityOf(env, "zip", zr) : null;
       const lg = zr && env && env.DB ? await env.DB.prepare("SELECT start, hours, big_hours FROM outage_event WHERE kind = 'zip' AND k = ? AND peak >= ? AND COALESCE(flat, 0) < 96 ORDER BY hours DESC LIMIT 1").bind(zr, ZIP_FEW).first().catch(() => null) : null;
       log({ kind: "page", tool: "ready", zip: zr || undefined });
-      return page(origin, "Be ready: backup power - Local Signals", `<style>${READY_CSS}</style>` + readyBody({ origin, zip: zr, place: zr ? placeOf(zr).place : "", typical: rel && rel.outages ? rel.typical : 0, esc, longest: longestLine(lg, t => new Date(t).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/New_York" })) }), null,
+      const outNow = zr ? ((forZip(zr, await snapFn()) || {}).out || 0) >= ZIP_FEW : false;   // (Dec 8) no product picks while this ZIP is out
+      return page(origin, "Be ready: backup power - Local Signals", `<style>${READY_CSS}</style>` + readyBody({ origin, zip: zr, place: zr ? placeOf(zr).place : "", typical: rel && rel.outages ? rel.typical : 0, esc, outNow, longest: longestLine(lg, t => new Date(t).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/New_York" })) }), null,
         { desc: "How much battery would keep your fridge, phones and Wi-Fi running through a power outage? Two taps.", url: `${origin}/ready${zr ? "?zip=" + zr : ""}` });
     }
     if (path === "/sitemap.xml") {   // (Dec 7) for search engines on the new address: the pages people search for - every county and ZIP code
