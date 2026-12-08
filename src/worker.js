@@ -42,9 +42,9 @@ const MOVED_NOTE = `<div class="card" style="border:2px solid #c05600"><b>Local 
 <li>In Safari, open <b>localsignals.org</b>, tap Share, then Add to Home Screen.</li><li>Open the new app and turn alerts on again.</li></ol></div>`;
 import { readyBody, READY_CSS } from "./ready.js";
 import { hm } from "./hours.js";
-import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText, busyBin, restoreFor, rankText, rankShort } from "./reliability.js";
+import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText, busyBin, restoreFor, rankText, rankShort, EARLY_NOTE } from "./reliability.js";
 
-export const VERSION = "0.5.40";
+export const VERSION = "0.5.41";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "Local Signals answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
@@ -388,12 +388,12 @@ ${riverCard(x.river, esc)}
 ${(() => { const recentOut = !!(h && h.recent && h.recent[0] && Date.now() - Date.parse(h.recent[0].end) < 864e5);
   return surveyCard(z.out > 0 || recentOut ? "helped" : "why", houseAd(origin, z.zip, { out: z.out > 0, recentOutage: recentOut, esc }), { zip: z.zip, esc }); })()}
 ${d ? `<h2>How reliable is power here?</h2>
-<p class="src" style="margin:0 0 10px">${d.early ? `<span class="early">EARLY</span> Based on ${fmtN(rel.days)} days so far` : `Over the last ${fmtN(rel.days)} days, per year`}</p>
+<p class="src" style="margin:0 0 10px">${d.early ? `<span class="early">EARLY</span> Recent weeks` : `Over the last ${fmtN(rel.days)} days, per year`}</p>
 <div class="stats num"><div><b>${fmtN(d.outages)}</b><span>significant ${d.outages === 1 ? "outage" : "outages"}</span></div><div><b>${esc(dur(d.hours))}</b><span>with an outage</span></div><div><b>${rel.outages ? esc(dur(d.typical)) : "-"}</b><span>typical length</span></div></div>
 ${d.small ? `<p class="src" style="margin:8px 0 0">Plus ${fmtN(d.small)} small ${d.small === 1 ? "outage" : "outages"}, likely one home or one street each. They're in the history below but not in the rank.</p>` : ""}
 <p style="margin:12px 0 0">${esc(rankText(rel.better_hours_pct, rel.hours, "ZIP codes"))}.</p>
 <div class="rank" role="img" aria-label="${esc(rel.better_hours_pct)}% of Maryland ZIP codes had more outage hours"><i style="width:${Math.max(1, Math.min(100, +rel.better_hours_pct || 0))}%"></i></div><div class="ends"><span>Most outage hours</span><span>Fewest</span></div>
-<p class="src">${d.early ? `Local Signals has only been recording for ${fmtN(rel.days)} days, so these numbers are a first look - they get fairer after 6 months, once storms and every season are counted. ` : ""}These are plain counts compared with other ZIP codes, not a score. An outage whose count didn't change for 24 hours or more is left out, because it's probably a stale report. <a href="${origin}/reliability">Compare with other places</a></p>` : ""}
+<p class="src">${d.early ? `${EARLY_NOTE} ` : ""}These are plain counts compared with other ZIP codes, not a score. An outage whose count didn't change for 24 hours or more is left out, because it's probably a stale report. <a href="${origin}/reliability">Compare with other places</a></p>` : ""}
 <p><b>Be ready:</b> <a href="${origin}/ready?zip=${zip}">how much backup power would you need?</a></p>
 ${h && h.readings ? `<h2>Last 30 days</h2><div>${dailyChart(h.daily)}</div>
 ${worst && worst.max ? `<p class="src">Worst day: ${esc(mdDate(worst.d + "T12:00:00Z"))}, ${esc(cust(worst.max))} out at once.</p>` : ""}
@@ -624,7 +624,7 @@ function relCard(origin, r, what) {
   return `<div class="card"><b>Reliability</b>${d.early ? ` <span class="lvl notable">early</span>` : ""}
 <p style="margin:6px 0 0">${fmtN(d.outages)} significant outage${d.outages === 1 ? "" : "s"} · ${esc(hrsText(d.hours))} with one${r.outages ? ` · a typical one lasts ${esc(hrsText(d.typical))}` : ""} <span class="src">(${esc(d.span)})</span></p>${d.small ? `<p class="src" style="margin:6px 0 0">Plus ${fmtN(d.small)} small ${d.small === 1 ? "outage" : "outages"}, likely one home or one street each - in the table below, not in the rank.</p>` : ""}
 <p style="margin:6px 0 0">${esc(rankText(r.better_hours_pct, r.hours, what))}; ${esc(rankShort(r.better_outages_pct, r.outages))}.</p>
-<p class="src">${d.early ? `Local Signals has only been recording for ${fmtN(r.days)} days, so these numbers are a first look - they get fairer after 6 months, once storms and every season are counted. ` : ""}These are plain counts compared with other places, not a score. Worked out once a day with likely stale reports left out, so it can differ a little from the live numbers below. <a href="${origin}/reliability">How places compare</a></p></div>`;
+<p class="src">${d.early ? `${EARLY_NOTE} ` : ""}These are plain counts compared with other places, not a score. Worked out once a day with likely stale reports left out, so it can differ a little from the live numbers below. <a href="${origin}/reliability">How places compare</a></p></div>`;
 }
 function reliabilityPage(origin, counties, zips) {
   if (!counties.length) return page(origin, "Reliability - Local Signals", `<h1>Power reliability in Maryland</h1><p class="sub">The numbers are worked out once a day - check back tomorrow.</p>`, null);
@@ -634,12 +634,12 @@ function reliabilityPage(origin, counties, zips) {
   const name = slug => (COUNTIES.find(c => c.slug === slug) || { name: slug }).name;
   return page(origin, "Power reliability in Maryland - Local Signals", `<h1>Power reliability in Maryland</h1>
 <p class="sub">How often each county and ZIP code has outages, and for how long, ${esc(span)} - most hours first. From Local Signals' archive of the State's 15-minute readings.</p>
-${d0.early ? `<p class="sub"><span class="lvl notable">early</span> Local Signals has only been recording for ${fmtN(counties[0].days)} days. These rankings get fairer after 6 months, once storms and every season are counted - a quiet few weeks can make anywhere look reliable.</p>` : ""}
+${d0.early ? `<p class="sub"><span class="lvl notable">early</span> Early numbers: the rankings settle as more weeks are counted. A quiet stretch can make anywhere look reliable; a full year takes in storms and every season.</p>` : ""}
 <h2>Counties</h2><p class="src">An outage here is 1% of the county's customers or 1,000 customers out, or more.</p><table>${head}${counties.map(r => row(`${origin}/history/county/${esc(r.k)}`, name(r.k), r, "counties")).join("")}</table>
 <h2>ZIP codes with the most outage hours</h2><p class="src">Significant outages only - the ones a neighborhood notices, not one home or one street. ${fmtN(zips.length ? zips[0].peers : 0)} ZIP codes compared; your ZIP's page shows where it stands.</p>
 <table>${head}${zips.slice(0, 25).map(r => row(`${origin}/history/${esc(r.k)}`, r.k, r, "ZIP codes")).join("")}</table>
 <div class="card" style="margin-top:14px"><form class="recform" action="${origin}/history" method="get"><label>Your ZIP code <input name="zip" inputmode="numeric" pattern="2[01][0-9]{3}" placeholder="21201" required></label><button>Show</button></form></div>
-<p class="src">No grades or blended scores: outages, hours with an outage and the typical (median) length, ranked. An outage whose count stayed exactly the same for 24 hours or more is left out as possibly a stale report (still shown in history and records). ${d0.early ? "Counts are for the days so far; per-year figures start at 6 months." : "Figures are per year."} Utility-reported data, by area - not any one address. JSON: <a href="${origin}/api/reliability">/api/reliability</a></p>`, null);
+<p class="src">No grades or blended scores: outages, hours with an outage and the typical (median) length, ranked. An outage whose count stayed exactly the same for 24 hours or more is left out as possibly a stale report (still shown in history and records). ${d0.early ? "Counts are for recent weeks; per-year figures start at 6 months." : "Figures are per year."} Utility-reported data, by area - not any one address. JSON: <a href="${origin}/api/reliability">/api/reliability</a></p>`, null);
 }
 // (Dec 4, owner: "Go") the evidence record - printable, with its source, gaps, fingerprint, citation and limits
 const EV_CSS = `<style>.ev th{width:44%;font-weight:600}.fp{font-family:ui-monospace,Consolas,monospace;overflow-wrap:anywhere;font-size:13px}.cite{font-size:14px;overflow-wrap:anywhere}.ev td,.ev th{overflow-wrap:anywhere}.card a{overflow-wrap:anywhere}

@@ -1,4 +1,6 @@
 # Changelog
+## 0.5.41 - 2026-12-07
+- No day counts that read as "just started": periods read "in recent weeks", then "the last N months", then "a year"; the early note says the numbers settle as more weeks are counted.
 ## 0.5.40 - 2026-12-07
 - The card says its numbers cover the whole ZIP and gives the size of the biggest outage ("up to 26 customers out somewhere in ZIP 20876"), so a neighbor who wasn't out can see why.
 ## 0.5.39 - 2026-12-07

@@ -13,7 +13,7 @@ const by = Object.fromEntries(rk.map(r => [r.k, r]));
 check("rank: share of the other places with more", by.a.better_hours_pct === 0 && by.b.better_hours_pct === 33 && by.c.better_hours_pct === 67 && by.c.outages === 0 && by.a.peers === 4, rk);
 check("the State's area names map to counties", slugOfArea("Prince Georges") === "prince-georges" && slugOfArea("Baltimore") === "baltimore-county" && slugOfArea("Baltimore City") === "baltimore-city" && slugOfArea("Narnia") === null);
 const early = describe({ days: 30, outages: 4, hours: 6, typical: 1.5, better_hours_pct: 40, better_outages_pct: 35 }, "ZIP codes");
-check("under 6 months: counts for the days so far, marked early", early.early && early.outages === 4 && /in the last 30 days/.test(early.text) && /early: Local Signals has only been recording for 30 days/.test(early.text), early.text);
+check("under 6 months: counts for the days so far, marked early", early.early && early.outages === 4 && /in recent weeks/.test(early.text) && /early numbers: they settle/.test(early.text) && !/30 days/.test(early.text), early.text);
 const year = describe({ days: 200, outages: 4, hours: 6, typical: 1.5, better_hours_pct: 40, better_outages_pct: 35 }, "ZIP codes");
 check("6 months on: per year, not early", !year.early && year.outages === 7.3 && /a year/.test(year.text) && !/early/.test(year.text), year.text);
 check("no grades in the words", !/\b(grade|score|[A-F][+-]?\s*rating)\b/i.test(early.text + year.text));

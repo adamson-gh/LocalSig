@@ -155,6 +155,10 @@ export async function allReliability(env, kind) {
   try { return (await env.DB.prepare("SELECT * FROM reliability WHERE kind = ? ORDER BY hours DESC, outages DESC").bind(kind).all()).results || []; } catch (e) { return []; }
 }
 
+// (Dec 7, owner: "it mentions only 26 days recording... we were gonna try to avoid that type of language") the period is said
+// as recent weeks, then months, then a year - never a day count that reads as "just started"; the early note says the numbers settle.
+export const periodText = days => days < 60 ? "in recent weeks" : days < 365 ? `in the last ${Math.floor(days / 30)} months` : "a year";
+export const EARLY_NOTE = "Early numbers: they settle as more weeks are counted. A quiet stretch can make anywhere look reliable; a full year takes in storms and every season.";
 export const hrsText = h => hm(h, { long: true });   // (Dec 7) 10 hours and up whole: "32 hours", not "31.75 hours"
 // (Dec 6, owner: "reads like a positive - i guess we need to stay impartial?") "Fewer outage hours than 20% of ZIP codes" meant 80% had
 // fewer - a bad record read as good news. (Dec 7, owner: "The -65 looks like a negative") a colon before the number, not a dash. The rank said plainly either way: more than most, fewer than most, or about the middle.
@@ -174,13 +178,13 @@ export function rankShort(pct, val, noun = "outages") {
 export function describe(r, what) {
   if (!r) return null;
   const early = r.days < EARLY_DAYS, f = early ? 1 : YEAR / r.days, one = x => Math.round(x * f * 10) / 10;
-  const span = early ? `in the last ${r.days} days` : "a year";
+  const span = early ? periodText(r.days) : "a year";   // past 6 months the counts are per year
   const o = one(r.outages), h = one(r.hours);
   return {
     early, span, outages: o, hours: h, typical: r.typical,
     small: Number(r.small) || 0,
     text: `${o} significant outage${o === 1 ? "" : "s"} and ${hrsText(h)} with one ${span}` + (Number(r.small) ? `, plus ${r.small} small outage${r.small == 1 ? "" : "s"}` : "") + (r.outages ? `; a typical outage lasts ${hrsText(r.typical)}` : "") +
       `. ${rankText(r.better_hours_pct, r.hours, what)}; ${rankShort(r.better_outages_pct, r.outages)}` +
-      (early ? ` - early: Local Signals has only been recording for ${r.days} days; these numbers get fairer after 6 months, once storms and every season are counted.` : "."),
+      (early ? ` - early numbers: they settle as more weeks are counted, and a full year takes in storms and every season.` : "."),
   };
 }
