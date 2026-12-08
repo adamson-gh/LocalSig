@@ -1,4 +1,4 @@
-import { PRODUCTS, ASSOCIATE_NOTE, ART } from "./products.js";
+import { PRODUCTS, ASSOCIATE_NOTE, PAID_NOTE, storeWords, hasAmazon, ART } from "./products.js";
 import { hm } from "./hours.js";
 // (Dec 7, owner: "Yes") Be ready: how much backup power would you need? Two taps - how long (from the ZIP's own typical outage)
 // and what to keep running (typical averages built in). Nobody types watts. No products yet: a slot for labeled paid links later.
@@ -62,8 +62,8 @@ export function fitsHtml(esc, products = PRODUCTS) {
 <p class="pr"></p>${p.short ? `\n<p class="sh">${esc(p.short)}</p>` : ""}${p.kind === "gas" ? `
 <p class="safe">Outdoors only, 20\u00a0ft\u00a0away.</p>` : ""}
 <p class="pw">${esc(p.why)}${/\.$/.test(p.why) ? "" : "."}${p.kind === "gas" ? " It's 120 V: no central air or heat pump." : ""}</p>
-${p.url ? `<p class="pl"><a class="go" href="${esc(p.url)}" target="_blank" rel="sponsored noopener" data-id="${esc(p.id)}">See on Amazon</a><span class="paid">Paid link</span></p>` : ""}</div>`).join("")}</div>
-<p class="src">${esc(ASSOCIATE_NOTE)}</p></section>`;
+${p.url ? `<p class="pl"><a class="go" href="${esc(p.url)}" target="_blank" rel="sponsored noopener" data-id="${esc(p.id)}" data-see="See ${esc(storeWords(p))}" data-order="Order ${esc(storeWords(p))}">See ${esc(storeWords(p))}</a><span class="paid">Paid link</span></p>` : ""}</div>`).join("")}</div>
+<p class="src">${esc(PAID_NOTE)}${hasAmazon(products) ? " " + esc(ASSOCIATE_NOTE) : ""}</p></section>`;
 }
 export function readyBody({ origin, zip, place, typical, esc, longest, outNow = 0 }) {
   const ls = lengths(typical), first = ls[0].h;
@@ -98,9 +98,9 @@ if(k==='gas'){gas=t;x=w>0?'About '+t.dataset.tank+' h a tank':''}
 else if(k!=='home'&&w>0){if(ac&&k==='bank')x='No wall outlet';else if(m&&pw<500)x="Can't start a fridge";else if(w>pw)x='Too little output';
 else{var h=cap*${EFFICIENCY}/w;x='Runs '+hrs(h)+(h>=H?' \u2013 covers your '+len(H):' \u2013 short of your '+len(H));if(h>=H&&!best)best=t}}
 r.textContent=x});if(!best&&w>0)best=gas;
-f.querySelectorAll('.tile .go').forEach(function(a){a.textContent='See on Amazon'});
+f.querySelectorAll('.tile .go').forEach(function(a){a.textContent=a.dataset.see});
 if(bf){bf.textContent='';if(best){var nm=best.querySelector('.pn');bf.appendChild(document.createTextNode('Best fit: '));var j=document.createElement('a');j.href='#fits';j.textContent=(nm?nm.textContent:'')+' ('+best.querySelector('.kind').textContent.toLowerCase()+')';bf.appendChild(j)}}
-if(best){best.classList.add('best');var g=best.querySelector('.go');if(g)g.textContent='Order on Amazon'}return best}
+if(best){best.classList.add('best');var g=best.querySelector('.go');if(g)g.textContent=g.dataset.order}return best}
 function calc(){var w=0,ac=false,m=false;document.querySelectorAll('#dev button').forEach(function(b){if(on(b)){w+=+b.dataset.w;if(b.dataset.ac)ac=true;if(b.dataset.m)m=true}});
 var wh=w>0?Math.ceil(w*H/${EFFICIENCY}/50)*50:0;document.getElementById('wh').textContent=wh?wh.toLocaleString('en-US')+' Wh':'-';
 document.getElementById('sz').textContent=!wh?'-':!ac&&wh<=300?'a power bank':wh<=1000?'a small power station':wh<=2500?'a medium power station':'a large power station';

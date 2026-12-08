@@ -41,11 +41,11 @@ const MOVED_NOTE = `<div class="card" style="border:2px solid #c05600"><b>Local 
 <ol class="steps" style="margin:8px 0 0"><li>Tap <b>Stop alerts</b> below, so you don't get every alert twice.</li><li>Delete this app: press and hold its icon, then Remove App.</li>
 <li>In Safari, open <b>localsignals.org</b>, tap Share, then Add to Home Screen.</li><li>Open the new app and turn alerts on again.</li></ol></div>`;
 import { readyBody, READY_CSS, longestLine } from "./ready.js";
-import { PRODUCTS, ASSOCIATE_NOTE } from "./products.js";
+import { PRODUCTS, ASSOCIATE_NOTE, hasAmazon } from "./products.js";
 import { hm } from "./hours.js";
 import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText, busyBin, restoreFor, rankText, rankShort, EARLY_NOTE } from "./reliability.js";
 
-export const VERSION = "0.5.57";
+export const VERSION = "0.5.58";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "Local Signals answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
@@ -794,7 +794,7 @@ function aboutPage(origin, snap) {
 <p><b>Be ready:</b> <a href="${origin}/ready">how much backup power would you need?</a></p>
 <h2>Support</h2>
 <p>Local Signals is independent and free. If it helped you, you can <a href="${SUPPORT_URL}">chip in on Buy Me a Coffee</a> toward hosting and new features. Buy Me a Coffee handles the payment; Local Signals never sees it. Local Signals isn't a charity, so gifts aren't tax-deductible.</p>
-<p>The <a href="${origin}/ready">Be ready</a> page suggests a few power stations, each marked Paid link. ${ASSOCIATE_NOTE} Picks are chosen for fit, never commission, and never shown while your area has an outage.</p>
+<p>The <a href="${origin}/ready">Be ready</a> page suggests a few power stations, each marked Paid link. ${hasAmazon() ? ASSOCIATE_NOTE + " " : ""}Picks are chosen for fit, never commission, and never shown while your area has an outage.</p>
 <p>The advice is general - follow your utility's and emergency officials' instructions first. In an emergency call 911.</p>
 <p>Privacy: Local Signals counts what was asked - which county, which tool or page, which kind of agent - never who. No IP addresses, no accounts, and a ZIP code is kept only as its first 3 digits. Two exceptions, both optional: the <a href="${origin}/access">get access</a> form keeps the email you give it, only to reply to you; <a href="${origin}/alerts">outage alerts</a> keep your phone's notification address and the places you picked, only to send the alerts - "Stop alerts" deletes them.</p>`, snap);
 }

@@ -111,7 +111,9 @@ unknown, how long outages like this usually last here.
   answer links down to the pick, and the size word follows it. Never shown while that ZIP has an outage.
   Rules: "Paid link" beside every link; the line "As an Amazon Associate I earn from qualifying purchases." with the
   tiles and on About; **no prices** (Amazon allows only live prices from Amazon); links go straight to Amazon (its own
-  `link.amazon` or `amzn.to` short links) - never through a redirect of ours; picks are for fit, never commission. The gas
+  `link.amazon` or `amzn.to` short links, or the maker's own affiliate link) - never through a redirect of ours. Each product
+  names its `store`; the button reads "on Amazon" or "from <store>", the general paid-link line always shows, and
+  Amazon's statement only while an Amazon link does. Keep at least one Amazon link (3 sales in 180 days keeps the account); picks are for fit, never commission. The gas
   tile always says outdoors only, 20 ft from the house, and what it can't run. Clicks are counted by product id only
   (`kind = click` in the calls table; `/stats` lists them as `clicks`; `by_hour` and `page_spread` show the shape of page views). To change one: give Claude the link and the exact product title; Claude checks
   the maker's specs and updates it with tests.

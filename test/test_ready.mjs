@@ -1,7 +1,7 @@
 // (Dec 7, owner: "Yes") the backup power calculator: two taps, typical averages, plain sizes. node test/test_ready.mjs
 import W from "../src/worker.js";
 import { whNeeded, sizeOf, lengths, DEVICES, longestLine, planFor, readyBody, fitsHtml, specLine, READY_CSS } from "../src/ready.js";
-import { PRODUCTS, ASSOCIATE_NOTE, ART } from "../src/products.js";
+import { PRODUCTS, ASSOCIATE_NOTE, PAID_NOTE, storeWords, ART } from "../src/products.js";
 let pass = 0, fail = 0;
 const check = (name, ok, got) => { if (ok) pass++; else { fail++; console.log("  FAIL", name, got === undefined ? "" : String(got).slice(0, 300)); } };
 check("fridge + phones + Wi-Fi for 6 h is about 450 Wh", whNeeded(50 + 1.3 + 12, 6) === 450, whNeeded(63.3, 6));
@@ -19,7 +19,7 @@ check("/ready answers with the two steps and no typed numbers", /1\. How long\?/
 check("notes: heaters and pumps, medical devices, carbon monoxide", /Space heaters/.test(r) && /medical-needs customer/.test(r) && /carbon monoxide/.test(r));
 check("back link to the ZIP", /href="https:\/\/localsig\.test\/zip\/20850">Back to ZIP 20850/.test(r));
 check("the page says why: outlets and start-up power", /at least 500 W of output/.test(r) && /wall outlets \(AC\)/.test(r));
-check("paid links only inside the tiles, each marked", (r.match(/Paid link/g) || []).length === (r.match(/rel="sponsored noopener"/g) || []).length && !/sponsored/.test(r.split('id="fits"')[0]));
+check("paid links only inside the tiles, each marked", (r.match(/<span class="paid">Paid link<\/span>/g) || []).length === (r.match(/rel="sponsored noopener"/g) || []).length && !/sponsored/.test(r.split('id="fits"')[0]));
 check("a bad zip is ignored", !/Back to/.test(await get("/ready?zip=<x>")));
 check("About links to it", /href="https:\/\/localsig\.test\/ready">how much backup power/.test(await get("/about")));
 // (Dec 8, owner: "Let's do it") the longest outage here, said honestly, with "Plan for that"; what to look for in a power station
@@ -44,7 +44,7 @@ check("About links to it", /href="https:\/\/localsig\.test\/ready">how much back
   check("one tile per kind: power bank, small, medium, large, gas, whole-home", (f.match(/class="tile"/g) || []).length === 6 && ["bank", "battery", "gas", "home"].every(k => f.includes(`data-kind="${k}"`)));
   check("tiles show from the start (options, not only a sale)", /<section id="fits">/.test(f) && !/id="fits" hidden/.test(f));
   check("every tile has our own line drawing, same style, no images", (f.match(/<svg class="art" viewBox="0 0 72 72"/g) || []).length === 6 && !/<img/.test(f) && PRODUCTS.every(p => ART[p.id]));
-  check("each linked tile: Paid link, sponsored, straight to Amazon", linked.every(p => f.includes(p.url) && /^https:\/\/(link\.amazon|amzn\.to|www\.amazon\.com)\//.test(p.url)) && (f.match(/Paid link/g) || []).length === linked.length && (f.match(/rel="sponsored noopener"/g) || []).length === linked.length);
+  check("each linked tile: Paid link, sponsored, straight to the store (never through a redirect of ours)", linked.every(p => f.includes(p.url) && /^https:\/\//.test(p.url) && !/localsignals\.org|workers\.dev/.test(p.url) && p.store) && (f.match(/<span class="paid">Paid link<\/span>/g) || []).length === linked.length && (f.match(/rel="sponsored noopener"/g) || []).length === linked.length);
   check("whole-home has no product and no link", !/<a /.test(f.split('data-kind="home"')[1].split("</div>")[0]) && /electrician/.test(f));
   check("no prices anywhere in the tiles (Amazon's rule)", !/\$\s?\d/.test(f));
   check("the Associates statement is with the tiles", f.includes(ASSOCIATE_NOTE));
@@ -55,13 +55,15 @@ check("About links to it", /href="https:\/\/localsig\.test\/ready">how much back
   check("buttons side by side sit at the same height: the link row is pushed to the tile's bottom (Dec 8, owner)", /#fits \.tile\{[^}]*display:flex;flex-direction:column/.test(READY_CSS) && /#fits \.tile \.pl\{margin-top:auto/.test(READY_CSS));
   check("the gas tile's safety line shows on phones too", /<p class="safe">Outdoors only, 20\u00a0ft\u00a0away\.<\/p>/.test(f) && !/#fits[^}]*\.safe\{display:none/.test(READY_CSS));
   check("Dec 8 lineup: Anker small, DELTA 3 Max medium, TITAN 5000 Classic large; no Jackery 300", PRODUCTS.filter(p => p.kind === "battery").map(p => p.id + ":" + p.label).join() === "anker-c1000-g2:Small power station,ecoflow-d3max:Medium power station,ecoflow-titan5000c:Large power station" && /5,018 Wh · 4,000 W · 4 wall outlets · 102\.5 lb/.test(f), f.match(/5,018[^<]*/));
+  check("vendor links ready: the button names the store, Amazon's statement only while an Amazon link shows", storeWords({ store: "EcoFlow" }) === "from EcoFlow" && storeWords({ store: "Amazon" }) === "on Amazon" && /data-see="See on Amazon"/.test(f) && f.includes(PAID_NOTE)
+    && !fitsHtml(esc, PRODUCTS.map(p => p.url ? { ...p, store: "EcoFlow" } : p)).includes(ASSOCIATE_NOTE) && /data-order="Order from EcoFlow"/.test(fitsHtml(esc, PRODUCTS.map(p => p.url ? { ...p, store: "EcoFlow" } : p))));
   check("spec lines by kind", specLine(PRODUCTS.find(p => p.kind === "bank")).includes("no wall outlet") && specLine({ kind: "home" }) === "");
   const on = readyBody({ origin: "o", zip: "20871", place: "", typical: 2, esc, longest: null, outNow: false });
   const off = readyBody({ origin: "o", zip: "20871", place: "", typical: 2, esc, longest: null, outNow: true });
   check("a Best fit line up by the answer points down to the pick", /<p class="bf" id="bf"/.test(on) && /'Best fit: '/.test(on) && /j\.href='#fits'/.test(on));
   check("the size word follows the best fit (a fridge needs a medium station even when the Wh fits a small one)", /var b=fits\(w,wh,ac,m\);if\(b&&b\.dataset\.kind!=='gas'\)/.test(on));
   check("no tiles while this ZIP has an outage", /id="fits"/.test(on) && !/id="fits"/.test(off));
-  check("the page marks the best fit (smallest battery that covers, else gas) and counts clicks by id only", /function fits\(w,wh,ac,m\)/.test(on) && /if\(!best&&w>0\)best=gas/.test(on) && /'Order on Amazon'/.test(on) && /sendBeacon\('\/api\/click',a\.dataset\.id\)/.test(on));
+  check("the page marks the best fit (smallest battery that covers, else gas) and counts clicks by id only", /function fits\(w,wh,ac,m\)/.test(on) && /if\(!best&&w>0\)best=gas/.test(on) && /g\.textContent=g\.dataset\.order/.test(on) && /data-order="Order on Amazon"/.test(on) && /sendBeacon\('\/api\/click',a\.dataset\.id\)/.test(on));
   check("tiles run small to large so the first that covers is the smallest", PRODUCTS.filter(p => p.wh).every((p, i, a) => !i || a[i - 1].wh < p.wh));
   check("every product has the facts its tile needs", PRODUCTS.every(p => p.id && p.kind && p.label && p.why) && linked.every(p => p.name && p.w > 0 && /^\d{4}-\d\d-\d\d$/.test(p.checked)) && PRODUCTS.filter(p => p.kind === "bank" || p.kind === "battery").every(p => p.wh > 0)); }
 console.log(fail ? `${fail} failed, ${pass} passed` : `all ${pass} passed`);

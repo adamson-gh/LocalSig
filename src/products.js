@@ -8,21 +8,26 @@
 // kind: bank (no wall outlet), battery (power station), gas (inverter generator), home (installed; no product, no link)
 export const PRODUCTS = [
   { id: "belkin-22k", kind: "bank", label: "Power bank", name: "Belkin UltraCharge 22K", wh: 79, w: 120, ac: 0, lbs: 1,
-    why: "Charges phones and a laptop for a day or two; no wall outlet", url: "https://link.amazon/B0dXl005v", checked: "2026-12-08" },
+    why: "Charges phones and a laptop for a day or two; no wall outlet", store: "Amazon", url: "https://link.amazon/B0dXl005v", checked: "2026-12-08" },
   { id: "anker-c1000-g2", kind: "battery", label: "Small power station", name: "Anker SOLIX C1000 Gen 2", wh: 1024, w: 2000, surge: 3000, ac: 5, lbs: 24.9,
-    why: "Runs a fridge, recharges from the wall in under an hour", url: "https://link.amazon/B03RtMfZl", checked: "2026-12-08" },
+    why: "Runs a fridge, recharges from the wall in under an hour", store: "Amazon", url: "https://link.amazon/B03RtMfZl", checked: "2026-12-08" },
   { id: "ecoflow-d3max", kind: "battery", label: "Medium power station", name: "EcoFlow DELTA 3 Max", wh: 2048, w: 2400, surge: 4800, ac: 4, lbs: 44.8,
-    why: "A fridge and more for a day or longer; add a solar panel for a second day", url: "https://link.amazon/B0aZPhMTy", checked: "2026-12-08" },
+    why: "A fridge and more for a day or longer; add a solar panel for a second day", store: "Amazon", url: "https://link.amazon/B0aZPhMTy", checked: "2026-12-08" },
   { id: "ecoflow-titan5000c", kind: "battery", label: "Large power station", name: "EcoFlow TITAN 5000 Classic", wh: 5018, w: 4000, ac: 4, lbs: 102.5,
     why: "Days of a fridge and more, and it adds batteries up to 30 kWh. About 100 lb, 120 V only: no central air or heat pump",
-    url: "https://link.amazon/B0ewNi3qe", checked: "2026-12-08" },
+    store: "Amazon", url: "https://link.amazon/B0ewNi3qe", checked: "2026-12-08" },
   { id: "champion-4000", kind: "gas", label: "Gas generator", name: "Champion 4000W", w: 3000, surge: 4000, ac: 3, lbs: 49, tankH: 10,
-    why: "Shuts itself off if carbon monoxide builds up.", url: "https://link.amazon/B02cHqxux", checked: "2026-12-08" },
+    why: "Shuts itself off if carbon monoxide builds up.", store: "Amazon", url: "https://link.amazon/B02cHqxux", checked: "2026-12-08" },
   { id: "whole-home", kind: "home", label: "Whole-home backup", name: "",
     short: "Runs heat and central air too. An electrician sizes and installs it.",
     why: "A standby generator or home battery wired to your panel runs heat and central air too. An electrician sizes and installs it." },
 ];
 export const ASSOCIATE_NOTE = "As an Amazon Associate I earn from qualifying purchases.";
+// (Dec 8, owner: vendor affiliate programs pay more - these Amazon links are placeholders) each product names its store; the
+// button says "on Amazon" or "from <maker>", the general line always shows, and Amazon's own statement only while an Amazon link does
+export const PAID_NOTE = "Links marked Paid link can earn Local Signals a commission, at no cost to you.";
+export const storeWords = p => p.store === "Amazon" ? "on Amazon" : "from " + p.store;
+export const hasAmazon = (ps = PRODUCTS) => ps.some(p => p.url && p.store === "Amazon");
 // line drawings, one per kind of backup, same stroke and palette (Dec 8, owner: "not photos ... consistent"; then "a little cooler, a little larger"):
 // navy outline, light-blue fill, white details, amber for power (bolts, sun, fuel)
 export const ART = {
