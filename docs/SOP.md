@@ -113,7 +113,7 @@ unknown, how long outages like this usually last here.
   tiles and on About; **no prices** (Amazon allows only live prices from Amazon); links go straight to Amazon (its own
   `link.amazon` or `amzn.to` short links) - never through a redirect of ours; picks are for fit, never commission. The gas
   tile always says outdoors only, 20 ft from the house, and what it can't run. Clicks are counted by product id only
-  (`kind = click` in the calls table; `/stats` lists them as `clicks`). To change one: give Claude the link and the exact product title; Claude checks
+  (`kind = click` in the calls table; `/stats` lists them as `clicks`; `by_hour` and `page_spread` show the shape of page views). To change one: give Claude the link and the exact product title; Claude checks
   the maker's specs and updates it with tests.
 - **When a feed fails.** Each source falls back to its last good copy (6 hours at the edge, per Cloudflare location),
   then, for outages and ZIPs, to the latest archive reading in D1 if under 6 hours old. Any page showing fallback outage

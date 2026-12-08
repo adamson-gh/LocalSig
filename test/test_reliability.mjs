@@ -162,6 +162,7 @@ const sv = await (await get("/stats?days=7", { headers: { authorization: "Bearer
 check("stats: 3 real (2 visitors + the person's agent); his 1 apart; 2 bots", sv.real_questions === 3 && sv.owner_views === 1 && sv.crawl_total === 2, [sv.real_questions, sv.owner_views, sv.crawl_total]);
 check("stats: pages by name; alert phones and sign-ups", (sv.by_page || []).some(r => r.tool === "zip" && r.n === 1) && sv.alert_subscribers === 0 && typeof sv.signups === "number", sv.by_page);
 check("stats: Be ready tile clicks by product id, unknown ids not kept", JSON.stringify(sv.clicks) === '[{"tool":"anker-c1000-g2","n":1}]', sv.clicks);
+check("stats: page views per hour and how many places each page kind covered (people vs something automatic)", Array.isArray(sv.by_hour) && sv.by_hour.reduce((a, r) => a + r.n, 0) === 3 && (sv.page_spread || []).some(r => r.tool === "zip" && r.places === 1), [sv.by_hour, sv.page_spread]);
 check("robots.txt keeps the owner link out of search", /Disallow: \/owner\//.test(await (await get("/robots.txt")).text()));
 console.log(`${pass}/${pass + fail} pass`);
 if (fail) { // (Dec 7, owner: "Yes") a small outage (4 customers): counted apart, not ranked

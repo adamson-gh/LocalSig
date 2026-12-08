@@ -74,6 +74,10 @@ export async function stats(request, env, json) {
     alert_subscribers: await countAll(env, "alert_subs"),
     signups: await countAll(env, "access_requests"),
     survey: await surveyCounts(env, since),
+    // (Dec 8, owner: "probably me and the testers yesterday") the shape of page views, to tell people from something automatic:
+    // views per hour (people come in bursts and sleep; a loop is flat), and how many different counties/ZIP areas were viewed
+    by_hour: await q(`SELECT substr(ts,1,13) hour, count(*) n FROM calls WHERE ts >= ? AND ${REAL} AND kind = 'page' GROUP BY hour ORDER BY hour`),
+    page_spread: await q(`SELECT tool, count(*) n, count(DISTINCT coalesce(county, '') || '|' || coalesce(zip3, '')) places FROM calls WHERE ts >= ? AND ${REAL} AND kind = 'page' GROUP BY tool ORDER BY n DESC`),
     // (Dec 8, owner: "let's go" - the sponsor pitch) Be ready tile clicks by product id; visitors only, never who
     clicks: await q(`SELECT tool, count(*) n FROM calls WHERE ts >= ? AND kind = 'click' AND ${NOT_CRAWL} GROUP BY tool ORDER BY n DESC`),
     from_links: await q(`SELECT tool ref, count(*) n FROM calls WHERE ts >= ? AND kind = 'ref' GROUP BY tool ORDER BY n DESC`),   // (Dec 6) ?ref=weekly visits   // (Dec 6) the one-tap question: answers only, never who
