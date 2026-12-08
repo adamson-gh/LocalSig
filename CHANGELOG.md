@@ -1,4 +1,7 @@
 # Changelog
+## 0.5.38 - 2026-12-07
+- Times read as hours and minutes everywhere ("3 h 45 min", not "3.75 h"); one formatter in src/hours.js.
+- The embeddable card says "Recent weeks" while the record is under two months, then "Last N months", then "Past year". Opened on its own page, it has room at the edges.
 ## 0.5.37 - 2026-12-07
 - The embeddable card can match its host site (the owner, for two HOA sites): ?title= &accent= &border= &bw= &radius= &align=center &font=condensed|serif|system &icon=1. A few homes out reads calmly on the card too; it counts significant outages.
 ## 0.5.36 - 2026-12-07

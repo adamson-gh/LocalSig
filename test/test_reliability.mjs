@@ -17,7 +17,7 @@ check("under 6 months: counts for the days so far, marked early", early.early &&
 const year = describe({ days: 200, outages: 4, hours: 6, typical: 1.5, better_hours_pct: 40, better_outages_pct: 35 }, "ZIP codes");
 check("6 months on: per year, not early", !year.early && year.outages === 7.3 && /a year/.test(year.text) && !/early/.test(year.text), year.text);
 check("no grades in the words", !/\b(grade|score|[A-F][+-]?\s*rating)\b/i.test(early.text + year.text));
-check("hours read plainly", hrsText(0) === "0 hours" && hrsText(0.25) === "15 min" && hrsText(1) === "1 hour" && hrsText(2.5) === "2.5 hours");
+check("hours read plainly", hrsText(0) === "0 hours" && hrsText(0.25) === "15 min" && hrsText(1) === "1 hour" && hrsText(2.5) === "2 hours 30 min");
 
 // ---- from the archive: 4 days of readings
 const sql = new DatabaseSync(":memory:");

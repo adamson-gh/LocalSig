@@ -5,7 +5,7 @@ let pass = 0, fail = 0;
 const check = (name, ok, got) => { if (ok) pass++; else { fail++; console.log("  FAIL", name, got === undefined ? "" : String(got).replace(/<[^>]+>/g, "").slice(0, 300)); } };
 const T = Date.parse("2026-12-06T18:00:00Z"), at = h => foodClock(new Date(T - h * 36e5).toISOString(), T);
 const txt = x => x.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
-check("30 min in: two green tiles - fridge 3.5 h left, freezer 47 h left if full, 23 h if half full", /<div class="ok"><span>Fridge<\/span><b>3\.5 h left<\/b>/.test(at(0.5)) && /<div class="ok"><span>Freezer<\/span><b>47 h left<\/b><small>if full · 23 h if half full/.test(at(0.5)), at(0.5));
+check("30 min in: two green tiles - fridge 3.5 h left, freezer 47 h left if full, 23 h if half full", /<div class="ok"><span>Fridge<\/span><b>3 h 30 min left<\/b>/.test(at(0.5)) && /<div class="ok"><span>Freezer<\/span><b>47 h left<\/b><small>if full · 23 h if half full/.test(at(0.5)), at(0.5));
 check("the last hour: the fridge tile turns amber, in minutes", /<div class="warn"><span>Fridge<\/span><b>20 min left<\/b>/.test(at(3.67)), at(3.67));
 check("past 4 h: red, throw out the fridge's perishables", /<div class="bad"><span>Fridge<\/span><b>Past 4 hours<\/b><small>throw out meat, poultry, fish, eggs, milk and leftovers/.test(at(5)), at(5));
 check("past 24 h: freezer amber, full one counting, half-full one past", /<div class="warn"><span>Freezer<\/span><b>18 h left<\/b><small>if full · a half-full one is past 24 hours/.test(at(30)), at(30));

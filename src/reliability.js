@@ -7,6 +7,7 @@
 // place's numbers are worked out from the events of the last 365 days into the reliability table. Pages read one row.
 // An outage ends at the first reading with nobody out (ZIP) or below the notable level (county), or at a missing reading.
 import { ZIPS_BY_COUNTY } from "./zipcounty.js";
+import { hm } from "./hours.js";
 import { COUNTIES, key } from "./counties.js";
 
 export const EARLY_DAYS = 182, YEAR = 365;
@@ -154,7 +155,7 @@ export async function allReliability(env, kind) {
   try { return (await env.DB.prepare("SELECT * FROM reliability WHERE kind = ? ORDER BY hours DESC, outages DESC").bind(kind).all()).results || []; } catch (e) { return []; }
 }
 
-export const hrsText = h => { const x = Number(h); if (!x) return "0 hours"; if (x < 1) return Math.max(15, Math.round(x * 12) * 5) + " min"; const q = x >= 10 ? Math.round(x) : Math.round(x * 4) / 4; return q.toLocaleString("en-US") + (q === 1 ? " hour" : " hours"); };   // (Dec 7) 10 hours and up whole: "32 hours", not "31.75 hours"
+export const hrsText = h => hm(h, { long: true });   // (Dec 7) 10 hours and up whole: "32 hours", not "31.75 hours"
 // (Dec 6, owner: "reads like a positive - i guess we need to stay impartial?") "Fewer outage hours than 20% of ZIP codes" meant 80% had
 // fewer - a bad record read as good news. (Dec 7, owner: "The -65 looks like a negative") a colon before the number, not a dash. The rank said plainly either way: more than most, fewer than most, or about the middle.
 export function rankText(pct, val, what, noun = "outage hours") {

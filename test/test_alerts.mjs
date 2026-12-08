@@ -45,11 +45,11 @@ r2 = step(Z, r.state, { out: true, n: 40 }, t0 + 61 * 60e3, "https://o");
 check_("still out after an hour -> one 'Still out'", r2.message && /Still out after an hour/.test(r2.message.title) && r2.state.hour);
 check_("...and not again", !step(Z, r2.state, { out: true, n: 9 }, t0 + 3 * 36e5, "https://o").message);
 const back = step(Z, r2.state, { out: false, n: 0 }, t0 + 2.4 * 36e5, "https://o");
-check_("back -> 'Power back', how long, state cleared", back.message && back.message.title === "Power back - ZIP 21209" && back.message.body === "Out about 2.5 h." && back.state === null, back);
+check_("back -> 'Power back', how long, state cleared", back.message && back.message.title === "Power back - ZIP 21209" && back.message.body === "Out about 2 h 30 min." && back.state === null, back);
 // (Dec 6, owner: "make it 25+ out") a ZIP is out at 25 or more; under that, "mostly back" with how many are still out
 check_("a ZIP with 24 out isn't an alert", !step(Z, null, { out: status(Z, { zips: { v: { "21209": { out: 24 } } } }).out, n: 24 }, t0, "https://o").message && status(Z, { zips: { v: { "21209": { out: 25 } } } }).out === true);
 const mostly = step(Z, r2.state, { out: false, n: 6 }, t0 + 2.4 * 36e5, "https://o");
-check_("drops under 25 -> 'Mostly back', how many still out", mostly.message && mostly.message.title === "Mostly back - ZIP 21209" && mostly.message.body === "6 still out, after about 2.5 h." && mostly.state === null, mostly);
+check_("drops under 25 -> 'Mostly back', how many still out", mostly.message && mostly.message.title === "Mostly back - ZIP 21209" && mostly.message.body === "6 still out, after about 2 h 30 min." && mostly.state === null, mostly);
 check_("feed unreadable -> nothing, nothing changed", !step(Z, r.state, null, t0 + 9e6, "https://o").message && step(Z, r.state, null, t0 + 9e6, "https://o").state === r.state);
 
 // subscribing: what's checked and what's kept

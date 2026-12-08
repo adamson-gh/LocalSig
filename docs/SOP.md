@@ -88,6 +88,8 @@ unknown, how long outages like this usually last here.
   `&accent=` and `&border=` (6-digit hex, no #), `&bw=` border width, `&radius=` corner rounding, `&align=center`,
   `&font=condensed|serif|system`, `&icon=1` (a bolt, for sites whose sections each start with an icon). Offer it
   beside a site's emergency or utility information, never in its header. Keep the iframe about 170 px tall.
+- **Times.** Lengths of time read as hours and minutes ("3 h 45 min"), whole hours from 10 h, minutes under an hour.
+  All of it goes through `src/hours.js`; never write decimal hours on a page.
 - **Owner's browser.** Visits from the owner's marked browser don't count as visitors; Morty gives the marking link.
 
 ## 4. When something breaks
