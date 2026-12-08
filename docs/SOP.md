@@ -111,7 +111,7 @@ unknown, how long outages like this usually last here.
   tiles and on About; **no prices** (Amazon allows only live prices from Amazon); links go straight to Amazon (its own
   `link.amazon` or `amzn.to` short links) - never through a redirect of ours; picks are for fit, never commission. The gas
   tile always says outdoors only, 20 ft from the house, and what it can't run. Clicks are counted by product id only
-  (`kind = click` in the calls table). To change one: give Claude the link and the exact product title; Claude checks
+  (`kind = click` in the calls table; `/stats` lists them as `clicks`). To change one: give Claude the link and the exact product title; Claude checks
   the maker's specs and updates it with tests.
 - **Times.** Lengths of time read as hours and minutes ("3 h 45 min"), whole hours from 10 h, minutes under an hour.
   All of it goes through `src/hours.js`; never write decimal hours on a page.
