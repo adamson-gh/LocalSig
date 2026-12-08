@@ -45,7 +45,7 @@ import { PRODUCTS, ASSOCIATE_NOTE } from "./products.js";
 import { hm } from "./hours.js";
 import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText, busyBin, restoreFor, rankText, rankShort, EARLY_NOTE } from "./reliability.js";
 
-export const VERSION = "0.5.54";
+export const VERSION = "0.5.55";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "Local Signals answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
@@ -545,7 +545,7 @@ ${look.border || look.bw != null || look.radius != null ? `a.w{${look.border ? `
 ${look.accent ? `.z,.h b{color:${look.accent}}a.w:hover{border-color:${look.accent}}` : ""}
 ${look.align ? `a.w{text-align:center}.h{justify-content:center}` : ""}${look.icon ? `.ico{display:block;margin:0 auto 2px;width:26px;height:26px}a.w{max-height:200px}` : ""}
 ${look.border || look.accent || look.font ? "" : `@media (prefers-color-scheme:dark){body{background:#1b1b1b;color:#f0f0f0}a.w{border-color:#3d4551}.h,.rel{color:#a9aeb1}.h b{color:#73b3e7}}`}</style></head>
-<body><script>if(self===top)document.documentElement.className="top"</script><a class="w" href="${origin}/zip/${esc(r.zip)}" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>
+<body><script>if(self===top)document.documentElement.className="top"</script><a class="w" href="${origin}/zip/${esc(r.zip)}?ref=card-${esc(r.zip)}" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>
 ${look.title ? `<div class="z">${esc(look.title)}</div><div class="h"><span>ZIP ${esc(r.zip)} · live from <b>Local Signals</b></span></div>` : `<div class="h"><span>Power in your area</span><b>Local Signals</b></div>
 <div class="z">ZIP ${esc(r.zip)} · ${esc(place)}</div>`}${now}${relLine}</a></body></html>`;
 }
@@ -1073,7 +1073,7 @@ ${EPISODE_JS}`, null, { desc: eps.length ? `Local Signals Weekly, ${md(eps[0].da
     if (path === "/embed") { log({ kind: "page", tool: "embed" }); return embedPage(origin); }
     if (/^\/widget\/\d{5}$/.test(path)) {   // (Dec 6) the embeddable card - framed on other sites, so no frame block; kept 5 minutes
       const s = await snapFn(), r = forZip(path.slice(8), s);
-      log({ kind: "page", tool: "widget", zip: path.slice(8), status: r ? "ok" : "unknown" });
+      log({ kind: "page", tool: "widget:" + path.slice(8), zip: path.slice(8), status: r ? "ok" : "unknown" });   // (Dec 8, owner: "#2") per card - a ZIP is a public area
       if (!r) return new Response("Not a Maryland ZIP code", { status: 404, headers: { "content-type": "text/plain; charset=utf-8" } });
       const rel = env && env.DB ? await cachedJson(ctx, `${origin}/__zip_rel/${r.zip}`, async () => { try { return await reliabilityOf(env, "zip", r.zip); } catch (e) { return null; } }) : null;
       const big = rel && rel.outages && env.DB ? await cachedJson(ctx, `${origin}/__zip_big/${r.zip}`, async () => { try {   // the biggest outage the card counts

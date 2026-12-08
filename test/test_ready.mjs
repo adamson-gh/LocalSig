@@ -52,7 +52,7 @@ check("About links to it", /href="https:\/\/localsig\.test\/ready">how much back
   check("the gas tile says outdoors, 20 ft, and what it can't run", /Outdoors only, at least 20 ft from the house/.test(f) && /no central air or heat pump/.test(f));
   check("phones: two tiles side by side, specs and reasons tucked away (Dec 8: 'two side by side on the iphone')", /@media \(max-width:600px\)\{#fits \.tiles\{grid-template-columns:1fr 1fr/.test(READY_CSS) && /#fits \.ps,#fits \.pw\{display:none\}/.test(READY_CSS));
   check("buttons side by side sit at the same height: the link row is pushed to the tile's bottom (Dec 8, owner)", /#fits \.tile\{[^}]*display:flex;flex-direction:column/.test(READY_CSS) && /#fits \.tile \.pl\{margin-top:auto/.test(READY_CSS));
-  check("the gas tile's safety line shows on phones too", /<p class="safe">Outdoors only, 20 ft from the house\.<\/p>/.test(f) && !/#fits[^}]*\.safe\{display:none/.test(READY_CSS));
+  check("the gas tile's safety line shows on phones too", /<p class="safe">Outdoors, 20 ft away\.<\/p>/.test(f) && !/#fits[^}]*\.safe\{display:none/.test(READY_CSS));
   check("spec lines by kind", specLine(PRODUCTS.find(p => p.kind === "bank")).includes("no wall outlet") && specLine({ kind: "home" }) === "");
   const on = readyBody({ origin: "o", zip: "20871", place: "", typical: 2, esc, longest: null, outNow: false });
   const off = readyBody({ origin: "o", zip: "20871", place: "", typical: 2, esc, longest: null, outNow: true });

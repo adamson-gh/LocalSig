@@ -163,6 +163,13 @@ check("stats: 3 real (2 visitors + the person's agent); his 1 apart; 2 bots", sv
 check("stats: pages by name; alert phones and sign-ups", (sv.by_page || []).some(r => r.tool === "zip" && r.n === 1) && sv.alert_subscribers === 0 && typeof sv.signups === "number", sv.by_page);
 check("stats: Be ready tile clicks by product id, unknown ids not kept", JSON.stringify(sv.clicks) === '[{"tool":"anker-c1000-g2","n":1}]', sv.clicks);
 check("stats: page views per hour and how many places each page kind covered (people vs something automatic)", Array.isArray(sv.by_hour) && sv.by_hour.reduce((a, r) => a + r.n, 0) === 3 && (sv.page_spread || []).some(r => r.tool === "zip" && r.places === 1), [sv.by_hour, sv.page_spread]);
+// (Dec 8, owner: "#2") the HOA cards: views per card and taps through, by ZIP
+sql.prepare("DELETE FROM calls").run();
+const vis = { headers: { "user-agent": "Mozilla/5.0 (iPhone) Safari", "cf-connecting-ip": "198.51.100.7" } };
+await get("/widget/20871", vis); await get("/widget/20871", vis); await get("/widget/20876", vis); await get("/zip/20871?ref=card-20871", vis);
+await new Promise(r => setTimeout(r, 50));
+const sc = await (await get("/stats?days=7", { headers: { authorization: "Bearer made-up-key" } })).json();
+check("stats: each card's views and taps through, by ZIP", JSON.stringify(sc.cards) === '[{"zip":"20871","n":2},{"zip":"20876","n":1}]' && JSON.stringify(sc.card_taps) === '[{"zip":"20871","n":1}]', [sc.cards, sc.card_taps]);
 // (Dec 8, owner: "Yes") a visitor going faster than a person: after 30 views in 10 minutes the rest are logged as automatic
 sql.prepare("DELETE FROM calls").run();
 const fast = { headers: { "user-agent": "Mozilla/5.0 (X11) Chrome", "cf-connecting-ip": "203.0.113.9" } };

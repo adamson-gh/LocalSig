@@ -60,7 +60,7 @@ export function fitsHtml(esc, products = PRODUCTS) {
 <p class="pn"><b>${esc(p.name).replace(/ (\S{1,3})$/, "\u00a0$1")}</b></p>
 <p class="ps">${esc(specLine(p))}</p>` : ""}
 <p class="pr"></p>${p.short ? `\n<p class="sh">${esc(p.short)}</p>` : ""}${p.kind === "gas" ? `
-<p class="safe">Outdoors only, 20 ft from the house.</p>` : ""}
+<p class="safe">Outdoors, 20 ft away.</p>` : ""}
 <p class="pw">${esc(p.why)}${p.kind === "gas" ? " Outdoors only, at least 20 ft from the house, exhaust pointed away. It's 120 V: no central air or heat pump." : ""}</p>
 ${p.url ? `<p class="pl"><a class="go" href="${esc(p.url)}" target="_blank" rel="sponsored noopener" data-id="${esc(p.id)}">See on Amazon</a><span class="paid">Paid link</span></p>` : ""}</div>`).join("")}</div>
 <p class="src">${esc(ASSOCIATE_NOTE)}</p></section>`;
@@ -94,7 +94,7 @@ ${zip ? `<p><a href="${origin}/zip/${esc(zip)}">Back to ${where}</a></p>` : ""}
 function fits(w,wh,ac,m){var f=document.getElementById('fits'),bf=document.getElementById('bf');if(!f)return;var best=null,gas=null;
 function len(x){return x>=24?(x/24)+(x>=48?' days':' day'):x+' h'}function hrs(x){return x<1?'under 1 h':x>=48?'about '+Math.round(x/24)+' days':'about '+Math.round(x)+' h'}
 f.querySelectorAll('.tile').forEach(function(t){var k=t.dataset.kind,r=t.querySelector('.pr'),cap=+t.dataset.wh,pw=+t.dataset.w,x='';t.classList.remove('best');
-if(k==='gas'){gas=t;x=w>0?'Runs while fueled, about '+t.dataset.tank+' h a tank':''}
+if(k==='gas'){gas=t;x=w>0?'About '+t.dataset.tank+' h a tank':''}
 else if(k!=='home'&&w>0){if(ac&&k==='bank')x='No wall outlet';else if(m&&pw<500)x="Can't start a fridge";else if(w>pw)x='Too little output';
 else{var h=cap*${EFFICIENCY}/w;x='Runs '+hrs(h)+(h>=H?' \u2013 covers your '+len(H):' \u2013 short of your '+len(H));if(h>=H&&!best)best=t}}
 r.textContent=x});if(!best&&w>0)best=gas;

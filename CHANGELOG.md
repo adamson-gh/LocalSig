@@ -1,4 +1,7 @@
 # Changelog
+## 0.5.55 - 2026-12-08
+- HOA cards: each ZIP card's views are counted per ZIP, and taps from a card to its ZIP page carry ?ref=card-<zip>; /stats lists both (`cards`, `card_taps`).
+- Be ready: the gas generator tile is shorter on phones - "Champion 4000W", "About 10 h a tank", "Outdoors, 20 ft away." (the full safety advice stays in the reason on wider screens).
 ## 0.5.54 - 2026-12-08
 - Visitor counts: a visitor loading more than 30 pages or API answers in 10 minutes is logged as automatic from then on, and /stats counts those apart (`automatic`). Told apart by a hash of address, browser and day kept only as an edge counter for those minutes - never in the database. Why: on Dec 7 something calling itself a plain browser walked every county and history page at 4 AM and 10 PM (about 1,800 views), which counted as visitors.
 ## 0.5.53 - 2026-12-08

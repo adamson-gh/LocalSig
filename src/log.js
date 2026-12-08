@@ -94,6 +94,9 @@ export async function stats(request, env, json) {
     alert_subscribers: await countAll(env, "alert_subs"),
     signups: await countAll(env, "access_requests"),
     survey: await surveyCounts(env, since),
+    // (Dec 8, owner: "#2") the HOA cards: views of each ZIP's card on other sites, and taps through to the ZIP page (?ref=card-<zip>)
+    cards: await q(`SELECT substr(tool, 8) zip, count(*) n FROM calls WHERE ts >= ? AND ${REAL} AND kind = 'page' AND tool LIKE 'widget:%' GROUP BY zip ORDER BY n DESC`),
+    card_taps: await q(`SELECT substr(tool, 6) zip, count(*) n FROM calls WHERE ts >= ? AND kind = 'ref' AND tool LIKE 'card-%' AND ${NOT_CRAWL} GROUP BY zip ORDER BY n DESC`),
     // (Dec 8, owner: "Yes") views logged as automatic - a visitor going faster than BURST_LIMIT in BURST_MIN minutes
     automatic: await one(`SELECT count(*) n FROM calls WHERE ts >= ? AND ua = '${BURST_UA}'`),
     // (Dec 8, owner: "probably me and the testers yesterday") the shape of page views, to tell people from something automatic:

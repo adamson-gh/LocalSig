@@ -120,6 +120,8 @@ unknown, how long outages like this usually last here.
   numbers says so, with the reading's time. A snapshot with a failed or stale outage feed is cached 10 seconds, not 60.
 - **Times.** Lengths of time read as hours and minutes ("3 h 45 min"), whole hours from 10 h, minutes under an hour.
   All of it goes through `src/hours.js`; never write decimal hours on a page.
+- **HOA cards.** Card views are logged as `widget:<zip>` and taps through as `?ref=card-<zip>`; `/stats` lists `cards`
+  and `card_taps` per ZIP (a ZIP is a public area, not a person).
 - **Automatic visitors.** More than 30 page or API views in 10 minutes from one visitor (a daily hash of address and
   browser, held only as an edge counter, never stored) are logged with ua `auto-burst`, left out of visitor counts and
   counted in `/stats` as `automatic`.

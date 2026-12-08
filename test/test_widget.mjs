@@ -9,7 +9,7 @@ const fake = async u => {
 };
 const get = p => W.fetch(new Request("https://localsig.test" + p), {}, { waitUntil: () => {} }, fake);
 const out = await get("/widget/21201"), ot = await out.text();
-check("ZIP with an outage: the count, in red, linking to the full page in a new tab", /<b>310<\/b> customers without power right now/.test(ot) && /class="now out"/.test(ot) && /href="https:\/\/localsig.test\/zip\/21201" target="_blank"/.test(ot), ot);
+check("ZIP with an outage: the count, in red, linking to the full page in a new tab", /<b>310<\/b> customers without power right now/.test(ot) && /class="now out"/.test(ot) && /href="https:\/\/localsig.test\/zip\/21201\?ref=card-21201" target="_blank"/.test(ot), ot);
 check("can be framed by other sites; kept 5 minutes", !out.headers.get("x-frame-options") && /max-age=300/.test(out.headers.get("cache-control") || ""), out.headers.get("cache-control"));
 check("not indexed", /noindex/.test(ot));
 const q = await (await get("/widget/20850")).text();
