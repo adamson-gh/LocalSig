@@ -106,7 +106,9 @@ unknown, how long outages like this usually last here.
   style (stroke #1a4480, 72 px), never Amazon's photos. The Be ready page shows them as "Ways to keep power on" tiles,
   small to large, and marks the best fit for the visitor's answers: the smallest battery that covers the hours with enough
   output (500 W for a fridge or freezer, a wall outlet when needed); a gas generator when no battery does. The best fit's
-  button says "Order on Amazon" (filled); the others say "See it on Amazon". Never shown while that ZIP has an outage.
+  button says "Order on Amazon" (filled); the others say "See on Amazon". On phones the tiles sit two across, about a
+  quarter of the screen each (specs and reasons hidden there; the gas safety line never is). A "Best fit" line under the
+  answer links down to the pick, and the size word follows it. Never shown while that ZIP has an outage.
   Rules: "Paid link" beside every link; the line "As an Amazon Associate I earn from qualifying purchases." with the
   tiles and on About; **no prices** (Amazon allows only live prices from Amazon); links go straight to Amazon (its own
   `link.amazon` or `amzn.to` short links) - never through a redirect of ours; picks are for fit, never commission. The gas

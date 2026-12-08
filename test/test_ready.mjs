@@ -1,6 +1,6 @@
 // (Dec 7, owner: "Yes") the backup power calculator: two taps, typical averages, plain sizes. node test/test_ready.mjs
 import W from "../src/worker.js";
-import { whNeeded, sizeOf, lengths, DEVICES, longestLine, planFor, readyBody, fitsHtml, specLine } from "../src/ready.js";
+import { whNeeded, sizeOf, lengths, DEVICES, longestLine, planFor, readyBody, fitsHtml, specLine, READY_CSS } from "../src/ready.js";
 import { PRODUCTS, ASSOCIATE_NOTE, ART } from "../src/products.js";
 let pass = 0, fail = 0;
 const check = (name, ok, got) => { if (ok) pass++; else { fail++; console.log("  FAIL", name, got === undefined ? "" : String(got).slice(0, 300)); } };
@@ -50,9 +50,13 @@ check("About links to it", /href="https:\/\/localsig\.test\/ready">how much back
   check("the Associates statement is with the tiles", f.includes(ASSOCIATE_NOTE));
   check("specs and the checked date show", /1,024 Wh · 2,000 W \(3,000 W surge\) · 5 wall outlets · 24\.9 lb/.test(f) && /3,000 W running \(4,000 W starting\) · gasoline/.test(f) && /checked Dec 8, 2026/.test(f), f.slice(0, 600));
   check("the gas tile says outdoors, 20 ft, and what it can't run", /Outdoors only, at least 20 ft from the house/.test(f) && /no central air or heat pump/.test(f));
+  check("phones: two tiles side by side, specs and reasons tucked away (Dec 8: 'two side by side on the iphone')", /@media \(max-width:600px\)\{#fits \.tiles\{grid-template-columns:1fr 1fr/.test(READY_CSS) && /#fits \.ps,#fits \.pw\{display:none\}/.test(READY_CSS));
+  check("the gas tile's safety line shows on phones too", /<p class="safe">Outdoors only, 20 ft from the house\.<\/p>/.test(f) && !/#fits[^}]*\.safe\{display:none/.test(READY_CSS));
   check("spec lines by kind", specLine(PRODUCTS.find(p => p.kind === "bank")).includes("no wall outlet") && specLine({ kind: "home" }) === "");
   const on = readyBody({ origin: "o", zip: "20871", place: "", typical: 2, esc, longest: null, outNow: false });
   const off = readyBody({ origin: "o", zip: "20871", place: "", typical: 2, esc, longest: null, outNow: true });
+  check("a Best fit line up by the answer points down to the pick", /<p class="bf" id="bf"/.test(on) && /'Best fit: '/.test(on) && /j\.href='#fits'/.test(on));
+  check("the size word follows the best fit (a fridge needs a medium station even when the Wh fits a small one)", /var b=fits\(w,wh,ac,m\);if\(b&&b\.dataset\.kind!=='gas'\)/.test(on));
   check("no tiles while this ZIP has an outage", /id="fits"/.test(on) && !/id="fits"/.test(off));
   check("the page marks the best fit (smallest battery that covers, else gas) and counts clicks by id only", /function fits\(w,wh,ac,m\)/.test(on) && /if\(!best&&w>0\)best=gas/.test(on) && /'Order on Amazon'/.test(on) && /sendBeacon\('\/api\/click',a\.dataset\.id\)/.test(on));
   check("tiles run small to large so the first that covers is the smallest", PRODUCTS.filter(p => p.wh).every((p, i, a) => !i || a[i - 1].wh < p.wh));

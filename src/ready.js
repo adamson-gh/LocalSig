@@ -24,7 +24,7 @@ export function lengths(typical) {
   for (const [h, label] of [[12, "12 hours"], [24, "1 day"], [48, "2 days (big storm)"]]) if (!out.some(o => o.h === h)) out.push({ h, label });
   return out;
 }
-export const READY_CSS = `#fits .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin:12px 0}#fits .tile{border:1px solid #dfe1e2;border-radius:8px;padding:14px;background:#fff;display:flex;flex-direction:column;gap:4px}#fits .tile p{margin:2px 0}#fits .tile.best{border:2px solid #1a4480;box-shadow:0 0 0 3px #d9e8f6}#fits .art{width:72px;height:72px}#fits .kind{font-weight:700}#fits .badge{display:none;align-self:flex-start;background:#1a4480;color:#fff;font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px}#fits .tile.best .badge{display:inline-block}#fits .ps{color:#3d4551;font-size:14px}#fits .pr{font-weight:600}#fits .pr:empty{display:none}#fits .go{display:inline-flex;align-items:center;font-weight:700;padding:8px 14px;border-radius:6px;border:2px solid #1a4480;color:#1a4480;text-decoration:none;min-height:44px;box-sizing:border-box}#fits .tile.best .go{background:#1a4480;color:#fff}#fits .pl{margin-top:auto;padding-top:6px}#fits .paid{font-size:12px;color:#565c65;margin-left:8px}.worst{background:#fef0c8;color:#1b1b1b;border-radius:8px;padding:12px 14px;margin:10px 0 12px}.worst p{margin:0 0 6px}.worst button{font:inherit;font-weight:700;background:none;border:0;padding:4px 0;color:#1a4480;text-decoration:underline;cursor:pointer;min-height:44px}.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}.chips button{font:inherit;font-weight:500;background:#fff;color:inherit;border:1px solid #888;border-radius:999px;padding:9px 14px;min-height:44px;cursor:pointer}
+export const READY_CSS = `#fits .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin:12px 0}#fits .tile{border:1px solid #dfe1e2;border-radius:8px;padding:10px;background:#fff;display:flex;flex-direction:column;gap:2px;font-size:14px;line-height:1.3}#fits .tile p{margin:1px 0}#fits .tile.best{border:2px solid #1a4480;box-shadow:0 0 0 3px #d9e8f6}#fits .art{width:48px;height:48px;flex:none}#fits .sh{display:none}#fits .kind{font-weight:700;font-size:13px;color:#3d4551}#fits .top{display:flex;align-items:flex-start;justify-content:space-between;gap:4px}#fits .badge{display:none;background:#1a4480;color:#fff;font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px}#fits .tile.best .badge{display:inline-block}#fits .ps{color:#3d4551;font-size:13px}#fits .pr{font-weight:600}#fits .pr:empty{display:none}#fits .safe{font-size:13px;color:#8b0a03;font-weight:600}#fits .go{display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;padding:6px 8px;border-radius:6px;border:2px solid #1a4480;color:#1a4480;text-decoration:none;min-height:44px;box-sizing:border-box;text-align:center}#fits .tile.best .go{background:#1a4480;color:#fff}#fits .pl{margin-top:auto;padding-top:6px}#fits .paid{display:block;font-size:11px;color:#565c65;text-align:center;margin-top:2px}@media (max-width:600px){#fits .tiles{grid-template-columns:1fr 1fr;gap:8px}#fits .ps,#fits .pw{display:none}#fits .sh{display:block}#fits .art{width:36px;height:36px}#fits .tile{padding:8px;font-size:13px}#fits .kind{font-size:12px}}.bf{margin:8px 0 0;font-weight:600}.bf:empty{display:none}.worst{background:#fef0c8;color:#1b1b1b;border-radius:8px;padding:12px 14px;margin:10px 0 12px}.worst p{margin:0 0 6px}.worst button{font:inherit;font-weight:700;background:none;border:0;padding:4px 0;color:#1a4480;text-decoration:underline;cursor:pointer;min-height:44px}.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}.chips button{font:inherit;font-weight:500;background:#fff;color:inherit;border:1px solid #888;border-radius:999px;padding:9px 14px;min-height:44px;cursor:pointer}
 .chips button[aria-pressed=true]{background:var(--brand,#1a4480);border-color:var(--brand,#1a4480);color:#fff}.need{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 6px}.need div{background:#f0f0f0;border-radius:8px;padding:12px}.need b{display:block;font-size:24px}`;
 // (Dec 8, owner: "Let's do it") the ZIP's longest outage: a typical 2 hours makes backup power look unneeded. Said honestly - most
 // homes are back when the neighborhood is (big_hours), the last ones can wait much longer (hours) - and "Plan for that" picks a length.
@@ -55,14 +55,14 @@ export function fitsHtml(esc, products = PRODUCTS) {
   return `<section id="fits"><h2>Ways to keep power on</h2>
 <p class="src">One pick for each kind of backup, chosen for fit, not commission. The best fit for your answers above is marked.${dated ? ` Specs from the maker, checked ${esc(new Date(dated.checked + "T12:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }))}.` : ""}</p>
 <div class="tiles">${products.map(p => `<div class="tile" data-kind="${p.kind}" data-wh="${p.wh || 0}" data-w="${p.w || 0}"${p.tankH ? ` data-tank="${p.tankH}"` : ""}>
-<svg class="art" viewBox="0 0 72 72" fill="none" stroke="#1a4480" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ART[p.id] || ""}</svg>
-<span class="badge">Best fit for your picks</span>
+<div class="top"><svg class="art" viewBox="0 0 72 72" fill="none" stroke="#1a4480" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ART[p.id] || ""}</svg><span class="badge">Best fit</span></div>
 <p class="kind">${esc(p.label)}</p>${p.name ? `
-<p><b>${esc(p.name)}</b></p>
+<p class="pn"><b>${esc(p.name)}</b></p>
 <p class="ps">${esc(specLine(p))}</p>` : ""}
-<p class="pr"></p>
+<p class="pr"></p>${p.short ? `\n<p class="sh">${esc(p.short)}</p>` : ""}${p.kind === "gas" ? `
+<p class="safe">Outdoors only, 20 ft from the house.</p>` : ""}
 <p class="pw">${esc(p.why)}${p.kind === "gas" ? " Outdoors only, at least 20 ft from the house, exhaust pointed away. It's 120 V: no central air or heat pump." : ""}</p>
-${p.url ? `<p class="pl"><a class="go" href="${esc(p.url)}" target="_blank" rel="sponsored noopener" data-id="${esc(p.id)}">See it on Amazon</a><span class="paid">Paid link</span></p>` : ""}</div>`).join("")}</div>
+${p.url ? `<p class="pl"><a class="go" href="${esc(p.url)}" target="_blank" rel="sponsored noopener" data-id="${esc(p.id)}">See on Amazon</a><span class="paid">Paid link</span></p>` : ""}</div>`).join("")}</div>
 <p class="src">${esc(ASSOCIATE_NOTE)}</p></section>`;
 }
 export function readyBody({ origin, zip, place, typical, esc, longest, outNow = 0 }) {
@@ -76,6 +76,7 @@ ${longest ? `<div class="worst"><p>${esc(longest.text)}</p><button type="button"
 <p style="margin-top:16px"><b>2. What do you want to keep running?</b></p>
 <div class="chips" id="dev">${DEVICES.map(d => `<button type="button" data-w="${d.w}"${d.ac ? ' data-ac="1"' : ""}${d.motor ? ' data-m="1"' : ""} aria-pressed="${!!d.on}">${esc(d.name)}</button>`).join("")}</div>
 <div class="need" aria-live="polite"><div>You'd need about<b id="wh"></b></div><div>That's<b id="sz" style="font-size:18px"></b></div></div>
+<p class="bf" id="bf" aria-live="polite"></p>
 <p class="src" id="rn"></p></div>
 ${outNow ? "" : fitsHtml(esc)}
 <h2>What to look for</h2><ul class="steps look">
@@ -90,19 +91,20 @@ ${outNow ? "" : fitsHtml(esc)}
 <li>Never run a generator or grill indoors or in a garage - carbon monoxide kills. Use a battery-powered CO alarm.</li></ul>
 ${zip ? `<p><a href="${origin}/zip/${esc(zip)}">Back to ${where}</a></p>` : ""}
 <script>(function(){var H=${first};function on(b){return b.getAttribute('aria-pressed')==='true'}
-function fits(w,wh,ac,m){var f=document.getElementById('fits');if(!f)return;var best=null,gas=null;
-function len(x){return x>=24?(x/24)+(x>=48?' days':' day'):x+' hours'}function hrs(x){return x<1?'under an hour':x>=48?'about '+Math.round(x/24)+' days':'about '+Math.round(x)+' hours'}
+function fits(w,wh,ac,m){var f=document.getElementById('fits'),bf=document.getElementById('bf');if(!f)return;var best=null,gas=null;
+function len(x){return x>=24?(x/24)+(x>=48?' days':' day'):x+' h'}function hrs(x){return x<1?'under 1 h':x>=48?'about '+Math.round(x/24)+' days':'about '+Math.round(x)+' h'}
 f.querySelectorAll('.tile').forEach(function(t){var k=t.dataset.kind,r=t.querySelector('.pr'),cap=+t.dataset.wh,pw=+t.dataset.w,x='';t.classList.remove('best');
-if(k==='gas'){gas=t;x=w>0?'Runs your picks as long as you keep it fueled: about '+t.dataset.tank+' hours a tank at light load.':''}
-else if(k!=='home'&&w>0){if(ac&&k==='bank')x='No wall outlet: your picks need one.';else if(m&&pw<500)x='Too little output to start a fridge or freezer.';else if(w>pw)x='Too little output for your picks.';
-else{var h=cap*${EFFICIENCY}/w;x='Runs your picks '+hrs(h)+(h>=H?' - covers the '+len(H)+' you chose.':' - short of the '+len(H)+' you chose.');if(h>=H&&!best)best=t}}
+if(k==='gas'){gas=t;x=w>0?'Runs while fueled, about '+t.dataset.tank+' h a tank':''}
+else if(k!=='home'&&w>0){if(ac&&k==='bank')x='No wall outlet';else if(m&&pw<500)x="Can't start a fridge";else if(w>pw)x='Too little output';
+else{var h=cap*${EFFICIENCY}/w;x='Runs '+hrs(h)+(h>=H?' - covers your '+len(H):' - short of your '+len(H));if(h>=H&&!best)best=t}}
 r.textContent=x});if(!best&&w>0)best=gas;
-f.querySelectorAll('.tile .go').forEach(function(a){a.textContent='See it on Amazon'});
-if(best){best.classList.add('best');var g=best.querySelector('.go');if(g)g.textContent='Order on Amazon'}}
+f.querySelectorAll('.tile .go').forEach(function(a){a.textContent='See on Amazon'});
+if(bf){bf.textContent='';if(best){var nm=best.querySelector('.pn');bf.appendChild(document.createTextNode('Best fit: '));var j=document.createElement('a');j.href='#fits';j.textContent=(nm?nm.textContent:'')+' ('+best.querySelector('.kind').textContent.toLowerCase()+')';bf.appendChild(j)}}
+if(best){best.classList.add('best');var g=best.querySelector('.go');if(g)g.textContent='Order on Amazon'}return best}
 function calc(){var w=0,ac=false,m=false;document.querySelectorAll('#dev button').forEach(function(b){if(on(b)){w+=+b.dataset.w;if(b.dataset.ac)ac=true;if(b.dataset.m)m=true}});
 var wh=w>0?Math.ceil(w*H/${EFFICIENCY}/50)*50:0;document.getElementById('wh').textContent=wh?wh.toLocaleString('en-US')+' Wh':'-';
 document.getElementById('sz').textContent=!wh?'-':!ac&&wh<=300?'a power bank':wh<=1000?'a small power station':wh<=2500?'a medium power station':'a large power station';
-fits(w,wh,ac,m);document.getElementById('rn').textContent=w>0?(m?'Pick one with at least 500 W of output: a fridge or freezer draws several times more for a moment when it starts. ':ac?'It needs wall outlets (AC), so a power station, not a power bank. ':'')+'A 1,000 Wh power station would run these for about '+Math.round(1000*${EFFICIENCY}/w)+' hours.':'Pick something to keep running.'}
+var b=fits(w,wh,ac,m);if(b&&b.dataset.kind!=='gas'){var kd=b.querySelector('.kind').textContent.toLowerCase();document.getElementById('sz').textContent=(/^[aeiou]/.test(kd)?'an ':'a ')+kd}document.getElementById('rn').textContent=w>0?(m?'Pick one with at least 500 W of output: a fridge or freezer draws several times more for a moment when it starts. ':ac?'It needs wall outlets (AC), so a power station, not a power bank. ':'')+'A 1,000 Wh power station would run these for about '+Math.round(1000*${EFFICIENCY}/w)+' hours.':'Pick something to keep running.'}
 document.querySelectorAll('#hrs button').forEach(function(b){b.onclick=function(){document.querySelectorAll('#hrs button').forEach(function(x){x.setAttribute('aria-pressed','false')});b.setAttribute('aria-pressed','true');H=+b.dataset.h;calc()}});
 document.querySelectorAll('#dev button').forEach(function(b){b.onclick=function(){b.setAttribute('aria-pressed',on(b)?'false':'true');calc()}});
 document.querySelectorAll('#fits a[data-id]').forEach(function(a){a.addEventListener('click',function(){try{navigator.sendBeacon('/api/click',a.dataset.id)}catch(e){}})});
