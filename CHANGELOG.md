@@ -1,4 +1,6 @@
 # Changelog
+## 0.5.46 - 2026-12-08
+- Spaced dashes in page text show as en dashes ("Two taps – no need"): on the iPhone the plain hyphen drew tight to the next word. Scripts, styles and tags are untouched.
 ## 0.5.45 - 2026-12-08
 - Faster pages: the live snapshot is kept at the edge for a minute, and each of the five sources gets 6 seconds - a slow or failed feed falls back to its last good copy (kept an hour) instead of holding the page. The owner saw about 30 seconds on a refresh; pages took 3-5 s each before.
 ## 0.5.44 - 2026-12-08

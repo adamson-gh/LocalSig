@@ -14,7 +14,7 @@ for (const t of T) sql.prepare("INSERT INTO outage_time (ts_utc, ts_src, set_id,
 for (const i of [5, 20, 40, 60, 80]) sql.prepare("INSERT INTO outage_zip (ts_utc, zip, outages) VALUES (?, '20850', 3)").run(T[i]);   // 5 short outages
 const fake = async u => (u.includes("opendata") ? new Response("[]") : new Response("{}"));
 const zp = await (await W.fetch(new Request("https://ls.test/zip/20850"), env, { waitUntil: () => {} }, fake)).text();
-check("the ZIP page says it shows the latest 3 of all 5, with a link", /The 3 most recent - all 5 are in the <a href="[^"]*\/history\/20850">outage history<\/a>/.test(zp), zp.slice(zp.indexOf("<table>"), zp.indexOf("<table>") + 600));
+check("the ZIP page says it shows the latest 3 of all 5, with a link", /The 3 most recent [-\u2013] all 5 are in the <a href="[^"]*\/history\/20850">outage history<\/a>/.test(zp), zp.slice(zp.indexOf("<table>"), zp.indexOf("<table>") + 600));
 const home = await (await W.fetch(new Request("https://ls.test/"), env, { waitUntil: () => {} }, fake)).text();
 check("home: the reworded line", /Maryland only: power outages, weather alerts, water notices, and grid alerts for any ZIP code or county – and what to do about each\./.test(home));
 console.log(`${pass}/${pass + fail} pass`);

@@ -15,10 +15,13 @@ const visible = html => html.replace(/<script[\s\S]*?<\/script>/g, " ").replace(
 const PAGES = ["/", "/county/montgomery", "/zip/20850", "/about", "/alerts", "/evidence", "/reliability", "/ready?zip=20850", "/weekly", "/agents", "/embed"];
 for (const p of PAGES) {
   const r = await W.fetch(new Request("https://localsignals.org" + p), {}, { waitUntil: () => {} }, fake);
-  const t = visible(await r.text());
+  const html = await r.text(), t = visible(html), body = visible(html.replace(/<head>[\s\S]*?<\/head>/, ""));
   // 1. a dash right before a number reads as a minus sign ("Power - 508", "ZIP codes - 65%")
-  const minus = t.match(/[^\d\s] - \d[^\n]{0,30}/);
+  const minus = t.match(/[^\d\s] [-\u2013] \d[^\n]{0,30}/);
   check(`${p}: no dash before a number`, !minus, minus && minus[0]);
+  // (Dec 8, owner's screenshots) a spaced hyphen drew tight to the next word on the iPhone: shown text uses an en dash
+  const hy = body.match(/\S - \S[^\n]{0,20}/);
+  check(`${p}: spaced dashes are en dashes`, !hy, hy && hy[0]);
   // 2. the alert threshold is a rule, not something people need to read
   const th = t.match(/(25|twenty-five) or more customers|\(25\+?\)|25\+ out/i);
   check(`${p}: no alert threshold shown`, !th, th && th[0]);

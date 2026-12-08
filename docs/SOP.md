@@ -25,6 +25,8 @@ Local Signals is a calm, plain-spoken neighbor who reads the State's numbers so 
     Printed records still give their exact dates - a record needs them.
 - "Significant" outages are the ones the site ranks and reports in the weekly episode (the same line as alerts); smaller
   ones are "small outages, likely one home or one street" - counted, shown in histories and records, never ranked.
+- Write " - " in page text as usual; pages show it as an en dash (" – ") because the plain hyphen drew tight to the next word
+  on the iPhone (`test_style.mjs`).
 - Card labels end in a colon: "**Power:** 508 of 391,132 customers..." (tested in `test_food_clock.mjs` and here).
 - Product links, when there are any, say "Paid link" next to them, and never appear on outage records, rankings or
   in a storm (see the Be ready page). A power bank is never suggested for anything that plugs into the wall (`test_ready.mjs`).

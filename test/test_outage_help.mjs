@@ -62,7 +62,7 @@ check("get_zip data: outage_help for agents", JSON.stringify(sc).includes("fridg
 const a = await (await W.fetch(new Request("https://localsig.test/api/zip?zip=21201"), env, { waitUntil: () => {} }, fake)).json();
 check("/api/zip: outage_help with food and restore", a.outage_help && a.outage_help.food && a.outage_help.restore && a.outage_help.restore.n === 25, a.outage_help);
 const pg = await (await W.fetch(new Request("https://localsig.test/zip/21201"), env, { waitUntil: () => {} }, fake)).text();
-check("ZIP page: how long, food clock, staying warm (cold season)", /How long it may last/.test(pg) && /Food clock/.test(pg) && ([10, 11, 0, 1, 2].includes(month) ? /Staying warm - tonight's low in Baltimore City: 24°F/.test(pg) : true), pg.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").slice(0, 600));
+check("ZIP page: how long, food clock, staying warm (cold season)", /How long it may last/.test(pg) && /Food clock/.test(pg) && ([10, 11, 0, 1, 2].includes(month) ? /Staying warm [-\u2013] tonight's low in Baltimore City: 24°F/.test(pg) : true), pg.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").slice(0, 600));
 const lst = await call({ jsonrpc: "2.0", id: 2, method: "tools/list" });
 check("get_zip's description tells agents about it", /food-safety clock/.test(JSON.stringify(lst)));
 console.log(`${pass}/${pass + fail} pass`);
