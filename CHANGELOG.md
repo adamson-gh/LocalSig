@@ -1,4 +1,6 @@
 # Changelog
+## 0.5.51 - 2026-12-08
+- Be ready tiles: the Amazon buttons of side-by-side tiles sit at the same height (the link row is pushed to each tile's bottom; a more specific paragraph margin had been overriding it).
 ## 0.5.50 - 2026-12-08
 - Be ready tiles: the run line uses an en dash ("Runs about 8 h – covers your 2 h"), and a short last word of a product name stays with the one before it ("Gen 2" no longer leaves "2" alone on a line).
 ## 0.5.49 - 2026-12-08
