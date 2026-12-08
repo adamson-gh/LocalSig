@@ -103,7 +103,7 @@ unknown, how long outages like this usually last here.
 - **Product picks (Amazon Associates, since Dec 8).** They live in `src/products.js`: one pick per kind of backup
   (power bank, small/medium/large power station, gas inverter generator, whole-home with no product), each with specs
   from the maker, one plain reason, the Amazon link, the date checked, and its line drawing in `ART` - our own art in one
-  style (stroke #1a4480, 72 px), never Amazon's photos. The Be ready page shows them as "Ways to keep power on" tiles,
+  style (navy #1a4480 outline, light-blue #d9e8f6 fill, white details, amber #e5a000 for power; 52 px on phones, 64 px wider), never Amazon's photos. The Be ready page shows them as "Ways to keep power on" tiles,
   small to large, and marks the best fit for the visitor's answers: the smallest battery that covers the hours with enough
   output (500 W for a fridge or freezer, a wall outlet when needed); a gas generator when no battery does. The best fit's
   button says "Order on Amazon" (filled); the others say "See on Amazon". On phones the tiles sit two across, about a

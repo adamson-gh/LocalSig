@@ -1,4 +1,6 @@
 # Changelog
+## 0.5.53 - 2026-12-08
+- Be ready tiles: livelier drawings, same style for all six - navy outline, light-blue fill, white details, amber for power (bolts, the sun over the solar panel, the fuel drop) - and larger (52 px on phones, 64 px wider).
 ## 0.5.52 - 2026-12-08
 - Be ready: more room above and below the "longest outage" box with Plan for that (20 px above, 24 px below, was 10 and 12).
 ## 0.5.51 - 2026-12-08
