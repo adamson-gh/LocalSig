@@ -43,7 +43,7 @@ const MOVED_NOTE = `<div class="card" style="border:2px solid #c05600"><b>Local 
 import { readyBody, READY_CSS } from "./ready.js";
 import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText, busyBin, restoreFor, rankText, rankShort } from "./reliability.js";
 
-export const VERSION = "0.5.36";
+export const VERSION = "0.5.37";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "Local Signals answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
@@ -473,21 +473,36 @@ export function restoreLine(e, county) {
   const p = e.over8, tail = p === 0 ? "; none took over 8 h" : p > 0 && p <= 0.34 && Number(e.typical) < 8 ? `; 1 in ${Math.round(1 / p)} took over 8 h` : "";
   return `<b>How long it may last:</b> outages like this ${e.scope === "zip" ? "in this ZIP" : "in Maryland"} were usually over within ${esc(dur(e.typical))} of starting${tail}. <span class="src">(Based on ${fmtN(e.n)} past outages of similar size that had already lasted this long, while ${esc(county ? county.name : "the county")} had a similar share of customers out. A guide from past outages, not a promise.)</span>`;
 }
-export function widgetHtml(origin, r, pl, rel) {
+// (Dec 7, owner: two HOA sites - "can we make something compatible looking") the card can take on the host site's look:
+// ?title= its own heading, &accent= &border= (hex), &bw= border width, &radius=, &align=center, &font=condensed|serif|system, &icon=1
+export function widgetLook(q) {
+  const hex = k => /^[0-9a-f]{6}$/i.test(q.get(k) || "") ? "#" + q.get(k) : null, num = (k, lo, hi) => { const v = parseInt(q.get(k), 10); return Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : null; };
+  return { title: (q.get("title") || "").replace(/[^\w '&.,-]/g, "").slice(0, 40), accent: hex("accent"), border: hex("border"), bw: num("bw", 0, 4), radius: num("radius", 0, 30),
+           align: q.get("align") === "center" ? "center" : "", font: ["condensed", "serif", "system"].includes(q.get("font")) ? q.get("font") : "", icon: q.get("icon") === "1" };
+}
+const FONTS = { condensed: '"Oswald","Avenir Next Condensed","Roboto Condensed","Arial Narrow",sans-serif', serif: 'Georgia,"Times New Roman",serif', system: 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif' };
+export function widgetHtml(origin, r, pl, rel, look = {}) {
   const d = rel ? describe(rel, "ZIP codes") : null;
   const place = pl && pl.place ? `${pl.place}, MD` : "Maryland";
-  const now = r.out > 0
-    ? `<div class="now out"><b>${fmtN(r.out)}</b> customer${r.out === 1 ? "" : "s"} without power right now</div>`
+  const now = r.out >= ZIP_FEW
+    ? `<div class="now out"><b>${fmtN(r.out)}</b> customers without power right now</div>`
+    : r.out > 0 ? `<div class="now few">A few homes out right now (${fmtN(r.out)} ${r.out === 1 ? "customer" : "customers"})</div>`
     : `<div class="now ok">No reported outages right now</div>`;
-  const relLine = d ? `<div class="rel">${d.early ? `Last ${fmtN(rel.days)} days` : "Past year"}: ${fmtN(d.outages)} outage${d.outages === 1 ? "" : "s"}, ${esc(dur(d.hours))} with an outage · ${esc(rankText(rel.better_hours_pct, rel.hours, "ZIP codes").replace(/^./, c => c.toLowerCase()))}</div>` : "";
+  const relLine = d ? `<div class="rel">${d.early ? `Last ${fmtN(rel.days)} days` : "Past year"}: ${fmtN(d.outages)} significant outage${d.outages === 1 ? "" : "s"}, ${esc(dur(d.hours))} with one · ${esc(rankText(rel.better_hours_pct, rel.hours, "ZIP codes").replace(/^./, c => c.toLowerCase()))}</div>` : "";
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Power in ${esc(r.zip)} - Local Signals</title><meta name="robots" content="noindex">
 <style>*{box-sizing:border-box}body{margin:0;font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1b1b1b;background:#fff}
 a.w{display:block;color:inherit;text-decoration:none;border:1px solid #dfe1e2;border-radius:8px;padding:12px 14px;height:100vh;max-height:180px;overflow:hidden}
 a.w:hover{border-color:#1a4480}.h{display:flex;justify-content:space-between;gap:8px;color:#565c65;font-size:12px}.h b{color:#1a4480}
 .z{font-size:16px;font-weight:700;margin:4px 0 6px}.now{font-size:15px;margin-bottom:6px}.now.out{color:#b50909}.now.ok{color:#00a91c}.rel{color:#3d4551;font-size:13px}
-@media (prefers-color-scheme:dark){body{background:#1b1b1b;color:#f0f0f0}a.w{border-color:#3d4551}.h,.rel{color:#a9aeb1}.h b{color:#73b3e7}}</style></head>
-<body><a class="w" href="${origin}/zip/${esc(r.zip)}" target="_blank" rel="noopener"><div class="h"><span>Power in your area</span><b>Local Signals</b></div>
-<div class="z">ZIP ${esc(r.zip)} · ${esc(place)}</div>${now}${relLine}</a></body></html>`;
+.now.few{color:#565c65}.ico{display:none}
+${look.font ? `body{font-family:${FONTS[look.font]}}` : ""}${look.font === "condensed" ? `.z{letter-spacing:.04em}` : ""}
+${look.border || look.bw != null || look.radius != null ? `a.w{${look.border ? `border-color:${look.border};` : ""}${look.bw != null ? `border-width:${look.bw}px;` : ""}${look.radius != null ? `border-radius:${look.radius}px;` : ""}}` : ""}
+${look.accent ? `.z,.h b{color:${look.accent}}a.w:hover{border-color:${look.accent}}` : ""}
+${look.align ? `a.w{text-align:center}.h{justify-content:center}` : ""}${look.icon ? `.ico{display:block;margin:0 auto 2px;width:26px;height:26px}a.w{max-height:200px}` : ""}
+${look.border || look.accent || look.font ? "" : `@media (prefers-color-scheme:dark){body{background:#1b1b1b;color:#f0f0f0}a.w{border-color:#3d4551}.h,.rel{color:#a9aeb1}.h b{color:#73b3e7}}`}</style></head>
+<body><a class="w" href="${origin}/zip/${esc(r.zip)}" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>
+${look.title ? `<div class="z">${esc(look.title)}</div><div class="h"><span>ZIP ${esc(r.zip)} · live from <b>Local Signals</b></span></div>` : `<div class="h"><span>Power in your area</span><b>Local Signals</b></div>
+<div class="z">ZIP ${esc(r.zip)} · ${esc(place)}</div>`}${now}${relLine}</a></body></html>`;
 }
 function embedPage(origin) {
   const ex = "20882";
@@ -997,7 +1012,7 @@ ${EPISODE_JS}`, null, { desc: eps.length ? `Local Signals Weekly, ${md(eps[0].da
       log({ kind: "page", tool: "widget", zip: path.slice(8), status: r ? "ok" : "unknown" });
       if (!r) return new Response("Not a Maryland ZIP code", { status: 404, headers: { "content-type": "text/plain; charset=utf-8" } });
       const rel = env && env.DB ? await cachedJson(ctx, `${origin}/__zip_rel/${r.zip}`, async () => { try { return await reliabilityOf(env, "zip", r.zip); } catch (e) { return null; } }) : null;
-      return new Response(widgetHtml(origin, r, placeOf(r.zip), rel), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=300" } });
+      return new Response(widgetHtml(origin, r, placeOf(r.zip), rel, widgetLook(url.searchParams)), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=300" } });
     }
     if (path === "/zip" || /^\/zip\/\d{5}$/.test(path)) {   // (Dec 4) /zip/21201 too; a county typed in the box goes to its page
       const q = (path.length > 4 ? path.slice(5) : url.searchParams.get("zip") || "").trim();

@@ -84,6 +84,10 @@ unknown, how long outages like this usually last here.
 - **Glama.** After a release worth listing: in Glama, open the server, check the latest commit, build, then publish.
 - **Home Screen app.** Add it from localsignals.org in Safari (Share, Add to Home Screen). It opens on the home page
   and has its own Back button. Print opens the record in a browser sheet: Share, then Print.
+- **HOA and partner sites.** The card at `/widget/<ZIP>` can match a host site: `?title=Power in <Community>`,
+  `&accent=` and `&border=` (6-digit hex, no #), `&bw=` border width, `&radius=` corner rounding, `&align=center`,
+  `&font=condensed|serif|system`, `&icon=1` (a bolt, for sites whose sections each start with an icon). Offer it
+  beside a site's emergency or utility information, never in its header. Keep the iframe about 170 px tall.
 - **Owner's browser.** Visits from the owner's marked browser don't count as visitors; Morty gives the marking link.
 
 ## 4. When something breaks
