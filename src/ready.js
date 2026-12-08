@@ -57,7 +57,7 @@ export function fitsHtml(esc, products = PRODUCTS) {
 <div class="tiles">${products.map(p => `<div class="tile" data-kind="${p.kind}" data-wh="${p.wh || 0}" data-w="${p.w || 0}"${p.tankH ? ` data-tank="${p.tankH}"` : ""}>
 <div class="top"><svg class="art" viewBox="0 0 72 72" fill="none" stroke="#1a4480" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ART[p.id] || ""}</svg><span class="badge">Best fit</span></div>
 <p class="kind">${esc(p.label)}</p>${p.name ? `
-<p class="pn"><b>${esc(p.name)}</b></p>
+<p class="pn"><b>${esc(p.name).replace(/ (\S{1,3})$/, "\u00a0$1")}</b></p>
 <p class="ps">${esc(specLine(p))}</p>` : ""}
 <p class="pr"></p>${p.short ? `\n<p class="sh">${esc(p.short)}</p>` : ""}${p.kind === "gas" ? `
 <p class="safe">Outdoors only, 20 ft from the house.</p>` : ""}
@@ -96,7 +96,7 @@ function len(x){return x>=24?(x/24)+(x>=48?' days':' day'):x+' h'}function hrs(x
 f.querySelectorAll('.tile').forEach(function(t){var k=t.dataset.kind,r=t.querySelector('.pr'),cap=+t.dataset.wh,pw=+t.dataset.w,x='';t.classList.remove('best');
 if(k==='gas'){gas=t;x=w>0?'Runs while fueled, about '+t.dataset.tank+' h a tank':''}
 else if(k!=='home'&&w>0){if(ac&&k==='bank')x='No wall outlet';else if(m&&pw<500)x="Can't start a fridge";else if(w>pw)x='Too little output';
-else{var h=cap*${EFFICIENCY}/w;x='Runs '+hrs(h)+(h>=H?' - covers your '+len(H):' - short of your '+len(H));if(h>=H&&!best)best=t}}
+else{var h=cap*${EFFICIENCY}/w;x='Runs '+hrs(h)+(h>=H?' \u2013 covers your '+len(H):' \u2013 short of your '+len(H));if(h>=H&&!best)best=t}}
 r.textContent=x});if(!best&&w>0)best=gas;
 f.querySelectorAll('.tile .go').forEach(function(a){a.textContent='See on Amazon'});
 if(bf){bf.textContent='';if(best){var nm=best.querySelector('.pn');bf.appendChild(document.createTextNode('Best fit: '));var j=document.createElement('a');j.href='#fits';j.textContent=(nm?nm.textContent:'')+' ('+best.querySelector('.kind').textContent.toLowerCase()+')';bf.appendChild(j)}}

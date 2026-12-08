@@ -1,4 +1,6 @@
 # Changelog
+## 0.5.50 - 2026-12-08
+- Be ready tiles: the run line uses an en dash ("Runs about 8 h – covers your 2 h"), and a short last word of a product name stays with the one before it ("Gen 2" no longer leaves "2" alone on a line).
 ## 0.5.49 - 2026-12-08
 - When the state's live outage feed fails (the owner saw every county "?" at 2:07 PM), pages use the last good copy, now kept 6 hours instead of 1; where this Cloudflare location has none, the latest stored reading from the archive (if under 6 hours old). Pages then say so: "The state's live outage feed isn't answering right now. Outage numbers here are from its last reading, <time>." A snapshot with a failed or stale outage feed is kept 10 seconds instead of a minute, so the page recovers as soon as the feed does.
 ## 0.5.48 - 2026-12-08
