@@ -1,4 +1,6 @@
 # Changelog
+## 0.5.52 - 2026-12-08
+- Be ready: more room above and below the "longest outage" box with Plan for that (20 px above, 24 px below, was 10 and 12).
 ## 0.5.51 - 2026-12-08
 - Be ready tiles: the Amazon buttons of side-by-side tiles sit at the same height (the link row is pushed to each tile's bottom; a more specific paragraph margin had been overriding it).
 ## 0.5.50 - 2026-12-08
