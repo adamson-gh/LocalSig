@@ -115,6 +115,9 @@ unknown, how long outages like this usually last here.
   tile always says outdoors only, 20 ft from the house, and what it can't run. Clicks are counted by product id only
   (`kind = click` in the calls table; `/stats` lists them as `clicks`). To change one: give Claude the link and the exact product title; Claude checks
   the maker's specs and updates it with tests.
+- **When a feed fails.** Each source falls back to its last good copy (6 hours at the edge, per Cloudflare location),
+  then, for outages and ZIPs, to the latest archive reading in D1 if under 6 hours old. Any page showing fallback outage
+  numbers says so, with the reading's time. A snapshot with a failed or stale outage feed is cached 10 seconds, not 60.
 - **Times.** Lengths of time read as hours and minutes ("3 h 45 min"), whole hours from 10 h, minutes under an hour.
   All of it goes through `src/hours.js`; never write decimal hours on a page.
 - **Owner's browser.** Visits from the owner's marked browser don't count as visitors; Morty gives the marking link.

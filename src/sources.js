@@ -110,7 +110,9 @@ export function parseGrid(xml, now = new Date()) {
 // sources, with no limit - one slow feed held the whole page. Each source now gets SOURCE_TIMEOUT_MS; a slow or failed one
 // falls back to its last good copy (kept by the worker for an hour) instead of holding the page.
 export const SOURCE_TIMEOUT_MS = 6000;
-export async function fetchAll(fetcher = fetch, { timeoutMs = SOURCE_TIMEOUT_MS, lastGood = null } = {}) {
+// (Dec 8, owner's screenshot: every county "?" at 2:07 PM) when the live feed fails and no last good copy is at hand, `fallback`
+// can supply the source's data in its own shape (the worker builds it from the latest stored reading); it is marked stale with its time
+export async function fetchAll(fetcher = fetch, { timeoutMs = SOURCE_TIMEOUT_MS, lastGood = null, fallback = {} } = {}) {
   const UA = { "User-Agent": "Local Signals (public Maryland signals)", "Accept": "application/json, application/geo+json, text/xml, text/html, */*" };
   const get = async (k, as) => {
     let timer;
@@ -126,11 +128,12 @@ export async function fetchAll(fetcher = fetch, { timeoutMs = SOURCE_TIMEOUT_MS,
     } catch (e) {
       const err = String(e && e.name || e).slice(0, 60);
       if (lastGood) { try { const old = await lastGood.get(k); if (old != null) return { data: old, stale: err }; } catch {} }
+      if (fallback[k]) { try { const f = await fallback[k](); if (f && f.data != null) return { data: f.data, stale: err, stale_at: f.at }; } catch {} }
       return { error: err };
     } finally { clearTimeout(timer); }
   };
   const [o, z, w, wa, g] = await Promise.all([get("outages", "json"), get("zips", "json"), get("weather", "json"), get("water", "text"), get("grid", "text")]);
-  const safe = (r, fn) => { if (r.error) return { error: r.error }; try { return { v: fn(r.data) }; } catch (e) { return { error: "unreadable" }; } };
+  const safe = (r, fn) => { if (r.error) return { error: r.error }; try { return { v: fn(r.data), ...(r.stale_at ? { stale_at: r.stale_at } : {}) }; } catch (e) { return { error: "unreadable" }; } };
   return { outages: safe(o, parseOutages), zips: safe(z, parseZips), weather: safe(w, parseWeather), water: safe(wa, parseWater), grid: safe(g, parseGrid),
            fetched: eastern(new Date()) };
 }

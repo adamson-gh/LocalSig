@@ -45,7 +45,7 @@ import { PRODUCTS, ASSOCIATE_NOTE } from "./products.js";
 import { hm } from "./hours.js";
 import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText, busyBin, restoreFor, rankText, rankShort, EARLY_NOTE } from "./reliability.js";
 
-export const VERSION = "0.5.48";
+export const VERSION = "0.5.49";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "Local Signals answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
@@ -296,7 +296,7 @@ function page(origin, title, body, snap, meta = {}) {
   return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <title>${esc(title)}</title><link rel="manifest" href="${origin}/manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#1a4480"><meta name="description" content="${esc(desc)}"><meta property="og:site_name" content="Local Signals"><meta property="og:type" content="website"><meta property="og:title" content="${esc(ogt)}"><meta property="og:description" content="${esc(desc)}">${meta.url ? `<meta property="og:url" content="${esc(meta.url)}">` : ""}<meta property="og:image" content="${origin}/apple-touch-icon.png"><meta name="twitter:card" content="summary"><style>${CSS}</style></head><body>
 <header><div class="in"><a class="mark" href="${origin}/">${GLYPH}<span>Local Signals</span></a><nav><a href="${origin}/">Maryland</a><a href="${origin}/alerts">Alerts</a><a href="${origin}/evidence">Records</a><a href="${origin}/about">About</a><a href="${origin}/agents">For agents</a></nav></div></header>
-<main class="in">${BACK_BTN}${origin === "https://" + OLD_HOST ? MOVED_NOTE : ""}${dashes(body)}</main><footer><div class="in"><p>${snap ? "Checked " + esc(when(snap.fetched)) + " (Maryland time). " : ""}Outage counts come from the utilities through the State of Maryland, every 15 minutes; Local Signals keeps every reading. ${esc(SRC.outages.credit)}. Weather: National Weather Service.</p><p><a href="${SUPPORT_URL}">Support Local Signals</a> · independent and free</p>
+<main class="in">${BACK_BTN}${origin === "https://" + OLD_HOST ? MOVED_NOTE : ""}${snap && snap.outages && snap.outages.stale_at ? `<p class="stale" role="status" style="background:#fef0c8;border-radius:8px;padding:10px 14px">The state's live outage feed isn't answering right now. Outage numbers here are from its last reading, ${esc(when(snap.outages.stale_at))}.</p>` : ""}${dashes(body)}</main><footer><div class="in"><p>${snap ? "Checked " + esc(when(snap.fetched)) + " (Maryland time). " : ""}Outage counts come from the utilities through the State of Maryland, every 15 minutes; Local Signals keeps every reading. ${esc(SRC.outages.credit)}. Weather: National Weather Service.</p><p><a href="${SUPPORT_URL}">Support Local Signals</a> · independent and free</p>
 <p>Public data only. Nothing about you is kept, unless you sign up for access or alerts.</p><p><a href="${origin}/about">About the data</a> · <a href="${origin}/agents">For developers and AI agents</a> · <a href="${origin}/embed">Put it on your site</a> · Local Signals ${VERSION}</p></div></footer></body></html>`,
     { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=120" } });
 }
@@ -414,17 +414,39 @@ ${recent.length ? `<table><tr><th>Started</th><th>Lasted</th><th style="text-ali
 async function cachedJson(ctx, key, make, maxAge = 900) {   // (Dec 4) the slow parts of the ZIP page (history, reliability) are kept 15 minutes at the edge
   const c = typeof caches !== "undefined" && caches.default;
   if (c) { const hit = await c.match(key); if (hit) return hit.json(); }
-  const v = await make();
-  if (c && ctx && ctx.waitUntil) ctx.waitUntil(c.put(key, new Response(JSON.stringify(v), { headers: { "content-type": "application/json", "cache-control": "public, max-age=" + maxAge } })));
+  const v = await make(), age = typeof maxAge === "function" ? maxAge(v) : maxAge;
+  if (c && ctx && ctx.waitUntil && age > 0) ctx.waitUntil(c.put(key, new Response(JSON.stringify(v), { headers: { "content-type": "application/json", "cache-control": "public, max-age=" + age } })));
   return v;
 }
-// (Dec 8) each source's last good copy, an hour at the edge - used only when the live fetch is slow or fails
+// (Dec 8, owner's screenshot: every county "?") when the live feed fails and the edge has no last good copy (each Cloudflare
+// location keeps its own), the latest stored reading in D1 (the archive, read hourly) stands in, if under 6 hours old, marked with its time
+export function archiveFallback(env, now = Date.now()) {
+  const latest = async () => {
+    const t = env && env.DB ? await env.DB.prepare("SELECT ts_utc, ts_src FROM outage_time WHERE status IN ('ok', 'county_only') ORDER BY ts_utc DESC LIMIT 1").first() : null;
+    return t && now - Date.parse(t.ts_utc) < 6 * 3600e3 ? t : null;
+  };
+  return {
+    outages: async () => {
+      const t = await latest(); if (!t) return null;
+      const rows = (await env.DB.prepare("SELECT area, outages, customers FROM outage_county WHERE ts_utc = ?").bind(t.ts_utc).all()).results || [];
+      if (!rows.length) return null;
+      return { at: t.ts_src.slice(0, 16), data: rows.map(r => ({ area: r.area, outages: r.outages, customers: r.customers,
+        percent_out: r.customers ? Math.round(r.outages / r.customers * 10000) / 100 : 0, dt_stamp: t.ts_src })) };
+    },
+    zips: async () => {
+      const t = await latest(); if (!t) return null;
+      const rows = (await env.DB.prepare("SELECT zip, outages FROM outage_zip WHERE ts_utc = ?").bind(t.ts_utc).all()).results || [];
+      return { at: t.ts_src.slice(0, 16), data: { features: rows.map(r => ({ attributes: { ZIPCODE1: r.zip, outages: r.outages, ZIPName: "", dt_stamp: t.ts_utc } })) } };
+    },
+  };
+}
+// (Dec 8) each source's last good copy at the edge (6 hours since the 2:07 PM blank) - used only when the live fetch is slow or fails
 function lastGoodStore(origin, ctx) {
   const c = typeof caches !== "undefined" && caches.default;
   const key = k => `${origin}/__src/${k}`;
   return {
     get: async k => { if (!c) return null; const h = await c.match(key(k)); return h ? (await h.json()).d : null; },
-    put: async (k, d) => { if (c) { const p = c.put(key(k), new Response(JSON.stringify({ d }), { headers: { "content-type": "application/json", "cache-control": "public, max-age=3600" } })); if (ctx && ctx.waitUntil) ctx.waitUntil(p); else await p; } },
+    put: async (k, d) => { if (c) { const p = c.put(key(k), new Response(JSON.stringify({ d }), { headers: { "content-type": "application/json", "cache-control": "public, max-age=21600" } })); if (ctx && ctx.waitUntil) ctx.waitUntil(p); else await p; } },
   };
 }
 // (Dec 4) the outage history pages and the sign-up
@@ -811,7 +833,8 @@ export default {
     // (Dec 8) the snapshot is kept at the edge for a minute (most page views read it instantly), and each source's last good
     // copy for an hour - a slow feed falls back to it after SOURCE_TIMEOUT_MS instead of holding the page (sources.js)
     const snapFn = async () => (snap = snap || (fetcher ? await fetchAll(fetcher, { timeoutMs: 6000 }) :
-      await cachedJson(ctx, `${origin}/__snap`, () => fetchAll(fetch, { lastGood: lastGoodStore(origin, ctx) }), 60)));
+      await cachedJson(ctx, `${origin}/__snap`, () => fetchAll(fetch, { lastGood: lastGoodStore(origin, ctx), fallback: archiveFallback(env) }),
+        v => v.outages && (v.outages.error || v.outages.stale_at) ? 10 : 60)));
     if (path === "/mcp") return mcp(request, snapFn, env, ctx);
     if (path === "/stats") return stats(request, env, json);
     if (path === "/archive/status") {   // (Dec 3) the owner's view of the outage archive - same key as /stats
