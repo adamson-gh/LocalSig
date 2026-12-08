@@ -16,7 +16,7 @@ export const PRODUCTS = [
   { id: "ecoflow-d3max", kind: "battery", label: "Large power station", name: "EcoFlow DELTA 3 Max", wh: 2048, w: 2400, surge: 4800, ac: 4, lbs: 44.8,
     why: "A fridge and more for a day or longer; add a solar panel for a second day", url: "https://link.amazon/B0aZPhMTy", checked: "2026-12-08" },
   { id: "champion-4000", kind: "gas", label: "Gas generator", name: "Champion 4000W", w: 3000, surge: 4000, ac: 3, lbs: 49, tankH: 10,
-    why: "Shuts itself off if carbon monoxide builds up; about 10 hours a tank at light load", url: "https://link.amazon/B02cHqxux", checked: "2026-12-08" },
+    why: "Shuts itself off if carbon monoxide builds up.", url: "https://link.amazon/B02cHqxux", checked: "2026-12-08" },
   { id: "whole-home", kind: "home", label: "Whole-home backup", name: "",
     short: "Runs heat and central air too. An electrician sizes and installs it.",
     why: "A standby generator or home battery wired to your panel runs heat and central air too. An electrician sizes and installs it." },

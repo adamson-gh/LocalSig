@@ -1,4 +1,6 @@
 # Changelog
+## 0.5.56 - 2026-12-08
+- Be ready: the gas tile says its safety line once, in red ("Outdoors only, 20 ft away."); the reason no longer repeats it or the hours per tank. The length and keep-running choices now look like the tile buttons (navy outline, square-ish corners, filled when picked) instead of grey pills. Every reason ends with a period.
 ## 0.5.55 - 2026-12-08
 - HOA cards: each ZIP card's views are counted per ZIP, and taps from a card to its ZIP page carry ?ref=card-<zip>; /stats lists both (`cards`, `card_taps`).
 - Be ready: the gas generator tile is shorter on phones - "Champion 4000W", "About 10 h a tank", "Outdoors, 20 ft away." (the full safety advice stays in the reason on wider screens).

@@ -49,10 +49,11 @@ check("About links to it", /href="https:\/\/localsig\.test\/ready">how much back
   check("no prices anywhere in the tiles (Amazon's rule)", !/\$\s?\d/.test(f));
   check("the Associates statement is with the tiles", f.includes(ASSOCIATE_NOTE));
   check("specs and the checked date show", /1,024 Wh · 2,000 W \(3,000 W surge\) · 5 wall outlets · 24\.9 lb/.test(f) && /3,000 W running \(4,000 W starting\) · gasoline/.test(f) && /checked Dec 8, 2026/.test(f), f.slice(0, 600));
-  check("the gas tile says outdoors, 20 ft, and what it can't run", /Outdoors only, at least 20 ft from the house/.test(f) && /no central air or heat pump/.test(f));
+  check("the gas tile says outdoors only, 20 ft, in red, and what it can't run - said once, not again in the reason", (f.match(/20 ft/g) || []).length === 1 && /<p class="safe">Outdoors only, 20 ft away\.<\/p>/.test(f) && /no central air or heat pump/.test(f) && !/hours a tank at light load/.test(f));
+  check("choice buttons match the tile buttons: navy outline, square-ish, filled when picked (Dec 8, owner)", /\.chips button\{[^}]*border:2px solid #1a4480;border-radius:6px/.test(READY_CSS) && /\.chips button\[aria-pressed=true\]\{background:var\(--brand,#1a4480\)/.test(READY_CSS));
   check("phones: two tiles side by side, specs and reasons tucked away (Dec 8: 'two side by side on the iphone')", /@media \(max-width:600px\)\{#fits \.tiles\{grid-template-columns:1fr 1fr/.test(READY_CSS) && /#fits \.ps,#fits \.pw\{display:none\}/.test(READY_CSS));
   check("buttons side by side sit at the same height: the link row is pushed to the tile's bottom (Dec 8, owner)", /#fits \.tile\{[^}]*display:flex;flex-direction:column/.test(READY_CSS) && /#fits \.tile \.pl\{margin-top:auto/.test(READY_CSS));
-  check("the gas tile's safety line shows on phones too", /<p class="safe">Outdoors, 20 ft away\.<\/p>/.test(f) && !/#fits[^}]*\.safe\{display:none/.test(READY_CSS));
+  check("the gas tile's safety line shows on phones too", /<p class="safe">Outdoors only, 20 ft away\.<\/p>/.test(f) && !/#fits[^}]*\.safe\{display:none/.test(READY_CSS));
   check("spec lines by kind", specLine(PRODUCTS.find(p => p.kind === "bank")).includes("no wall outlet") && specLine({ kind: "home" }) === "");
   const on = readyBody({ origin: "o", zip: "20871", place: "", typical: 2, esc, longest: null, outNow: false });
   const off = readyBody({ origin: "o", zip: "20871", place: "", typical: 2, esc, longest: null, outNow: true });
