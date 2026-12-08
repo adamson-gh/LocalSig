@@ -1,4 +1,6 @@
 # Changelog
+## 0.5.47 - 2026-12-08
+- Be ready: "Ways to keep power on" replaces "What fits" - six tiles with our own matching line drawings: power bank (Belkin UltraCharge 22K), small (Jackery Explorer 300), medium (Anker SOLIX C1000 Gen 2), large (EcoFlow DELTA 3 Max), gas inverter generator (Champion 4000-Watt, CO auto shutoff), and whole-home (ask an electrician, no product). Each shows how long it runs the picks; the best fit is marked with a filled "Order on Amazon" button. Paid link on each, no prices, hidden during an outage. The Jackery Explorer 1000 v2 pick is replaced by the Anker as the medium.
 ## 0.5.46 - 2026-12-08
 - Spaced dashes in page text show as en dashes ("Two taps – no need"): on the iPhone the plain hyphen drew tight to the next word. Scripts, styles and tags are untouched.
 ## 0.5.45 - 2026-12-08
