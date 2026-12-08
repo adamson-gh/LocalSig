@@ -1,4 +1,6 @@
 # Changelog
+## 0.5.42 - 2026-12-07
+- The early note is one short line: "Early numbers, still settling."
 ## 0.5.41 - 2026-12-07
 - No day counts that read as "just started": periods read "in recent weeks", then "the last N months", then "a year"; the early note says the numbers settle as more weeks are counted.
 ## 0.5.40 - 2026-12-07

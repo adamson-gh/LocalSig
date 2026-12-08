@@ -21,7 +21,7 @@ Local Signals is a calm, plain-spoken neighbor who reads the State's numbers so 
   - the alert threshold (25 customers). It's a rule inside the site, not something people need to read.
   - the old names "LocalSig" or "Local Signal". The name is **Local Signals**; the address is **localsignals.org**.
   - how long Local Signals has been recording ("only 26 days", "days so far"). Say "recent weeks", then "the last N months",
-    then "a year". Early numbers are marked early and "settle as more weeks are counted" (`test_early_wording.mjs`).
+    then "a year". Early numbers are marked early with one short line: "Early numbers, still settling." (`test_early_wording.mjs`).
     Printed records still give their exact dates - a record needs them.
 - "Significant" outages are the ones the site ranks and reports in the weekly episode (the same line as alerts); smaller
   ones are "small outages, likely one home or one street" - counted, shown in histories and records, never ranked.

@@ -44,7 +44,7 @@ import { readyBody, READY_CSS } from "./ready.js";
 import { hm } from "./hours.js";
 import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText, busyBin, restoreFor, rankText, rankShort, EARLY_NOTE } from "./reliability.js";
 
-export const VERSION = "0.5.41";
+export const VERSION = "0.5.42";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "Local Signals answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
@@ -634,7 +634,7 @@ function reliabilityPage(origin, counties, zips) {
   const name = slug => (COUNTIES.find(c => c.slug === slug) || { name: slug }).name;
   return page(origin, "Power reliability in Maryland - Local Signals", `<h1>Power reliability in Maryland</h1>
 <p class="sub">How often each county and ZIP code has outages, and for how long, ${esc(span)} - most hours first. From Local Signals' archive of the State's 15-minute readings.</p>
-${d0.early ? `<p class="sub"><span class="lvl notable">early</span> Early numbers: the rankings settle as more weeks are counted. A quiet stretch can make anywhere look reliable; a full year takes in storms and every season.</p>` : ""}
+${d0.early ? `<p class="sub"><span class="lvl notable">early</span> ${EARLY_NOTE}</p>` : ""}
 <h2>Counties</h2><p class="src">An outage here is 1% of the county's customers or 1,000 customers out, or more.</p><table>${head}${counties.map(r => row(`${origin}/history/county/${esc(r.k)}`, name(r.k), r, "counties")).join("")}</table>
 <h2>ZIP codes with the most outage hours</h2><p class="src">Significant outages only - the ones a neighborhood notices, not one home or one street. ${fmtN(zips.length ? zips[0].peers : 0)} ZIP codes compared; your ZIP's page shows where it stands.</p>
 <table>${head}${zips.slice(0, 25).map(r => row(`${origin}/history/${esc(r.k)}`, r.k, r, "ZIP codes")).join("")}</table>
