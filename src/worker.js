@@ -44,7 +44,7 @@ import { readyBody, READY_CSS } from "./ready.js";
 import { hm } from "./hours.js";
 import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText, busyBin, restoreFor, rankText, rankShort } from "./reliability.js";
 
-export const VERSION = "0.5.39";
+export const VERSION = "0.5.40";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "Local Signals answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
@@ -489,7 +489,13 @@ export function widgetHtml(origin, r, pl, rel, look = {}) {
     ? `<div class="now out"><b>${fmtN(r.out)}</b> customers without power right now</div>`
     : r.out > 0 ? `<div class="now few">A few homes out right now (${fmtN(r.out)} ${r.out === 1 ? "customer" : "customers"})</div>`
     : `<div class="now ok">No reported outages right now</div>`;
-  const relLine = d ? `<div class="rel">${d.early ? (rel.days < 60 ? "Recent weeks" : `Last ${Math.floor(rel.days / 30)} months`) : "Past year"}: ${fmtN(d.outages)} significant outage${d.outages === 1 ? "" : "s"}, ${esc(dur(d.hours))} with one${rel.days < 90 ? "" : ` · ${esc(rankText(rel.better_hours_pct, rel.hours, "ZIP codes").replace(/^./, c => c.toLowerCase()))}`}</div>` : "";
+  // (Dec 7, owner: "if people don't recall an outage that long that might cause them to doubt") the card covers a whole ZIP, so it says
+  // so, and gives the size of the biggest outage: "up to 26 customers somewhere in ZIP 20876" - a neighbor who wasn't out sees why.
+  const label = d && d.early ? (rel.days < 60 ? "Recent weeks" : `Last ${Math.floor(rel.days / 30)} months`) : "Past year", n = d ? Math.round(d.outages) : 0, pk = rel && Number(rel.peak) ? fmtN(rel.peak) : "";
+  const relLine = !d ? "" : `<div class="rel">${label}: ` + (n === 0 ? `no outages beyond a few homes in ZIP ${esc(r.zip)}`
+    : n === 1 ? `1 outage${pk ? `, up to ${pk} customers out` : ""} somewhere in ZIP ${esc(r.zip)}, for ${esc(dur(d.hours))}`
+    : `${fmtN(n)} outages somewhere in ZIP ${esc(r.zip)}${pk ? `, the largest with ${pk} customers out` : ""}; ${esc(dur(d.hours))} in all`)
+    + (rel.days < 90 ? "" : ` · ${esc(rankText(rel.better_hours_pct, rel.hours, "ZIP codes").replace(/^./, c => c.toLowerCase()))}`) + `</div>`;
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Power in ${esc(r.zip)} - Local Signals</title><meta name="robots" content="noindex">
 <style>*{box-sizing:border-box}body{margin:0;font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1b1b1b;background:#fff}
 a.w{display:block;color:inherit;text-decoration:none;border:1px solid #dfe1e2;border-radius:8px;padding:12px 14px;height:100vh;max-height:180px;overflow:hidden}
@@ -1014,7 +1020,9 @@ ${EPISODE_JS}`, null, { desc: eps.length ? `Local Signals Weekly, ${md(eps[0].da
       log({ kind: "page", tool: "widget", zip: path.slice(8), status: r ? "ok" : "unknown" });
       if (!r) return new Response("Not a Maryland ZIP code", { status: 404, headers: { "content-type": "text/plain; charset=utf-8" } });
       const rel = env && env.DB ? await cachedJson(ctx, `${origin}/__zip_rel/${r.zip}`, async () => { try { return await reliabilityOf(env, "zip", r.zip); } catch (e) { return null; } }) : null;
-      return new Response(widgetHtml(origin, r, placeOf(r.zip), rel, widgetLook(url.searchParams)), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=300" } });
+      const big = rel && rel.outages && env.DB ? await cachedJson(ctx, `${origin}/__zip_big/${r.zip}`, async () => { try {   // the biggest outage the card counts
+        return await env.DB.prepare("SELECT MAX(peak) p FROM outage_event WHERE kind = 'zip' AND k = ? AND start >= ? AND peak >= ?").bind(r.zip, new Date(Date.now() - (rel.days || 365) * 864e5).toISOString(), ZIP_FEW).first(); } catch (e) { return null; } }) : null;
+      return new Response(widgetHtml(origin, r, placeOf(r.zip), rel && big && big.p ? { ...rel, peak: big.p } : rel, widgetLook(url.searchParams)), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=300" } });
     }
     if (path === "/zip" || /^\/zip\/\d{5}$/.test(path)) {   // (Dec 4) /zip/21201 too; a county typed in the box goes to its page
       const q = (path.length > 4 ? path.slice(5) : url.searchParams.get("zip") || "").trim();

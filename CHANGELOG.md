@@ -1,4 +1,6 @@
 # Changelog
+## 0.5.40 - 2026-12-07
+- The card says its numbers cover the whole ZIP and gives the size of the biggest outage ("up to 26 customers out somewhere in ZIP 20876"), so a neighbor who wasn't out can see why.
 ## 0.5.39 - 2026-12-07
 - The embeddable card leaves out the comparison with other ZIP codes until the record covers 90 days; a few weeks of data swings it too much.
 ## 0.5.38 - 2026-12-07

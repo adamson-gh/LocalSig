@@ -17,7 +17,7 @@ check("quiet ZIP: 'No reported outages right now'", /No reported outages right n
 check("not a Maryland ZIP: 404", (await get("/widget/90210")).status === 404);
 const rel = { days: 24, outages: 11, hours: 113.5, typical: 2, better_hours_pct: 24, better_outages_pct: 30 };
 const h = widgetHtml("https://x.test", { zip: "20882", out: 0 }, { place: "Gaithersburg" }, rel);
-check("reliability line: early says the days, numbers, rank", /Recent weeks: 11 significant outages, 114 h with one<\/div>/.test(h) && !/had more/.test(h), h);
+check("reliability line: early says the days, numbers, rank", /Recent weeks: 11 outages somewhere in ZIP 20882; 114 h in all<\/div>/.test(h) && !/had more/.test(h), h);
 check("place name and MD", /ZIP 20882 · Gaithersburg, MD/.test(h));
 check("no reliability yet: no line", !/outage hours than/.test(widgetHtml("https://x.test", { zip: "20882", out: 0 }, {}, null)));
 const e = await (await get("/embed")).text();
@@ -34,8 +34,13 @@ if (fail) { // (Dec 7, owner: HOA sites) the card can match a host site's look; 
 // (Dec 7, owner) the HOA card doesn't count days while the record is young; opened on its own it has room at the edges
 { const w = (days) => widgetHtml("https://x.test", { zip: "20882", out: 0 }, { place: "Gaithersburg" }, { ...rel, days });
   check("young record: 'Recent weeks', then months", /Recent weeks:/.test(w(26)) && !/26 days/.test(w(26)) && /Last 3 months:/.test(w(95)), "");
-  check("hours and minutes, not decimals", /3 h 45 min with one/.test(widgetHtml("https://x.test", { zip: "20882", out: 0 }, { place: "G" }, { ...rel, hours: 3.75 })), "");
+  check("hours and minutes, not decimals", /for 3 h 45 min/.test(widgetHtml("https://x.test", { zip: "20882", out: 0 }, { place: "G" }, { ...rel, outages: 1, hours: 3.75 })), "");
   check("standalone: padded, not edge to edge", /self===top/.test(w(26)) && /\.top body\{padding:16px/.test(w(26)), ""); }
 // (Dec 7, owner: "dubious of the percentage" - two neighborhoods 74% vs 84% on a few weeks of data) no ranking under 90 days
 check("rank appears from 90 days", /74% had more/.test(widgetHtml("https://x.test", { zip: "20882", out: 0 }, { place: "G" }, { ...rel, days: 95, better_hours_pct: 74, hours: 3.75 })), "");
+// (Dec 7, owner: neighbors who weren't out may doubt it) the card names the whole ZIP and the size of its biggest outage
+{ const L = (rel2, z = "20876") => widgetHtml("https://x.test", { zip: z, out: 0 }, { place: "G" }, rel2).match(/<div class="rel">(.*?)<\/div>/)[1];
+  check("one outage: its size, somewhere in the ZIP", L({ days: 26, outages: 1, hours: 1.75, peak: 26 }) === "Recent weeks: 1 outage, up to 26 customers out somewhere in ZIP 20876, for 1 h 45 min", L({ days: 26, outages: 1, hours: 1.75, peak: 26 }));
+  check("several: the largest, total time", L({ days: 26, outages: 2, hours: 3.75, peak: 327 }, "20871") === "Recent weeks: 2 outages somewhere in ZIP 20871, the largest with 327 customers out; 3 h 45 min in all", L({ days: 26, outages: 2, hours: 3.75, peak: 327 }, "20871"));
+  check("none", /no outages beyond a few homes in ZIP 20876/.test(L({ days: 26, outages: 0, hours: 0 })), ""); }
 console.log("WIDGET TESTS FAILED"); process.exit(1); }
