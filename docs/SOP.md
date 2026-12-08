@@ -70,10 +70,12 @@ unknown, how long outages like this usually last here.
 
 ## 3. Keeping the site up
 
-- **How changes go out.** Claude writes the change and its tests, then a file in Morty's `queue` folder. Morty's
-  `.\do` runs on its own: tests first, then commit, publish (`wrangler deploy`) and a live check. The `AT live:`
-  line in `logs\terminal.log` should be all `True`. A file that fails stays in the queue and runs again; nothing
-  is published when tests fail.
+- **How changes go out.** Claude writes the change and its tests, then a file in Morty's `queue` folder that calls
+  Morty's `scripts\ship.py localsig` (since Dec 8). Morty's `.\do` runs it on its own: tests first, then commit
+  (the message from a file, with a Why: line), publish (`wrangler deploy`, tried twice) and a live check of the page.
+  Each step prints an `AT` line in `logs\terminal.log` (`AT tests ok`, `AT commit ok`, `AT deploy ok`, `AT live ok`,
+  `AT shipped`). The first failure prints `STOPPED`; the file stays in the queue and runs again, skipping a commit it
+  already made. Nothing is published when tests or the commit fail.
 - **"check".** Asking Claude to check reads those `AT` lines and says what went live and what didn't.
 - **GitHub "All jobs have failed" email.** The public repository runs the same tests on every push. One failure
   followed by passing pushes is usually code pushed a few minutes before its tests. A second failure in a row is
