@@ -1,4 +1,6 @@
 # Changelog
+## 0.5.65 - 2026-12-09
+- Real page views (the owner's rule, agreed Dec 9): a page view counts only when the browser itself says the page was shown for 2 seconds (/api/seen, sent by a small script added to every logged page - the page's kind and place, nothing about the visitor). Something that only fetches pages never sends it, so scrapers with a browser label no longer count as people. /stats: by_hour, by_page, real_questions, top counties, Be ready by county and HOA card views now come from those signals (agents and the API are still counted by their requests, and a person's agent reading a page still counts); pages_fetched keeps the old page-fetch count for comparison; seen_start is the first day. Signals from other sites or with nonsense are dropped; signals faster than a person are automatic.
 ## 0.5.64 - 2026-12-09
 - Quote form: optional details an installer needs, from short lists (what to back up, home type, own or rent, fuel at the house, when) - never free text, never health; tighter spacing with the details two across; the intro says "a licensed professional serving your county will be in touch" (the consent box still says who gets it); "Remove my request" without "(keep this link)". The whole-home tile's Get a quote button lines up with its neighbor's ("Free, no obligation" under it).
 ## 0.5.63 - 2026-12-09

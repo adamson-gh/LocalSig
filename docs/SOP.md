@@ -138,6 +138,10 @@ unknown, how long outages like this usually last here.
 - **Card looks.** The embed page offers `CARD_LOOKS` (worker.js); add a look there. Previews use `?preview=1` and are not logged.
 - **HOA cards.** Card views are logged as `widget:<zip>` and taps through as `?ref=card-<zip>`; `/stats` lists `cards`
   and `card_taps` per ZIP (a ZIP is a public area, not a person).
+- **Real page views (Dec 9).** A page view counts only when the browser sends /api/seen, which the script added to every
+  logged page does once the page has been visible for 2 seconds (withSeen in worker.js). Scrapers that only fetch pages
+  never send it. /stats by_hour, by_page, Be ready by county and HOA card views use these signals; `pages_fetched` is the
+  old fetch count, for comparison only. Never quote fetch counts as visitors. Counts before Dec 9 are fetches, not people.
 - **Automatic visitors.** More than 30 page or API views in 10 minutes from one visitor (a daily hash of address and
   browser, held only as an edge counter, never stored) are logged with ua `auto-burst`, left out of visitor counts and
   counted in `/stats` as `automatic`.

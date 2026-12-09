@@ -146,30 +146,33 @@ check("a wrong link marks nothing", !(await get("/owner/0123456789abcdef01234567
 check("forget unmarks it", /ls_owner=; Path=\/; Max-Age=0/.test((await get("/owner/forget")).headers.get("set-cookie") || ""));
 sql.prepare("DELETE FROM calls").run();
 const ua = (u, c) => ({ headers: { "user-agent": u, ...(c ? { cookie: c } : {}) } });
-await get("/county/montgomery", ua("Mozilla/5.0 (iPhone) Safari", "ls_owner=" + tok));            // him
-await get("/county/montgomery", ua("Mozilla/5.0 (iPhone) Safari"));                               // a visitor
-await get("/zip/21201", ua("Mozilla/5.0 (Windows) Chrome"));                                       // a visitor
+// (Dec 9, owner: "yes") a browser that shows the page sends its seen signal; the test does what the page's script does
+const seen = async (res, init) => { const m = /var d=("(?:[^"\\]|\\.)*")/.exec(await res.text()); if (m) await get("/api/seen", { method: "POST", body: JSON.parse(m[1]), headers: (init || {}).headers }); return m; };
+const view = async (p, init) => seen(await get(p, init), init);
+await view("/county/montgomery", ua("Mozilla/5.0 (iPhone) Safari", "ls_owner=" + tok));            // him
+await view("/county/montgomery", ua("Mozilla/5.0 (iPhone) Safari"));                               // a visitor
+await view("/zip/21201", ua("Mozilla/5.0 (Windows) Chrome"));                                       // a visitor
 await get("/county/frederick", ua("BrickBlueBot/0.1 (+https://brick.blue/bot)"));                  // an unnamed bot
 await get("/county/frederick", ua("KitScout-LiveCheck/0.1 (+https://kitscout.dev)"));              // another
 await get("/county/frederick", ua("Mozilla/5.0 ChatGPT-User/1.0; +https://openai.com/bot"));       // a person's agent, asked right now
 await new Promise(r => setTimeout(r, 30));
 const lg = sql.prepare("SELECT ua, tool FROM calls ORDER BY rowid").all();
-check("his visit is logged as his, the others as they are", lg[0].ua === "localsig-owner" && lg[1].ua === "browser" && lg.length === 6, lg);
+check("his visit is logged as his, the others as they are (6 page fetches + 3 seen signals from the browsers)", lg[0].ua === "localsig-owner" && lg.filter(r => r.ua === "browser").length === 4 && lg.length === 9, lg);
 await get("/api/click", { method: "POST", body: "anker-c1000-g2", headers: { "user-agent": "Mozilla/5.0 (iPhone) Safari" } });   // a tile click
 await get("/api/click", { method: "POST", body: "not-a-product", headers: { "user-agent": "Mozilla/5.0 (iPhone) Safari" } });
 await new Promise(r => setTimeout(r, 30));
 const sv = await (await get("/stats?days=7", { headers: { authorization: "Bearer made-up-key" } })).json();
-check("stats: 3 real (2 visitors + the person's agent); his 1 apart; 2 bots", sv.real_questions === 3 && sv.owner_views === 1 && sv.crawl_total === 2, [sv.real_questions, sv.owner_views, sv.crawl_total]);
+check("stats: 3 real (2 visitors' browsers + the person's agent); his 1 apart; 2 bots", sv.real_questions === 3 && sv.owner_views === 1 && sv.crawl_total === 2, [sv.real_questions, sv.owner_views, sv.crawl_total]);
 check("stats: pages by name; alert phones and sign-ups", (sv.by_page || []).some(r => r.tool === "zip" && r.n === 1) && sv.alert_subscribers === 0 && typeof sv.signups === "number", sv.by_page);
 check("stats: Be ready tile clicks by product id, unknown ids not kept", JSON.stringify(sv.clicks) === '[{"tool":"anker-c1000-g2","n":1}]', sv.clicks);
-check("stats: page views per hour and how many places each page kind covered (people vs something automatic)", Array.isArray(sv.by_hour) && sv.by_hour.reduce((a, r) => a + r.n, 0) === 3 && (sv.page_spread || []).some(r => r.tool === "zip" && r.places === 1), [sv.by_hour, sv.page_spread]);
+check("stats: page views per hour and how many places each page kind covered (people vs something automatic)", Array.isArray(sv.by_hour) && sv.by_hour.reduce((a, r) => a + r.n, 0) === 2 && (sv.page_spread || []).some(r => r.tool === "zip" && r.places === 1), [sv.by_hour, sv.page_spread]);
 // (Dec 8, owner: "#2") the HOA cards: views per card and taps through, by ZIP
 sql.prepare("DELETE FROM calls").run();
 const vis = { headers: { "user-agent": "Mozilla/5.0 (iPhone) Safari", "cf-connecting-ip": "198.51.100.7" } };
-await get("/widget/20871", vis); await get("/widget/20871", vis); await get("/widget/20876", vis); await get("/zip/20871?ref=card-20871", vis);
+await view("/widget/20871", vis); await view("/widget/20871", vis); await view("/widget/20876", vis); await get("/widget/20876", vis); await get("/zip/20871?ref=card-20871", vis);   // the 4th widget: fetched, never shown
 await new Promise(r => setTimeout(r, 50));
 const sc = await (await get("/stats?days=7", { headers: { authorization: "Bearer made-up-key" } })).json();
-await get("/ready?zip=20871", vis); await get("/ready?zip=21701", vis); await get("/ready?zip=20876", vis);
+await view("/ready?zip=20871", vis); await view("/ready?zip=21701", vis); await view("/ready?zip=20876", vis); await get("/ready?zip=20871", vis);   // the last: fetched, never shown
 await new Promise(r => setTimeout(r, 50));
 const sr = await (await get("/stats?days=7", { headers: { authorization: "Bearer made-up-key" } })).json();
 check("stats: Be ready views by county (Dec 9, the sponsor pitch)", JSON.stringify(sr.ready_by_county) === '[{"county":"montgomery","n":2},{"county":"frederick","n":1}]', sr.ready_by_county);
@@ -177,12 +180,27 @@ check("stats: each card's views and taps through, by ZIP", JSON.stringify(sc.car
 // (Dec 8, owner: "Yes") a visitor going faster than a person: after 30 views in 10 minutes the rest are logged as automatic
 sql.prepare("DELETE FROM calls").run();
 const fast = { headers: { "user-agent": "Mozilla/5.0 (X11) Chrome", "cf-connecting-ip": "203.0.113.9" } };
-for (let i = 0; i < 35; i++) await get("/county/montgomery", fast);
-await get("/county/montgomery", { headers: { "user-agent": "Mozilla/5.0 (iPhone) Safari", "cf-connecting-ip": "198.51.100.4" } });   // someone else, once
+for (let i = 0; i < 35; i++) await view("/county/montgomery", fast);
+await view("/county/montgomery", { headers: { "user-agent": "Mozilla/5.0 (iPhone) Safari", "cf-connecting-ip": "198.51.100.4" } });   // someone else, once
 await new Promise(r => setTimeout(r, 50));
 const sb = await (await get("/stats?days=7", { headers: { authorization: "Bearer made-up-key" } })).json();
 check("a burst: the first 30 count as visitors, the rest as automatic; another visitor is unaffected", sb.automatic === 5 && sb.real_questions === 31, [sb.automatic, sb.real_questions]);
 check("nothing about the visitor is stored: no address, no tag", !JSON.stringify(sql.prepare("SELECT * FROM calls").all()).includes("203.0.113"));
+// (Dec 9, owner: "yes") the seen signal: the page carries the script once; only the site's own pages' signals count; nonsense isn't kept
+{ sql.prepare("DELETE FROM calls").run();
+  const pv = { headers: { "user-agent": "Mozilla/5.0 (iPhone) Safari", "cf-connecting-ip": "198.51.100.21" } };
+  const html = await (await get("/county/montgomery", pv)).text();
+  check("seen: the page has the script once, before </body>, saying the page's kind and place", (html.match(/sendBeacon/g) || []).length === 1 && /sendBeacon[\s\S]*<\/script><\/body>/.test(html) && /\\"t\\":\\"county\\",\\"c\\":\\"montgomery\\"/.test(html));
+  const post = (body, h = {}) => get("/api/seen", { method: "POST", body, headers: { ...pv.headers, ...h } });
+  check("seen: answers 204", (await post('{"t":"county","c":"montgomery"}', { origin: "https://ls.test" })).status === 204);
+  await post('{"t":"county","c":"montgomery"}', { origin: "https://elsewhere.example" });
+  await post('{"t":"<script>","c":"x"}'); await post("not json");
+  await new Promise(r => setTimeout(r, 30));
+  const sn = sql.prepare("SELECT tool, county FROM calls WHERE kind = 'seen'").all();
+  check("seen: another site's signal and nonsense aren't kept", sn.length === 1 && sn[0].tool === "county" && sn[0].county === "montgomery", sn);
+  const ss = await (await get("/stats?days=7", { headers: { authorization: "Bearer made-up-key" } })).json();
+  check("seen: one fetch + one signal = 1 real view; the fetch is still in pages_fetched; the start day is given", ss.by_hour.reduce((a, r) => a + r.n, 0) === 1 && ss.pages_fetched === 1 && ss.seen_start === "2026-12-09", [ss.by_hour, ss.pages_fetched]);
+  check("seen: a JSON answer gets no script", !(await (await get("/api/zip?zip=21201", pv)).text()).includes("sendBeacon")); }
 // (Dec 9, owner: "Yes") quote requests: stored with the county, counted in stats, removable by their link, gone after 90 days
 { const post = b => get("/quote", { method: "POST", body: JSON.stringify(b), headers: { "content-type": "application/json" } });
   const r1 = await (await post({ name: "Made Up", contact: "made@up.test", method: "email", consent: true, zip: "20871", cover: "whole", when: "month" })).json();

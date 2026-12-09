@@ -63,6 +63,10 @@ const IS_CRAWL = "((" + CRAWLERS.map(c => `coalesce(ua, '') LIKE '%${c}%'`).join
 const NOT_CRAWL = `(NOT ${IS_CRAWL} AND coalesce(ua, '') NOT LIKE '%${SELF_UA}%' AND coalesce(ua, '') NOT LIKE '%${OWNER_UA}%' AND coalesce(ua, '') <> '${BURST_UA}')`;
 const PROBE_SQL = "(" + ["probe", "monitor", "mcpbeat", "sentinel", "uptime", "healthcheck", "statuscake", "pingdom"].map(w => `lower(coalesce(client, '') || ' ' || coalesce(ua, '')) LIKE '%${w}%'`).join(" OR ") + ")";
 const REAL = `${NOT_CRAWL} AND NOT ${PROBE_SQL} AND kind IN ('mcp_call', 'api', 'page')`;
+// (Dec 9, owner: "yes") a person's page view is the browser's own "seen" signal (worker.js withSeen) - a page fetched by something that
+// never shows it isn't one. Agents and the API are counted by their requests, as before. SEEN_START: the first day of seen signals.
+const REAL_V = `${NOT_CRAWL} AND NOT ${PROBE_SQL} AND (kind IN ('mcp_call', 'api', 'seen') OR (kind = 'page' AND (` + USER_AGENTS.map(c => `coalesce(ua, '') LIKE '%${c}%'`).join(" OR ") + `)))`;   // a person's agent reading a page for them still counts
+export const SEEN_START = "2026-12-09";
 
 async function countAll(env, table) {   // a table's row count; null if it can't be read
   try { const r = await env.DB.prepare("SELECT count(*) n FROM " + table).first(); return (r && r.n) || 0; } catch (e) { return null; }
@@ -76,36 +80,37 @@ export async function stats(request, env, json) {
   const since = new Date(Date.now() - days * 864e5).toISOString();
   const q = sql => env.DB.prepare(sql).bind(since).all().then(r => r.results).catch(() => []);
   const one = async sql => ((await q(sql))[0] || {}).n || 0;
-  return json({ days,
-    real_questions: await one(`SELECT count(*) n FROM calls WHERE ts >= ? AND ${REAL}`),
-    real_by_day: await q(`SELECT substr(ts,1,10) day, count(*) n FROM calls WHERE ts >= ? AND ${REAL} GROUP BY day ORDER BY day`),
-    by_door: await q(`SELECT kind, count(*) n FROM calls WHERE ts >= ? AND ${REAL} GROUP BY kind ORDER BY n DESC`),
-    by_tool: await q(`SELECT tool, count(*) n FROM calls WHERE ts >= ? AND ${REAL} AND tool IS NOT NULL GROUP BY tool ORDER BY n DESC`),
-    by_agent: await q(`SELECT coalesce(client, ua) agent, count(*) n FROM calls WHERE ts >= ? AND ${REAL} GROUP BY agent ORDER BY n DESC LIMIT 15`),
-    top_counties: await q(`SELECT county, count(*) n FROM calls WHERE ts >= ? AND ${REAL} AND county IS NOT NULL GROUP BY county ORDER BY n DESC LIMIT 10`),
+  return json({ days, seen_start: SEEN_START,
+    real_questions: await one(`SELECT count(*) n FROM calls WHERE ts >= ? AND ${REAL_V}`),
+    real_by_day: await q(`SELECT substr(ts,1,10) day, count(*) n FROM calls WHERE ts >= ? AND ${REAL_V} GROUP BY day ORDER BY day`),
+    by_door: await q(`SELECT kind, count(*) n FROM calls WHERE ts >= ? AND ${REAL_V} GROUP BY kind ORDER BY n DESC`),
+    by_tool: await q(`SELECT tool, count(*) n FROM calls WHERE ts >= ? AND ${REAL_V} AND tool IS NOT NULL GROUP BY tool ORDER BY n DESC`),
+    by_agent: await q(`SELECT coalesce(client, ua) agent, count(*) n FROM calls WHERE ts >= ? AND ${REAL_V} GROUP BY agent ORDER BY n DESC LIMIT 15`),
+    top_counties: await q(`SELECT county, count(*) n FROM calls WHERE ts >= ? AND ${REAL_V} AND county IS NOT NULL GROUP BY county ORDER BY n DESC LIMIT 10`),
     unknown_asks: await q(`SELECT county, count(*) n FROM calls WHERE ts >= ? AND ${REAL} AND status = 'unknown' GROUP BY county ORDER BY n DESC LIMIT 10`),
     mcp_connects: await one(`SELECT count(*) n FROM calls WHERE ts >= ? AND kind = 'mcp_init' AND ${NOT_CRAWL} AND NOT ${PROBE_SQL}`),
     self_tests: await one(`SELECT count(*) n FROM calls WHERE ts >= ? AND coalesce(ua, '') LIKE '%${SELF_UA}%'`),
     probe_calls: await one(`SELECT count(*) n FROM calls WHERE ts >= ? AND ${PROBE_SQL}`),
     crawl_total: await one(`SELECT count(*) n FROM calls WHERE ts >= ? AND ${IS_CRAWL}`),
     // (Dec 5, owner: "Yes all") his own visits, each page's views, and the two lists people join
-    owner_views: await one(`SELECT count(*) n FROM calls WHERE ts >= ? AND coalesce(ua, '') LIKE '%${OWNER_UA}%'`),
-    by_page: await q(`SELECT tool, count(*) n FROM calls WHERE ts >= ? AND ${REAL} AND kind = 'page' GROUP BY tool ORDER BY n DESC`),
+    owner_views: await one(`SELECT count(*) n FROM calls WHERE ts >= ? AND kind <> 'seen' AND coalesce(ua, '') LIKE '%${OWNER_UA}%'`),
+    by_page: await q(`SELECT tool, count(*) n FROM calls WHERE ts >= ? AND ${REAL_V} AND kind = 'seen' GROUP BY tool ORDER BY n DESC`),
     alert_subscribers: await countAll(env, "alert_subs"),
     signups: await countAll(env, "access_requests"),
     survey: await surveyCounts(env, since),
     // (Dec 9, owner: "Yes") whole-home quote requests waiting, by county - counts only (the requests themselves: /quote/list)
     quotes_by_county: await (async () => { try { return (await env.DB.prepare("SELECT coalesce(county, '') county, count(*) n FROM quote_requests GROUP BY county ORDER BY n DESC").all()).results || []; } catch (e) { return []; } })(),
     // (Dec 9, owner: "build the county spots and the stats") Be ready views by county - the number a county sponsor is sold on
-    ready_by_county: await q(`SELECT coalesce(county, '') county, count(*) n FROM calls WHERE ts >= ? AND ${REAL} AND kind = 'page' AND tool = 'ready' GROUP BY county ORDER BY n DESC`),
+    ready_by_county: await q(`SELECT coalesce(county, '') county, count(*) n FROM calls WHERE ts >= ? AND ${REAL_V} AND kind = 'seen' AND tool = 'ready' GROUP BY county ORDER BY n DESC`),
     // (Dec 8, owner: "#2") the HOA cards: views of each ZIP's card on other sites, and taps through to the ZIP page (?ref=card-<zip>)
-    cards: await q(`SELECT substr(tool, 8) zip, count(*) n FROM calls WHERE ts >= ? AND ${REAL} AND kind = 'page' AND tool LIKE 'widget:%' GROUP BY zip ORDER BY n DESC`),
+    cards: await q(`SELECT substr(tool, 8) zip, count(*) n FROM calls WHERE ts >= ? AND ${REAL_V} AND kind = 'seen' AND tool LIKE 'widget:%' GROUP BY zip ORDER BY n DESC`),
     card_taps: await q(`SELECT substr(tool, 6) zip, count(*) n FROM calls WHERE ts >= ? AND kind = 'ref' AND tool LIKE 'card-%' AND ${NOT_CRAWL} GROUP BY zip ORDER BY n DESC`),
     // (Dec 8, owner: "Yes") views logged as automatic - a visitor going faster than BURST_LIMIT in BURST_MIN minutes
-    automatic: await one(`SELECT count(*) n FROM calls WHERE ts >= ? AND ua = '${BURST_UA}'`),
+    pages_fetched: await one(`SELECT count(*) n FROM calls WHERE ts >= ? AND ${REAL} AND kind = 'page'`),   // (Dec 9) page fetches that look like people, shown or not
+    automatic: await one(`SELECT count(*) n FROM calls WHERE ts >= ? AND ua = '${BURST_UA}' AND kind <> 'seen'`),
     // (Dec 8, owner: "probably me and the testers yesterday") the shape of page views, to tell people from something automatic:
     // views per hour (people come in bursts and sleep; a loop is flat), and how many different counties/ZIP areas were viewed
-    by_hour: await q(`SELECT substr(ts,1,13) hour, count(*) n FROM calls WHERE ts >= ? AND ${REAL} AND kind = 'page' GROUP BY hour ORDER BY hour`),
+    by_hour: await q(`SELECT substr(ts,1,13) hour, count(*) n FROM calls WHERE ts >= ? AND ${REAL_V} AND kind = 'seen' GROUP BY hour ORDER BY hour`),
     page_spread: await q(`SELECT tool, count(*) n, count(DISTINCT coalesce(county, '') || '|' || coalesce(zip3, '')) places FROM calls WHERE ts >= ? AND ${REAL} AND kind = 'page' GROUP BY tool ORDER BY n DESC`),
     // (Dec 8, owner: "let's go" - the sponsor pitch) Be ready tile clicks by product id; visitors only, never who
     clicks: await q(`SELECT tool, count(*) n FROM calls WHERE ts >= ? AND kind = 'click' AND ${NOT_CRAWL} GROUP BY tool ORDER BY n DESC`),

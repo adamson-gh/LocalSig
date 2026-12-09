@@ -46,7 +46,7 @@ import { PRODUCTS, ASSOCIATE_NOTE, hasAmazon, sponsorIds } from "./products.js";
 import { hm } from "./hours.js";
 import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText, busyBin, restoreFor, rankText, rankShort, EARLY_NOTE } from "./reliability.js";
 
-export const VERSION = "0.5.64";
+export const VERSION = "0.5.65";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "Local Signals answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
@@ -842,11 +842,26 @@ function aboutPage(origin, snap) {
 <p>Local Signals is independent and free. If it helped you, you can <a href="${SUPPORT_URL}">chip in on Buy Me a Coffee</a> toward hosting and new features. Buy Me a Coffee handles the payment; Local Signals never sees it. Local Signals isn't a charity, so gifts aren't tax-deductible.</p>
 <p>The <a href="${origin}/ready">Be ready</a> page suggests a few power stations, each marked Paid link. ${hasAmazon() ? ASSOCIATE_NOTE + " " : ""}Picks are chosen for fit, never commission, and never shown while your area has an outage.</p>
 <p>The advice is general - follow your utility's and emergency officials' instructions first. In an emergency call 911.</p>
-<p>Privacy: Local Signals counts what was asked - which county, which tool or page, which kind of agent - never who. No IP addresses, no accounts, and a ZIP code is kept only as its first 3 digits. Two exceptions, both optional: the <a href="${origin}/access">get access</a> form keeps the email you give it, only to reply to you; <a href="${origin}/alerts">outage alerts</a> keep your phone's notification address and the places you picked, only to send the alerts - "Stop alerts" deletes them.</p>`, snap);
+<p>Privacy: Local Signals counts what was asked - which county, which tool or page, which kind of agent - never who. No IP addresses, no accounts, and a ZIP code is kept only as its first 3 digits. A page view counts once your browser has shown the page for 2 seconds (it sends the page's kind and place, nothing else). Two exceptions, both optional: the <a href="${origin}/access">get access</a> form keeps the email you give it, only to reply to you; <a href="${origin}/alerts">outage alerts</a> keep your phone's notification address and the places you picked, only to send the alerts - "Stop alerts" deletes them.</p>`, snap);
 }
 const llms = origin => `# Local Signals - Local Outage Guidance\n> Local outage guidance for a Maryland county or ZIP code: power outages, weather alerts, water notices and grid alerts right now - each with what to do, its source and link. Public data, Maryland only.\n\n## For agents\n- MCP (Streamable HTTP, no key): ${origin}/mcp - tools: get_signals(county), get_zip(zip), list_counties(), get_advice(event), get_zip_history(zip), get_county_history(county), get_outage_record(zip or county, from, to)\n- JSON: ${origin}/api/signals?county=montgomery · ${origin}/api/zip?zip=21201 · ${origin}/api/counties · ${origin}/api/history?zip=21201 · ${origin}/api/history?county=montgomery\n- Pages: ${origin}/county/<slug> (e.g. ${origin}/county/prince-georges) · ${origin}/zip?zip=21201 · outage history: ${origin}/history/21201, ${origin}/history/county/montgomery · reliability compared: ${origin}/reliability (JSON ${origin}/api/reliability?zip=21201) · citable outage records (page, CSV, JSON): ${origin}/evidence/21201?from=YYYY-MM-DD&to=YYYY-MM-DD&format=csv|json\n\n## Counties\n${COUNTIES.map(c => `- ${c.name}: ${origin}/county/${c.slug}`).join("\n")}\n`;
 
-export default {
+// (Dec 9, owner: "yes") every logged page gets a small script: once the page has been visible for 2 seconds, the browser sends
+// /api/seen with the page's kind and place. That's the real page view; a fetch that never runs the page is something automatic.
+export function seenScript(row) {
+  const d = JSON.stringify(JSON.stringify({ t: row.tool || "", c: row.county || "", z: row.zip ? String(row.zip).slice(0, 5) : "" })).replace(/</g, "\\u003c");
+  return `<script>(function(){var d=${d},sent=0,t;function go(){if(sent||document.visibilityState!=="visible")return;clearTimeout(t);` +
+    `t=setTimeout(function(){if(sent||document.visibilityState!=="visible")return;sent=1;try{navigator.sendBeacon("/api/seen",d)}catch(e){}},2000)}` +
+    `document.addEventListener("visibilitychange",function(){clearTimeout(t);go()});go()})()</script>`;
+}
+export async function withSeen(res, row) {
+  if (!res || res.status !== 200 || !/text\/html/.test(res.headers.get("content-type") || "")) return res;
+  const html = await res.text(), s = seenScript(row);
+  const h = new Headers(res.headers); h.delete("content-length");
+  return new Response(html.includes("</body>") ? html.replace(/<\/body>(?![\s\S]*<\/body>)/, s + "</body>") : html + s, { status: res.status, headers: h });
+}
+
+const handler = {
   // (Dec 3) hourly: keep every reading of the state's outage feeds, which only hold 3 weeks (src/archive.js)
   async scheduled(event, env, ctx, fetcher) {
     // (Dec 4) every 15 minutes: outage alerts from the live feed; at :17 each hour: the archive pull (src/archive.js)
@@ -874,6 +889,11 @@ export default {
     }
   },
   async fetch(request, env, ctx, fetcher) {
+    const meta = {};
+    const res = await handler.route(request, env, ctx, fetcher, meta);
+    return meta.page ? withSeen(res, meta.page) : res;
+  },
+  async route(request, env, ctx, fetcher, meta) {
     const go = moved(request); if (go) return go;   // (Dec 7) localsignals.org is the one address
     const url = new URL(request.url), path = url.pathname.replace(/\/+$/, "") || "/", origin = originFor(url);
     let snap = null;
@@ -900,6 +920,7 @@ export default {
     // (Dec 8, owner: "Yes") page and API views from a visitor going faster than a person are logged as automatic (log.js burstCheck)
     let burst = null;
     const log = row => {
+      if (row.kind === "page" && meta) meta.page = row;   // (Dec 9) the page's beacon says the same thing (withSeen)
       if ((row.kind !== "page" && row.kind !== "api") || ua === OWNER_UA || ua === SELF_UA) return logCall(env, ctx, { ua, ...row });
       burst = burst || burstCheck(request, origin, ctx);
       const p = burst.then(b => logCall(env, ctx, { ua: b ? BURST_UA : ua, ...row }));
@@ -1116,6 +1137,21 @@ ${EPISODE_JS}`, null, { desc: eps.length ? `Local Signals Weekly, ${md(eps[0].da
     if (path === "/") { log({ kind: "page", tool: "home" }); return homePage(origin, await snapFn()); }
     if (path === "/about") return aboutPage(origin, await snapFn());
     if (path === "/agents") { log({ kind: "page", tool: "agents" }); return agentsPage(origin, null); }
+    // (Dec 9, owner: "yes") a page view counts as a person only when the browser itself says the page was shown for 2 seconds
+    // (the script withSeen adds). Something that only fetches pages never sends it. Nothing about the visitor: the page's kind and place.
+    if (path === "/api/seen" && request.method === "POST") {
+      const from = request.headers.get("origin");
+      if (!from || new URL(from).host === url.host) {
+        let b = {};
+        try { b = JSON.parse((await request.text()).slice(0, 300)); } catch (e) {}
+        const tool = String(b.t || ""), county = String(b.c || ""), zip = String(b.z || "");
+        // signals faster than a person (its own count, apart from page fetches) are automatic too
+        const fast = /^[a-z]{2,12}(:\d{5})?$/.test(tool) && ua !== OWNER_UA && ua !== SELF_UA && await burstCheck(request, origin + "/seen", ctx);
+        if (/^[a-z]{2,12}(:\d{5})?$/.test(tool))
+          logCall(env, ctx, { ua: fast ? BURST_UA : ua, kind: "seen", tool, county: /^[a-z][a-z-]{1,39}$/.test(county) ? county : undefined, zip: /^\d{3,5}$/.test(zip) ? zip : undefined });
+      }
+      return new Response(null, { status: 204 });
+    }
     if (path === "/api/click" && request.method === "POST") {   // (Dec 8, owner) which product picks people open - an id, nothing about them
       const id = (await request.text()).slice(0, 40);
       if (PRODUCTS.some(p => p.id === id) || sponsorIds().includes(id)) log({ kind: "click", tool: id });
@@ -1190,3 +1226,4 @@ ${EPISODE_JS}`, null, { desc: eps.length ? `Local Signals Weekly, ${md(eps[0].da
     return page(origin, "Not found - Local Signals", `<h1>Not found</h1><p><a href="${origin}/">Maryland counties</a></p>`, null);
   },
 };
+export default handler;
