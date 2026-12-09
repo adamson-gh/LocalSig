@@ -61,11 +61,13 @@ const WHO = "lower(coalesce(client, '') || ' ' || coalesce(ua, ''))";
 const IS_CRAWL = "((" + CRAWLERS.map(c => `coalesce(ua, '') LIKE '%${c}%'`).join(" OR ") + " OR " + GENERIC_BOT.map(w => `${WHO} LIKE '%${w}%'`).join(" OR ") +
   ") AND NOT (" + USER_AGENTS.map(c => `coalesce(ua, '') LIKE '%${c}%'`).join(" OR ") + "))";
 const NOT_CRAWL = `(NOT ${IS_CRAWL} AND coalesce(ua, '') NOT LIKE '%${SELF_UA}%' AND coalesce(ua, '') NOT LIKE '%${OWNER_UA}%' AND coalesce(ua, '') <> '${BURST_UA}')`;
-const PROBE_SQL = "(" + ["probe", "monitor", "mcpbeat", "sentinel", "uptime", "healthcheck", "statuscake", "pingdom"].map(w => `lower(coalesce(client, '') || ' ' || coalesce(ua, '')) LIKE '%${w}%'`).join(" OR ") + ")";
+// (Dec 9, owner: "yes") MCP directory and uptime checkers too: prober, liveness, catalog, directory, index, census
+const PROBE_SQL = "(" + ["probe", "monitor", "mcpbeat", "sentinel", "uptime", "healthcheck", "statuscake", "pingdom", "liveness", "catalog", "directory", "index", "census"].map(w => `lower(coalesce(client, '') || ' ' || coalesce(ua, '')) LIKE '%${w}%'`).join(" OR ") + ")";
 const REAL = `${NOT_CRAWL} AND NOT ${PROBE_SQL} AND kind IN ('mcp_call', 'api', 'page')`;
 // (Dec 9, owner: "yes") a person's page view is the browser's own "seen" signal (worker.js withSeen) - a page fetched by something that
 // never shows it isn't one. Agents and the API are counted by their requests, as before. SEEN_START: the first day of seen signals.
-const REAL_V = `${NOT_CRAWL} AND NOT ${PROBE_SQL} AND (kind IN ('mcp_call', 'api', 'seen') OR (kind = 'page' AND (` + USER_AGENTS.map(c => `coalesce(ua, '') LIKE '%${c}%'`).join(" OR ") + `)))`;   // a person's agent reading a page for them still counts
+// (Dec 9, owner: "yes") an API or MCP request labeled "browser" or with no label is a script: the site's own pages never call the API
+const REAL_V = `${NOT_CRAWL} AND NOT ${PROBE_SQL} AND (kind = 'seen' OR (kind IN ('mcp_call', 'api') AND coalesce(ua, '') NOT IN ('browser', '')) OR (kind = 'page' AND (` + USER_AGENTS.map(c => `coalesce(ua, '') LIKE '%${c}%'`).join(" OR ") + `)))`;   // a person's agent reading a page for them still counts
 export const SEEN_START = "2026-12-09";
 
 async function countAll(env, table) {   // a table's row count; null if it can't be read

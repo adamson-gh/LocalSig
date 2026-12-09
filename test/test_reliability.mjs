@@ -201,6 +201,13 @@ check("nothing about the visitor is stored: no address, no tag", !JSON.stringify
   const ss = await (await get("/stats?days=7", { headers: { authorization: "Bearer made-up-key" } })).json();
   check("seen: one fetch + one signal = 1 real view; the fetch is still in pages_fetched; the start day is given", ss.by_hour.reduce((a, r) => a + r.n, 0) === 1 && ss.pages_fetched === 1 && ss.seen_start === "2026-12-09", [ss.by_hour, ss.pages_fetched]);
   check("seen: a JSON answer gets no script", !(await (await get("/api/zip?zip=21201", pv)).text()).includes("sendBeacon")); }
+// (Dec 9, owner: "yes") an API request labeled "browser" or blank is a script; checkers (liveness, catalog, directory...) are probes
+{ sql.prepare("DELETE FROM calls").run();
+  const api = u => get("/api/zip?zip=21201", { headers: { "user-agent": u, "cf-connecting-ip": "198.51.100.31" } });
+  await api("Mozilla/5.0 (Windows) Chrome"); await api(""); await api("hostedmcp-liveness/1"); await api("talaria-catalog/1"); await api("Mozilla/5.0 Claude-User/1.0");
+  await new Promise(r => setTimeout(r, 30));
+  const sa = await (await get("/stats?days=7", { headers: { authorization: "Bearer made-up-key" } })).json();
+  check("API: only the person's assistant counts as real; browser-labeled, blank and checkers don't", sa.real_questions === 1 && sa.probe_calls === 2, [sa.real_questions, sa.probe_calls]); }
 // (Dec 9, owner: "Yes") quote requests: stored with the county, counted in stats, removable by their link, gone after 90 days
 { const post = b => get("/quote", { method: "POST", body: JSON.stringify(b), headers: { "content-type": "application/json" } });
   const r1 = await (await post({ name: "Made Up", contact: "made@up.test", method: "email", consent: true, zip: "20871", cover: "whole", when: "month" })).json();
