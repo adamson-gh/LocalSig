@@ -1,4 +1,6 @@
 # Changelog
+## 0.5.68 - 2026-12-09
+- Electricity prices (owner's rule, agreed Dec 9): once a day the site saves Maryland's monthly residential electricity price, and the U.S. average, from the U.S. Energy Information Administration (needs the EIA_KEY secret; table energy_price). The Local Signal adds one sentence on the latest month against the same month a year earlier, naming the month and the source; the civic line is shorter so the item stays under 100 words. New /prices page: Maryland against the U.S. over 24 months, chart and table.
 ## 0.5.67 - 2026-12-09
 - The Local Signal (owner: "a 10 or 20 second micro article with the feel of a newspaper"): a short newspaper-style item on the home page and /news, written from the outage archive each day - the ZIP and county with the most outage hours, then Montgomery County's own line - and one dated, sourced line on the Public Service Commission's role (reliability standards, rate decisions). About 85 words; numbers and context only.
 ## 0.5.66 - 2026-12-09

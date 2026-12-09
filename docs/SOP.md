@@ -138,6 +138,10 @@ unknown, how long outages like this usually last here.
 - **Card looks.** The embed page offers `CARD_LOOKS` (worker.js); add a look there. Previews use `?preview=1` and are not logged.
 - **HOA cards.** Card views are logged as `widget:<zip>` and taps through as `?ref=card-<zip>`; `/stats` lists `cards`
   and `card_taps` per ZIP (a ZIP is a public area, not a person).
+- **Electricity prices (Dec 9).** src/prices.js saves EIA's monthly Maryland and U.S. residential price once a day
+  (11 UTC, or the first hour while the table is empty). Needs the `EIA_KEY` Worker secret - the owner sets it with
+  `npx wrangler secret put EIA_KEY`; never in code or logs. Direction is always against the same month a year earlier;
+  the month is always named (EIA runs about two months behind). Runs show in collector_runs as `prices`.
 - **The Local Signal (Dec 9).** src/news.js writes the home page's newspaper item from the reliability table each day.
   The civic line (`CIVIC`) is fixed text from the public record, dated: update its text, date and sources when the
   Public Service Commission decides something new (a rate case, new standards). Facts only - who decided what and

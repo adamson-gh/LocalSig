@@ -6,12 +6,14 @@ import { COUNTIES } from "./counties.js";
 import { ZIPS_BY_COUNTY } from "./zipcounty.js";
 import { allReliability, periodText, EARLY_NOTE } from "./reliability.js";
 import { hm } from "./hours.js";
+import { priceRows, priceTrend, priceLine } from "./prices.js";
 
 // The civic line: public record only, dated. Change it when the Commission decides something new (docs/SOP.md).
 export const CIVIC = {
   asOf: "2026-12-09",
-  text: "The Maryland Public Service Commission sets how often and how long each utility's customers may lose power, with standards through 2027. It also decides rates: in August it approved less than half of Pepco's requested increase.",
-  sources: [["Maryland PSC news", "https://psc.maryland.gov/news-events/news-notices-orders/"],
+  text: "The Maryland Public Service Commission sets reliability standards for each utility and decides rates; in August it approved less than half of Pepco's requested increase.",
+  sources: [["Electricity prices: U.S. Energy Information Administration", "https://www.eia.gov/electricity/data/browser/"],
+            ["Maryland PSC news", "https://psc.maryland.gov/news-events/news-notices-orders/"],
             ["Reliability standards (DNR PPRP)", "https://dnr.maryland.gov/pprp/Documents/Transmission-Distribution-System-Planning-Reliability_Oct2024.pdf"]],
 };
 const placeOf = z => { for (const zs of Object.values(ZIPS_BY_COUNTY)) { const f = zs.find(x => x[0] === z); if (f) return f[1]; } return ""; };
@@ -19,7 +21,7 @@ const nameOf = slug => (COUNTIES.find(c => c.slug === slug) || { name: slug }).n
 const hrs = h => hm(h, { long: true }).replace(/\bmin\b/, "minutes");
 
 /** Pure: reliability rows -> the item, or null when there's too little to say. Exported for tests. */
-export function newsItem(zips, counties, home = "montgomery") {
+export function newsItem(zips, counties, home = "montgomery", price = null) {
   const z = (zips || []).filter(r => r.hours > 0).sort((a, b) => b.hours - a.hours)[0];
   const c = (counties || []).filter(r => r.hours > 0).sort((a, b) => b.hours - a.hours)[0];
   if (!z || !c) return null;
@@ -31,10 +33,13 @@ export function newsItem(zips, counties, home = "montgomery") {
   ];
   if (mine && mine.k !== c.k && mine.outages > 0)
     lines.push(`In ${nameOf(mine.k)}, ${mine.outages} ${mine.outages === 1 ? "outage" : "outages"} added up to ${hrs(mine.hours)}${mine.outages > 1 && mine.typical > 0 ? `; the typical one was over in ${hrs(mine.typical)}` : ""}.`);
+  // (Dec 9, owner: "yes yes") the direction of prices, once EIA's numbers are in
+  const pl = priceLine(price);
+  if (pl) lines.push(pl);
   return { headline: "Where Maryland's power stayed out longest", lines, zip: z.k, early: (z.days || 0) < 60, civic: CIVIC };
 }
 export async function newsData(env) {
-  return newsItem(await allReliability(env, "zip"), await allReliability(env, "county"));
+  return newsItem(await allReliability(env, "zip"), await allReliability(env, "county"), "montgomery", priceTrend(await priceRows(env)));
 }
 
 export const NEWS_CSS = `.news{font-family:Georgia,"Times New Roman",serif;border-top:3px double #1b1b1b;border-bottom:1px solid #1b1b1b;padding:10px 0 12px;margin:22px 0}
@@ -50,6 +55,6 @@ export function newsHtml(origin, n, esc, { full = false, today = new Date().toIS
 <h2>${esc(n.headline)}</h2>
 <p><span class="dl">MARYLAND —</span> ${n.lines.map(esc).join(" ")}</p>
 <p>${esc(n.civic.text)}</p>
-${full ? `<p class="src">${n.early ? esc(EARLY_NOTE) + " " : ""}Outage numbers: the State of Maryland's outage readings, every 15 minutes, kept by Local Signals and updated daily. ${n.zip ? `<a href="${origin}/zip/${esc(n.zip)}">ZIP ${esc(n.zip)}</a> · ` : ""}<a href="${origin}/reliability">every county and ZIP</a>. Civic line as of ${esc(day(n.civic.asOf))}: ${n.civic.sources.map(([t, u]) => `<a href="${esc(u)}" rel="noopener">${esc(t)}</a>`).join(" · ")}.</p>`
+${full ? `<p class="src">${n.early ? esc(EARLY_NOTE) + " " : ""}Outage numbers: the State of Maryland's outage readings, every 15 minutes, kept by Local Signals and updated daily. ${n.zip ? `<a href="${origin}/zip/${esc(n.zip)}">ZIP ${esc(n.zip)}</a> · ` : ""}<a href="${origin}/reliability">every county and ZIP</a>${n.lines.some(l => /kilowatt-hour/.test(l)) ? ` · <a href="${origin}/prices">electricity prices by month</a>` : ""}. Civic line as of ${esc(day(n.civic.asOf))}: ${n.civic.sources.map(([t, u]) => `<a href="${esc(u)}" rel="noopener">${esc(t)}</a>`).join(" · ")}.</p>`
   : `<p class="src"><a href="${origin}/news">Sources and the full numbers</a></p>`}</article>`;
 }

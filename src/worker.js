@@ -19,6 +19,7 @@ import { MD_PATHS, MAP_W, MAP_H } from "./mdmap.js";
 import { ZIPS_BY_COUNTY } from "./zipcounty.js";
 import { TOWNS, townBySlug, townOfZip, townsInCounty } from "./towns.js";
 import { newsData, newsHtml } from "./news.js";
+import { collectPrices, priceRows, pricesBody } from "./prices.js";
 import { updateForecast } from "./forecast.js";
 // (Dec 6, Glama build: "Cannot find package 'qrcode-generator'") loaded only when a printable record is made - the stdio
 // server (bin/localsig-stdio.mjs, run straight from git without installing) never needs it
@@ -48,7 +49,7 @@ import { PRODUCTS, ASSOCIATE_NOTE, hasAmazon, sponsorIds } from "./products.js";
 import { hm } from "./hours.js";
 import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText, busyBin, restoreFor, rankText, rankShort, EARLY_NOTE } from "./reliability.js";
 
-export const VERSION = "0.5.67";
+export const VERSION = "0.5.68";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "Local Signals answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
@@ -908,7 +909,12 @@ const handler = {
     }
     // (Dec 4, owner: "Yes") once a day after the 10 UTC pull: outage events and each place's reliability numbers (src/reliability.js)
     else {
-      if (env && env.DB) ctx.waitUntil(purgeQuotes(env).catch(() => 0));   // (Dec 9) quote requests are kept 90 days, then deleted
+      if (env && env.DB) ctx.waitUntil(purgeQuotes(env).catch(() => 0));
+      // (Dec 9, owner: "yes yes") Maryland's monthly electricity price from EIA, once a day at 11 UTC (src/prices.js)
+      if (env && env.DB && env.EIA_KEY)   // ...and the first hour after the key is set, while the table is still empty
+        ctx.waitUntil((async () => (new Date(event && event.scheduledTime || Date.now()).getUTCHours() === 11 || !(await env.DB.prepare("SELECT 1 x FROM energy_price LIMIT 1").first()))
+          ? collectPrices(env, { fetcher: fetcher || fetch }) : null)().catch(e => env.DB.prepare("INSERT INTO collector_runs (ts, name, status, detail) VALUES (?, 'prices', 'error', ?)")
+          .bind(new Date().toISOString().slice(0, 19) + "Z", String(e && e.message || e).slice(0, 200)).run().catch(() => null)));   // (Dec 9) quote requests are kept 90 days, then deleted
       // (Dec 6, owner: "yes") the Potomac's temperature every 6 hours, for the water main break heads-up (src/river.js)
       if (env && env.DB)
         ctx.waitUntil((async () => (new Date(event && event.scheduledTime || Date.now()).getUTCHours() % 6 === 1 || !(await env.DB.prepare("SELECT 1 x FROM river_day LIMIT 1").first()))
@@ -1171,6 +1177,8 @@ ${EPISODE_JS}`, null, { desc: eps.length ? `Local Signals Weekly, ${md(eps[0].da
     // (Dec 9, owner: "a 10 or 20 second micro article") The Local Signal, from the outage archive - kept at the edge for an hour
     const newsFn = async () => env && env.DB ? await cachedJson(ctx, `${origin}/__news`, async () => { try { return await newsData(env); } catch (e) { return null; } }, 3600) : null;
     if (path === "/") { log({ kind: "page", tool: "home" }); return homePage(origin, await snapFn(), await newsFn()); }
+    if (path === "/prices") { log({ kind: "page", tool: "prices" });
+      return page(origin, "Maryland electricity prices by month - Local Signals", pricesBody(origin, await priceRows(env), esc), null, { desc: "Maryland's average residential electricity price by month, against the U.S. average, from the U.S. Energy Information Administration." }); }
     if (path === "/news") { log({ kind: "page", tool: "news" }); const n = await newsFn();
       return page(origin, "The Local Signal: Maryland power outage news - Local Signals", n ? newsHtml(origin, n, esc, { full: true }) : `<h1>The Local Signal</h1><p>No outage numbers to report yet. <a href="${origin}/">Back</a></p>`, null,
         { desc: n ? n.lines[0] : "Maryland power outage news from the State's outage readings." }); }
@@ -1213,7 +1221,7 @@ ${EPISODE_JS}`, null, { desc: eps.length ? `Local Signals Weekly, ${md(eps[0].da
         { desc: "How much battery would keep your fridge, phones and Wi-Fi running through a power outage? Two taps.", url: `${origin}/ready${zr ? "?zip=" + zr : ""}` });
     }
     if (path === "/sitemap.xml") {   // (Dec 7) for search engines on the new address: the pages people search for - every county and ZIP code
-      const urls = ["/", "/news", "/about", "/alerts", "/reliability", "/ready", "/weekly", "/agents", ...COUNTIES.flatMap(c => [`/county/${c.slug}`, `/history/county/${c.slug}`]), ...TOWNS.map(x => `/town/${x.slug}`),
+      const urls = ["/", "/news", "/prices", "/about", "/alerts", "/reliability", "/ready", "/weekly", "/agents", ...COUNTIES.flatMap(c => [`/county/${c.slug}`, `/history/county/${c.slug}`]), ...TOWNS.map(x => `/town/${x.slug}`),
         ...[...new Set(Object.values(ZIPS_BY_COUNTY).flat().map(z => z[0]))].sort().flatMap(z => [`/zip/${z}`, `/history/${z}`])];
       return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `<url><loc>${SITE}${u}</loc></url>`).join("\n")}\n</urlset>\n`,
         { headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=86400" } });
