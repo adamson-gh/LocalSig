@@ -1,4 +1,4 @@
-import { PRODUCTS, ASSOCIATE_NOTE, PAID_NOTE, storeWords, hasAmazon, ART } from "./products.js";
+import { PRODUCTS, ASSOCIATE_NOTE, PAID_NOTE, storeWords, hasAmazon, ART, SPONSORS } from "./products.js";
 import { hm } from "./hours.js";
 // (Dec 7, owner: "Yes") Be ready: how much backup power would you need? Two taps - how long (from the ZIP's own typical outage)
 // and what to keep running (typical averages built in). Nobody types watts. No products yet: a slot for labeled paid links later.
@@ -24,7 +24,7 @@ export function lengths(typical) {
   for (const [h, label] of [[12, "12 hours"], [24, "1 day"], [48, "2 days (big storm)"]]) if (!out.some(o => o.h === h)) out.push({ h, label });
   return out;
 }
-export const READY_CSS = `#fits .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin:12px 0}#fits .tile{border:1px solid #dfe1e2;border-radius:8px;padding:10px;background:#fff;display:flex;flex-direction:column;gap:2px;font-size:14px;line-height:1.3}#fits .tile p{margin:1px 0}#fits .tile.best{border:2px solid #1a4480;box-shadow:0 0 0 3px #d9e8f6}#fits .art{width:64px;height:64px;flex:none}#fits .sh{display:none}#fits .kind{font-weight:700;font-size:13px;color:#3d4551}#fits .top{display:flex;align-items:flex-start;justify-content:space-between;gap:4px}#fits .badge{display:none;background:#1a4480;color:#fff;font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px}#fits .tile.best .badge{display:inline-block}#fits .ps{color:#3d4551;font-size:13px}#fits .pr{font-weight:600}#fits .pr:empty{display:none}#fits .safe{font-size:13px;color:#8b0a03;font-weight:600}#fits .go{display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;padding:6px 8px;border-radius:6px;border:2px solid #1a4480;color:#1a4480;text-decoration:none;min-height:44px;box-sizing:border-box;text-align:center}#fits .tile.best .go{background:#1a4480;color:#fff}#fits .tile .pl{margin-top:auto;padding-top:6px}#fits .paid{display:block;font-size:11px;color:#565c65;text-align:center;margin-top:2px}@media (max-width:600px){#fits .tiles{grid-template-columns:1fr 1fr;gap:8px}#fits .ps,#fits .pw{display:none}#fits .sh{display:block}#fits .art{width:52px;height:52px}#fits .tile{padding:8px;font-size:13px}#fits .kind{font-size:12px}}.bf{margin:8px 0 0;font-weight:600}.bf:empty{display:none}.worst{background:#fef0c8;color:#1b1b1b;border-radius:8px;padding:12px 14px;margin:20px 0 24px}.worst p{margin:0 0 6px}.worst button{font:inherit;font-weight:700;background:none;border:0;padding:4px 0;color:#1a4480;text-decoration:underline;cursor:pointer;min-height:44px}.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}.chips button{font:inherit;font-weight:700;background:#fff;color:#1a4480;border:2px solid #1a4480;border-radius:6px;padding:8px 14px;min-height:44px;cursor:pointer}
+export const READY_CSS = `#fits .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin:12px 0}#fits .tile{border:1px solid #dfe1e2;border-radius:8px;padding:10px;background:#fff;display:flex;flex-direction:column;gap:2px;font-size:14px;line-height:1.3}#fits .tile p{margin:1px 0}#fits .tile.best{border:2px solid #1a4480;box-shadow:0 0 0 3px #d9e8f6}#fits .art{width:64px;height:64px;flex:none}#fits .sh{display:none}#fits .kind{font-weight:700;font-size:13px;color:#3d4551}#fits .top{display:flex;align-items:flex-start;justify-content:space-between;gap:4px}#fits .badge{display:none;background:#1a4480;color:#fff;font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px}#fits .tile.best .badge{display:inline-block}#fits .ps{color:#3d4551;font-size:13px}#fits .pr{font-weight:600}#fits .pr:empty{display:none}#fits .safe{font-size:13px;color:#8b0a03;font-weight:600}#fits .go{display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;padding:6px 8px;border-radius:6px;border:2px solid #1a4480;color:#1a4480;text-decoration:none;min-height:44px;box-sizing:border-box;text-align:center}#fits .tile.best .go{background:#1a4480;color:#fff}#fits .sp{display:inline-block;font-size:11px;font-weight:700;color:#565c65;border:1px solid #a9aeb1;border-radius:4px;padding:0 5px}#fits .go2{display:block;text-align:center;font-size:13px;margin-top:6px;color:#1a4480}#fits .tile .pl{margin-top:auto;padding-top:6px}#fits .paid{display:block;font-size:11px;color:#565c65;text-align:center;margin-top:2px}@media (max-width:600px){#fits .tiles{grid-template-columns:1fr 1fr;gap:8px}#fits .ps,#fits .pw{display:none}#fits .sh{display:block}#fits .art{width:52px;height:52px}#fits .tile{padding:8px;font-size:13px}#fits .kind{font-size:12px}}.bf{margin:8px 0 0;font-weight:600}.bf:empty{display:none}.worst{background:#fef0c8;color:#1b1b1b;border-radius:8px;padding:12px 14px;margin:20px 0 24px}.worst p{margin:0 0 6px}.worst button{font:inherit;font-weight:700;background:none;border:0;padding:4px 0;color:#1a4480;text-decoration:underline;cursor:pointer;min-height:44px}.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}.chips button{font:inherit;font-weight:700;background:#fff;color:#1a4480;border:2px solid #1a4480;border-radius:6px;padding:8px 14px;min-height:44px;cursor:pointer}
 .chips button[aria-pressed=true]{background:var(--brand,#1a4480);border-color:var(--brand,#1a4480);color:#fff}.need{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 6px}.need div{background:#f0f0f0;border-radius:8px;padding:12px}.need b{display:block;font-size:24px}`;
 // (Dec 8, owner: "Let's do it") the ZIP's longest outage: a typical 2 hours makes backup power look unneeded. Said honestly - most
 // homes are back when the neighborhood is (big_hours), the last ones can wait much longer (hours) - and "Plan for that" picks a length.
@@ -49,7 +49,8 @@ export function specLine(p) {
   if (p.kind === "gas") return `${n(p.w)} W running (${n(p.surge)} W starting) · gasoline · about ${n(p.lbs)} lb`;
   return "";
 }
-export function fitsHtml(esc, products = PRODUCTS) {
+export function fitsHtml(esc, products = PRODUCTS, county = "") {
+  const sp = county && SPONSORS[county];
   if (!products.length) return "";
   const dated = products.find(p => p.checked);
   return `<section id="fits"><h2>Ways to keep power on</h2>
@@ -62,10 +63,12 @@ export function fitsHtml(esc, products = PRODUCTS) {
 <p class="pr"></p>${p.short ? `\n<p class="sh">${esc(p.short)}</p>` : ""}${p.kind === "gas" ? `
 <p class="safe">Outdoors only, 20\u00a0ft\u00a0away.</p>` : ""}
 <p class="pw">${esc(p.why)}${/\.$/.test(p.why) ? "" : "."}${p.kind === "gas" ? " It's 120 V: no central air or heat pump." : ""}</p>
+${p.kind === "home" && sp ? `<p class="spn"><span class="sp">Sponsored</span> <b>${esc(sp.name)}</b></p><p class="ps">${esc(sp.line)}</p>
+<p class="pl"><a class="go" href="tel:${esc(String(sp.phone).replace(/[^\d]/g, ""))}" rel="sponsored" data-id="sponsor-${esc(county)}-call">Call ${esc(sp.phone)}</a><a class="go2" href="${esc(sp.url)}" target="_blank" rel="sponsored noopener" data-id="sponsor-${esc(county)}-site">Visit their site</a></p>` : ""}
 ${p.url ? `<p class="pl"><a class="go" href="${esc(p.url)}" target="_blank" rel="sponsored noopener" data-id="${esc(p.id)}" data-see="See ${esc(storeWords(p))}" data-order="Order ${esc(storeWords(p))}">See ${esc(storeWords(p))}</a><span class="paid">Paid link</span></p>` : ""}</div>`).join("")}</div>
 <p class="src">${esc(PAID_NOTE)}${hasAmazon(products) ? " " + esc(ASSOCIATE_NOTE) : ""}</p></section>`;
 }
-export function readyBody({ origin, zip, place, typical, esc, longest, outNow = 0 }) {
+export function readyBody({ origin, zip, place, typical, esc, longest, outNow = 0, county = "" }) {
   const ls = lengths(typical), first = ls[0].h;
   const where = zip ? `ZIP ${esc(zip)}${place ? " (" + esc(place) + ")" : ""}` : "";
   return `<h1>Be ready: backup power</h1>
@@ -78,7 +81,7 @@ ${longest ? `<div class="worst"><p>${esc(longest.text)}</p><button type="button"
 <div class="need" aria-live="polite"><div>You'd need about<b id="wh"></b></div><div>That's<b id="sz" style="font-size:18px"></b></div></div>
 <p class="bf" id="bf" aria-live="polite"></p>
 <p class="src" id="rn"></p></div>
-${outNow ? "" : fitsHtml(esc)}
+${outNow ? "" : fitsHtml(esc, PRODUCTS, county)}
 <h2>What to look for</h2><ul class="steps look">
 <li><b>Enough Wh</b> for your hours - the number above.</li>
 <li><b>500 W or more</b> of output if it runs a fridge or freezer.</li>
@@ -98,7 +101,7 @@ if(k==='gas'){gas=t;x=w>0?'About '+t.dataset.tank+' h a tank':''}
 else if(k!=='home'&&w>0){if(ac&&k==='bank')x='No wall outlet';else if(m&&pw<500)x="Can't start a fridge";else if(w>pw)x='Too little output';
 else{var h=cap*${EFFICIENCY}/w;x='Runs '+hrs(h)+(h>=H?' \u2013 covers your '+len(H):' \u2013 short of your '+len(H));if(h>=H&&!best)best=t}}
 r.textContent=x});if(!best&&w>0)best=gas;
-f.querySelectorAll('.tile .go').forEach(function(a){a.textContent=a.dataset.see});
+f.querySelectorAll('.tile .go[data-see]').forEach(function(a){a.textContent=a.dataset.see});
 if(bf){bf.textContent='';if(best){var nm=best.querySelector('.pn');bf.appendChild(document.createTextNode('Best fit: '));var j=document.createElement('a');j.href='#fits';j.textContent=(nm?nm.textContent:'')+' ('+best.querySelector('.kind').textContent.toLowerCase()+')';bf.appendChild(j)}}
 if(best){best.classList.add('best');var g=best.querySelector('.go');if(g)g.textContent=g.dataset.order}return best}
 function calc(){var w=0,ac=false,m=false;document.querySelectorAll('#dev button').forEach(function(b){if(on(b)){w+=+b.dataset.w;if(b.dataset.ac)ac=true;if(b.dataset.m)m=true}});

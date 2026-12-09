@@ -41,11 +41,11 @@ const MOVED_NOTE = `<div class="card" style="border:2px solid #c05600"><b>Local 
 <ol class="steps" style="margin:8px 0 0"><li>Tap <b>Stop alerts</b> below, so you don't get every alert twice.</li><li>Delete this app: press and hold its icon, then Remove App.</li>
 <li>In Safari, open <b>localsignals.org</b>, tap Share, then Add to Home Screen.</li><li>Open the new app and turn alerts on again.</li></ol></div>`;
 import { readyBody, READY_CSS, longestLine } from "./ready.js";
-import { PRODUCTS, ASSOCIATE_NOTE, hasAmazon } from "./products.js";
+import { PRODUCTS, ASSOCIATE_NOTE, hasAmazon, sponsorIds } from "./products.js";
 import { hm } from "./hours.js";
 import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText, busyBin, restoreFor, rankText, rankShort, EARLY_NOTE } from "./reliability.js";
 
-export const VERSION = "0.5.61";
+export const VERSION = "0.5.62";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "Local Signals answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
@@ -1090,7 +1090,7 @@ ${EPISODE_JS}`, null, { desc: eps.length ? `Local Signals Weekly, ${md(eps[0].da
     if (path === "/agents") { log({ kind: "page", tool: "agents" }); return agentsPage(origin, null); }
     if (path === "/api/click" && request.method === "POST") {   // (Dec 8, owner) which product picks people open - an id, nothing about them
       const id = (await request.text()).slice(0, 40);
-      if (PRODUCTS.some(p => p.id === id)) log({ kind: "click", tool: id });
+      if (PRODUCTS.some(p => p.id === id) || sponsorIds().includes(id)) log({ kind: "click", tool: id });
       return new Response(null, { status: 204 });
     }
     if (path === "/survey" && request.method === "POST") {   // (Dec 6, owner: "yes") the one-tap question - anonymous
@@ -1103,9 +1103,10 @@ ${EPISODE_JS}`, null, { desc: eps.length ? `Local Signals Weekly, ${md(eps[0].da
       const zq = (url.searchParams.get("zip") || "").trim(), zr = /^2[01]\d{3}$/.test(zq) ? zq : "";
       const rel = zr && env && env.DB ? await reliabilityOf(env, "zip", zr) : null;
       const lg = zr && env && env.DB ? await env.DB.prepare("SELECT start, hours, big_hours FROM outage_event WHERE kind = 'zip' AND k = ? AND peak >= ? AND COALESCE(flat, 0) < 96 ORDER BY hours DESC LIMIT 1").bind(zr, ZIP_FEW).first().catch(() => null) : null;
-      log({ kind: "page", tool: "ready", zip: zr || undefined });
+      const rc = zr ? ((placeOf(zr) || {}).county || {}).slug || "" : "";
+      log({ kind: "page", tool: "ready", zip: zr || undefined, county: rc || undefined });   // (Dec 9) by county, for the sponsor pitch
       const outNow = zr ? ((forZip(zr, await snapFn()) || {}).out || 0) >= ZIP_FEW : false;   // (Dec 8) no product picks while this ZIP is out
-      return page(origin, "Be ready: backup power - Local Signals", `<style>${READY_CSS}</style>` + readyBody({ origin, zip: zr, place: zr ? placeOf(zr).place : "", typical: rel && rel.outages ? rel.typical : 0, esc, outNow, longest: longestLine(lg, t => new Date(t).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/New_York" })) }), null,
+      return page(origin, "Be ready: backup power - Local Signals", `<style>${READY_CSS}</style>` + readyBody({ origin, county: rc, zip: zr, place: zr ? placeOf(zr).place : "", typical: rel && rel.outages ? rel.typical : 0, esc, outNow, longest: longestLine(lg, t => new Date(t).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/New_York" })) }), null,
         { desc: "How much battery would keep your fridge, phones and Wi-Fi running through a power outage? Two taps.", url: `${origin}/ready${zr ? "?zip=" + zr : ""}` });
     }
     if (path === "/sitemap.xml") {   // (Dec 7) for search engines on the new address: the pages people search for - every county and ZIP code

@@ -1,4 +1,6 @@
 # Changelog
+## 0.5.62 - 2026-12-09
+- County sponsor spots: the Be ready whole-home tile can show one installer per county (SPONSORS in products.js), only to visitors from that county's ZIPs, labeled Sponsored, with Call and Visit their site; their clicks count as sponsor-<county>-call / -site. None yet. Be ready views are logged with the county, and /stats lists `ready_by_county`.
 ## 0.5.61 - 2026-12-09
 - Put Local Signals on your site: a gallery of four looks (Plain, Slate centered, Bold frame, Classic), each a live preview with "Use this look", plus a box for the host's own card title; the copy box follows the pick. Previews (?preview=1) aren't counted as card views.
 ## 0.5.60 - 2026-12-09

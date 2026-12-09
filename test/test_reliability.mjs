@@ -169,6 +169,10 @@ const vis = { headers: { "user-agent": "Mozilla/5.0 (iPhone) Safari", "cf-connec
 await get("/widget/20871", vis); await get("/widget/20871", vis); await get("/widget/20876", vis); await get("/zip/20871?ref=card-20871", vis);
 await new Promise(r => setTimeout(r, 50));
 const sc = await (await get("/stats?days=7", { headers: { authorization: "Bearer made-up-key" } })).json();
+await get("/ready?zip=20871", vis); await get("/ready?zip=21701", vis); await get("/ready?zip=20876", vis);
+await new Promise(r => setTimeout(r, 50));
+const sr = await (await get("/stats?days=7", { headers: { authorization: "Bearer made-up-key" } })).json();
+check("stats: Be ready views by county (Dec 9, the sponsor pitch)", JSON.stringify(sr.ready_by_county) === '[{"county":"montgomery","n":2},{"county":"frederick","n":1}]', sr.ready_by_county);
 check("stats: each card's views and taps through, by ZIP", JSON.stringify(sc.cards) === '[{"zip":"20871","n":2},{"zip":"20876","n":1}]' && JSON.stringify(sc.card_taps) === '[{"zip":"20871","n":1}]', [sc.cards, sc.card_taps]);
 // (Dec 8, owner: "Yes") a visitor going faster than a person: after 30 views in 10 minutes the rest are logged as automatic
 sql.prepare("DELETE FROM calls").run();

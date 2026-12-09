@@ -94,6 +94,8 @@ export async function stats(request, env, json) {
     alert_subscribers: await countAll(env, "alert_subs"),
     signups: await countAll(env, "access_requests"),
     survey: await surveyCounts(env, since),
+    // (Dec 9, owner: "build the county spots and the stats") Be ready views by county - the number a county sponsor is sold on
+    ready_by_county: await q(`SELECT coalesce(county, '') county, count(*) n FROM calls WHERE ts >= ? AND ${REAL} AND kind = 'page' AND tool = 'ready' GROUP BY county ORDER BY n DESC`),
     // (Dec 8, owner: "#2") the HOA cards: views of each ZIP's card on other sites, and taps through to the ZIP page (?ref=card-<zip>)
     cards: await q(`SELECT substr(tool, 8) zip, count(*) n FROM calls WHERE ts >= ? AND ${REAL} AND kind = 'page' AND tool LIKE 'widget:%' GROUP BY zip ORDER BY n DESC`),
     card_taps: await q(`SELECT substr(tool, 6) zip, count(*) n FROM calls WHERE ts >= ? AND kind = 'ref' AND tool LIKE 'card-%' AND ${NOT_CRAWL} GROUP BY zip ORDER BY n DESC`),

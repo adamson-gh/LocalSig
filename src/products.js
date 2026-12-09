@@ -38,3 +38,11 @@ export const ART = {
   "champion-4000": '<path d="M18 22v-8h28v8"/><rect x="6" y="22" width="50" height="34" rx="9" fill="#d9e8f6"/><circle cx="21" cy="39" r="7" fill="#fff"/><circle cx="21" cy="39" r="2" fill="#1a4480" stroke="none"/><path d="M35 33h13M35 39h13M35 45h13"/><path d="M12 56v6M50 56v6"/><path d="M60 31c4 3 4 7 0 10M65 26c6 5 6 15 0 20" stroke="#8a97a8"/><path d="M62 4c-3 4-5 7-5 9a5 5 0 0010 0c0-2-2-5-5-9z" fill="#ffd166" stroke="#e5a000"/>',
   "whole-home": '<path d="M6 34L28 15l22 19" /><path d="M11 30v30h34V30" fill="#d9e8f6"/><rect x="23" y="44" width="11" height="16" rx="1" fill="#fff"/><rect x="14" y="36" width="8" height="7" rx="1" fill="#fff"/><path d="M45 52h5"/><rect x="50" y="38" width="17" height="22" rx="3" fill="#d9e8f6"/><path d="M60 42l-4 7h5l-4 7" stroke="#e5a000" stroke-width="3"/>',
 };
+
+// (Dec 9, owner: "build the county spots") one sponsor per county on the whole-home tile, shown only to visitors whose ZIP is in that
+// county, labeled Sponsored. Empty until an installer signs up. Each: { name, line (what they install, one line), phone, url }.
+// Their tile's clicks count as "sponsor-<county slug>" (calls and visits apart: "-call", "-site").
+export const SPONSORS = {
+  // montgomery: { name: "Example Electric", line: "Installs standby generators in Montgomery County", phone: "301-555-0100", url: "https://example.com" },
+};
+export const sponsorIds = () => Object.keys(SPONSORS).flatMap(k => ["sponsor-" + k + "-call", "sponsor-" + k + "-site"]);

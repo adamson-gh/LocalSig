@@ -1,7 +1,7 @@
 // (Dec 7, owner: "Yes") the backup power calculator: two taps, typical averages, plain sizes. node test/test_ready.mjs
 import W from "../src/worker.js";
 import { whNeeded, sizeOf, lengths, DEVICES, longestLine, planFor, readyBody, fitsHtml, specLine, READY_CSS } from "../src/ready.js";
-import { PRODUCTS, ASSOCIATE_NOTE, PAID_NOTE, storeWords, ART } from "../src/products.js";
+import { PRODUCTS, ASSOCIATE_NOTE, PAID_NOTE, storeWords, ART, SPONSORS, sponsorIds } from "../src/products.js";
 let pass = 0, fail = 0;
 const check = (name, ok, got) => { if (ok) pass++; else { fail++; console.log("  FAIL", name, got === undefined ? "" : String(got).slice(0, 300)); } };
 check("fridge + phones + Wi-Fi for 6 h is about 450 Wh", whNeeded(50 + 1.3 + 12, 6) === 450, whNeeded(63.3, 6));
@@ -66,5 +66,14 @@ check("About links to it", /href="https:\/\/localsig\.test\/ready">how much back
   check("the page marks the best fit (smallest battery that covers, else gas) and counts clicks by id only", /function fits\(w,wh,ac,m\)/.test(on) && /if\(!best&&w>0\)best=gas/.test(on) && /g\.textContent=g\.dataset\.order/.test(on) && /data-order="Order on Amazon"/.test(on) && /sendBeacon\('\/api\/click',a\.dataset\.id\)/.test(on));
   check("tiles run small to large so the first that covers is the smallest", PRODUCTS.filter(p => p.wh).every((p, i, a) => !i || a[i - 1].wh < p.wh));
   check("every product has the facts its tile needs", PRODUCTS.every(p => p.id && p.kind && p.label && p.why) && linked.every(p => p.name && p.w > 0 && /^\d{4}-\d\d-\d\d$/.test(p.checked)) && PRODUCTS.filter(p => p.kind === "bank" || p.kind === "battery").every(p => p.wh > 0)); }
+// (Dec 9, owner: "build the county spots") one sponsor per county on the whole-home tile, only for that county's visitors, labeled Sponsored
+{ const esc = x => String(x).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+  check("no sponsor yet: the whole-home tile is the plain advice", !/Sponsored/.test(fitsHtml(esc, PRODUCTS, "montgomery")) && Object.keys(SPONSORS).length === 0);
+  SPONSORS.frederick = { name: "Made-up Electric", line: "Installs standby generators in Frederick County", phone: "301-555-0100", url: "https://example.com" };
+  const fr = fitsHtml(esc, PRODUCTS, "frederick"), mo = fitsHtml(esc, PRODUCTS, "montgomery");
+  check("a county's sponsor shows only to that county, labeled Sponsored, with call and site", /<span class="sp">Sponsored<\/span> <b>Made-up Electric<\/b>/.test(fr) && /href="tel:3015550100" rel="sponsored" data-id="sponsor-frederick-call"/.test(fr) && /data-id="sponsor-frederick-site"/.test(fr) && !/Made-up Electric/.test(mo), fr.slice(-900));
+  check("sponsor clicks are counted by county", sponsorIds().join() === "sponsor-frederick-call,sponsor-frederick-site");
+  check("the page's best-fit script leaves the sponsor's buttons alone", /\.tile \.go\[data-see\]/.test(readyBody({ origin: "o", zip: "21701", place: "", typical: 2, esc, longest: null, county: "frederick" })));
+  delete SPONSORS.frederick; }
 console.log(fail ? `${fail} failed, ${pass} passed` : `all ${pass} passed`);
 if (fail) process.exit(1);

@@ -127,6 +127,9 @@ unknown, how long outages like this usually last here.
   (Montgomery, Frederick, Prince George's); anywhere else "Report it" opens the place's page. Tips (`cardTip`): out ->
   fridge time (or staying warm safely when tonight's low is at or below 32°F); a weather warning -> charge up; freezing ->
   hold heat; otherwise the typical outage length and Plan for it. Embed code height 210 px.
+- **County sponsors (Dec 9).** `SPONSORS` in products.js, keyed by county slug: name, one line, phone, url. Shown on the
+  whole-home tile only for that county's ZIPs, labeled Sponsored, never as a pick "for fit". Clicks: sponsor-<county>-call
+  and -site. `/stats` `ready_by_county` is the number to pitch with; the monthly report gives views and clicks by county.
 - **Card looks.** The embed page offers `CARD_LOOKS` (worker.js); add a look there. Previews use `?preview=1` and are not logged.
 - **HOA cards.** Card views are logged as `widget:<zip>` and taps through as `?ref=card-<zip>`; `/stats` lists `cards`
   and `card_taps` per ZIP (a ZIP is a public area, not a person).
