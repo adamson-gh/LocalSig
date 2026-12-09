@@ -1,4 +1,7 @@
 # Changelog
+## 0.5.71 - 2026-12-09
+- Free data (owner's rule, agreed Dec 9): /data offers CSV downloads under CC BY 4.0 - reliability by ZIP and by county, the last 30 days of outage events and of each ZIP's daily figures, monthly electricity prices, and one fixed week of Montgomery County's raw 15-minute ZIP readings as a sample. The full raw history and anything older than 30 days stay behind "get access". Files are built once a day and kept at the edge; crawlers are kept off /data/files/. Downloads counted in /stats (`downloads`). Footer links Free data.
+- The Local Signal (owner: "not digging the main page... the differences in style"): the site's own type and colors, and below the county table, so the page opens with the outage check.
 ## 0.5.70 - 2026-12-09
 - Real API and MCP use (owner's rule, agreed Dec 9): a request counts as real only from a named AI assistant acting for a person or agent software that isn't a checker. Requests labeled "browser" or with no label are scripts (the site's own pages never call the API); clients named liveness, catalog, directory, index or census join the probes and monitors.
 ## 0.5.69 - 2026-12-09

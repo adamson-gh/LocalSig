@@ -138,6 +138,10 @@ unknown, how long outages like this usually last here.
 - **Card looks.** The embed page offers `CARD_LOOKS` (worker.js); add a look there. Previews use `?preview=1` and are not logged.
 - **HOA cards.** Card views are logged as `widget:<zip>` and taps through as `?ref=card-<zip>`; `/stats` lists `cards`
   and `card_taps` per ZIP (a ZIP is a public area, not a person).
+- **Free data (Dec 9).** src/data.js: free = summaries, the last 30 days, prices and a fixed one-week Montgomery
+  sample of raw readings; paid ("get access") = the full raw history and anything older than 30 days. Principle: one
+  place is free (ZIP pages, printable records); bulk over time is what's sold. Free to reporters and nonprofits on
+  request. Never widen the free files to the full history without the owner's yes.
 - **/api/outages (Dec 9).** Places with at least `min` customers out (towns added up), for Morty's outage post and
   for agents. Public data only; Morty's reads count as the owner's.
 - **Electricity prices (Dec 9).** src/prices.js saves EIA's monthly Maryland and U.S. residential price once a day

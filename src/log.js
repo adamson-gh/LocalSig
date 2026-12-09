@@ -116,6 +116,7 @@ export async function stats(request, env, json) {
     page_spread: await q(`SELECT tool, count(*) n, count(DISTINCT coalesce(county, '') || '|' || coalesce(zip3, '')) places FROM calls WHERE ts >= ? AND ${REAL} AND kind = 'page' GROUP BY tool ORDER BY n DESC`),
     // (Dec 8, owner: "let's go" - the sponsor pitch) Be ready tile clicks by product id; visitors only, never who
     clicks: await q(`SELECT tool, count(*) n FROM calls WHERE ts >= ? AND kind = 'click' AND ${NOT_CRAWL} GROUP BY tool ORDER BY n DESC`),
+    downloads: await q(`SELECT tool, count(*) n FROM calls WHERE ts >= ? AND kind = 'download' AND ${NOT_CRAWL} GROUP BY tool ORDER BY n DESC`),   // (Dec 9) /data files
     from_links: await q(`SELECT tool ref, count(*) n FROM calls WHERE ts >= ? AND kind = 'ref' GROUP BY tool ORDER BY n DESC`),   // (Dec 6) ?ref=weekly visits   // (Dec 6) the one-tap question: answers only, never who
   });
 }

@@ -42,10 +42,11 @@ export async function newsData(env) {
   return newsItem(await allReliability(env, "zip"), await allReliability(env, "county"), "montgomery", priceTrend(await priceRows(env)));
 }
 
-export const NEWS_CSS = `.news{font-family:Georgia,"Times New Roman",serif;border-top:3px double #1b1b1b;border-bottom:1px solid #1b1b1b;padding:10px 0 12px;margin:22px 0}
-.news .kick{font-family:inherit;font-size:12px;letter-spacing:.14em;text-transform:uppercase;display:flex;justify-content:space-between;border-bottom:1px solid #c6cace;padding-bottom:6px;margin-bottom:8px}
-.news h2{font-family:inherit;font-size:24px;line-height:1.15;margin:4px 0 8px;font-weight:700}.news p{font-size:16px;line-height:1.5;margin:0 0 8px}
-.news .dl{font-weight:700;letter-spacing:.04em}.news .src{font-family:system-ui,sans-serif}`;
+// (Dec 9, owner: "not digging the main page now that we added that article... the differences in style") the site's own type and
+// colors; the newspaper feel comes from the kicker, the rule and the dateline, not a different font
+export const NEWS_CSS = `.news{border-top:3px solid var(--ink);padding:10px 0 4px;margin:26px 0 8px}
+.news .kick{display:flex;justify-content:space-between;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);margin-bottom:6px}
+.news h2{font-size:22px;line-height:1.2;margin:2px 0 8px}.news p{line-height:1.55;margin:0 0 8px}.news .dl{font-weight:700}`;
 const day = iso => new Date(iso + "T12:00:00Z").toLocaleDateString("en-US", { timeZone: "America/New_York", month: "long", day: "numeric", year: "numeric" });
 
 /** The item's HTML: short on the home page (a link to /news), whole on /news (sources, the early note). */
