@@ -1,4 +1,6 @@
 # Changelog
+## 0.5.59 - 2026-12-09
+- The HOA / embed card is redesigned: one big status (green "Power is ON", amber "A few homes out nearby", red "Power is OUT nearby" with the count), titled with the town or the host's own name - no "ZIP" anywhere. When homes are out it lists the county's utilities to tap and call (Montgomery: Pepco, Potomac Edison, BGE; elsewhere a link to the place's page); on a calm day "Out at your home? Report it" sits in the small print. One tip picked for the moment: fridge time during an outage, staying warm safely on a freezing night, charging up before a storm warning, or how long outages here usually last with a Plan for it link. The small print gives the record and when it was checked. Embed code is now 210 px tall.
 ## 0.5.58 - 2026-12-08
 - Product links ready for the makers' own affiliate programs: each product names its store, the button says "See on Amazon" or "Order from EcoFlow" to match, a general line ("Links marked Paid link can earn Local Signals a commission, at no cost to you.") always shows, and Amazon's statement only while an Amazon link is on the page. Nothing visible changes yet - all links are still Amazon.
 ## 0.5.57 - 2026-12-08

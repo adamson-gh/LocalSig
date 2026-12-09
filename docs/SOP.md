@@ -122,6 +122,11 @@ unknown, how long outages like this usually last here.
   numbers says so, with the reading's time. A snapshot with a failed or stale outage feed is cached 10 seconds, not 60.
 - **Times.** Lengths of time read as hours and minutes ("3 h 45 min"), whole hours from 10 h, minutes under an hour.
   All of it goes through `src/hours.js`; never write decimal hours on a page.
+- **The card's content (Dec 9).** Status first (ON / a few out / OUT), the town or host's name as the title, never "ZIP".
+  Utilities to call come from `CARD_UTILS` in worker.js, by county, only where the public service areas are clear
+  (Montgomery, Frederick, Prince George's); anywhere else "Report it" opens the place's page. Tips (`cardTip`): out ->
+  fridge time (or staying warm safely when tonight's low is at or below 32°F); a weather warning -> charge up; freezing ->
+  hold heat; otherwise the typical outage length and Plan for it. Embed code height 210 px.
 - **HOA cards.** Card views are logged as `widget:<zip>` and taps through as `?ref=card-<zip>`; `/stats` lists `cards`
   and `card_taps` per ZIP (a ZIP is a public area, not a person).
 - **Automatic visitors.** More than 30 page or API views in 10 minutes from one visitor (a daily hash of address and
