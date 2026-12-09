@@ -1,5 +1,6 @@
 import { PRODUCTS, ASSOCIATE_NOTE, PAID_NOTE, storeWords, hasAmazon, ART, SPONSORS } from "./products.js";
 import { hm } from "./hours.js";
+import { quoteHtml } from "./quote.js";
 // (Dec 7, owner: "Yes") Be ready: how much backup power would you need? Two taps - how long (from the ZIP's own typical outage)
 // and what to keep running (typical averages built in). Nobody types watts. No products yet: a slot for labeled paid links later.
 export const DEVICES = [   // average watts over a day of normal use, so a fridge's on-off cycling is counted, not its peak
@@ -63,7 +64,7 @@ export function fitsHtml(esc, products = PRODUCTS, county = "") {
 <p class="pr"></p>${p.short ? `\n<p class="sh">${esc(p.short)}</p>` : ""}${p.kind === "gas" ? `
 <p class="safe">Outdoors only, 20\u00a0ft\u00a0away.</p>` : ""}
 <p class="pw">${esc(p.why)}${/\.$/.test(p.why) ? "" : "."}${p.kind === "gas" ? " It's 120 V: no central air or heat pump." : ""}</p>
-${p.kind === "home" && sp ? `<p class="spn"><span class="sp">Sponsored</span> <b>${esc(sp.name)}</b></p><p class="ps">${esc(sp.line)}</p>
+${p.kind === "home" ? `<p class="pl"><a class="go" href="#quote">Get a quote</a></p>` : ""}${p.kind === "home" && sp ? `<p class="spn"><span class="sp">Sponsored</span> <b>${esc(sp.name)}</b></p><p class="ps">${esc(sp.line)}</p>
 <p class="pl"><a class="go" href="tel:${esc(String(sp.phone).replace(/[^\d]/g, ""))}" rel="sponsored" data-id="sponsor-${esc(county)}-call">Call ${esc(sp.phone)}</a><a class="go2" href="${esc(sp.url)}" target="_blank" rel="sponsored noopener" data-id="sponsor-${esc(county)}-site">Visit their site</a></p>` : ""}
 ${p.url ? `<p class="pl"><a class="go" href="${esc(p.url)}" target="_blank" rel="sponsored noopener" data-id="${esc(p.id)}" data-see="See ${esc(storeWords(p))}" data-order="Order ${esc(storeWords(p))}">See ${esc(storeWords(p))}</a><span class="paid">Paid link</span></p>` : ""}</div>`).join("")}</div>
 <p class="src">${esc(PAID_NOTE)}${hasAmazon(products) ? " " + esc(ASSOCIATE_NOTE) : ""}</p></section>`;
@@ -82,6 +83,7 @@ ${longest ? `<div class="worst"><p>${esc(longest.text)}</p><button type="button"
 <p class="bf" id="bf" aria-live="polite"></p>
 <p class="src" id="rn"></p></div>
 ${outNow ? "" : fitsHtml(esc, PRODUCTS, county)}
+${outNow ? "" : quoteHtml(esc, zip, county)}
 <h2>What to look for</h2><ul class="steps look">
 <li><b>Enough Wh</b> for your hours - the number above.</li>
 <li><b>500 W or more</b> of output if it runs a fridge or freezer.</li>

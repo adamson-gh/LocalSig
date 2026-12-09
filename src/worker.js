@@ -26,6 +26,7 @@ import { surveyCard, houseAd, saveAnswer } from "./survey.js";
 import { weeklyData, weeklyScript, stormWarnings } from "./weekly.js";
 import { publish as publishEpisode, episodes, episodeHtml, EPISODE_CSS, EPISODE_JS } from "./episodes.js";
 import { outageHelp, COLD_SOURCES, tonightLow, FRIDGE_H } from "./outage_help.js";
+import { readQuote, saveQuote, removeQuote, purgeQuotes, quoteHtml, QUOTE_CSS } from "./quote.js";
 import { moved, originFor, SITE, PRINT_HOST, OLD_HOST } from "./domain.js";
 // (Dec 7, owner: "Should we have some sort of back button?") the Home Screen app has no browser bar, so a Back button shows there
 // only - not in a browser, not on the home page, not on paper. It goes back a page, or home when there's nothing to go back to.
@@ -45,7 +46,7 @@ import { PRODUCTS, ASSOCIATE_NOTE, hasAmazon, sponsorIds } from "./products.js";
 import { hm } from "./hours.js";
 import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText, busyBin, restoreFor, rankText, rankShort, EARLY_NOTE } from "./reliability.js";
 
-export const VERSION = "0.5.62";
+export const VERSION = "0.5.63";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "Local Signals answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
@@ -290,6 +291,7 @@ const SVGI = {
 export function dashes(html) {
   return String(html).split(/(<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<[^>]*>)/).map((part, i) => i % 2 ? part : part.replace(/ - /g, " \u2013 ")).join("");
 }
+const noStore = r => { r.headers.set("cache-control", "no-store"); return r; };   // (Dec 9) personal pages are never cached
 function page(origin, title, body, snap, meta = {}) {
   // (Dec 6, owner: "yes") link previews in messages and posts: the page's own status, not one line for every page
   const desc = meta.desc || "Power outages, weather alerts, water notices, and grid alerts for any Maryland ZIP code or county – and what to do about each.", ogt = meta.title || title.replace(/ - Local Signals.*$/, "");
@@ -297,7 +299,7 @@ function page(origin, title, body, snap, meta = {}) {
 <title>${esc(title)}</title><link rel="manifest" href="${origin}/manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#1a4480"><meta name="description" content="${esc(desc)}"><meta property="og:site_name" content="Local Signals"><meta property="og:type" content="website"><meta property="og:title" content="${esc(ogt)}"><meta property="og:description" content="${esc(desc)}">${meta.url ? `<meta property="og:url" content="${esc(meta.url)}">` : ""}<meta property="og:image" content="${origin}/apple-touch-icon.png"><meta name="twitter:card" content="summary"><style>${CSS}</style></head><body>
 <header><div class="in"><a class="mark" href="${origin}/">${GLYPH}<span>Local Signals</span></a><nav><a href="${origin}/">Maryland</a><a href="${origin}/alerts">Alerts</a><a href="${origin}/evidence">Records</a><a href="${origin}/about">About</a><a href="${origin}/agents">For agents</a></nav></div></header>
 <main class="in">${BACK_BTN}${origin === "https://" + OLD_HOST ? MOVED_NOTE : ""}${snap && snap.outages && snap.outages.stale_at ? `<p class="stale" role="status" style="background:#fef0c8;border-radius:8px;padding:10px 14px">The state's live outage feed isn't answering right now. Outage numbers here are from its last reading, ${esc(when(snap.outages.stale_at))}.</p>` : ""}${dashes(body)}</main><footer><div class="in"><p>${snap ? "Checked " + esc(when(snap.fetched)) + " (Maryland time). " : ""}Outage counts come from the utilities through the State of Maryland, every 15 minutes; Local Signals keeps every reading. ${esc(SRC.outages.credit)}. Weather: National Weather Service.</p><p><a href="${SUPPORT_URL}">Support Local Signals</a> · independent and free</p>
-<p>Public data only. Nothing about you is kept, unless you sign up for access or alerts.</p><p><a href="${origin}/about">About the data</a> · <a href="${origin}/agents">For developers and AI agents</a> · <a href="${origin}/embed">Put it on your site</a> · Local Signals ${VERSION}</p></div></footer></body></html>`,
+<p>Public data only. Nothing about you is kept, unless you sign up for access or alerts, or ask for a quote.</p><p><a href="${origin}/about">About the data</a> · <a href="${origin}/agents">For developers and AI agents</a> · <a href="${origin}/embed">Put it on your site</a> · Local Signals ${VERSION}</p></div></footer></body></html>`,
     { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=120" } });
 }
 // (Nov 27) what to do once your own power is out, and where to report it (the power company is on the bill)
@@ -857,6 +859,7 @@ export default {
     }
     // (Dec 4, owner: "Yes") once a day after the 10 UTC pull: outage events and each place's reliability numbers (src/reliability.js)
     else {
+      if (env && env.DB) ctx.waitUntil(purgeQuotes(env).catch(() => 0));   // (Dec 9) quote requests are kept 90 days, then deleted
       // (Dec 6, owner: "yes") the Potomac's temperature every 6 hours, for the water main break heads-up (src/river.js)
       if (env && env.DB)
         ctx.waitUntil((async () => (new Date(event && event.scheduledTime || Date.now()).getUTCHours() % 6 === 1 || !(await env.DB.prepare("SELECT 1 x FROM river_day LIMIT 1").first()))
@@ -942,6 +945,31 @@ ${EPISODE_JS}`, null, { desc: eps.length ? `Local Signals Weekly, ${md(eps[0].da
         d.warnings = stormWarnings(snap.weather && snap.weather.v).map(w => ({ event: w.event, until: w.until, counties: COUNTIES.filter(c => w.same.includes(c.same)).map(c => c.name) }));
       } catch (e) { d.warnings = []; }
       return json({ ...weeklyScript(d, origin), data: d });
+    }
+    // (Dec 9, owner: "Yes") whole-home quote requests: shared only with the consent box checked, deleted after 90 days (src/quote.js)
+    if (path === "/quote" && request.method === "POST") {
+      let b = {};
+      try { b = JSON.parse((await request.text()).slice(0, 2000)); } catch (e) {}
+      const q = readQuote(b);
+      if (q.spam) return json({ ok: true, token: "0".repeat(32) });
+      if (q.error) return json({ error: q.error }, 400);
+      const county = ((placeOf(q.zip) || {}).county || {}).slug || "";
+      const r = await saveQuote(env, q, county).catch(() => ({ error: "That didn't go through - please try again." }));
+      return json(r.error ? { error: r.error } : { ok: true, token: r.token }, r.error ? 429 : 200);
+    }
+    const qrm = /^\/quote\/remove\/([0-9a-f]{32})$/.exec(path);
+    if (qrm) {
+      if (request.method === "POST") {
+        const gone = await removeQuote(env, qrm[1]).catch(() => false);
+        return noStore(page(origin, "Quote request - Local Signals", gone ? `<h1>Your request is removed</h1><p>Nothing of it is kept.</p>` : `<h1>Nothing to remove</h1><p>That request was already removed, or is past 90 days and deleted.</p>`, null));
+      }
+      return noStore(page(origin, "Remove your quote request - Local Signals", `<h1>Remove your quote request?</h1><p>Your name and contact will be deleted and not shared.</p><form method="post"><button type="submit" style="font:inherit;font-weight:700;background:#1a4480;color:#fff;border:0;border-radius:6px;padding:10px 18px;min-height:44px">Remove my request</button></form>`, null));
+    }
+    if (path === "/quote/list") {   // the owner's view - same key as /stats
+      const key = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+      if (!env.STATS_KEY || key !== env.STATS_KEY) return json({ error: "not allowed" }, 403);
+      if (!env.DB) return json({ error: "no database bound" }, 500);
+      return json({ quotes: (await env.DB.prepare("SELECT ts, county, zip, name, contact, method, shared_with FROM quote_requests ORDER BY ts DESC LIMIT 500").all()).results || [] });
     }
     if (path === "/access/list") {   // (Dec 4) the owner's view of the "get access" sign-ups - same key as /stats
       const key = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
@@ -1106,7 +1134,7 @@ ${EPISODE_JS}`, null, { desc: eps.length ? `Local Signals Weekly, ${md(eps[0].da
       const rc = zr ? ((placeOf(zr) || {}).county || {}).slug || "" : "";
       log({ kind: "page", tool: "ready", zip: zr || undefined, county: rc || undefined });   // (Dec 9) by county, for the sponsor pitch
       const outNow = zr ? ((forZip(zr, await snapFn()) || {}).out || 0) >= ZIP_FEW : false;   // (Dec 8) no product picks while this ZIP is out
-      return page(origin, "Be ready: backup power - Local Signals", `<style>${READY_CSS}</style>` + readyBody({ origin, county: rc, zip: zr, place: zr ? placeOf(zr).place : "", typical: rel && rel.outages ? rel.typical : 0, esc, outNow, longest: longestLine(lg, t => new Date(t).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/New_York" })) }), null,
+      return page(origin, "Be ready: backup power - Local Signals", `<style>${READY_CSS}${QUOTE_CSS}</style>` + readyBody({ origin, county: rc, zip: zr, place: zr ? placeOf(zr).place : "", typical: rel && rel.outages ? rel.typical : 0, esc, outNow, longest: longestLine(lg, t => new Date(t).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/New_York" })) }), null,
         { desc: "How much battery would keep your fridge, phones and Wi-Fi running through a power outage? Two taps.", url: `${origin}/ready${zr ? "?zip=" + zr : ""}` });
     }
     if (path === "/sitemap.xml") {   // (Dec 7) for search engines on the new address: the pages people search for - every county and ZIP code

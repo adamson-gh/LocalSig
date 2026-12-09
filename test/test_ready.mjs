@@ -15,7 +15,7 @@ check("a long typical outage doesn't duplicate a preset", lengths(30).map(o => o
 check("fridge, phones and Wi-Fi start picked", DEVICES.filter(d => d.on).map(d => d.id).join() === "fridge,phones,wifi");
 const get = async p => (await W.fetch(new Request("https://localsig.test" + p), {}, { waitUntil: () => {} }, async () => new Response("{}"))).text();
 const r = await get("/ready?zip=20850");
-check("/ready answers with the two steps and no typed numbers", /1\. How long\?/.test(r) && /2\. What do you want to keep running\?/.test(r) && !/<input/.test(r));
+check("/ready answers with the two steps and no typed numbers", /1\. How long\?/.test(r) && /2\. What do you want to keep running\?/.test(r) && !/<input/.test(r.split('id="quote"')[0]));
 check("notes: heaters and pumps, medical devices, carbon monoxide", /Space heaters/.test(r) && /medical-needs customer/.test(r) && /carbon monoxide/.test(r));
 check("back link to the ZIP", /href="https:\/\/localsig\.test\/zip\/20850">Back to ZIP 20850/.test(r));
 check("the page says why: outlets and start-up power", /at least 500 W of output/.test(r) && /wall outlets \(AC\)/.test(r));
@@ -75,5 +75,16 @@ check("About links to it", /href="https:\/\/localsig\.test\/ready">how much back
   check("sponsor clicks are counted by county", sponsorIds().join() === "sponsor-frederick-call,sponsor-frederick-site");
   check("the page's best-fit script leaves the sponsor's buttons alone", /\.tile \.go\[data-see\]/.test(readyBody({ origin: "o", zip: "21701", place: "", typical: 2, esc, longest: null, county: "frederick" })));
   delete SPONSORS.frederick; }
+// (Dec 9, owner: "Yes") whole-home quote requests: consent box, 90 days, removable, never during an outage
+{ const { readQuote } = await import("../src/quote.js");
+  const ok = readQuote({ name: " Pat  Q ", contact: "(301) 555-0100", method: "text", consent: true, zip: "20871" });
+  check("a good request: name tidied, phone kept as 10 digits", ok.name === "Pat Q" && ok.contact === "3015550100" && ok.method === "text" && ok.zip === "20871", JSON.stringify(ok));
+  check("no consent box -> refused", /check the box/.test(readQuote({ name: "P", contact: "p@x.com", method: "email", zip: "20871" }).error || ""));
+  check("email picked needs an email; call or text needs a phone", /email address/.test(readQuote({ name: "P", contact: "3015550100", method: "email", consent: true, zip: "20871" }).error || "") && /phone number/.test(readQuote({ name: "P", contact: "p@x.com", method: "call", consent: true, zip: "20871" }).error || ""));
+  check("a bot's hidden field: thanked, nothing kept", readQuote({ website: "x", name: "P" }).spam === true);
+  const esc = x => String(x);
+  const pg = readyBody({ origin: "o", zip: "20871", place: "", typical: 2, esc, longest: null, county: "montgomery" });
+  check("the form: consent box naming one installer and the email first, 90 days, Get a quote on the whole-home tile", /id="quote"/.test(pg) && /Share my request with one licensed installer serving my county/.test(pg) && /tell me the installer's name first/.test(pg) && /Kept 90 days, then deleted/.test(pg) && /href="#quote">Get a quote</.test(pg));
+  check("no quote form while this ZIP is out", !/id="quote"/.test(readyBody({ origin: "o", zip: "20871", place: "", typical: 2, esc, longest: null, outNow: true }))); }
 console.log(fail ? `${fail} failed, ${pass} passed` : `all ${pass} passed`);
 if (fail) process.exit(1);
