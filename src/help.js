@@ -1,0 +1,69 @@
+// (Dec 9, 2026, owner: "forget the selling angle for a minute, how can we use the data to make life better for the individual person?"
+// -> "all of them") Five short guides for the moments people are in: is it just me, your options when outages keep happening (with the
+// free outage record as proof), help with the bill, households that depend on power, and where to go in a long outage. Facts only,
+// from the agencies themselves, checked on CHECKED - re-check numbers and programs when you touch this file (docs/SOP.md).
+export const CHECKED = "December 9, 2026";
+const PSC_CAD = { phone: "410-767-8028", tollFree: "1-800-492-0474", hours: "weekdays 9 a.m. to 4 p.m.", url: "https://psc.maryland.gov/get-help/" };
+const DHS_ENERGY = { phone: "1-800-332-6347", apply: "https://MarylandBenefits.gov", url: "https://dhs.maryland.gov/office-of-home-energy-programs/" };
+const WARMING_LIST = "https://health.maryland.gov/preparedness/Pages/Warming-Center-Contact-List-2026.aspx";
+// counties' own lines for warming centers and shelter, from the Maryland Department of Health's list (WARMING_LIST); others: the list
+const COUNTY_LINES = {
+  montgomery: "Call 311. Daytime warming centers: 240-907-2688. Emergency shelter: 240-777-4000.",
+  "prince-georges": "Warming centers: 301-883-7879. Overnight shelter hotline: 1-888-731-0999.",
+  frederick: "Shelters and warming centers: 301-600-1029 (press 9).",
+};
+export const GUIDES = [
+  { slug: "just-me", title: "Power out, but the map shows nothing?", short: "Is it just me?" },
+  { slug: "rights", title: "Outages keep happening: your options", short: "Your options" },
+  { slug: "bill", title: "Help with your electric bill", short: "Bill help" },
+  { slug: "medical", title: "When someone at home depends on power", short: "Medical equipment" },
+  { slug: "long-outage", title: "A long outage: where to go", short: "Long outages" },
+];
+const tel = n => `<a href="tel:${n.replace(/[^\d]/g, "")}">${n}</a>`;
+
+export function guideBody(slug, origin, esc, { county = "" } = {}) {
+  const src = (t, u) => `<a href="${u}" rel="noopener">${esc(t)}</a>`;
+  const back = `<p class="src">Checked ${CHECKED}. <a href="${origin}/help">All guides</a> · <a href="${origin}/">Check your ZIP code</a></p>`;
+  switch (slug) {
+    case "just-me": return `<h1>Power out, but the map shows nothing?</h1>
+<p class="sub">The map shows outages the power company knows about, read every 15 minutes. A fresh outage, or one that's just your home, may not be on it yet.</p>
+<ol class="steps"><li><b>Look outside.</b> Are neighbors' lights and streetlights out too? If they are, it's the area - report it anyway; the company counts reports to find the problem.</li>
+<li><b>If it's only your home, check your breaker panel.</b> A tripped main breaker or a few tripped breakers can look like an outage. Reset a breaker once; if it trips again, leave it off and call an electrician.</li>
+<li><b>Still out? Report it to your power company</b> - by phone, app or its outage map. Don't assume someone else has. Your report is what puts your home on the map.</li>
+<li><b>Lights blinked but came back?</b> That's usually the company's equipment clearing a brief fault (a branch, an animal) and switching back on. One blink is normal; if it keeps happening, tell your power company.</li>
+<li><b>See a wire down?</b> Stay far away and keep others away - treat it as live - and call your power company or 911.</li></ol>
+${back}`;
+    case "rights": return `<h1>Outages keep happening: your options</h1>
+<p class="sub">Maryland's Public Service Commission sets reliability standards for each power company and handles complaints about them.</p>
+<ol class="steps"><li><b>Start with your power company.</b> Tell them how often and how long you've lost power. Write down the date and who you spoke to. The Commission asks you to give the company a chance first.</li>
+<li><b>Bring proof.</b> Your ZIP code's printable outage record on Local Signals lists each outage - when it started, when it ended, how many were out - from the State's own readings. Find it on your ZIP's page under "printable outage record".</li>
+<li><b>Not resolved? File a complaint with the Commission's Consumer Affairs Division</b> - online, or call ${tel(PSC_CAD.phone)} (toll free ${tel(PSC_CAD.tollFree)}), ${PSC_CAD.hours}.</li>
+<li><b>Damage or spoiled food?</b> The Commission doesn't award damages; for those, the usual routes are your power company's claims process, your insurance, or the courts.</li></ol>
+<p class="src">Sources: ${src("Maryland Public Service Commission - Get help", PSC_CAD.url)} · ${src("Office of People's Counsel - How to file a complaint", "https://opc.maryland.gov/Get-Help/Filing-a-Complaint")}</p>${back}`;
+    case "bill": return `<h1>Help with your electric bill</h1>
+<p class="sub">Maryland's Office of Home Energy Programs helps households with heating and electric bills, and with past-due amounts. It's year-round, it's based on income, and you don't need a shut-off notice to apply.</p>
+<ul class="steps"><li><b>Apply</b> at ${src("MarylandBenefits.gov", DHS_ENERGY.apply)} or call the Maryland Department of Human Services at ${tel(DHS_ENERGY.phone)}.</li>
+<li><b>Apply before a shut-off notice if you can</b> - help reaches your account sooner.</li>
+<li><b>Ask your power company</b> about payment plans and its own assistance programs.</li></ul>
+<p class="src">Programs include the Maryland Energy Assistance Program (heating), the Electric Universal Service Program (electric bills) and arrearage help (past-due bills). Source: ${src("Office of Home Energy Programs", DHS_ENERGY.url)}. Prices: <a href="${origin}/prices">Maryland electricity prices by month</a>.</p>${back}`;
+    case "medical": return `<h1>When someone at home depends on power</h1>
+<p class="sub">Oxygen, a ventilator, a powered wheelchair, medicine that must stay cold: an outage is a bigger deal. A little planning helps.</p>
+<ol class="steps"><li><b>File a medical certification with your power company.</b> A doctor, nurse practitioner or physician assistant signs the Public Service Commission's form. It lets the company know, and it can pause a shut-off for unpaid bills for up to 30 days at a time. It doesn't put your home first in line when an outage is being fixed - so plan for outages too.</li>
+<li><b>Have a backup plan for the device:</b> how long its battery lasts, a charged spare or a power station, and where you'd go if the outage runs long.</li>
+<li><b>Get an alert for your ZIP code</b> so you know the moment the power's out nearby, and when it's back: <a href="${origin}/alerts">Local Signals alerts</a>.</li>
+<li><b>If the outage runs long,</b> counties open warming and cooling centers, and people have charged medical devices at them and at fire stations. See <a href="${origin}/help/long-outage">where to go</a>. In an emergency, call 911.</li></ol>
+<p class="src">Source: ${src("Maryland regulation on serious illness and life-support equipment (COMAR 20.31.03.01)", "https://www.law.cornell.edu/regulations/maryland/COMAR-20-31-03-01")}. Ask your power company for the form.</p>${back}`;
+    case "long-outage": return `<h1>A long outage: where to go</h1>
+<p class="sub">When it's very cold or very hot and the power is out for a while, counties open warming and cooling centers - usually recreation centers, senior centers and libraries.</p>
+${county && COUNTY_LINES[county] ? `<div class="card"><b>Your county:</b> ${esc(COUNTY_LINES[county])}</div>` : ""}
+<ul class="steps"><li><b>Montgomery County:</b> ${esc(COUNTY_LINES.montgomery)}</li><li><b>Prince George's County:</b> ${esc(COUNTY_LINES["prince-georges"])}</li><li><b>Frederick County:</b> ${esc(COUNTY_LINES.frederick)}</li>
+<li><b>Every other county:</b> the ${src("Maryland Department of Health's list of local warming-center contacts", WARMING_LIST)}.</li></ul>
+<p>Before you go: bring phone chargers, medicines and anything a medical device needs. Never run a generator, grill or camp stove indoors or in a garage.</p>
+<p class="src">Source: ${src("Maryland Department of Health - local warming center contacts", WARMING_LIST)}. Centers open when the county activates them; call first.</p>${back}`;
+  }
+  return null;
+}
+export function helpHub(origin, esc) {
+  return `<h1>Help</h1><p class="sub">Short guides for the moments people are in, from the agencies themselves.</p>
+${GUIDES.map(g => `<div class="card"><a href="${origin}/help/${g.slug}"><b>${esc(g.title)}</b></a></div>`).join("")}<p class="src">Checked ${CHECKED}.</p>`;
+}

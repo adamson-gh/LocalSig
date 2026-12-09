@@ -1,0 +1,42 @@
+// (Dec 9, 2026, owner: "how do we keep it auto maintained?" -> rule said back -> "all of them") /health: one private report on the site's
+// own daily jobs - when each collector last succeeded, email failures, the alert lists against their caps, the size of the biggest
+// tables, and how old the civic line is. Morty reads it nightly; the Agents page speaks up only when something is late or failing.
+import { CIVIC } from "./news.js";
+import { MAX_EMAIL_SUBS } from "./email_alerts.js";
+import { MAX_SUBS } from "./alerts.js";
+import { PRODUCTS } from "./products.js";
+
+// how long each job may go without a success before it's late (hours)
+export const LATE = { outage_archive: 2, water: 2, river: 8, forecast: 8, prices: 36, reliability: 30 };
+const H = 36e5;
+
+/** Pure: the facts -> [{name, ok, detail}] (ok false = needs the owner). */
+export function judge(f, now = Date.now()) {
+  const age = ts => ts ? (now - Date.parse(ts)) / H : Infinity, hrs = h => h === Infinity ? "never" : h < 1 ? "under an hour ago" : Math.round(h) + " hours ago";
+  const out = [];
+  const lateItem = (name, ts, max, what) => out.push({ name, ok: age(ts) <= max, detail: `${what}: last ${hrs(age(ts))}` });
+  lateItem("outage_archive", f.last_reading, LATE.outage_archive, "newest outage reading");
+  lateItem("reliability", f.reliability_computed, LATE.reliability, "reliability numbers worked out");
+  for (const n of ["water", "river", "forecast"]) lateItem(n, f.runs[n], LATE[n], n + " collector succeeded");
+  if (f.prices_on) lateItem("prices", f.runs.prices, LATE.prices, "electricity prices checked");
+  out.push({ name: "email", ok: !f.email_errors_24h, detail: f.email_errors_24h ? `${f.email_errors_24h} email(s) couldn't be sent in the last day` : "no email failures" });
+  out.push({ name: "email_cap", ok: f.email_subs < MAX_EMAIL_SUBS * 0.85, detail: `${f.email_subs} of ${MAX_EMAIL_SUBS} email alert addresses` });
+  out.push({ name: "alert_cap", ok: f.alert_subs < MAX_SUBS * 0.85, detail: `${f.alert_subs} of ${MAX_SUBS} phone alert sign-ups` });
+  out.push({ name: "calls_table", ok: f.calls_rows < 3e6, detail: `${f.calls_rows} visit-log rows (prune old ones past 3 million)` });
+  const civicDays = Math.floor((now - Date.parse(CIVIC.asOf + "T12:00:00Z")) / 864e5);
+  out.push({ name: "civic_line", ok: civicDays <= 60, detail: `The Local Signal's civic line is ${civicDays} days old` + (civicDays > 60 ? " - check for newer Commission decisions" : "") });
+  return out;
+}
+export async function healthFacts(env) {
+  const one = async (sql, ...a) => { try { return (await env.DB.prepare(sql).bind(...a).first()) || {}; } catch (e) { return {}; } };
+  const runs = {};
+  for (const n of ["water", "river", "forecast", "prices"]) runs[n] = (await one("SELECT max(ts) t FROM collector_runs WHERE name = ? AND status = 'ok'", n)).t || null;
+  return { last_reading: (await one("SELECT max(ts_utc) t FROM outage_time")).t || null, reliability_computed: (await one("SELECT max(computed) t FROM reliability")).t || null, runs,
+    prices_on: !!env.EIA_KEY, email_errors_24h: (await one("SELECT count(*) n FROM collector_runs WHERE name = 'email' AND status = 'error' AND ts >= ?", new Date(Date.now() - 864e5).toISOString())).n || 0,
+    email_subs: (await one("SELECT count(*) n FROM email_subs")).n || 0, alert_subs: (await one("SELECT count(*) n FROM alert_subs")).n || 0, calls_rows: (await one("SELECT count(*) n FROM calls")).n || 0 };
+}
+export async function health(env) {
+  const f = await healthFacts(env);
+  const items = judge(f);
+  return { checked: new Date().toISOString(), ok: items.every(i => i.ok), items, product_links: PRODUCTS.filter(p => p.url).map(p => ({ id: p.id, url: p.url })) };
+}

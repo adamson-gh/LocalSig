@@ -56,6 +56,6 @@ export function newsHtml(origin, n, esc, { full = false, today = new Date().toIS
 <h2>${esc(n.headline)}</h2>
 <p><span class="dl">MARYLAND —</span> ${n.lines.map(esc).join(" ")}</p>
 <p>${esc(n.civic.text)}</p>
-${full ? `<p class="src">${n.early ? esc(EARLY_NOTE) + " " : ""}Outage numbers: the State of Maryland's outage readings, every 15 minutes, kept by Local Signals and updated daily. ${n.zip ? `<a href="${origin}/zip/${esc(n.zip)}">ZIP ${esc(n.zip)}</a> · ` : ""}<a href="${origin}/reliability">every county and ZIP</a>${n.lines.some(l => /kilowatt-hour/.test(l)) ? ` · <a href="${origin}/prices">electricity prices by month</a>` : ""}. Civic line as of ${esc(day(n.civic.asOf))}: ${n.civic.sources.map(([t, u]) => `<a href="${esc(u)}" rel="noopener">${esc(t)}</a>`).join(" · ")}.</p>`
+${full ? `<p class="src">${n.early ? esc(EARLY_NOTE) + " " : ""}Outage numbers: the State of Maryland's outage readings, every 15 minutes, kept by Local Signals and updated daily. ${n.zip ? `<a href="${origin}/zip/${esc(n.zip)}">ZIP ${esc(n.zip)}</a> · ` : ""}<a href="${origin}/reliability">every county and ZIP</a>${n.lines.some(l => /kilowatt-hour/.test(l)) ? ` · <a href="${origin}/prices">electricity prices by month</a>` : ""}. <a href="${origin}/help/bill">Help with your electric bill</a>. Civic line as of ${esc(day(n.civic.asOf))}: ${n.civic.sources.map(([t, u]) => `<a href="${esc(u)}" rel="noopener">${esc(t)}</a>`).join(" · ")}.</p>`
   : `<p class="src"><a href="${origin}/news">Sources and the full numbers</a></p>`}</article>`;
 }

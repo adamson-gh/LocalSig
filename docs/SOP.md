@@ -138,6 +138,12 @@ unknown, how long outages like this usually last here.
 - **Card looks.** The embed page offers `CARD_LOOKS` (worker.js); add a look there. Previews use `?preview=1` and are not logged.
 - **HOA cards.** Card views are logged as `widget:<zip>` and taps through as `?ref=card-<zip>`; `/stats` lists `cards`
   and `card_taps` per ZIP (a ZIP is a public area, not a person).
+- **Help guides (Dec 9).** src/help.js: phone numbers, programs and rules from the agencies (sources linked in each
+  guide), checked on CHECKED. Re-check them when touching the file, and at least yearly (energy assistance changes each
+  July). Never claim the medical certification speeds restoration - it pauses shut-offs for unpaid bills.
+- **Health report (Dec 9).** /health/report (STATS_KEY) judges each job against LATE in src/health.js. Morty reads it
+  every 12 hours and checks product links weekly; the Agents page says "Needs you" only when something is late or failing.
+  A new collector: add it to LATE and healthFacts.
 - **Email alerts (Dec 9).** src/email_alerts.js, the same on/off logic as phone alerts (alerts.js step). Needs the
   `RESEND_KEY` secret and localsignals.org verified in Resend (DNS records in Cloudflare); sends from
   alerts@localsignals.org. Confirm first; out and back only; every email has the stop link (and List-Unsubscribe),

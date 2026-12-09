@@ -1,4 +1,8 @@
 # Changelog
+## 0.5.75 - 2026-12-09
+- Help for the person (owner: "how can we use the data to make life better for the individual person?" -> "all of them"): /help with five short guides, from the agencies themselves - power out but not on the map (is it just me?), your options when outages keep happening (the free outage record as proof, the Public Service Commission's complaint line), help with the bill (the Office of Home Energy Programs), when someone at home depends on power (the medical certification - honest that it doesn't speed restoration), and where to go in a long outage (each county's warming-center lines). Shown at the moment: 'Is it just me?' in a calm ZIP's status box; 'where to go' and 'medical equipment' during an outage; 'your options' under reliability; bill help by the prices. Footer: Help.
+- Set up with your assistant (owner: Resend's "setup with your agent"): /agents has a prompt to connect an AI assistant to Local Signals; /embed has a prompt that adds the chosen card to a site, following the pick. Copy buttons.
+- /health/report (owner-only, same key as /stats): when each daily job last succeeded, email failures, the alert lists against their caps, the visit log's size, the civic line's age, and the product links for Morty's weekly check. The public /health for uptime checks is unchanged.
 ## 0.5.74 - 2026-12-09
 - Email alerts: if the confirmation email can't be sent (Resend refuses, e.g. while the domain is being verified), the person is told, nothing is kept, and the refusal is noted in collector_runs as `email`.
 ## 0.5.73 - 2026-12-09
