@@ -45,7 +45,7 @@ import { PRODUCTS, ASSOCIATE_NOTE, hasAmazon } from "./products.js";
 import { hm } from "./hours.js";
 import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText, busyBin, restoreFor, rankText, rankShort, EARLY_NOTE } from "./reliability.js";
 
-export const VERSION = "0.5.60";
+export const VERSION = "0.5.61";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "Local Signals answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
@@ -575,18 +575,36 @@ ${report}<div class="tip">${tip}</div>
 <div class="f"><span>${quietReport}${past}${past && at ? " · " : ""}${at ? `<span class="nw">${past ? at : "Checked " + at}</span>` : ""}</span><a href="${page}" target="_blank" rel="noopener">Local Signals</a></div>
 </div></body></html>`;
 }
+// (Dec 9, owner: "the put it on your site page would have several for people to choose from") a gallery of looks, each a live preview
+// with "Use this look"; a title box for the host's own name; the copy box follows the pick. Previews carry preview=1 so they aren't
+// counted as card views on other sites.
+export const CARD_LOOKS = [
+  { id: "plain", name: "Plain", q: "" },
+  { id: "slate", name: "Slate, centered", q: "accent=1d3445&font=condensed&align=center" },
+  { id: "frame", name: "Bold frame", q: "border=1b1b1b&bw=2&radius=16&icon=1" },
+  { id: "classic", name: "Classic", q: "accent=2f5d3a&border=2f5d3a&bw=2&radius=4&font=serif" },
+];
 function embedPage(origin) {
   const ex = "20882";
   return page(origin, "Put Local Signals on your site", `<h1>Put Local Signals on your site</h1>
-<p class="sub">A small card for an HOA page, community newsletter site or local news: whether the power is out in a ZIP code right now, and how reliable power there has been. It updates on its own, and tapping it opens the full page.</p>
-<div class="card"><label>ZIP code: <input id="z" value="${ex}" inputmode="numeric" pattern="2[01][0-9]{3}" maxlength="5" style="width:7em"></label></div>
-<h2>Preview</h2><iframe id="f" src="${origin}/widget/${ex}" title="Local Signals power card" style="width:100%;max-width:420px;height:210px;border:0"></iframe>
+<p class="sub">A small card for an HOA page, community newsletter site or local news: whether the power is on or out nearby right now, who to call, and a tip for the moment. It updates on its own, and tapping it opens the full page.</p>
+<div class="card"><label>ZIP code: <input id="z" value="${ex}" inputmode="numeric" pattern="2[01][0-9]{3}" maxlength="5" style="width:7em"></label>
+<label style="display:block;margin-top:10px">Card title (optional): <input id="tt" maxlength="40" placeholder="Power in Arora Hills" style="width:16em"></label></div>
+<h2>Pick a look</h2><div class="looks">${CARD_LOOKS.map((L, i) => `<div class="look" data-q="${esc(L.q)}"><p class="ln"><b>${esc(L.name)}</b></p>
+<iframe src="${origin}/widget/${ex}?preview=1${L.q ? "&" + esc(L.q) : ""}" title="${esc(L.name)} - Local Signals power card" loading="lazy" style="width:100%;height:210px;border:0"></iframe>
+<button type="button" aria-pressed="${i === 0}">${i === 0 ? "Using this look" : "Use this look"}</button></div>`).join("")}</div>
 <h2>Copy this into your site</h2><textarea id="c" readonly rows="3" style="width:100%;font:13px ui-monospace,monospace" onclick="this.select()"></textarea>
 <p class="src">Free, no sign-up, nothing about your visitors is kept. Outage counts from the utilities through the State of Maryland, every 15 minutes.</p>
-<script>const z=document.getElementById("z"),f=document.getElementById("f"),c=document.getElementById("c");
-function u(){const v=/^2[01]\\d{3}$/.test(z.value.trim())?z.value.trim():"${ex}";const s="${origin}/widget/"+v;if(f.src!==s)f.src=s;
-c.value='<iframe src="'+s+'" title="Power nearby - Local Signals" style="width:100%;max-width:420px;height:210px;border:0" loading="lazy"></iframe>';}
-z.addEventListener("input",u);u();</script>`, null);
+<style>.looks{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}.look{border:1px solid #dfe1e2;border-radius:8px;padding:10px;background:#fff}.ln{margin:0 0 6px}
+.look button{font:inherit;font-weight:700;width:100%;margin-top:6px;min-height:44px;border-radius:6px;border:2px solid #1a4480;background:#fff;color:#1a4480;cursor:pointer}.look button[aria-pressed=true]{background:#1a4480;color:#fff}</style>
+<script>const z=document.getElementById("z"),tt=document.getElementById("tt"),c=document.getElementById("c"),looks=[...document.querySelectorAll(".look")];let pick=0;
+function zip(){return /^2[01]\\d{3}$/.test(z.value.trim())?z.value.trim():"${ex}"}
+function qs(i){const p=new URLSearchParams(looks[i].dataset.q);const t=tt.value.trim();if(t)p.set("title",t);const s=p.toString();return s?"?"+s:""}
+function u(){looks.forEach(function(l,i){const f=l.querySelector("iframe"),s="${origin}/widget/"+zip()+"?preview=1"+(qs(i)?"&"+qs(i).slice(1):"");if(f.src!==s)f.src=s;
+const b=l.querySelector("button");b.setAttribute("aria-pressed",i===pick?"true":"false");b.textContent=i===pick?"Using this look":"Use this look"});
+c.value='<iframe src="${origin}/widget/'+zip()+qs(pick)+'" title="Power nearby - Local Signals" style="width:100%;max-width:420px;height:210px;border:0" loading="lazy"></iframe>';}
+looks.forEach(function(l,i){l.querySelector("button").onclick=function(){pick=i;u()}});
+let tm;function later(){clearTimeout(tm);tm=setTimeout(u,400)}z.addEventListener("input",later);tt.addEventListener("input",later);u();</script>`, null);
 }
 async function withLive(resp, line) {
   const html = await resp.text(), h = new Headers(resp.headers);
@@ -1099,7 +1117,7 @@ ${EPISODE_JS}`, null, { desc: eps.length ? `Local Signals Weekly, ${md(eps[0].da
     if (path === "/embed") { log({ kind: "page", tool: "embed" }); return embedPage(origin); }
     if (/^\/widget\/\d{5}$/.test(path)) {   // (Dec 6) the embeddable card - framed on other sites, so no frame block; kept 5 minutes
       const s = await snapFn(), r = forZip(path.slice(8), s);
-      log({ kind: "page", tool: "widget:" + path.slice(8), zip: path.slice(8), status: r ? "ok" : "unknown" });   // (Dec 8, owner: "#2") per card - a ZIP is a public area
+      if (!url.searchParams.has("preview")) log({ kind: "page", tool: "widget:" + path.slice(8), zip: path.slice(8), status: r ? "ok" : "unknown" });   // (Dec 9) the embed page's previews aren't card views   // (Dec 8, owner: "#2") per card - a ZIP is a public area
       if (!r) return new Response("Not a Maryland ZIP code", { status: 404, headers: { "content-type": "text/plain; charset=utf-8" } });
       const rel = env && env.DB ? await cachedJson(ctx, `${origin}/__zip_rel/${r.zip}`, async () => { try { return await reliabilityOf(env, "zip", r.zip); } catch (e) { return null; } }) : null;
       const big = rel && rel.outages && env.DB ? await cachedJson(ctx, `${origin}/__zip_big/${r.zip}`, async () => { try {   // the biggest outage the card counts

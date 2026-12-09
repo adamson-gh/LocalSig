@@ -1,4 +1,6 @@
 # Changelog
+## 0.5.61 - 2026-12-09
+- Put Local Signals on your site: a gallery of four looks (Plain, Slate centered, Bold frame, Classic), each a live preview with "Use this look", plus a box for the host's own card title; the copy box follows the pick. Previews (?preview=1) aren't counted as card views.
 ## 0.5.60 - 2026-12-09
 - The card: on a calm day, tapping "Out at your home? Report it" shows the utilities in its place instead of a floating box that covered the lines below it. The checked time no longer splits across two lines.
 ## 0.5.59 - 2026-12-09

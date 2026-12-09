@@ -37,7 +37,9 @@ check("look applied: their title replaces the town", /Power in Milestone<\/a>/.t
 const B = widgetLook(new URLSearchParams("title=<script>x&accent=red;}&bw=99&font=comic"));
 check("look: unsafe or odd values dropped or clamped", !/[<>]/.test(B.title) && B.accent === null && B.bw === 4 && B.font === "", JSON.stringify(B));
 const e = await (await get("/embed")).text();
-check("embed page: preview frame, copy box, code 210 px tall", /<iframe id="f" src="https:\/\/localsig.test\/widget\/20882"/.test(e) && /textarea id="c"/.test(e) && /height:210px;border:0" loading="lazy"/.test(e));
+check("embed page: a gallery of looks, each a live preview with Use this look; a title box; the code follows the pick, 210 px tall",
+  (e.match(/<div class="look"/g) || []).length === 4 && (e.match(/src="https:\/\/localsig.test\/widget\/20882\?preview=1/g) || []).length === 4 && /id="tt"/.test(e) && /Use this look/.test(e) && /textarea id="c"/.test(e) && /height:210px;border:0" loading="lazy"/.test(e), e.slice(0, 1500));
+check("previews aren't counted as card views", /if \(!url\.searchParams\.has\("preview"\)\) log\(/.test((await import("node:fs")).readFileSync(new URL("../src/worker.js", import.meta.url), "utf-8")));
 check("every page's footer links to it", /href="https:\/\/localsig.test\/embed">Put it on your site/.test(e));
 check("crawlers stay off the widget", /Disallow: \/widget\//.test(await (await get("/robots.txt")).text()));
 console.log(`${pass}/${pass + fail} pass`);

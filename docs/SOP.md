@@ -127,6 +127,7 @@ unknown, how long outages like this usually last here.
   (Montgomery, Frederick, Prince George's); anywhere else "Report it" opens the place's page. Tips (`cardTip`): out ->
   fridge time (or staying warm safely when tonight's low is at or below 32°F); a weather warning -> charge up; freezing ->
   hold heat; otherwise the typical outage length and Plan for it. Embed code height 210 px.
+- **Card looks.** The embed page offers `CARD_LOOKS` (worker.js); add a look there. Previews use `?preview=1` and are not logged.
 - **HOA cards.** Card views are logged as `widget:<zip>` and taps through as `?ref=card-<zip>`; `/stats` lists `cards`
   and `card_taps` per ZIP (a ZIP is a public area, not a person).
 - **Automatic visitors.** More than 30 page or API views in 10 minutes from one visitor (a daily hash of address and
