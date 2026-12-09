@@ -145,8 +145,8 @@ unknown, how long outages like this usually last here.
   every 12 hours and checks product links weekly; the Agents page says "Needs you" only when something is late or failing.
   A new collector: add it to LATE and healthFacts.
 - **Email alerts (Dec 9).** src/email_alerts.js, the same on/off logic as phone alerts (alerts.js step). Needs the
-  `RESEND_KEY` secret and localsignals.org verified in Resend (DNS records in Cloudflare); sends from
-  alerts@localsignals.org. Confirm first; out and back only; every email has the stop link (and List-Unsubscribe),
+  `RESEND_KEY` secret and mail.localsignals.org verified in Resend Dec 9 (DNS records in Cloudflare, DMARC p=none on localsignals.org); sends from
+  alerts@mail.localsignals.org. Confirm first; out and back only; every email has the stop link (and List-Unsubscribe),
   which deletes the row. MAX_EMAIL_SUBS 80 while on Resend's free plan (100 emails a day) - raise it with the plan.
 - **The card's looks (Dec 9).** Solid (default), Signal (style=tile), Night (style=dark), Classic. Old parameters
   (accent, font, align, border) still work on the new build, so existing embeds never break.

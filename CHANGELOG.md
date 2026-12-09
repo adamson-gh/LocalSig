@@ -1,4 +1,6 @@
 # Changelog
+## 0.5.76 - 2026-12-09
+- Email alerts send from alerts@mail.localsignals.org, the subdomain verified in Resend (DKIM, SPF and the bounce records in Cloudflare; DMARC p=none on localsignals.org).
 ## 0.5.75 - 2026-12-09
 - Help for the person (owner: "how can we use the data to make life better for the individual person?" -> "all of them"): /help with five short guides, from the agencies themselves - power out but not on the map (is it just me?), your options when outages keep happening (the free outage record as proof, the Public Service Commission's complaint line), help with the bill (the Office of Home Energy Programs), when someone at home depends on power (the medical certification - honest that it doesn't speed restoration), and where to go in a long outage (each county's warming-center lines). Shown at the moment: 'Is it just me?' in a calm ZIP's status box; 'where to go' and 'medical equipment' during an outage; 'your options' under reliability; bill help by the prices. Footer: Help.
 - Set up with your assistant (owner: Resend's "setup with your agent"): /agents has a prompt to connect an AI assistant to Local Signals; /embed has a prompt that adds the chosen card to a site, following the pick. Copy buttons.

@@ -5,7 +5,7 @@
 import { place, status, step, MAX_PLACES } from "./alerts.js";
 
 export const MAX_EMAIL_SUBS = 80;   // Resend's free plan: 100 emails a day
-export const FROM = "Local Signals <alerts@localsignals.org>";
+export const FROM = "Local Signals <alerts@mail.localsignals.org>";   // (Dec 9) the verified sending subdomain (Resend setup)
 const rand = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, "0")).join("");
 export const isOn = env => !!(env && env.DB && env.RESEND_KEY);
 
