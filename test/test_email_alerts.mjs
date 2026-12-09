@@ -1,0 +1,50 @@
+// (Dec 9, owner: "yes both") email alerts: confirmed sign-up, out and back by email (not "still out"), one-tap unsubscribe deletes the
+// address. An in-memory database and a stand-in for Resend - nothing is sent. node test/test_email_alerts.mjs
+import { DatabaseSync } from "node:sqlite";
+import { readFileSync } from "node:fs";
+import W from "../src/worker.js";
+import { readEmailSignup, emailSignup, emailConfirm, emailStop, emailCheck, MAX_EMAIL_SUBS } from "../src/email_alerts.js";
+let pass = 0, fail = 0;
+const check = (name, ok, got) => { if (ok) pass++; else { fail++; console.log("  FAIL", name, got === undefined ? "" : String(got).slice(0, 400)); } };
+const sql = new DatabaseSync(":memory:"); sql.exec(readFileSync(new URL("../schema.sql", import.meta.url), "utf8"));
+const DB = { prepare: s => { const st = sql.prepare(s); let a = []; const o = { bind: (...x) => { a = x; return o; }, all: async () => ({ results: st.all(...a) }), first: async () => st.get(...a) || null, run: async () => st.run(...a) }; return o; } };
+const env = { DB, RESEND_KEY: "made-up" }, sent = [];
+const sender = async (e, to, subject, text, unsub) => { sent.push({ to, subject, text, unsub }); return 200; };
+const snap = n => ({ zips: { v: { "20874": { out: n, name: "Germantown" } } }, outages: { v: {} } });
+check("sign-up: address lower-cased, places read, junk refused", readEmailSignup({ email: " Me@Example.COM", places: "20874; Montgomery" }).email === "me@example.com"
+  && readEmailSignup({ email: "nope", places: "20874" }).error && readEmailSignup({ email: "a@b.co", places: "Fairfax" }).error && readEmailSignup({ email: "a@b.co", places: "20874", website: "x" }).error);
+check("off without the key", (await emailSignup({ DB }, { email: "a@b.co", places: "20874" }, "https://ls.test")).error);
+const r = await emailSignup(env, { email: "me@example.com", places: "20874" }, "https://ls.test", { sender });
+const row = sql.prepare("SELECT * FROM email_subs").get();
+check("sign-up saved unconfirmed; one email asks to confirm, with the link", r.confirm && row.confirmed === 0 && sent.length === 1 && sent[0].subject === "Confirm your Local Signals outage alerts" && sent[0].text.includes("/alerts/email/confirm?t=" + row.token));
+await emailCheck(env, snap(300), { sender, nowMs: Date.now() });
+check("unconfirmed: no alert emails", sent.length === 1);
+check("confirm: a wrong link does nothing", (await emailConfirm(env, "0".repeat(32), snap(0))) === null);
+await emailConfirm(env, row.token, snap(0));
+check("confirmed", sql.prepare("SELECT confirmed FROM email_subs").get().confirmed === 1);
+const t0 = Date.now();
+await emailCheck(env, snap(300), { sender, nowMs: t0 });
+check("power out -> one email, with details and the stop link (also in the List-Unsubscribe header)", sent.length === 2 && /^Power out - ZIP 20874/.test(sent[1].subject) && sent[1].text.includes("/alerts/email/stop?t=" + row.token) && sent[1].unsub.endsWith(row.token));
+await emailCheck(env, snap(300), { sender, nowMs: t0 + 2 * 36e5 });
+check("still out after an hour: not emailed", sent.length === 2);
+await emailCheck(env, snap(0), { sender, nowMs: t0 + 3 * 36e5 });
+check("power back -> one email", sent.length === 3 && /^Power back - ZIP 20874/.test(sent[2].subject));
+const again = await emailSignup(env, { email: "ME@example.com", places: "20874, 20876" }, "https://ls.test", { sender });
+check("signing up again: places updated, no new confirm email", again.confirmed && sent.length === 3 && JSON.parse(sql.prepare("SELECT places FROM email_subs").get().places).length === 2);
+await emailStop(env, row.token);
+check("unsubscribe deletes the address", sql.prepare("SELECT count(*) n FROM email_subs").get().n === 0);
+check("there is a cap (the free plan's daily limit)", MAX_EMAIL_SUBS > 0 && MAX_EMAIL_SUBS <= 100);
+// the pages
+const get = (p, e, init) => W.fetch(new Request("https://ls.test" + p, init), e, { waitUntil: () => {} }, async u => new Response(u.includes("arcgis") ? JSON.stringify({ features: [{ attributes: { ZIPCODE1: "20874", ZIPName: "Germantown", outages: 300, dt_stamp: Date.now() } }] }) : "[]"));
+const al = await (await get("/alerts", { DB, RESEND_KEY: "k", VAPID_JWK: null })).text();
+check("alerts page: the email form when switched on, with the plain promise", /Or by email/.test(al) && /Only the address and the places are kept/.test(al));
+check("alerts page: no email form without the key", !/Or by email/.test(await (await get("/alerts", { DB })).text()));
+check("alerts page: fills in the places it was sent with", /q\.get\("places"\)\|\|q\.get\("zip"\)/.test(al));
+const zp = await (await get("/zip/20874", {})).text();
+check("ZIP page out: the alert line in the status box, bold", /href="https:\/\/ls.test\/alerts\?places=20874" style="font-weight:800">Get an alert when it(&#39;|')s back/.test(zp) || /alerts\?places=20874" style="font-weight:800">Get an alert when it's back/.test(zp), zp.slice(zp.indexOf('class="status"'), zp.indexOf('class="status"') + 900));
+const tw = await (await get("/town/germantown", {})).text();
+check("town page: the alert line with the town's ZIPs", /alerts\?places=20874,20876"/.test(tw));
+const cf = await (await get("/alerts/email/stop?t=" + "a".repeat(32), { DB })).text();
+check("stop page says it's deleted", /Your address and the places you picked are deleted/.test(cf));
+console.log(`${pass}/${pass + fail} pass`);
+if (fail) { console.log("EMAIL ALERT TESTS FAILED"); process.exit(1); }

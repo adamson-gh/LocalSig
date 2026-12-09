@@ -21,6 +21,7 @@ import { TOWNS, townBySlug, townOfZip, townsInCounty } from "./towns.js";
 import { newsData, newsHtml } from "./news.js";
 import { collectPrices, priceRows, pricesBody } from "./prices.js";
 import { FILES as DATA_FILES, fileCsv, dataBody } from "./data.js";
+import { isOn as emailOn, emailSignup, emailConfirm, emailStop, emailCheck } from "./email_alerts.js";
 import { updateForecast } from "./forecast.js";
 // (Dec 6, Glama build: "Cannot find package 'qrcode-generator'") loaded only when a printable record is made - the stdio
 // server (bin/localsig-stdio.mjs, run straight from git without installing) never needs it
@@ -50,7 +51,7 @@ import { PRODUCTS, ASSOCIATE_NOTE, hasAmazon, sponsorIds } from "./products.js";
 import { hm } from "./hours.js";
 import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText, busyBin, restoreFor, rankText, rankShort, EARLY_NOTE } from "./reliability.js";
 
-export const VERSION = "0.5.72";
+export const VERSION = "0.5.73";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "Local Signals answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
@@ -398,6 +399,8 @@ export function whereTo(q) {
   const zs = Object.values(ZIPS_BY_COUNTY).flat().filter(z => String(z[1] || "").toLowerCase() === k);
   return zs.length === 1 ? `/zip/${zs[0][0]}` : null;
 }
+export // (Dec 9, owner: "yes both") in the status box: the alert sign-up, bolder when the power is out - the moment people want it most
+const alertLine = (origin, zips, out) => `<p style="font-size:15px;margin:10px 0 0"><a href="${origin}/alerts?places=${zips.join(",")}" style="${out ? "font-weight:800" : "font-weight:600"}">${out ? "Get an alert when it's back, and the next time it goes out" : "Get an alert the next time power goes out here"}</a></p>`;
 export const NOT_FOUND_MSG = "That isn't a Maryland ZIP code, county or town we know. Maryland ZIP codes start 206 to 219; counties look like Montgomery or Baltimore City.";
 // a town that spans several ZIP codes: every ZIP's count on one page, each linked to its own page
 export function townPage(origin, town, snap) {
@@ -412,7 +415,7 @@ export function townPage(origin, town, snap) {
   return page(origin, `${where} power outages now - Local Signals`, `<h1>${esc(town.name)}, MD</h1>
 <p class="sub">${town.counties.map(c => `<a href="${origin}/county/${c.slug}">${esc(c.name)}</a>`).join(" · ")} · checked ${esc(when(snap.fetched))}</p>
 <section class="status" style="border-color:${st[0]}"><div class="bar" style="background:${st[0]}">${st[1]}${st[2]}</div><div class="body">
-${total > 0 ? `<p class="big num">${fmtN(total)} <span style="font-size:16px;font-weight:600">${total === 1 ? "customer" : "customers"} out</span></p>` : ""}<p>${esc(line)}</p></div></section>
+${total > 0 ? `<p class="big num">${fmtN(total)} <span style="font-size:16px;font-weight:600">${total === 1 ? "customer" : "customers"} out</span></p>` : ""}<p>${esc(line)}</p>${alertLine(origin, town.zips.slice(0, 5), total >= ZIP_FEW)}</div></section>
 ${shareButton(`${where}: ${line}`, `${origin}/town/${town.slug}`)}
 <h2>By ZIP code</h2>
 <table><tr><th>ZIP code</th><th>Without power</th><th></th></tr>${rows.map(r => `<tr><td><a href="${origin}/zip/${r.zip}">${esc(r.zip)}</a></td><td class="num">${err ? "?" : fmtN(r.out || 0)}</td><td><a href="${origin}/history/${r.zip}">history</a></td></tr>`).join("")}</table>
@@ -460,7 +463,7 @@ ${few ? `<p style="font-size:15px">Probably one home or one street, not the whol
 ${z.out > 0 && x.restore ? `<p style="font-size:15px">${restoreLine(x.restore, x.county)}</p>` : ""}
 ${few && (ongoing || (x.help && x.help.cold)) ? `<details class="card"><summary><b>If it's your home</b></summary>` : ""}${ongoing ? foodClock((x.help && x.help.since) || ongoing.start) : ""}
 ${x.help && x.help.cold ? coldCard(x.help.cold) : ""}${few && (ongoing || (x.help && x.help.cold)) ? `</details>` : ""}
-${z.out >= ZIP_FEW ? `<p style="font-size:15px"><b>Out at your place?</b> Report it to your power company - the numbers are below.</p>` : ""}</div></section>${shareButton(shareText, `${origin}/zip/${z.zip}`)}
+${z.out >= ZIP_FEW ? `<p style="font-size:15px"><b>Out at your place?</b> Report it to your power company - the numbers are below.</p>` : ""}${alertLine(origin, [z.zip], z.out >= ZIP_FEW)}</div></section>${shareButton(shareText, `${origin}/zip/${z.zip}`)}
 ${z.out > 0 ? `<h2>What to do</h2>${z.what_to_do ? `<p><b>If you still have power:</b> ${esc(z.what_to_do.replace(/^If you still have power: /i, ""))}</p>` : ""}${outBlock()}`
   : `<details class="card"><summary><b>If your power goes out</b></summary>${outBlock(null)}</details>`}
 <div class="rows">${row("Weather alerts", sig.find(s0 => s0.kind === "weather"), "None")}${row("Water (WSSC)", water, "None")}${row("Grid (PJM)", sig.find(s0 => s0.kind === "grid"), "Normal")}</div>
@@ -590,7 +593,8 @@ export function restoreLine(e, county) {
 export function widgetLook(q) {
   const hex = k => /^[0-9a-f]{6}$/i.test(q.get(k) || "") ? "#" + q.get(k) : null, num = (k, lo, hi) => { const v = parseInt(q.get(k), 10); return Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : null; };
   return { title: (q.get("title") || "").replace(/[^\w '&.,-]/g, "").slice(0, 40), accent: hex("accent"), border: hex("border"), bw: num("bw", 0, 4), radius: num("radius", 0, 30),
-           align: q.get("align") === "center" ? "center" : "", font: ["condensed", "serif", "system"].includes(q.get("font")) ? q.get("font") : "", icon: q.get("icon") === "1" };
+           align: q.get("align") === "center" ? "center" : "", font: ["condensed", "serif", "system"].includes(q.get("font")) ? q.get("font") : "", icon: q.get("icon") === "1",
+           style: ["tile", "dark"].includes(q.get("style")) ? q.get("style") : "" };   // (Dec 9, owner: "they look light/flimsy") tile: the whole card in the status color; dark: navy
 }
 const FONTS = { condensed: '"Oswald","Avenir Next Condensed","Roboto Condensed","Arial Narrow",sans-serif', serif: 'Georgia,"Times New Roman",serif', system: 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif' };
 // (Dec 9, owner: "something more robust looking ... POWER is ON. if OFF then it could provide # to report. it could also give
@@ -626,37 +630,47 @@ export function widgetHtml(origin, r, pl, rel, look = {}, ctx = {}) {
   const at = checked.length ? `${(+checked[1]) % 12 || 12}:${checked[2]} ${+checked[1] < 12 ? "AM" : "PM"}` : "";
   const tip = cardTip(r, { ...ctx, typical: rel && rel.outages ? rel.typical : 0 }, state[0] === "on" ? ready : page);
   const title = look.title ? esc(look.title) : `Power in ${esc(town)}`;
+  // (Dec 9, owner: "make the widgets more robust. they look light/flimsy") a solid status band (white icon and words on the status color),
+  // a firm frame, a LIVE marker, the tip in its own strip, and a footer with the Local Signals mark
+  const ICO = state[0] === "on" ? '<path d="M5 12.5l4.5 4.5L19 7.5"/>' : '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>';
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} - Local Signals</title><meta name="robots" content="noindex">
-<style>*{box-sizing:border-box}body{margin:0;font:14px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1b1b1b;background:#fff}
-.w{position:relative;border:1px solid #dfe1e2;border-radius:10px;padding:12px 14px;height:100vh;max-height:210px;overflow:hidden;display:flex;flex-direction:column;gap:6px}
-a{color:#1a4480;font-weight:700;text-decoration:none}.t{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.t a{color:inherit;font-size:16px}.t span{font-size:12px;color:#565c65}
-.s{display:flex;align-items:center;gap:10px;border-radius:8px;padding:6px 12px;font-size:20px;font-weight:800;line-height:1.2}.s small{display:block;font-size:13px;font-weight:600}
-.s.on{background:#e7f6e9;color:#0b6b1c}.s.few{background:#fff4d6;color:#7a4f00}.s.out{background:#fdecea;color:#a40000}.dot{width:14px;height:14px;border-radius:50%;background:currentColor;flex:none}
-.rep,.tip{font-size:13px}.rep a{white-space:nowrap}.m{color:#565c65}.tip a{text-decoration:underline}
-.f{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;gap:8px;font-size:11.5px;color:#565c65}.f a,.nw{white-space:nowrap}
+<style>*{box-sizing:border-box}html,body{height:100%}body{margin:0;font:14px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1b1b1b;background:transparent}
+.w{--on:#00703c;--few:#a05a00;--out:#b50909;position:relative;background:#fff;border:2px solid #c6cace;border-radius:12px;height:100vh;max-height:210px;overflow:hidden;display:flex;flex-direction:column}
+a{color:#1a4480;font-weight:700;text-decoration:none}
+.t{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 14px 7px}.t a{color:inherit;font-size:16px;font-weight:800}
+.t span{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:800;letter-spacing:.08em;color:#3d4551}.t span::before{content:"";width:7px;height:7px;border-radius:50%;background:#00a91c;box-shadow:0 0 0 3px rgba(0,169,28,.18)}
+.s{display:flex;align-items:center;gap:11px;margin:0 10px;border-radius:8px;padding:9px 12px;color:#fff;font-size:21px;font-weight:900;letter-spacing:.01em;line-height:1.1}
+.s small{display:block;font-size:13px;font-weight:600;letter-spacing:0;margin-top:3px;opacity:.95}.s.on{background:var(--on)}.s.few{background:var(--few)}.s.out{background:var(--out)}
+.s svg{width:30px;height:30px;flex:none;padding:4px;border-radius:50%;background:rgba(255,255,255,.2)}.dot{display:none}
+.rep,.tip{font-size:13px;margin:7px 10px 0;padding:7px 10px;border-radius:6px;background:#f0f0f0}.rep{background:#fdecea}.rep a{white-space:nowrap}.m{color:#565c65}.tip a{text-decoration:underline}.rep+.tip{display:none}
+.f{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 12px 7px;border-top:1px solid #e3e5e7;font-size:11.5px;color:#565c65}.f .nw{white-space:nowrap}
+.f>a{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;color:#1a4480}.f>a svg{width:14px;height:14px}
 .qr summary{cursor:pointer;list-style:none;color:#565c65;text-decoration:underline}.qr summary::-webkit-details-marker{display:none}
 .qr[open] summary{display:none}.qr .nums{font-size:12.5px;color:inherit}.qr[open]{display:block;margin-bottom:2px}
-.ico{display:none}.top body{padding:16px;max-width:640px;margin:0 auto}.top .w{height:auto;max-height:none}
+.ico{display:none}.top body{padding:16px;max-width:640px;margin:0 auto;background:#fff}.top .w{height:auto;max-height:none}
 ${look.font ? `body{font-family:${FONTS[look.font]}}` : ""}${look.font === "condensed" ? `.t a{letter-spacing:.04em}` : ""}
-${look.border || look.bw != null || look.radius != null ? `.w{${look.border ? `border-color:${look.border};` : ""}${look.bw != null ? `border-width:${look.bw}px;` : ""}${look.radius != null ? `border-radius:${look.radius}px;` : ""}}` : ""}
+${look.border || look.bw != null || look.radius != null ? `.w{${look.border ? `border-color:${look.border};` : ""}${look.bw != null ? `border-width:${Math.max(2, look.bw)}px;` : ""}${look.radius != null ? `border-radius:${look.radius}px;` : ""}}` : ""}
 ${look.accent ? `.t a,.f>a{color:${look.accent}}` : ""}
 ${look.align ? `.w{text-align:center}.t,.f{justify-content:center}.s{justify-content:center;text-align:left}` : ""}${look.icon ? `.ico{display:inline-block;width:16px;height:16px;vertical-align:-2px;margin-right:4px}` : ""}
-${look.border || look.accent || look.font ? "" : `@media (prefers-color-scheme:dark){body{background:#1b1b1b;color:#f0f0f0}.w{border-color:#3d4551}.t span,.f,.m,.qr summary{color:#a9aeb1}a{color:#73b3e7}}`}</style></head>
-<body><script>if(self===top)document.documentElement.className="top"</script><div class="w">
-<div class="t"><a href="${page}" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>${title}</a><span>live</span></div>
-<div class="s ${state[0]}" role="status"><i class="dot"></i><div>${state[1]}<small>${state[2]}</small></div></div>
+${look.style === "tile" ? `.w{border:0}.w.on{background:var(--on)}.w.few{background:var(--few)}.w.out{background:var(--out)}.w,.w a,.t span,.f,.m,.qr summary{color:#fff}.t span::before{background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.3)}
+.s{background:transparent!important;margin:0 4px;font-size:24px}.rep,.tip{background:rgba(255,255,255,.16)}.f{border-top-color:rgba(255,255,255,.25)}` : ""}
+${look.style === "dark" ? `.w{background:#162e51;border-color:#162e51;color:#fff}.w a,.t a{color:#fff}.f>a{color:#9fc3ef}.t span,.f,.m,.qr summary{color:#c9d6e8}.rep,.tip{background:rgba(255,255,255,.09)}.f{border-top-color:rgba(255,255,255,.15)}.tip a{color:#9fc3ef}` : ""}
+${look.border || look.accent || look.font || look.style ? "" : `@media (prefers-color-scheme:dark){.top body{background:#1b1b1b}.w{background:#1f2328;border-color:#3d4551;color:#f0f0f0}.t span,.f,.m,.qr summary{color:#a9aeb1}a,.f>a{color:#73b3e7}.tip{background:#2a2f35}.rep{background:#3a2422}.f{border-top-color:#3d4551}}`}</style></head>
+<body><script>if(self===top)document.documentElement.className="top"</script><div class="w ${state[0]}">
+<div class="t"><a href="${page}" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>${title}</a><span>LIVE</span></div>
+<div class="s ${state[0]}" role="status"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO}</svg><div>${state[1]}<small>${state[2]}</small></div></div>
 ${report}<div class="tip">${tip}</div>
-<div class="f"><span>${quietReport}${past}${past && at ? " · " : ""}${at ? `<span class="nw">${past ? at : "Checked " + at}</span>` : ""}</span><a href="${page}" target="_blank" rel="noopener">Local Signals</a></div>
+<div class="f"><span>${quietReport}${past}${past && at ? " · " : ""}${at ? `<span class="nw">${past ? at : "Checked " + at}</span>` : ""}</span><a href="${page}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 12h4l3-7 4 14 3-7h6"/></svg>Local Signals</a></div>
 </div></body></html>`;
 }
 // (Dec 9, owner: "the put it on your site page would have several for people to choose from") a gallery of looks, each a live preview
 // with "Use this look"; a title box for the host's own name; the copy box follows the pick. Previews carry preview=1 so they aren't
 // counted as card views on other sites.
 export const CARD_LOOKS = [
-  { id: "plain", name: "Plain", q: "" },
-  { id: "slate", name: "Slate, centered", q: "accent=1d3445&font=condensed&align=center" },
-  { id: "frame", name: "Bold frame", q: "border=1b1b1b&bw=2&radius=16&icon=1" },
-  { id: "classic", name: "Classic", q: "accent=2f5d3a&border=2f5d3a&bw=2&radius=4&font=serif" },
+  { id: "solid", name: "Solid", q: "" },
+  { id: "signal", name: "Signal (the whole card in the status color)", q: "style=tile" },
+  { id: "night", name: "Night (for dark sites)", q: "style=dark" },
+  { id: "classic", name: "Classic", q: "accent=2f5d3a&border=2f5d3a&bw=3&radius=4&font=serif" },
 ];
 function embedPage(origin) {
   const ex = "20882";
@@ -872,7 +886,16 @@ ${on ? `<div class="card" id="al-ios" style="display:none"><b>On iPhone, one ste
 <p id="al-msg" class="src" style="margin-top:8px"></p>
 <div id="al-now" style="display:none;margin-top:8px"><b>Watching:</b> <span id="al-list"></span> · <a href="#" id="al-stop">Stop alerts</a></div></div>
 <p class="src">What Local Signals keeps: your phone's notification address and the places you picked - only to send these alerts. Nothing else about you, never shared or published. "Stop alerts" deletes it.</p>
-<script>${PAGE_JS(origin, publicKey(env.VAPID_JWK))}</script>` : `<div class="card">Alerts aren't switched on yet - check back soon.</div>`}`;
+<script>${PAGE_JS(origin, publicKey(env.VAPID_JWK))}</script>` : `<div class="card">Alerts aren't switched on yet - check back soon.</div>`}
+${emailOn(env) ? `<h2>Or by email</h2><div class="card"><form id="em-form"><label style="flex:1 1 220px">Your email <input id="em-addr" type="email" autocomplete="email" required style="width:100%"></label>
+<label style="flex:1 1 220px">ZIP codes or counties <input id="em-places" required style="width:100%" placeholder="e.g. 20874, Montgomery"></label><input id="em-web" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true"><button>Email me</button></form>
+<p id="em-msg" class="src" style="margin-top:8px" role="status"></p></div>
+<p class="src">One email when the power goes out in a place you picked, one when it's back. You confirm first; every email has a link to stop them, which deletes your address. Only the address and the places are kept.</p>
+<script>(function(){var f=document.getElementById("em-form"),m=document.getElementById("em-msg");f.addEventListener("submit",function(e){e.preventDefault();m.textContent="Saving...";
+fetch("/alerts/email",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({email:document.getElementById("em-addr").value,places:document.getElementById("em-places").value,website:document.getElementById("em-web").value})})
+.then(function(r){return r.json()}).then(function(j){m.textContent=j.error||(j.confirmed?"You're already signed up - the places are updated.":"Check your email and tap the link to confirm.")}).catch(function(){m.textContent="Not saved - please try again."})})})()</script>` : ""}
+<script>(function(){var q=new URLSearchParams(location.search),z=(q.get("places")||q.get("zip")||"").split(",").filter(function(x){return /^2[01]\d{3}$/.test(x)}).slice(0,5).join(", ");if(!z)return;
+["al-places","em-places"].forEach(function(id){var i=document.getElementById(id);if(i&&!i.value)i.value=z})})()</script>`;
   const r = page(origin, "Outage alerts - Local Signals", body, null);
   return new Response(r.body, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
 }
@@ -938,7 +961,7 @@ const handler = {
   async scheduled(event, env, ctx, fetcher) {
     // (Dec 4) every 15 minutes: outage alerts from the live feed; at :17 each hour: the archive pull (src/archive.js)
     if (event && event.cron === "*/15 * * * *") {
-      ctx.waitUntil(fetchAll(fetcher || fetch).then(snap => alertCheck(env, snap)));
+      ctx.waitUntil(fetchAll(fetcher || fetch).then(async snap => { await alertCheck(env, snap); await emailCheck(env, snap).catch(() => null); }));   // (Dec 9) and by email
       // (Dec 6, owner: "yes") WSSC's break map, every 30 minutes
       if (new Date(event.scheduledTime || Date.now()).getUTCMinutes() % 30 < 15 && env && env.DB)
         ctx.waitUntil(collectWater(env, { fetcher: fetcher || fetch }).catch(e => env.DB.prepare("INSERT INTO collector_runs (ts, name, status, detail) VALUES (?, 'water', 'error', ?)")
@@ -1080,6 +1103,23 @@ ${EPISODE_JS}`, null, { desc: eps.length ? `Local Signals Weekly, ${md(eps[0].da
     if (path === "/sw.js") return new Response(SW, { headers: { "content-type": "application/javascript; charset=utf-8", "service-worker-allowed": "/", "cache-control": "no-cache" } });
     if (path === "/icon.svg") return new Response(ICON, { headers: { "content-type": "image/svg+xml", "cache-control": "public, max-age=86400" } });
     if (path === "/alerts") { log({ kind: "page", tool: "alerts" }); return alertsPage(origin, env); }
+    // (Dec 9, owner: "yes both") email alerts: sign up (confirmed by email), confirm, and a one-tap unsubscribe that deletes the address
+    if (path === "/alerts/email" && request.method === "POST") {
+      let b = {};
+      try { b = JSON.parse((await request.text()).slice(0, 2000)); } catch (e) {}
+      const r = await emailSignup(env, b, origin).catch(() => ({ error: "Not saved - please try again." }));
+      log({ kind: "page", tool: "alerts", status: r.error ? "email-refused" : "email-signup" });
+      return noStore(json(r.error ? { error: r.error } : r, r.error ? 400 : 200));
+    }
+    if (path === "/alerts/email/confirm") {
+      const ps = await emailConfirm(env, url.searchParams.get("t"), await snapFn()).catch(() => null);
+      return noStore(page(origin, "Email alerts - Local Signals", ps ? `<h1>You're set</h1><p class="sub">You'll get an email when the power goes out in ${esc(ps.map(p => p.label).join(", "))}, and one when it's back. Every email has a link to stop them.</p><p><a href="${origin}/">Local Signals home</a></p>`
+        : `<h1>That link didn't work</h1><p class="sub">It may have been used already, or the sign-up was removed. <a href="${origin}/alerts">Sign up again</a></p>`, null));
+    }
+    if (path === "/alerts/email/stop") {
+      await emailStop(env, url.searchParams.get("t")).catch(() => false);
+      return noStore(page(origin, "Email alerts stopped - Local Signals", `<h1>Email alerts stopped</h1><p class="sub">Your address and the places you picked are deleted. <a href="${origin}/alerts">Sign up again any time</a>.</p>`, null));
+    }
     if (path === "/alerts/subscribe" || path === "/alerts/stop" || path === "/alerts/mine") {
       if (request.method !== "POST") return json({ error: "POST only" }, 405);
       if (!env.DB || !env.VAPID_JWK) return json({ error: "Alerts aren't switched on yet." }, 503);

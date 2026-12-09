@@ -138,6 +138,12 @@ unknown, how long outages like this usually last here.
 - **Card looks.** The embed page offers `CARD_LOOKS` (worker.js); add a look there. Previews use `?preview=1` and are not logged.
 - **HOA cards.** Card views are logged as `widget:<zip>` and taps through as `?ref=card-<zip>`; `/stats` lists `cards`
   and `card_taps` per ZIP (a ZIP is a public area, not a person).
+- **Email alerts (Dec 9).** src/email_alerts.js, the same on/off logic as phone alerts (alerts.js step). Needs the
+  `RESEND_KEY` secret and localsignals.org verified in Resend (DNS records in Cloudflare); sends from
+  alerts@localsignals.org. Confirm first; out and back only; every email has the stop link (and List-Unsubscribe),
+  which deletes the row. MAX_EMAIL_SUBS 80 while on Resend's free plan (100 emails a day) - raise it with the plan.
+- **The card's looks (Dec 9).** Solid (default), Signal (style=tile), Night (style=dark), Classic. Old parameters
+  (accent, font, align, border) still work on the new build, so existing embeds never break.
 - **Free data (Dec 9).** src/data.js: free = summaries, the last 30 days, prices and a fixed one-week Montgomery
   sample of raw readings; paid ("get access") = the full raw history and anything older than 30 days. Principle: one
   place is free (ZIP pages, printable records); bulk over time is what's sold. Free to reporters and nonprofits on
