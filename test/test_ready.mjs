@@ -81,10 +81,11 @@ check("About links to it", /href="https:\/\/localsig\.test\/ready">how much back
   check("a good request: name tidied, phone kept as 10 digits", ok.name === "Pat Q" && ok.contact === "3015550100" && ok.method === "text" && ok.zip === "20871", JSON.stringify(ok));
   check("no consent box -> refused", /check the box/.test(readQuote({ name: "P", contact: "p@x.com", method: "email", zip: "20871" }).error || ""));
   check("email picked needs an email; call or text needs a phone", /email address/.test(readQuote({ name: "P", contact: "3015550100", method: "email", consent: true, zip: "20871" }).error || "") && /phone number/.test(readQuote({ name: "P", contact: "p@x.com", method: "call", consent: true, zip: "20871" }).error || ""));
+  check("contractor details: only from the short lists, all optional", JSON.stringify(readQuote({ name: "P", contact: "p@x.com", method: "email", consent: true, zip: "20871", cover: "whole", own: "own", fuel: "pipeline" }).details) === '{"cover":"whole","own":"own"}');
   check("a bot's hidden field: thanked, nothing kept", readQuote({ website: "x", name: "P" }).spam === true);
   const esc = x => String(x);
   const pg = readyBody({ origin: "o", zip: "20871", place: "", typical: 2, esc, longest: null, county: "montgomery" });
-  check("the form: consent box naming one installer and the email first, 90 days, Get a quote on the whole-home tile", /id="quote"/.test(pg) && /Share my request with one licensed installer serving my county/.test(pg) && /tell me the installer's name first/.test(pg) && /Kept 90 days, then deleted/.test(pg) && /href="#quote">Get a quote</.test(pg));
+  check("the form: consent box naming one installer and the email first, 90 days, Get a quote on the whole-home tile", /id="quote"/.test(pg) && /Share my request with one licensed installer serving my county/.test(pg) && /tell me the installer's name first/.test(pg) && /Kept 90 days, then deleted/.test(pg) && /href="#quote">Get a quote<\/a><span class="paid">Free, no obligation<\/span>/.test(pg) && /a licensed professional serving your county will be in touch/.test(pg) && !/keep this link/.test(pg) && (pg.match(/<select name=/g) || []).length === 5 && !/medical|health/i.test(pg.split('id="quote"')[1].split("</section>")[0]));
   check("no quote form while this ZIP is out", !/id="quote"/.test(readyBody({ origin: "o", zip: "20871", place: "", typical: 2, esc, longest: null, outNow: true }))); }
 console.log(fail ? `${fail} failed, ${pass} passed` : `all ${pass} passed`);
 if (fail) process.exit(1);

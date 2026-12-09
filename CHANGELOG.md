@@ -1,4 +1,6 @@
 # Changelog
+## 0.5.64 - 2026-12-09
+- Quote form: optional details an installer needs, from short lists (what to back up, home type, own or rent, fuel at the house, when) - never free text, never health; tighter spacing with the details two across; the intro says "a licensed professional serving your county will be in touch" (the consent box still says who gets it); "Remove my request" without "(keep this link)". The whole-home tile's Get a quote button lines up with its neighbor's ("Free, no obligation" under it).
 ## 0.5.63 - 2026-12-09
 - Whole-home backup quote requests (the owner's rule, agreed Dec 9): a "Get a quote" button on the whole-home tile opens a short form on the Be ready page - name, how to reach you (email, call or text) and a required box: "Share my request with one licensed installer serving my county, who may contact me the way I picked. Local Signals will tell me the installer's name first." Requests are kept 90 days, then deleted (hourly), and each sender gets a link to remove theirs. Not shown while the ZIP is out. /stats counts them by county; the owner's list is /quote/list (same key as /stats). The site's privacy line now says "...or ask for a quote."
 ## 0.5.62 - 2026-12-09

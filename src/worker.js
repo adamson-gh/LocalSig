@@ -46,7 +46,7 @@ import { PRODUCTS, ASSOCIATE_NOTE, hasAmazon, sponsorIds } from "./products.js";
 import { hm } from "./hours.js";
 import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText, busyBin, restoreFor, rankText, rankShort, EARLY_NOTE } from "./reliability.js";
 
-export const VERSION = "0.5.63";
+export const VERSION = "0.5.64";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "Local Signals answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
@@ -969,7 +969,7 @@ ${EPISODE_JS}`, null, { desc: eps.length ? `Local Signals Weekly, ${md(eps[0].da
       const key = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
       if (!env.STATS_KEY || key !== env.STATS_KEY) return json({ error: "not allowed" }, 403);
       if (!env.DB) return json({ error: "no database bound" }, 500);
-      return json({ quotes: (await env.DB.prepare("SELECT ts, county, zip, name, contact, method, shared_with FROM quote_requests ORDER BY ts DESC LIMIT 500").all()).results || [] });
+      return json({ quotes: (await env.DB.prepare("SELECT ts, county, zip, name, contact, method, details, shared_with FROM quote_requests ORDER BY ts DESC LIMIT 500").all()).results || [] });
     }
     if (path === "/access/list") {   // (Dec 4) the owner's view of the "get access" sign-ups - same key as /stats
       const key = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");

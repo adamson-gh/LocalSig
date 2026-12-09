@@ -130,7 +130,7 @@ unknown, how long outages like this usually last here.
 - **Quote requests (Dec 9, the owner's rule).** Only with the consent box checked; shared with ONE installer serving that
   county, and only after the owner tells the person the installer's name (by the way they picked). Kept 90 days, then
   deleted automatically; the removal link deletes at once. Never sold in bulk, never shared with more than one installer,
-  nothing collected beyond name, one contact and method, ZIP. Owner's list: /quote/list. When one is shared, set
+  nothing collected beyond name, one contact and method, ZIP, and the optional details in `DETAILS` (quote.js) - short lists only, no free text, never health or medical needs. Owner's list: /quote/list. When one is shared, set
   `shared_with` on its row.
 - **County sponsors (Dec 9).** `SPONSORS` in products.js, keyed by county slug: name, one line, phone, url. Shown on the
   whole-home tile only for that county's ZIPs, labeled Sponsored, never as a pick "for fit". Clicks: sponsor-<county>-call

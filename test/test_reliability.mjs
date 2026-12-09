@@ -185,10 +185,10 @@ check("a burst: the first 30 count as visitors, the rest as automatic; another v
 check("nothing about the visitor is stored: no address, no tag", !JSON.stringify(sql.prepare("SELECT * FROM calls").all()).includes("203.0.113"));
 // (Dec 9, owner: "Yes") quote requests: stored with the county, counted in stats, removable by their link, gone after 90 days
 { const post = b => get("/quote", { method: "POST", body: JSON.stringify(b), headers: { "content-type": "application/json" } });
-  const r1 = await (await post({ name: "Made Up", contact: "made@up.test", method: "email", consent: true, zip: "20871" })).json();
+  const r1 = await (await post({ name: "Made Up", contact: "made@up.test", method: "email", consent: true, zip: "20871", cover: "whole", when: "month" })).json();
   const r0 = await post({ name: "Made Up", contact: "made@up.test", method: "email", zip: "20871" });
-  const row = sql.prepare("SELECT county, zip, contact, method, token_hash FROM quote_requests").all();
-  check("a request with consent is kept with its county; one without is refused", r1.ok && /^[0-9a-f]{32}$/.test(r1.token) && r0.status === 400 && row.length === 1 && row[0].county === "montgomery" && row[0].contact === "made@up.test" && row[0].token_hash !== r1.token, [r1, r0.status, row]);
+  const row = sql.prepare("SELECT county, zip, contact, method, token_hash, details FROM quote_requests").all();
+  check("a request with consent is kept with its county; one without is refused", r1.ok && /^[0-9a-f]{32}$/.test(r1.token) && r0.status === 400 && row.length === 1 && row[0].county === "montgomery" && row[0].contact === "made@up.test" && row[0].token_hash !== r1.token && row[0].details === '{"cover":"whole","when":"month"}', [r1, r0.status, row]);
   const sq = await (await get("/stats?days=7", { headers: { authorization: "Bearer made-up-key" } })).json();
   check("stats count them by county, nothing personal", JSON.stringify(sq.quotes_by_county) === '[{"county":"montgomery","n":1}]' && !JSON.stringify(sq).includes("made@up"), sq.quotes_by_county);
   check("the list is the owner's only", (await get("/quote/list")).status === 403 && (await (await get("/quote/list", { headers: { authorization: "Bearer made-up-key" } })).json()).quotes.length === 1);

@@ -119,6 +119,7 @@ CREATE TABLE IF NOT EXISTS quote_requests (
   contact TEXT NOT NULL,     -- email (lowercased) or 10-digit phone
   method TEXT NOT NULL,      -- email / call / text
   token_hash TEXT NOT NULL,  -- SHA-256 of the removal link's token; the token itself is never stored
-  shared_with TEXT           -- the installer it went to, once the owner shares it
+  shared_with TEXT,          -- the installer it went to, once the owner shares it
+  details TEXT               -- (Dec 9) optional, from short lists: cover, home, own, fuel, when (JSON)
 );
 CREATE INDEX IF NOT EXISTS quote_requests_ts ON quote_requests (ts);
