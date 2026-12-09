@@ -33,6 +33,9 @@ const again = await emailSignup(env, { email: "ME@example.com", places: "20874, 
 check("signing up again: places updated, no new confirm email", again.confirmed && sent.length === 3 && JSON.parse(sql.prepare("SELECT places FROM email_subs").get().places).length === 2);
 await emailStop(env, row.token);
 check("unsubscribe deletes the address", sql.prepare("SELECT count(*) n FROM email_subs").get().n === 0);
+const bad = await emailSignup(env, { email: "x@example.com", places: "20874" }, "https://ls.test", { sender: async () => 403 });
+check("confirm email refused (e.g. domain not verified yet): says so, keeps nothing, notes it", bad.error && /couldn't send/.test(bad.error) && sql.prepare("SELECT count(*) n FROM email_subs").get().n === 0
+  && sql.prepare("SELECT detail FROM collector_runs WHERE name = 'email' ORDER BY ts DESC").get().detail === "confirm email not sent: 403");
 check("there is a cap (the free plan's daily limit)", MAX_EMAIL_SUBS > 0 && MAX_EMAIL_SUBS <= 100);
 // the pages
 const get = (p, e, init) => W.fetch(new Request("https://ls.test" + p, init), e, { waitUntil: () => {} }, async u => new Response(u.includes("arcgis") ? JSON.stringify({ features: [{ attributes: { ZIPCODE1: "20874", ZIPName: "Germantown", outages: 300, dt_stamp: Date.now() } }] }) : "[]"));

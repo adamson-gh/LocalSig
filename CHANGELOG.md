@@ -1,4 +1,6 @@
 # Changelog
+## 0.5.74 - 2026-12-09
+- Email alerts: if the confirmation email can't be sent (Resend refuses, e.g. while the domain is being verified), the person is told, nothing is kept, and the refusal is noted in collector_runs as `email`.
 ## 0.5.73 - 2026-12-09
 - The card (owner: "make the widgets more robust. they look light/flimsy"): a solid status band - white icon and words on green, amber or red - a firmer frame, a LIVE marker, the tip in its own strip, and a footer with the Local Signals mark. New gallery: Solid, Signal (the whole card in the status color), Night (navy, for dark sites), Classic. Existing embeds keep their settings and get the new build.
 - Alerts (owner's rules, agreed Dec 9): ZIP and town pages carry "Get an alert the next time power goes out here" in the status box, bold during an outage, opening the alerts page with the places filled in. Email alerts: a confirmed sign-up, one email when power goes out in a place picked and one when it's back (not "still out"), a one-tap unsubscribe that deletes the address; only the address and places kept (table email_subs). Sent through Resend; off until the RESEND_KEY secret is set. Capped at 80 addresses (the free plan's 100 a day).

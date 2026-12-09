@@ -46,8 +46,13 @@ export async function emailSignup(env, b, origin, { sender = send } = {}) {
     .bind(rand(), r.email, JSON.stringify(r.places), token, new Date().toISOString()).run();
   if (had && had.confirmed) return { ok: true, confirmed: true, places: r.places };
   const link = `${origin}/alerts/email/confirm?t=${token}`;
-  await sender(env, r.email, "Confirm your Local Signals outage alerts",
-    `Someone (we hope you) asked for an email when the power goes out - and when it's back - in: ${r.places.map(p => p.label).join(", ")}.\n\nConfirm: ${link}\n\nIf it wasn't you, ignore this email and nothing more will be sent.\n\nLocal Signals - ${origin}`, null);
+  const code = await sender(env, r.email, "Confirm your Local Signals outage alerts",
+    `Someone (we hope you) asked for an email when the power goes out - and when it's back - in: ${r.places.map(p => p.label).join(", ")}.\n\nConfirm: ${link}\n\nIf it wasn't you, ignore this email and nothing more will be sent.\n\nLocal Signals - ${origin}`, null).catch(() => 0);
+  if (!(code >= 200 && code < 300)) {   // not sent: say so, don't keep a sign-up nobody can confirm, note why for the owner
+    if (!had) await env.DB.prepare("DELETE FROM email_subs WHERE token = ?").bind(token).run();
+    await env.DB.prepare("INSERT INTO collector_runs (ts, name, status, detail) VALUES (?, 'email', 'error', ?)").bind(new Date().toISOString().slice(0, 19) + "Z", "confirm email not sent: " + code).run().catch(() => null);
+    return { error: "We couldn't send the confirmation email right now - please try again later." };
+  }
   return { ok: true, confirm: true, places: r.places };
 }
 
