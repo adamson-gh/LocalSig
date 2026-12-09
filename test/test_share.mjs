@@ -14,7 +14,7 @@ const og = (html, prop) => (html.match(new RegExp(`<meta (?:property|name)="${pr
 
 const z = await (await get("/zip/21201")).text();
 check("ZIP page out: the share text says it's out, with the count", /data-text="Power&#39;s out in ZIP 21201 \(Baltimore\): 310 customers as of [^"]+\."|data-text="Power's out in ZIP 21201 \(Baltimore\): 310 customers as of [^"]+\."/.test(z), (z.match(/data-text="[^"]*"/) || [])[0]);
-check("its link preview carries the same status", /out in ZIP 21201/.test(og(z, "og:description") || "") && og(z, "og:url") === "https://localsig.test/zip/21201" && /ZIP 21201/.test(og(z, "og:title") || ""), og(z, "og:description"));
+check("its link preview carries the same status", /out in ZIP 21201/.test(og(z, "og:description") || "") && og(z, "og:url") === "https://localsig.test/zip/21201" && /^Baltimore, MD 21201 power outage now$/.test(og(z, "og:title") || ""), og(z, "og:description"));
 check("the description tag matches, not the site-wide line", /out in ZIP 21201/.test(og(z, "description") || ""), og(z, "description"));
 const q = await (await get("/zip/20850")).text();
 check("quiet ZIP: 'No reported power outages ... right now'", /data-text="No reported power outages in ZIP 20850[^"]* right now\."/.test(q));

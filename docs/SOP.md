@@ -138,6 +138,10 @@ unknown, how long outages like this usually last here.
 - **Card looks.** The embed page offers `CARD_LOOKS` (worker.js); add a look there. Previews use `?preview=1` and are not logged.
 - **HOA cards.** Card views are logged as `widget:<zip>` and taps through as `?ref=card-<zip>`; `/stats` lists `cards`
   and `card_taps` per ZIP (a ZIP is a public area, not a person).
+- **Search titles and town pages (Dec 9).** Page titles lead with the place and "power outage now", the way people
+  search. Descriptions: live status first, then what the page offers; power companies named only where CARD_UTILS
+  has the county. Town pages come from src/towns.js (the State's ZIP names shared by 2+ ZIPs). A new county's
+  utilities go in CARD_UTILS only when its service areas are clear.
 - **Real page views (Dec 9).** A page view counts only when the browser sends /api/seen, which the script added to every
   logged page does once the page has been visible for 2 seconds (withSeen in worker.js). Scrapers that only fetch pages
   never send it. /stats by_hour, by_page, Be ready by county and HOA card views use these signals; `pages_fetched` is the
