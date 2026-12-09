@@ -45,7 +45,7 @@ import { PRODUCTS, ASSOCIATE_NOTE, hasAmazon } from "./products.js";
 import { hm } from "./hours.js";
 import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText, busyBin, restoreFor, rankText, rankShort, EARLY_NOTE } from "./reliability.js";
 
-export const VERSION = "0.5.59";
+export const VERSION = "0.5.60";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "Local Signals answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
@@ -559,20 +559,20 @@ a{color:#1a4480;font-weight:700;text-decoration:none}.t{display:flex;justify-con
 .s{display:flex;align-items:center;gap:10px;border-radius:8px;padding:6px 12px;font-size:20px;font-weight:800;line-height:1.2}.s small{display:block;font-size:13px;font-weight:600}
 .s.on{background:#e7f6e9;color:#0b6b1c}.s.few{background:#fff4d6;color:#7a4f00}.s.out{background:#fdecea;color:#a40000}.dot{width:14px;height:14px;border-radius:50%;background:currentColor;flex:none}
 .rep,.tip{font-size:13px}.rep a{white-space:nowrap}.m{color:#565c65}.tip a{text-decoration:underline}
-.f{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;gap:8px;font-size:11.5px;color:#565c65}.f a{white-space:nowrap}
+.f{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;gap:8px;font-size:11.5px;color:#565c65}.f a,.nw{white-space:nowrap}
 .qr summary{cursor:pointer;list-style:none;color:#565c65;text-decoration:underline}.qr summary::-webkit-details-marker{display:none}
-.qr[open] .nums{position:absolute;left:12px;right:12px;bottom:56px;background:#fff;border:1px solid #c6cace;border-radius:8px;padding:8px 10px;font-size:13px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.qr[open] summary{display:none}.qr .nums{font-size:12.5px;color:inherit}.qr[open]{display:block;margin-bottom:2px}
 .ico{display:none}.top body{padding:16px;max-width:640px;margin:0 auto}.top .w{height:auto;max-height:none}
 ${look.font ? `body{font-family:${FONTS[look.font]}}` : ""}${look.font === "condensed" ? `.t a{letter-spacing:.04em}` : ""}
 ${look.border || look.bw != null || look.radius != null ? `.w{${look.border ? `border-color:${look.border};` : ""}${look.bw != null ? `border-width:${look.bw}px;` : ""}${look.radius != null ? `border-radius:${look.radius}px;` : ""}}` : ""}
 ${look.accent ? `.t a,.f>a{color:${look.accent}}` : ""}
 ${look.align ? `.w{text-align:center}.t,.f{justify-content:center}.s{justify-content:center;text-align:left}` : ""}${look.icon ? `.ico{display:inline-block;width:16px;height:16px;vertical-align:-2px;margin-right:4px}` : ""}
-${look.border || look.accent || look.font ? "" : `@media (prefers-color-scheme:dark){body{background:#1b1b1b;color:#f0f0f0}.w{border-color:#3d4551}.t span,.f,.m,.qr summary{color:#a9aeb1}a{color:#73b3e7}.qr[open] .nums{background:#1b1b1b}}`}</style></head>
+${look.border || look.accent || look.font ? "" : `@media (prefers-color-scheme:dark){body{background:#1b1b1b;color:#f0f0f0}.w{border-color:#3d4551}.t span,.f,.m,.qr summary{color:#a9aeb1}a{color:#73b3e7}}`}</style></head>
 <body><script>if(self===top)document.documentElement.className="top"</script><div class="w">
 <div class="t"><a href="${page}" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>${title}</a><span>live</span></div>
 <div class="s ${state[0]}" role="status"><i class="dot"></i><div>${state[1]}<small>${state[2]}</small></div></div>
 ${report}<div class="tip">${tip}</div>
-<div class="f"><span>${quietReport}${past}${past && at ? " · " : ""}${at ? (past ? at : "Checked " + at) : ""}</span><a href="${page}" target="_blank" rel="noopener">Local Signals</a></div>
+<div class="f"><span>${quietReport}${past}${past && at ? " · " : ""}${at ? `<span class="nw">${past ? at : "Checked " + at}</span>` : ""}</span><a href="${page}" target="_blank" rel="noopener">Local Signals</a></div>
 </div></body></html>`;
 }
 function embedPage(origin) {

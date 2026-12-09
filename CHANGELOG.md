@@ -1,4 +1,6 @@
 # Changelog
+## 0.5.60 - 2026-12-09
+- The card: on a calm day, tapping "Out at your home? Report it" shows the utilities in its place instead of a floating box that covered the lines below it. The checked time no longer splits across two lines.
 ## 0.5.59 - 2026-12-09
 - The HOA / embed card is redesigned: one big status (green "Power is ON", amber "A few homes out nearby", red "Power is OUT nearby" with the count), titled with the town or the host's own name - no "ZIP" anywhere. When homes are out it lists the county's utilities to tap and call (Montgomery: Pepco, Potomac Edison, BGE; elsewhere a link to the place's page); on a calm day "Out at your home? Report it" sits in the small print. One tip picked for the moment: fridge time during an outage, staying warm safely on a freezing night, charging up before a storm warning, or how long outages here usually last with a Plan for it link. The small print gives the record and when it was checked. Embed code is now 210 px tall.
 ## 0.5.58 - 2026-12-08
