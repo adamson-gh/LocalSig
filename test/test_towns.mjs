@@ -34,5 +34,11 @@ const f = await (await get("/county/garrett")).text();
 check("a county without clear service areas names no power company", !/ from (Pepco|BGE|Potomac Edison)/.test(desc(f)), desc(f));
 const sm = await (await get("/sitemap.xml")).text();
 check("the sitemap lists the town pages", /\/town\/germantown<\/loc>/.test(sm) && (sm.match(/\/town\//g) || []).length === 23);
+// (Dec 9, owner: "yeah - good idea") /api/outages: places over a size, towns added up - what Morty reads to offer a post
+const ao = await (await get("/api/outages?county=montgomery&min=50")).json();
+check("api/outages: Germantown added up as a town; a smaller place under the line left out", ao.places.length === 1 && ao.places[0].kind === "town" && ao.places[0].key === "germantown" && ao.places[0].out === 95 && /\/town\/germantown$/.test(ao.places[0].url), JSON.stringify(ao));
+const ao2 = await (await get("/api/outages?county=montgomery&min=2")).json();
+check("api/outages: a ZIP outside the towns is its own place, biggest first", ao2.places.map(p => p.key).join() === "germantown,20871" && ao2.places[1].name === "Clarksburg", JSON.stringify(ao2.places));
+check("api/outages: another county asked -> nothing here", (await (await get("/api/outages?county=frederick&min=2")).json()).places.length === 0);
 console.log(`${pass}/${pass + fail} pass`);
 if (fail) { console.log("TOWN TESTS FAILED"); process.exit(1); }

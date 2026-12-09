@@ -138,6 +138,8 @@ unknown, how long outages like this usually last here.
 - **Card looks.** The embed page offers `CARD_LOOKS` (worker.js); add a look there. Previews use `?preview=1` and are not logged.
 - **HOA cards.** Card views are logged as `widget:<zip>` and taps through as `?ref=card-<zip>`; `/stats` lists `cards`
   and `card_taps` per ZIP (a ZIP is a public area, not a person).
+- **/api/outages (Dec 9).** Places with at least `min` customers out (towns added up), for Morty's outage post and
+  for agents. Public data only; Morty's reads count as the owner's.
 - **Electricity prices (Dec 9).** src/prices.js saves EIA's monthly Maryland and U.S. residential price once a day
   (11 UTC, or the first hour while the table is empty). Needs the `EIA_KEY` Worker secret - the owner sets it with
   `npx wrangler secret put EIA_KEY`; never in code or logs. Direction is always against the same month a year earlier;

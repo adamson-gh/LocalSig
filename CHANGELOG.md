@@ -1,4 +1,6 @@
 # Changelog
+## 0.5.69 - 2026-12-09
+- /api/outages (owner: "yeah - good idea"): every place with an outage of at least `min` customers (default 100), towns added up across their ZIP codes, biggest first; `county=` narrows it. Morty reads it to offer a post when a big outage hits.
 ## 0.5.68 - 2026-12-09
 - Electricity prices (owner's rule, agreed Dec 9): once a day the site saves Maryland's monthly residential electricity price, and the U.S. average, from the U.S. Energy Information Administration (needs the EIA_KEY secret; table energy_price). The Local Signal adds one sentence on the latest month against the same month a year earlier, naming the month and the source; the civic line is shorter so the item stays under 100 words. New /prices page: Maryland against the U.S. over 24 months, chart and table.
 ## 0.5.67 - 2026-12-09

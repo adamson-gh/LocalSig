@@ -49,7 +49,7 @@ import { PRODUCTS, ASSOCIATE_NOTE, hasAmazon, sponsorIds } from "./products.js";
 import { hm } from "./hours.js";
 import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText, busyBin, restoreFor, rankText, rankShort, EARLY_NOTE } from "./reliability.js";
 
-export const VERSION = "0.5.68";
+export const VERSION = "0.5.69";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "Local Signals answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
@@ -362,6 +362,22 @@ const evergreen = (where, slugs) => { const u = utilsOf(slugs);
   return `Live power outage numbers for ${where}${u.length ? " from " + andList(u) : ""}, how long outages here usually last, and what to do.`; };
 const townsLine = (origin, slug) => { const ts = townsInCounty(slug);
   return ts.length ? `<p class="src">Towns: ${ts.map(x => `<a href="${origin}/town/${x.slug}">${esc(x.name)}</a>`).join(" · ")}</p>` : ""; };
+/** Pure: the snapshot -> places with at least `min` customers out: a town (its ZIPs added up) or a ZIP outside the towns, biggest first. */
+export function outagePlaces(snap, origin, counties = [], min = 100) {
+  const v = (snap.zips && snap.zips.v) || {}, inC = slug => !counties.length || counties.includes(slug), out = [];
+  for (const t of TOWNS) {
+    if (!t.counties.some(c => inC(c.slug))) continue;
+    const n = t.zips.reduce((a, z) => a + ((v[z] && v[z].out) || 0), 0);
+    if (n >= min) out.push({ kind: "town", key: t.slug, name: t.name, county: t.counties[0].slug, out: n, url: `${origin}/town/${t.slug}` });
+  }
+  for (const [z, r] of Object.entries(v)) {
+    if (!r || (r.out || 0) < min || townOfZip(z)) continue;
+    const pl = placeOf(z);
+    if (!pl.county || !inC(pl.county.slug)) continue;
+    out.push({ kind: "zip", key: z, name: r.name || pl.place || "ZIP " + z, county: pl.county.slug, out: r.out, url: `${origin}/zip/${z}` });
+  }
+  return out.sort((a, b) => b.out - a.out);
+}
 // a town that spans several ZIP codes: every ZIP's count on one page, each linked to its own page
 export function townPage(origin, town, snap) {
   const rows = town.zips.map(z => forZip(z, snap) || { zip: z, out: 0 }), total = rows.reduce((a, r) => a + (r.out || 0), 0);
@@ -1063,6 +1079,15 @@ ${EPISODE_JS}`, null, { desc: eps.length ? `Local Signals Weekly, ${md(eps[0].da
       const s = await snapFn(), r = forCounty(url.searchParams.get("county") || "", s);
       log({ kind: "api", tool: "county", county: r ? r.county.slug : url.searchParams.get("county"), status: r ? r.status : "unknown" });
       return r ? json(r) : json({ error: "Unknown Maryland county. See /api/counties for the names." }, 404);
+    }
+    // (Dec 9, owner: "yeah - good idea") every place with an outage of at least `min` customers, towns added up across their ZIPs -
+    // what Morty reads to offer a post when an outage hits. ?county=montgomery,frederick&min=500
+    if (path === "/api/outages") {
+      const s = await snapFn(), min = Math.max(1, +url.searchParams.get("min") || 100);
+      const want = (url.searchParams.get("county") || "").split(",").map(x => findCounty(x.trim())).filter(Boolean).map(c => c.slug);
+      log({ kind: "api", tool: "outages", status: "ok" });
+      if (s.zips.error) return json({ error: "Outage numbers by ZIP code couldn't be read right now.", checked: s.fetched }, 503);
+      return json({ checked: s.fetched, min, places: outagePlaces(s, origin, want, min) });
     }
     if (path === "/api/zip") {
       const s = await snapFn(), r = forZip(url.searchParams.get("zip"), s);
