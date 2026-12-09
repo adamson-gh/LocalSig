@@ -50,7 +50,7 @@ import { PRODUCTS, ASSOCIATE_NOTE, hasAmazon, sponsorIds } from "./products.js";
 import { hm } from "./hours.js";
 import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText, busyBin, restoreFor, rankText, rankShort, EARLY_NOTE } from "./reliability.js";
 
-export const VERSION = "0.5.71";
+export const VERSION = "0.5.72";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "Local Signals answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
@@ -345,7 +345,12 @@ function homePage(origin, snap, news = null) {
   // (Dec 4, owner: "Pick A") the ZIP box first - most people come about one place - then the counties
   return page(origin, "Local Outage Guidance - Local Signals (Maryland)", `<h1>Is the power out?</h1>
 <p class="sub">Maryland only: power outages, weather alerts, water notices, and grid alerts for any ZIP code or county – and what to do about each. Public data, checked ${esc(when(snap.fetched))}.</p>
-<form action="${origin}/zip" method="get" style="background:var(--band);padding:14px;border-radius:6px"><label style="flex:1 1 200px;display:flex;flex-direction:column;gap:4px">ZIP code or county<input name="zip" placeholder="21201 or Montgomery" autocomplete="postal-code" required style="width:100%"></label><button>Check</button></form>
+<form id="zf" action="${origin}/zip" method="get" style="background:var(--band);padding:14px;border-radius:6px"><label style="flex:1 1 200px;display:flex;flex-direction:column;gap:4px">ZIP code, town or county<input name="zip" placeholder="20874, Germantown or Montgomery" autocomplete="postal-code" required style="width:100%"></label><button>Check</button>
+<p id="zerr" role="status" aria-live="polite" style="display:none;flex-basis:100%;margin:6px 0 0;color:var(--bad);font-size:15px"></p></form>
+<script>(function(){var f=document.getElementById("zf"),e=document.getElementById("zerr");if(!f||!window.fetch)return;
+f.addEventListener("submit",function(ev){ev.preventDefault();var q=f.zip.value;e.style.display="none";
+fetch("/api/where?q="+encodeURIComponent(q)).then(function(r){return r.json()}).then(function(j){if(j.url){location.href=j.url}else{e.textContent=j.error;e.style.display="block";f.zip.focus()}})
+.catch(function(){f.submit()})})})()</script>
 <p class="src">For your ZIP code: what's happening now, how reliable power has been, the last 30 days, a printable outage record, and alerts.</p>
 ${grid ? `<p class="src"><b>Grid (PJM, the whole region):</b> ${esc(grid.text.replace(/ - outages here are local.*$/, "."))}</p>` : ""}
 <h2>Counties right now</h2>
@@ -379,6 +384,21 @@ export function outagePlaces(snap, origin, counties = [], min = 100) {
   }
   return out.sort((a, b) => b.out - a.out);
 }
+// (Dec 9, owner: "wouldn't that be better handled on the same page?") what the home page's box was given -> where to go, or null:
+// a Maryland ZIP code, a county, a town that spans several ZIPs, or a place with one ZIP code ("Clarksburg")
+export function whereTo(q) {
+  const s = String(q || "").trim();
+  if (/^2[01]\d{3}$/.test(s)) return `/zip/${s}`;
+  const c = findCounty(s);
+  if (c) return `/county/${c.slug}`;
+  const k = s.toLowerCase().replace(/,?\s*(md|maryland)\.?$/, "").replace(/[^a-z]+/g, " ").trim();
+  if (!k) return null;
+  const tw = TOWNS.find(x => x.name.toLowerCase() === k);
+  if (tw) return `/town/${tw.slug}`;
+  const zs = Object.values(ZIPS_BY_COUNTY).flat().filter(z => String(z[1] || "").toLowerCase() === k);
+  return zs.length === 1 ? `/zip/${zs[0][0]}` : null;
+}
+export const NOT_FOUND_MSG = "That isn't a Maryland ZIP code, county or town we know. Maryland ZIP codes start 206 to 219; counties look like Montgomery or Baltimore City.";
 // a town that spans several ZIP codes: every ZIP's count on one page, each linked to its own page
 export function townPage(origin, town, snap) {
   const rows = town.zips.map(z => forZip(z, snap) || { zip: z, out: 0 }), total = rows.reduce((a, r) => a + (r.out || 0), 0);
@@ -1090,6 +1110,10 @@ ${EPISODE_JS}`, null, { desc: eps.length ? `Local Signals Weekly, ${md(eps[0].da
       if (s.zips.error) return json({ error: "Outage numbers by ZIP code couldn't be read right now.", checked: s.fetched }, 503);
       return json({ checked: s.fetched, min, places: outagePlaces(s, origin, want, min) });
     }
+    if (path === "/api/where") {   // (Dec 9) the home page's box, answered on the same page
+      const u = whereTo(url.searchParams.get("q"));
+      return json(u ? { url: origin + u } : { error: NOT_FOUND_MSG });
+    }
     if (path === "/api/zip") {
       const s = await snapFn(), r = forZip(url.searchParams.get("zip"), s);
       log({ kind: "api", tool: "zip", zip: url.searchParams.get("zip"), status: r ? (r.out ? "outages" : "none") : "unknown" });
@@ -1278,10 +1302,10 @@ ${EPISODE_JS}`, null, { desc: eps.length ? `Local Signals Weekly, ${md(eps[0].da
     }
     if (path === "/zip" || /^\/zip\/\d{5}$/.test(path)) {   // (Dec 4) /zip/21201 too; a county typed in the box goes to its page
       const q = (path.length > 4 ? path.slice(5) : url.searchParams.get("zip") || "").trim();
-      if (!/^\d{5}$/.test(q) && findCounty(q)) return Response.redirect(`${origin}/county/${findCounty(q).slug}`, 302);
+      if (!/^\d{5}$/.test(q) && whereTo(q)) return Response.redirect(origin + whereTo(q), 302);   // a county, town or place
       const s = await snapFn(), r = forZip(q, s);
       log({ kind: "page", tool: "zip", zip: q, status: r ? (r.out ? "outages" : "none") : "unknown" });
-      if (!r) return page(origin, "Local Signals", `<h1>Not a Maryland ZIP code</h1><p>Maryland ZIP codes start 206-219. <a href="${origin}/">Back</a></p>`, s);
+      if (!r) return page(origin, "Local Signals", `<h1>Not found</h1><p>${esc(NOT_FOUND_MSG)} <a href="${origin}/">Back</a></p>`, s);
       const pl = placeOf(r.zip);
       const more = env && env.DB ? await cachedJson(ctx, `${origin}/__zip_more/${r.zip}`, async () => ({ hist: await zipHistory(env, r.zip, 30), rel: await reliabilityOf(env, "zip", r.zip) })) : {};
       // (Dec 6) during an outage: how long ones like it lasted, the food clock, the cold-weather card (src/outage_help.js)

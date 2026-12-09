@@ -40,5 +40,12 @@ check("api/outages: Germantown added up as a town; a smaller place under the lin
 const ao2 = await (await get("/api/outages?county=montgomery&min=2")).json();
 check("api/outages: a ZIP outside the towns is its own place, biggest first", ao2.places.map(p => p.key).join() === "germantown,20871" && ao2.places[1].name === "Clarksburg", JSON.stringify(ao2.places));
 check("api/outages: another county asked -> nothing here", (await (await get("/api/outages?county=frederick&min=2")).json()).places.length === 0);
+// (Dec 9, owner: "wouldn't that be better handled on the same page?") the home box answers on the same page
+const w = async q => (await (await get("/api/where?q=" + encodeURIComponent(q))).json());
+check("where: ZIP, county, town, one-ZIP place", (await w("20874")).url.endsWith("/zip/20874") && (await w("Montgomery")).url.endsWith("/county/montgomery") && (await w("Germantown, MD")).url.endsWith("/town/germantown") && (await w("Clarksburg")).url.endsWith("/zip/20871"));
+check("where: not in Maryland -> the message, no address", !(await w("Fairfax")).url && /isn't a Maryland ZIP code, county or town/.test((await w("22030")).error));
+const hm = await (await get("/")).text();
+check("home: the box says ZIP code, town or county, has a message line and its script", /ZIP code, town or county/.test(hm) && /id="zerr" role="status" aria-live="polite"/.test(hm) && /\/api\/where\?q=/.test(hm));
+check("without the script: a town typed in the box still lands on its page", (await get("/zip?zip=Germantown")).headers.get("location") === "https://localsig.test/town/germantown");
 console.log(`${pass}/${pass + fail} pass`);
 if (fail) { console.log("TOWN TESTS FAILED"); process.exit(1); }

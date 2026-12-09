@@ -1,4 +1,6 @@
 # Changelog
+## 0.5.72 - 2026-12-09
+- The home page's box (owner: "wouldn't that be better handled on the same page?"): something that isn't a Maryland ZIP code, county or town gets a message right under the box instead of a new page (/api/where). The box also takes towns ("Germantown" -> the town page) and one-ZIP places ("Clarksburg" -> its ZIP page); without the script, /zip does the same.
 ## 0.5.71 - 2026-12-09
 - Free data (owner's rule, agreed Dec 9): /data offers CSV downloads under CC BY 4.0 - reliability by ZIP and by county, the last 30 days of outage events and of each ZIP's daily figures, monthly electricity prices, and one fixed week of Montgomery County's raw 15-minute ZIP readings as a sample. The full raw history and anything older than 30 days stay behind "get access". Files are built once a day and kept at the edge; crawlers are kept off /data/files/. Downloads counted in /stats (`downloads`). Footer links Free data.
 - The Local Signal (owner: "not digging the main page... the differences in style"): the site's own type and colors, and below the county table, so the page opens with the outage check.
