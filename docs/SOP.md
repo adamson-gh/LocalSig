@@ -138,6 +138,10 @@ unknown, how long outages like this usually last here.
 - **Card looks.** The embed page offers `CARD_LOOKS` (worker.js); add a look there. Previews use `?preview=1` and are not logged.
 - **HOA cards.** Card views are logged as `widget:<zip>` and taps through as `?ref=card-<zip>`; `/stats` lists `cards`
   and `card_taps` per ZIP (a ZIP is a public area, not a person).
+- **The Local Signal (Dec 9).** src/news.js writes the home page's newspaper item from the reliability table each day.
+  The civic line (`CIVIC`) is fixed text from the public record, dated: update its text, date and sources when the
+  Public Service Commission decides something new (a rate case, new standards). Facts only - who decided what and
+  when - never whether it was right. Keep the item under 100 words (test_news.mjs checks).
 - **Search titles and town pages (Dec 9).** Page titles lead with the place and "power outage now", the way people
   search. Descriptions: live status first, then what the page offers; power companies named only where CARD_UTILS
   has the county. Town pages come from src/towns.js (the State's ZIP names shared by 2+ ZIPs). A new county's

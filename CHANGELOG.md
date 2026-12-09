@@ -1,4 +1,6 @@
 # Changelog
+## 0.5.67 - 2026-12-09
+- The Local Signal (owner: "a 10 or 20 second micro article with the feel of a newspaper"): a short newspaper-style item on the home page and /news, written from the outage archive each day - the ZIP and county with the most outage hours, then Montgomery County's own line - and one dated, sourced line on the Public Service Commission's role (reliability standards, rate decisions). About 85 words; numbers and context only.
 ## 0.5.66 - 2026-12-09
 - Search (owner: "start with #1" - organic traffic): titles read like the searches people make during an outage - "Germantown, MD 20874 power outage now", "Montgomery County, MD power outages now". Descriptions keep the live status first, then say what the page offers and, where service areas are clear (Montgomery, Frederick, Prince George's), the power companies. New town pages (/town/<slug>) for the 23 towns the State's ZIP names give more than one ZIP (Silver Spring, Gaithersburg, Germantown, Bethesda, Rockville and more): every ZIP's count on one page, each linked. ZIP pages link to their town, county pages list their towns, the sitemap lists the town pages.
 ## 0.5.65 - 2026-12-09

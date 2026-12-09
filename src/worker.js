@@ -18,6 +18,7 @@ import { PUBLIC_SANS_WOFF2 } from "./font.js";
 import { MD_PATHS, MAP_W, MAP_H } from "./mdmap.js";
 import { ZIPS_BY_COUNTY } from "./zipcounty.js";
 import { TOWNS, townBySlug, townOfZip, townsInCounty } from "./towns.js";
+import { newsData, newsHtml } from "./news.js";
 import { updateForecast } from "./forecast.js";
 // (Dec 6, Glama build: "Cannot find package 'qrcode-generator'") loaded only when a printable record is made - the stdio
 // server (bin/localsig-stdio.mjs, run straight from git without installing) never needs it
@@ -47,7 +48,7 @@ import { PRODUCTS, ASSOCIATE_NOTE, hasAmazon, sponsorIds } from "./products.js";
 import { hm } from "./hours.js";
 import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText, busyBin, restoreFor, rankText, rankShort, EARLY_NOTE } from "./reliability.js";
 
-export const VERSION = "0.5.66";
+export const VERSION = "0.5.67";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "Local Signals answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
@@ -327,7 +328,7 @@ function mdMap(origin, rows) {
 <p class="src">Share of each county's customers without power. Tap a county for its full report.</p>`;
 }
 const short = (t, n) => t.length <= n ? t : t.slice(0, n).replace(/\s+\S*$/, "") + "…";   // cut at a word
-function homePage(origin, snap) {
+function homePage(origin, snap, news = null) {
   const rows = statewide(snap).sort((a, b) => (b.percent ?? -1) - (a.percent ?? -1));
   // (Nov 28: in the fresh-agent test, agents that only read pages answered weather, water and grid questions from this page alone -
   // it showed power only) each county's other alerts in one short column, the grid once above the table, and "Maryland only" said
@@ -344,6 +345,7 @@ function homePage(origin, snap) {
 <p class="sub">Maryland only: power outages, weather alerts, water notices, and grid alerts for any ZIP code or county – and what to do about each. Public data, checked ${esc(when(snap.fetched))}.</p>
 <form action="${origin}/zip" method="get" style="background:var(--band);padding:14px;border-radius:6px"><label style="flex:1 1 200px;display:flex;flex-direction:column;gap:4px">ZIP code or county<input name="zip" placeholder="21201 or Montgomery" autocomplete="postal-code" required style="width:100%"></label><button>Check</button></form>
 <p class="src">For your ZIP code: what's happening now, how reliable power has been, the last 30 days, a printable outage record, and alerts.</p>
+${newsHtml(origin, news, esc)}
 ${grid ? `<p class="src"><b>Grid (PJM, the whole region):</b> ${esc(grid.text.replace(/ - outages here are local.*$/, "."))}</p>` : ""}
 <h2>Counties right now</h2>
 ${mdMap(origin, rows)}
@@ -1166,7 +1168,12 @@ ${EPISODE_JS}`, null, { desc: eps.length ? `Local Signals Weekly, ${md(eps[0].da
       }
       return accessPage(origin, url.searchParams.get("zip") || "", null);
     }
-    if (path === "/") { log({ kind: "page", tool: "home" }); return homePage(origin, await snapFn()); }
+    // (Dec 9, owner: "a 10 or 20 second micro article") The Local Signal, from the outage archive - kept at the edge for an hour
+    const newsFn = async () => env && env.DB ? await cachedJson(ctx, `${origin}/__news`, async () => { try { return await newsData(env); } catch (e) { return null; } }, 3600) : null;
+    if (path === "/") { log({ kind: "page", tool: "home" }); return homePage(origin, await snapFn(), await newsFn()); }
+    if (path === "/news") { log({ kind: "page", tool: "news" }); const n = await newsFn();
+      return page(origin, "The Local Signal: Maryland power outage news - Local Signals", n ? newsHtml(origin, n, esc, { full: true }) : `<h1>The Local Signal</h1><p>No outage numbers to report yet. <a href="${origin}/">Back</a></p>`, null,
+        { desc: n ? n.lines[0] : "Maryland power outage news from the State's outage readings." }); }
     if (path === "/about") return aboutPage(origin, await snapFn());
     if (path === "/agents") { log({ kind: "page", tool: "agents" }); return agentsPage(origin, null); }
     // (Dec 9, owner: "yes") a page view counts as a person only when the browser itself says the page was shown for 2 seconds
@@ -1206,7 +1213,7 @@ ${EPISODE_JS}`, null, { desc: eps.length ? `Local Signals Weekly, ${md(eps[0].da
         { desc: "How much battery would keep your fridge, phones and Wi-Fi running through a power outage? Two taps.", url: `${origin}/ready${zr ? "?zip=" + zr : ""}` });
     }
     if (path === "/sitemap.xml") {   // (Dec 7) for search engines on the new address: the pages people search for - every county and ZIP code
-      const urls = ["/", "/about", "/alerts", "/reliability", "/ready", "/weekly", "/agents", ...COUNTIES.flatMap(c => [`/county/${c.slug}`, `/history/county/${c.slug}`]), ...TOWNS.map(x => `/town/${x.slug}`),
+      const urls = ["/", "/news", "/about", "/alerts", "/reliability", "/ready", "/weekly", "/agents", ...COUNTIES.flatMap(c => [`/county/${c.slug}`, `/history/county/${c.slug}`]), ...TOWNS.map(x => `/town/${x.slug}`),
         ...[...new Set(Object.values(ZIPS_BY_COUNTY).flat().map(z => z[0]))].sort().flatMap(z => [`/zip/${z}`, `/history/${z}`])];
       return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `<url><loc>${SITE}${u}</loc></url>`).join("\n")}\n</urlset>\n`,
         { headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=86400" } });
