@@ -1,4 +1,6 @@
 # Changelog
+## 0.5.80 - 2026-12-09
+- The backup power page is called "How much backup power do you need?" (owner, Dec 9) - its heading, title, and the links to it (footer, ZIP and county pages, About). Was "Be ready".
 ## 0.5.79 - 2026-12-09
 - Under a ZIP's reliability numbers: "Too many outages? Your options" (was "Outages here too often?").
 ## 0.5.78 - 2026-12-09
