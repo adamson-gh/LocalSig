@@ -15,12 +15,13 @@ check("a long typical outage doesn't duplicate a preset", lengths(30).map(o => o
 check("fridge, phones and Wi-Fi start picked", DEVICES.filter(d => d.on).map(d => d.id).join() === "fridge,phones,wifi");
 const get = async p => (await W.fetch(new Request("https://localsig.test" + p), {}, { waitUntil: () => {} }, async () => new Response("{}"))).text();
 const r = await get("/ready?zip=20850");
-check("/ready answers with the two steps and no typed numbers", /1\. How long\?/.test(r) && /2\. What do you want to keep running\?/.test(r) && !/<input/.test(r.split('id="quote"')[0]));
+check("/ready answers with the two steps and no typed numbers", /1\. How long\?/.test(r) && /2\. What do you want to keep running\?/.test(r) && !/<input/.test(r.split("<main")[1].split('id="quote"')[0]));
 check("notes: heaters and pumps, medical devices, carbon monoxide", /Space heaters/.test(r) && /medical-needs customer/.test(r) && /carbon monoxide/.test(r));
 check("back link to the ZIP", /href="https:\/\/localsig\.test\/zip\/20850">Back to ZIP 20850/.test(r));
 check("the page says why: outlets and start-up power", /at least 500 W of output/.test(r) && /wall outlets \(AC\)/.test(r));
 check("paid links only inside the tiles, each marked", (r.match(/<span class="paid">Paid link<\/span>/g) || []).length === (r.match(/rel="sponsored noopener"/g) || []).length && !/sponsored/.test(r.split('id="fits"')[0]));
 check("a bad zip is ignored", !/Back to/.test(await get("/ready?zip=<x>")));
+check("header search on inner pages, not on home", /<form class="hs noprint"/.test(r) && !/<form class="hs/.test(await get("/")));
 check("About links to it", /href="https:\/\/localsig\.test\/ready">how much backup power/.test(await get("/about")));
 // (Dec 8, owner: "Let's do it") the longest outage here, said honestly, with "Plan for that"; what to look for in a power station
 { const d = t => "Nov 26";

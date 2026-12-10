@@ -1,4 +1,6 @@
 # Changelog
+## 0.5.84 - 2026-12-09
+- A compact "ZIP, town or county" search box under the menu on every page except home, so checking another place doesn't need Back. Same lookup and inline error as the home box; not sticky.
 ## 0.5.83 - 2026-12-09
 - ZIP page: "Be ready:" lead-in restored before the reworded link ("how much backup power do you need?").
 ## 0.5.82 - 2026-12-09
