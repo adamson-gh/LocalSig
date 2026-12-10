@@ -101,12 +101,16 @@ const run = async (env, status, detail) => {
 };
 // (Dec 10) Maryland Open Data (Socrata) answers 403 to unidentified requests over its shared limit - the Worker's shared Cloudflare
 // addresses hit it from Dec 9 on. A free app token (Worker secret SOCRATA_TOKEN) gives Local Signals its own allowance.
-export const socrataHeaders = (token, ua) => ({ "User-Agent": ua, Accept: "application/json", ...(token ? { "X-App-Token": token } : {}) });
+export const socrataHeaders = (token, ua) => ({ "User-Agent": ua, Accept: "application/json", ...(String(token || "").trim() ? { "X-App-Token": String(token).trim() } : {}) });
 export async function pull(feed, since, fetcher, limit = 2000, token = "") {
-  const r = await fetcher(feedUrl(feed, since, limit), { headers: socrataHeaders(token, "Local Signals (public Maryland outage archive)") });
+  let r = await fetcher(feedUrl(feed, since, limit), { headers: socrataHeaders(token, "Local Signals (public Maryland outage archive)") });
+  // (Dec 10) a token the portal rejects ("Invalid app_token specified") must not stop the pull: try once without it, and say so
+  let note = "";
+  if (!r.ok && r.status === 403 && String(token || "").trim()) { const why = await r.clone().text().catch(() => "");
+    if (/app_token/i.test(why)) { note = " [token rejected]"; r = await fetcher(feedUrl(feed, since, limit), { headers: socrataHeaders("", "Local Signals (public Maryland outage archive)") }); token = ""; } }
   // (Dec 10) a refusal records what answered: Socrata's own JSON error (a token or limit problem) or a bare web-server page (blocked before Socrata)
   if (!r.ok) { const ct = (r.headers && r.headers.get && r.headers.get("content-type")) || "", body = await r.text().catch(() => "");
-    throw new Error(`${feed} HTTP ${r.status}${token ? " (token sent)" : ""} ${ct.split(";")[0]} ${body.replace(/\s+/g, " ").slice(0, 120)}`.trim()); }
+    throw new Error(`${feed} HTTP ${r.status}${token ? " (token sent)" : ""}${note} ${ct.split(";")[0]} ${body.replace(/\s+/g, " ").slice(0, 120)}`.trim()); }
   const rows = await r.json();
   if (!Array.isArray(rows)) throw new Error(`${feed} unreadable`);
   // a full page may end partway through a reading: drop that reading, the next run reads it whole

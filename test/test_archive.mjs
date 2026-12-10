@@ -121,5 +121,8 @@ check("the hourly trigger runs the pull", waited && typeof waited.then === "func
   seen.length = 0; await fetchAll(f, { appToken: "tok123", timeoutMs: 500 }).catch(() => null);
   const md = seen.filter(([u]) => u.startsWith("https://opendata.maryland.gov/")), other = seen.filter(([u]) => !u.startsWith("https://opendata.maryland.gov/"));
   check("live fetch: token only to the state portal", md.length > 0 && md.every(([, h]) => h["X-App-Token"] === "tok123") && other.every(([, h]) => !("X-App-Token" in h))); }
+{ const seen = []; const f = async (u, o) => { const h = (o && o.headers) || {}; seen.push(h); return h["X-App-Token"] ? new Response('{"code":"permission_denied","error":true,"message":"Invalid app_token specified"}', { status: 403, headers: { "content-type": "application/json" } }) : new Response("[]"); };
+  const rows = await pull("zip", "2026-12-09T00:00:00", f, 2000, " bad \n");
+  check("a rejected token: the pull tries again without it and still gets the rows; the token is trimmed", Array.isArray(rows) && seen.length === 2 && seen[0]["X-App-Token"] === "bad" && !("X-App-Token" in seen[1])); }
 console.log(`${pass}/${pass + fail} pass`);
 if (fail) { console.log("ARCHIVE TESTS FAILED"); process.exit(1); }

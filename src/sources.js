@@ -119,7 +119,9 @@ export async function fetchAll(fetcher = fetch, { timeoutMs = SOURCE_TIMEOUT_MS,
     try {
       const limit = new Promise((_, no) => { timer = setTimeout(() => no(Object.assign(new Error("timeout"), { name: "TimeoutError" })), timeoutMs); });
       const data = await Promise.race([(async () => {
-        const r = await fetcher(SRC[k].url, { headers: appToken && /^https:\/\/opendata\.maryland\.gov\//.test(SRC[k].url) ? { ...UA, "X-App-Token": appToken } : UA, cf: { cacheTtl: 300, cacheEverything: true } });   // (Dec 10) the state portal's own allowance
+        const tok = String(appToken || "").trim(), md = /^https:\/\/opendata\.maryland\.gov\//.test(SRC[k].url);
+        let r = await fetcher(SRC[k].url, { headers: tok && md ? { ...UA, "X-App-Token": tok } : UA, cf: { cacheTtl: 300, cacheEverything: true } });   // (Dec 10) the state portal's own allowance
+        if (tok && md && r.status === 403) r = await fetcher(SRC[k].url, { headers: UA, cf: { cacheTtl: 300, cacheEverything: true } });   // a rejected token never blanks the live numbers
         if (!r.ok) throw Object.assign(new Error("HTTP " + r.status), { name: "HTTP " + r.status });
         return as === "json" ? await r.json() : await r.text();
       })(), limit]);

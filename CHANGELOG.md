@@ -1,4 +1,6 @@
 # Changelog
+## 0.5.92 - 2026-12-10
+- The state portal answered "Invalid app_token specified" (403, its own JSON) to the token set this morning. The token is now trimmed, and a rejected token never stops a request: the archive pull and the live numbers try once more without it (the archive notes "[token rejected]").
 ## 0.5.91 - 2026-12-10
 - Email alerts carry short steps: "Power out" - report it to your power company, keep the fridge and freezer closed (about 4 / 48 hours), generator outside only; "Power back"/"Mostly back" - the 40°F / 2-hour food rule and "still out at home? report again" with the Is it just me guide. Phone notifications unchanged.
 ## 0.5.90 - 2026-12-10
