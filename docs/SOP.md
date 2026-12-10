@@ -180,8 +180,8 @@ unknown, how long outages like this usually last here.
   counted in `/stats` as `automatic`.
 - **Owner's browser.** Visits from the owner's marked browser don't count as visitors; Morty gives the marking link.
 
-- **Search on every page.** Every page except home has a small "ZIP, town or county" box under the menu (searchBar in
-  worker.js; skipped when the page already has the home box `id="zf"`). It uses /api/where like the home box and shows
+- **Search on every page.** Every page, home included, has the same small "ZIP, town or county" box under the menu
+  (searchBar in worker.js; home passes the hint "20874 or Germantown"). The home page leads with the map. It uses /api/where like the home box and shows
   the not-found line in place. It is not sticky on purpose: on a phone it would cover the page.
 
 - **Speed.** Pages read one live snapshot kept at the edge for a minute; each source gets 6 seconds and falls back to its

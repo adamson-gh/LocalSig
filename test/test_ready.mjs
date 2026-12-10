@@ -21,7 +21,7 @@ check("back link to the ZIP", /href="https:\/\/localsig\.test\/zip\/20850">Back 
 check("the page says why: outlets and start-up power", /at least 500 W of output/.test(r) && /wall outlets \(AC\)/.test(r));
 check("paid links only inside the tiles, each marked", (r.match(/<span class="paid">Paid link<\/span>/g) || []).length === (r.match(/rel="sponsored noopener"/g) || []).length && !/sponsored/.test(r.split('id="fits"')[0]));
 check("a bad zip is ignored", !/Back to/.test(await get("/ready?zip=<x>")));
-check("header search on inner pages, not on home", /<form class="hs noprint"/.test(r) && !/<form class="hs/.test(await get("/")));
+{ const h = await get("/"); check("one search box everywhere; home's hint names a town and the map comes before the county table", /<form class="hs noprint"/.test(r) && (h.match(/<form class="hs/g) || []).length === 1 && /placeholder="20874 or Germantown"/.test(h) && !/id="zf"/.test(h) && h.indexOf("<svg", h.indexOf("<main")) < h.indexOf("<table", h.indexOf("<main"))); }
 check("About links to it", /href="https:\/\/localsig\.test\/ready">how much backup power/.test(await get("/about")));
 // (Dec 8, owner: "Let's do it") the longest outage here, said honestly, with "Plan for that"; what to look for in a power station
 { const d = t => "Nov 26";

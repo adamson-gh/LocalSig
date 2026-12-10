@@ -53,7 +53,7 @@ import { PRODUCTS, ASSOCIATE_NOTE, hasAmazon, sponsorIds } from "./products.js";
 import { hm } from "./hours.js";
 import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText, busyBin, restoreFor, rankText, rankShort, EARLY_NOTE } from "./reliability.js";
 
-export const VERSION = "0.5.84";
+export const VERSION = "0.5.85";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "Local Signals answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
@@ -301,9 +301,9 @@ export function dashes(html) {
   return String(html).split(/(<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<[^>]*>)/).map((part, i) => i % 2 ? part : part.replace(/ - /g, " \u2013 ")).join("");
 }
 const noStore = r => { r.headers.set("cache-control", "no-store"); return r; };   // (Dec 9) personal pages are never cached
-// (Dec 9, owner: "yes") a small search box under the menu on every page but home (which has the big one), so another ZIP is one step away; it scrolls away normally
-function searchBar(origin) {
-  return `<form class="hs noprint" role="search" action="${origin}/zip" method="get"><input name="zip" aria-label="ZIP code, town or county" placeholder="ZIP, town or county" autocomplete="postal-code" required><button>Check</button><p class="hs-err" role="status" aria-live="polite" hidden></p></form>
+// (Dec 9, owner: "yes", twice) the same small search box under the menu on every page, home included (its hint shows a town works too), so another ZIP is one step away; it scrolls away normally
+function searchBar(origin, hint) {
+  return `<form class="hs noprint" role="search" action="${origin}/zip" method="get"><input name="zip" aria-label="ZIP code, town or county" placeholder="${hint || "ZIP, town or county"}" autocomplete="postal-code" required><button>Check</button><p class="hs-err" role="status" aria-live="polite" hidden></p></form>
 <script>(function(){var f=document.querySelector("form.hs"),e=f&&f.querySelector(".hs-err");if(!f||!window.fetch)return;f.addEventListener("submit",function(ev){ev.preventDefault();e.hidden=true;fetch("/api/where?q="+encodeURIComponent(f.zip.value)).then(function(r){return r.json()}).then(function(j){if(j.url){location.href=j.url}else{e.textContent=j.error;e.hidden=false;f.zip.focus()}}).catch(function(){f.submit()})})})()</script>`;
 }
 function page(origin, title, body, snap, meta = {}) {
@@ -311,7 +311,7 @@ function page(origin, title, body, snap, meta = {}) {
   const desc = meta.desc || "Power outages, weather alerts, water notices, and grid alerts for any Maryland ZIP code or county – and what to do about each.", ogt = meta.title || title.replace(/ - Local Signals.*$/, "");
   return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <title>${esc(title)}</title><link rel="manifest" href="${origin}/manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#1a4480"><meta name="description" content="${esc(desc)}"><meta property="og:site_name" content="Local Signals"><meta property="og:type" content="website"><meta property="og:title" content="${esc(ogt)}"><meta property="og:description" content="${esc(desc)}">${meta.url ? `<meta property="og:url" content="${esc(meta.url)}">` : ""}<meta property="og:image" content="${origin}/apple-touch-icon.png"><meta name="twitter:card" content="summary"><style>${CSS}</style></head><body>
-<header><div class="in"><a class="mark" href="${origin}/">${GLYPH}<span>Local Signals</span></a><nav><a href="${origin}/">Maryland</a><a href="${origin}/alerts">Alerts</a><a href="${origin}/evidence">Records</a><a href="${origin}/about">About</a><a href="${origin}/agents">For agents</a></nav>${body.includes('id="zf"') ? "" : searchBar(origin)}</div></header>
+<header><div class="in"><a class="mark" href="${origin}/">${GLYPH}<span>Local Signals</span></a><nav><a href="${origin}/">Maryland</a><a href="${origin}/alerts">Alerts</a><a href="${origin}/evidence">Records</a><a href="${origin}/about">About</a><a href="${origin}/agents">For agents</a></nav>${searchBar(origin, meta.hint)}</div></header>
 <main class="in">${BACK_BTN}${origin === "https://" + OLD_HOST ? MOVED_NOTE : ""}${snap && snap.outages && snap.outages.stale_at ? `<p class="stale" role="status" style="background:#fef0c8;border-radius:8px;padding:10px 14px">The state's live outage feed isn't answering right now. Outage numbers here are from its last reading, ${esc(when(snap.outages.stale_at))}.</p>` : ""}${dashes(body)}</main><footer><div class="in">
 <!-- (Dec 9, owner: "The bottom of this page just all blends together") the links in three groups people can scan, then the small print -->
 <nav class="fcols" aria-label="More from Local Signals"><div><b>For you</b><a href="${origin}/alerts">Outage alerts</a><a href="${origin}/help">Help</a><a href="${origin}/ready">Be ready for outages</a></div>
@@ -359,19 +359,13 @@ function homePage(origin, snap, news = null) {
   // (Dec 4, owner: "Pick A") the ZIP box first - most people come about one place - then the counties
   return page(origin, "Local Outage Guidance - Local Signals (Maryland)", `<h1>Is the power out?</h1>
 <p class="sub">Maryland only: power outages, weather alerts, water notices, and grid alerts for any ZIP code or county – and what to do about each. Public data, checked ${esc(when(snap.fetched))}.</p>
-<form id="zf" action="${origin}/zip" method="get" style="background:var(--band);padding:14px;border-radius:6px"><label style="flex:1 1 200px;display:flex;flex-direction:column;gap:4px">ZIP code, town or county<input name="zip" placeholder="20874, Germantown or Montgomery" autocomplete="postal-code" required style="width:100%"></label><button>Check</button>
-<p id="zerr" role="status" aria-live="polite" style="display:none;flex-basis:100%;margin:6px 0 0;color:var(--bad);font-size:15px"></p></form>
-<script>(function(){var f=document.getElementById("zf"),e=document.getElementById("zerr");if(!f||!window.fetch)return;
-f.addEventListener("submit",function(ev){ev.preventDefault();var q=f.zip.value;e.style.display="none";
-fetch("/api/where?q="+encodeURIComponent(q)).then(function(r){return r.json()}).then(function(j){if(j.url){location.href=j.url}else{e.textContent=j.error;e.style.display="block";f.zip.focus()}})
-.catch(function(){f.submit()})})})()</script>
+<!-- (Dec 9, owner: "yes") the map is the centre of the home page: right under the heading; the search is the menu box on every page -->
+${mdMap(origin, rows)}
 <p class="src">For your ZIP code: what's happening now, how reliable power has been, the last 30 days, a printable outage record, and alerts.</p>
 ${grid ? `<p class="src"><b>Grid (PJM, the whole region):</b> ${esc(grid.text.replace(/ - outages here are local.*$/, "."))}</p>` : ""}
-<h2>Counties right now</h2>
-${mdMap(origin, rows)}
 <table><tr><th>County</th><th>Without power</th><th>Weather &amp; water alerts</th></tr>${rows.map(r => `<tr><td><a href="${origin}/county/${r.slug}">${esc(r.name)}</a></td><td class="num">${r.percent === null ? "?" : esc(r.percent) + "% (" + esc(Number(r.out).toLocaleString("en-US")) + ")"} ${lvl(r.level)}</td><td>${alerts(r.slug)}</td></tr>`).join("")}</table>
 ${newsHtml(origin, news, esc)}
-`, snap);
+`, snap, { hint: "20874 or Germantown" });
 }
 // (Dec 9, owner: "start with #1" - organic traffic) titles and descriptions read like what people search during an outage
 // ("Germantown, MD power outage"); the power companies are named only where the service areas are clear (CARD_UTILS)

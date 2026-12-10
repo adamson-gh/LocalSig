@@ -1,4 +1,6 @@
 # Changelog
+## 0.5.85 - 2026-12-09
+- Home page: the big search box is gone; home uses the same small box under the menu as every page (hint "20874 or Germantown" - the long one was cut off on a phone). The line under the heading is unchanged (owner's earlier wording), then the map straight away; the ZIP-page line and the grid line moved under the map.
 ## 0.5.84 - 2026-12-09
 - A compact "ZIP, town or county" search box under the menu on every page except home, so checking another place doesn't need Back. Same lookup and inline error as the home box; not sticky.
 ## 0.5.83 - 2026-12-09

@@ -45,7 +45,7 @@ const w = async q => (await (await get("/api/where?q=" + encodeURIComponent(q)))
 check("where: ZIP, county, town, one-ZIP place", (await w("20874")).url.endsWith("/zip/20874") && (await w("Montgomery")).url.endsWith("/county/montgomery") && (await w("Germantown, MD")).url.endsWith("/town/germantown") && (await w("Clarksburg")).url.endsWith("/zip/20871"));
 check("where: not in Maryland -> the message, no address", !(await w("Fairfax")).url && /isn't a Maryland ZIP code, county or town/.test((await w("22030")).error));
 const hm = await (await get("/")).text();
-check("home: the box says ZIP code, town or county, has a message line and its script", /ZIP code, town or county/.test(hm) && /id="zerr" role="status" aria-live="polite"/.test(hm) && /\/api\/where\?q=/.test(hm));
+check("home: the menu box says ZIP code, town or county, has a message line and its script", /aria-label="ZIP code, town or county"/.test(hm) && /class="hs-err" role="status" aria-live="polite"/.test(hm) && /\/api\/where\?q=/.test(hm));
 check("without the script: a town typed in the box still lands on its page", (await get("/zip?zip=Germantown")).headers.get("location") === "https://localsig.test/town/germantown");
 console.log(`${pass}/${pass + fail} pass`);
 if (fail) { console.log("TOWN TESTS FAILED"); process.exit(1); }
