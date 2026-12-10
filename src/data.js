@@ -86,7 +86,7 @@ const rangeLine = s => s && s.from ? (s.from.slice(0, 10) === s.to.slice(0, 10) 
 /** /data: the catalog - a card per dataset, then the full history. stats: name -> statsOf() or null. */
 export function catalogBody(origin, esc, stats = {}) {
   return `${DATA_CSS}<h1>Free data</h1>
-<p class="sub">Maryland power outages by ZIP code and county, from the State's outage readings every 15 minutes - kept by Local Signals since November 12, 2026. Free to use under <a href="${LICENSE.url}" rel="noopener">${LICENSE.name}</a>: credit "${esc(LICENSE.credit)}". Updated daily.</p>
+<p class="sub">Maryland power outages by ZIP code and county, from the State's outage readings every 15 minutes. Free to use under <a href="${LICENSE.url}" rel="noopener">${LICENSE.name}</a>: credit "${esc(LICENSE.credit)}". Updated daily.</p>
 <div class="dsgrid">${FILES.map(f => { const s = stats[f.name], m = META[f.name] || {};
   return `<a class="ds" href="${origin}/data/${slugOf(f.name)}"><b>${esc(f.title)}</b><p>${esc(m.short || f.about)}</p><p class="meta">${esc(m.freq || "")}${s ? ` · ${rowsWord(s.rows)}` : ""} · CSV, JSON</p></a>`; }).join("")}
 <a class="ds paid" href="${origin}/access"><b>The full history</b><p>Every 15-minute reading for every Maryland ZIP code since November 12, 2026, and every outage event and daily figure beyond 30 days - in the same columns as the sample.</p><p class="meta">Ask for access · free for reporters and nonprofits</p></a></div>

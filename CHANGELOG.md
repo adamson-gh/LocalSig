@@ -1,4 +1,6 @@
 # Changelog
+## 0.5.90 - 2026-12-10
+- /data: removed "- kept by Local Signals since November 12, 2026" from the opening line (owner).
 ## 0.5.89 - 2026-12-10
 - Alerts page: removed "Free. Checked every 15 minutes from the State's outage feed." from the top and the confirm/stop/kept sentence under "Or by email" (owner).
 ## 0.5.88 - 2026-12-10
