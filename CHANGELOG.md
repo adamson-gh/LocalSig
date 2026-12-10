@@ -1,4 +1,6 @@
 # Changelog
+## 0.5.81 - 2026-12-09
+- Only the footer link reads "How much backup power do you need?" (owner: "I just meant to change the wording of the be ready link"); the page's heading and title and the other links are back to "Be ready".
 ## 0.5.80 - 2026-12-09
 - The backup power page is called "How much backup power do you need?" (owner, Dec 9) - its heading, title, and the links to it (footer, ZIP and county pages, About). Was "Be ready".
 ## 0.5.79 - 2026-12-09

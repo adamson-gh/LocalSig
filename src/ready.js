@@ -72,7 +72,7 @@ ${p.url ? `<p class="pl"><a class="go" href="${esc(p.url)}" target="_blank" rel=
 export function readyBody({ origin, zip, place, typical, esc, longest, outNow = 0, county = "" }) {
   const ls = lengths(typical), first = ls[0].h;
   const where = zip ? `ZIP ${esc(zip)}${place ? " (" + esc(place) + ")" : ""}` : "";
-  return `<h1>How much backup power do you need?</h1>
+  return `<h1>Be ready: backup power</h1>
 <p class="sub">How much battery would keep what matters running through an outage? Two taps - no need to know your home's electricity use.</p>
 <div class="card"><p><b>1. How long?</b>${zip && Number(typical) > 0 ? ` Outages in ${where} have typically lasted about ${esc(hm(Number(typical), { long: true }))}.` : ""}</p>
 ${longest ? `<div class="worst"><p>${esc(longest.text)}</p><button type="button" id="plan" data-plan="${longest.plan}">Plan for that</button></div>` : ""}
