@@ -73,6 +73,18 @@ export async function emailStop(env, token) {
 }
 
 /** Every 15 minutes, after the phone alerts: out and back by email; "still out after an hour" kept in the state, not sent. */
+// (Dec 10, owner: "does it provide action steps also?" -> rule said back -> "yes") a few steps under the first line, so the email
+// is useful without a click. Food times: USDA/FDA (closed fridge about 4 hours, full freezer about 48; toss perishables above 40 F for 2+ hours).
+export function stepsFor(title, origin) {
+  if (/^Power out/.test(title)) return ["What to do:",
+    "- Report it to your power company, even if neighbors are out - don't assume someone else has. The page below names yours.",
+    "- Keep the fridge and freezer closed: food stays cold about 4 hours in a closed fridge, about 48 in a full freezer.",
+    "- A generator runs outside only, far from windows and doors (carbon monoxide)."].join("\n");
+  if (/^(Power back|Mostly back)/.test(title)) return ["Now:",
+    "- Throw out fridge food that sat above 40\u00b0F for more than 2 hours.",
+    `- Still out at your home while the area is back? Report it again - it may be just your line: ${origin}/help/just-me`].join("\n");
+  return "";
+}
 export async function emailCheck(env, snap, { origin = "https://localsignals.org", sender = send, nowMs = Date.now() } = {}) {
   const out = { subs: 0, sent: 0, failed: 0 };
   if (!isOn(env)) return { ...out, skipped: "off" };
@@ -88,7 +100,7 @@ export async function emailCheck(env, snap, { origin = "https://localsignals.org
       if (r.message && !/^Still out/.test(r.message.title)) {
         const unsub = `${origin}/alerts/email/stop?t=${s.token}`;
         try {
-          const code = await sender(env, s.email, r.message.title, `${r.message.body}\n\nDetails: ${r.message.url}\n\nStop these emails: ${unsub}\n\nLocal Signals`, unsub);
+          const code = await sender(env, s.email, r.message.title, `${r.message.body}${stepsFor(r.message.title, origin) ? "\n\n" + stepsFor(r.message.title, origin) : ""}\n\nDetails: ${r.message.url}\n\nStop these emails: ${unsub}\n\nLocal Signals`, unsub);
           if (code >= 200 && code < 300) out.sent++; else out.failed++;
         } catch (e) { out.failed++; }
       }

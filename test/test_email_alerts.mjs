@@ -49,5 +49,8 @@ const tw = await (await get("/town/germantown", {})).text();
 check("town page: the alert line with the town's ZIPs", /alerts\?places=20874,20876"/.test(tw));
 const cf = await (await get("/alerts/email/stop?t=" + "a".repeat(32), { DB })).text();
 check("stop page says it's deleted", /Your address and the places you picked are deleted/.test(cf));
+{ const { stepsFor } = await import("../src/email_alerts.js");
+  const o = stepsFor("Power out - 20874 Germantown", "https://x.test"), b = stepsFor("Power back - 20874 Germantown", "https://x.test"), m = stepsFor("Mostly back - 20874", "https://x.test");
+  check("emails carry steps: report it, fridge closed, generator outside; back: the food rule and 'report again'", /power company/.test(o) && /about 4 hours/.test(o) && /outside only/.test(o) && /40\u00b0F for more than 2 hours/.test(b) && /x\.test\/help\/just-me/.test(b) && m === b && stepsFor("Still out after an hour - x", "") === ""); }
 console.log(`${pass}/${pass + fail} pass`);
 if (fail) { console.log("EMAIL ALERT TESTS FAILED"); process.exit(1); }

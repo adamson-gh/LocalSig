@@ -184,6 +184,10 @@ unknown, how long outages like this usually last here.
   (searchBar in worker.js; home passes the hint "20874 or Germantown"). The home page leads with the map. It uses /api/where like the home box and shows
   the not-found line in place. It is not sticky on purpose: on a phone it would cover the page.
 
+- **Email alert steps.** "Power out" and "Power back"/"Mostly back" emails carry a few steps (stepsFor in email_alerts.js:
+  report it, fridge closed 4/48 hours, generator outside; the 40 F / 2-hour food rule, "report again"). Food times are the
+  USDA/FDA guidance - change them only if that guidance changes. Phone notifications stay one line.
+
 - **Free data pages.** /data is the catalog; /data/<name with dashes> is one dataset (src/data.js: FILES for the columns and
   query, META for who it's for, how often it updates and its date column, TYPE for column types). A new free file needs all
   three, or its page shows blanks. Rows are built once a day and cached; the page, CSV and JSON all read that copy.

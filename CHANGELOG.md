@@ -1,4 +1,6 @@
 # Changelog
+## 0.5.91 - 2026-12-10
+- Email alerts carry short steps: "Power out" - report it to your power company, keep the fridge and freezer closed (about 4 / 48 hours), generator outside only; "Power back"/"Mostly back" - the 40°F / 2-hour food rule and "still out at home? report again" with the Is it just me guide. Phone notifications unchanged.
 ## 0.5.90 - 2026-12-10
 - /data: removed "- kept by Local Signals since November 12, 2026" from the opening line (owner).
 ## 0.5.89 - 2026-12-10
