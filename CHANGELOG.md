@@ -1,4 +1,6 @@
 # Changelog
+## 0.5.79 - 2026-12-09
+- Under a ZIP's reliability numbers: "Too many outages? Your options" (was "Outages here too often?").
 ## 0.5.78 - 2026-12-09
 - The ZIP page's alerts card no longer says "Free, nothing about you kept" (owner: "Get rid of").
 ## 0.5.77 - 2026-12-09
