@@ -1,4 +1,6 @@
 # Changelog
+## 0.5.88 - 2026-12-10
+- Free data, modelled on the state's open-data portal: /data is a catalog of dataset cards (what it is, how often updated, rows) plus the full-history card; each dataset has its own page /data/<name> with a summary (who it's for, updated, rows, date range, source, license), CSV and JSON downloads, a column guide with types, a 10-row preview and a ready-to-copy citation. New /data/files/<name>.json. One cached copy of each file's rows a day feeds the page and both downloads. Dataset pages are in the sitemap.
 ## 0.5.87 - 2026-12-10
 - The 403s continued with the app token set. A refused archive pull now records whether the token was sent, the content type and the start of the answer, to tell Socrata's own error from a block in front of it.
 ## 0.5.86 - 2026-12-10

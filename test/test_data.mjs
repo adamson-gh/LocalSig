@@ -3,7 +3,7 @@
 import { DatabaseSync } from "node:sqlite";
 import { readFileSync } from "node:fs";
 import W from "../src/worker.js";
-import { FILES, fileCsv, toCsv } from "../src/data.js";
+import { FILES, fileCsv, toCsv, slugOf } from "../src/data.js";
 let pass = 0, fail = 0;
 const check = (name, ok, got) => { if (ok) pass++; else { fail++; console.log("  FAIL", name, got === undefined ? "" : String(got).slice(0, 400)); } };
 const sql = new DatabaseSync(":memory:"); sql.exec(readFileSync(new URL("../schema.sql", import.meta.url), "utf8"));
@@ -31,13 +31,23 @@ check("sample: the fixed week, Montgomery only, the full file's columns", sm ===
 check("prices", (await fileCsv(env, "electricity_prices", now)) === "month,area,cents_per_kwh\n2026-09,MD,21.54\n");
 const get = (p, e = env) => W.fetch(new Request("https://localsig.test" + p), e, { waitUntil: () => {} }, async () => new Response("{}"));
 const pg = await (await get("/data")).text();
-check("/data: every file linked, the license and credit, the full history offered", FILES.every(f => pg.includes(`/data/files/${f.name}.csv`)) && /CC BY 4.0/.test(pg) && /Source: Local Signals \(localsignals.org\)/.test(pg) && /href="https:\/\/localsig.test\/access">Ask for access/.test(pg));
+check("/data: a card per dataset page, the license and credit, the full history offered", FILES.every(f => pg.includes(`/data/${slugOf(f.name)}"`)) && /CC BY 4.0/.test(pg) && /Source: Local Signals \(localsignals.org\)/.test(pg) && /class="ds paid" href="https:\/\/localsig.test\/access"/.test(pg) && /1 rows|rows/.test(pg));
+// (Dec 10, owner: "yes") a page per dataset like a state portal's: summary, downloads, columns with types, a preview, a citation
+const dp = await (await get("/data/reliability-zip")).text();
+check("dataset page: summary facts, CSV and JSON, column types, a preview row, a citation", /Who it's for/.test(dp) && /<dt>Rows<\/dt><dd>1<\/dd>/.test(dp) && /\/data\/files\/reliability_zip\.csv/.test(dp) && /\/data\/files\/reliability_zip\.json/.test(dp) && /<code>typical_hours<\/code><br><span class="ty">number/.test(dp) && /<td>20874<\/td>/.test(dp) && /Local Signals\. &quot;Reliability by ZIP code\.&quot;/.test(dp), dp.slice(dp.indexOf("<main"), dp.indexOf("<main") + 800));
+const ep = await (await get("/data/outage-events-30d")).text();
+check("dataset page: the date range from its own column", /<dt>Covers<\/dt><dd>[A-Z][a-z]{2} \d+, 20\d\d<\/dd>/.test(ep));
+check("the sample page points to the full history", /Want every ZIP code, every 15 minutes\?/.test(await (await get("/data/sample-raw-montgomery-week")).text()));
+check("an unknown dataset page isn't a dataset page", !/Who it's for/.test(await (await get("/data/everything")).text()));
+const js = await get("/data/files/electricity_prices.json");
+check("JSON download: objects named by column", /application\/json/.test(js.headers.get("content-type")) && JSON.stringify(await js.json()) === '[{"month":"2026-09","area":"MD","cents_per_kwh":21.54}]');
+check("no database: the dataset page still answers", /preview isn't available/.test(await (await get("/data/reliability-zip", {})).text()));
 const r = await get("/data/files/reliability_zip.csv");
 check("a file downloads as CSV with a filename", r.status === 200 && /text\/csv/.test(r.headers.get("content-type")) && /localsignals_reliability_zip\.csv/.test(r.headers.get("content-disposition")) && (await r.text()).startsWith("zip,place,county,"));
 check("an unknown file isn't served", !/text\/csv/.test((await get("/data/files/everything.csv")).headers.get("content-type") || ""));
 check("no database: says so, doesn't break", (await get("/data/files/reliability_zip.csv", {})).status === 503);
 const rb = await (await get("/robots.txt")).text();
 check("crawlers stay off the files, not the page", /Disallow: \/data\/files\//.test(rb) && !/Disallow: \/data\n/.test(rb));
-check("the sitemap lists /data", /\/data<\/loc>/.test(await (await get("/sitemap.xml")).text()));
+{ const sm2 = await (await get("/sitemap.xml")).text(); check("the sitemap lists /data and each dataset page", /\/data<\/loc>/.test(sm2) && /\/data\/reliability-zip<\/loc>/.test(sm2)); }
 console.log(`${pass}/${pass + fail} pass`);
 if (fail) { console.log("DATA TESTS FAILED"); process.exit(1); }

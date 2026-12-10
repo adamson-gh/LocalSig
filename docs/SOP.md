@@ -184,6 +184,10 @@ unknown, how long outages like this usually last here.
   (searchBar in worker.js; home passes the hint "20874 or Germantown"). The home page leads with the map. It uses /api/where like the home box and shows
   the not-found line in place. It is not sticky on purpose: on a phone it would cover the page.
 
+- **Free data pages.** /data is the catalog; /data/<name with dashes> is one dataset (src/data.js: FILES for the columns and
+  query, META for who it's for, how often it updates and its date column, TYPE for column types). A new free file needs all
+  three, or its page shows blanks. Rows are built once a day and cached; the page, CSV and JSON all read that copy.
+
 - **State feed token.** Maryland Open Data answers HTTP 403 when unidentified requests from Cloudflare's shared addresses
   pass its limit (first seen Dec 9). The Worker sends the free Socrata app token from the secret SOCRATA_TOKEN to
   opendata.maryland.gov only. If the archive falls behind again, check collector_runs `outage_archive` for 403s and the token.

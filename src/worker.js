@@ -20,7 +20,7 @@ import { ZIPS_BY_COUNTY } from "./zipcounty.js";
 import { TOWNS, townBySlug, townOfZip, townsInCounty } from "./towns.js";
 import { newsData, newsHtml } from "./news.js";
 import { collectPrices, priceRows, pricesBody } from "./prices.js";
-import { FILES as DATA_FILES, fileCsv, dataBody } from "./data.js";
+import { FILES as DATA_FILES, fileRows, toCsv, toJson, catalogBody, datasetBody, bySlug, slugOf, statsOf } from "./data.js";
 import { isOn as emailOn, emailSignup, emailConfirm, emailStop, emailCheck } from "./email_alerts.js";
 import { GUIDES, guideBody, helpHub } from "./help.js";
 import { health } from "./health.js";
@@ -53,7 +53,7 @@ import { PRODUCTS, ASSOCIATE_NOTE, hasAmazon, sponsorIds } from "./products.js";
 import { hm } from "./hours.js";
 import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText, busyBin, restoreFor, rankText, rankShort, EARLY_NOTE } from "./reliability.js";
 
-export const VERSION = "0.5.87";
+export const VERSION = "0.5.88";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "Local Signals answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
@@ -1300,14 +1300,23 @@ ${EPISODE_JS}`, null, { desc: eps.length ? `Local Signals Weekly, ${md(eps[0].da
     const newsFn = async () => env && env.DB ? await cachedJson(ctx, `${origin}/__news`, async () => { try { return await newsData(env); } catch (e) { return null; } }, 3600) : null;
     if (path === "/") { log({ kind: "page", tool: "home" }); return homePage(origin, await snapFn(), await newsFn()); }
     // (Dec 9, owner: "Yes") free data: the page, and each CSV built once a day and kept at the edge (src/data.js)
+    // (Dec 10, owner: "yes") the free data as a catalog and a page per dataset; one cached copy of each file's rows a day feeds
+    // the page, its preview and both downloads (the database's daily read limit)
+    const dataRows = name => env && env.DB ? cachedJson(ctx, `${origin}/__datarows/${name}/${new Date().toISOString().slice(0, 10)}`, async () => { try { return await fileRows(env, name); } catch (e) { return null; } }, 86400) : Promise.resolve(null);
     if (path === "/data") { log({ kind: "page", tool: "data" });
-      return page(origin, "Free Maryland power outage data (CSV) - Local Signals", dataBody(origin, esc), null, { desc: "Free downloads: Maryland power outage reliability by ZIP code and county, recent outage events, daily ZIP figures and electricity prices. CC BY 4.0." }); }
-    const dm = /^\/data\/files\/([a-z0-9_]+)\.csv$/.exec(path);
-    if (dm && DATA_FILES.some(f => f.name === dm[1])) {
+      const st = Object.fromEntries(await Promise.all(DATA_FILES.map(async f => [f.name, statsOf(f, await dataRows(f.name))])));
+      return page(origin, "Free Maryland power outage data (CSV, JSON) - Local Signals", catalogBody(origin, esc, st), null, { desc: "Free downloads: Maryland power outage reliability by ZIP code and county, recent outage events, daily ZIP figures and electricity prices. CC BY 4.0." }); }
+    const dp = /^\/data\/([a-z0-9-]+)$/.exec(path), ds = dp && bySlug(dp[1]);
+    if (ds) { log({ kind: "page", tool: "data", status: ds.name });
+      return page(origin, `${ds.title} - free Maryland data - Local Signals`, datasetBody(origin, esc, ds, await dataRows(ds.name)), null, { desc: ds.about }); }
+    const dm = /^\/data\/files\/([a-z0-9_]+)\.(csv|json)$/.exec(path), df = dm && DATA_FILES.find(f => f.name === dm[1]);
+    if (df) {
       logCall(env, ctx, { ua, kind: "download", tool: dm[1] });
-      const csv = env && env.DB ? await cachedJson(ctx, `${origin}/__data/${dm[1]}/${new Date().toISOString().slice(0, 10)}`, async () => { try { return await fileCsv(env, dm[1]); } catch (e) { return null; } }, 86400) : null;
-      if (!csv) return new Response("Not available right now - try again later.\n", { status: 503, headers: { "content-type": "text/plain; charset=utf-8" } });
-      return new Response(csv, { headers: { "content-type": "text/csv; charset=utf-8", "content-disposition": `attachment; filename="localsignals_${dm[1]}.csv"`, "cache-control": "public, max-age=3600", "access-control-allow-origin": "*" } });
+      const rows = await dataRows(df.name);
+      if (!rows) return new Response("Not available right now - try again later.\n", { status: 503, headers: { "content-type": "text/plain; charset=utf-8" } });
+      const common = { "cache-control": "public, max-age=3600", "access-control-allow-origin": "*" };
+      if (dm[2] === "json") return new Response(JSON.stringify(toJson(df.cols, rows)), { headers: { "content-type": "application/json; charset=utf-8", ...common } });
+      return new Response(toCsv(df.cols, rows), { headers: { "content-type": "text/csv; charset=utf-8", "content-disposition": `attachment; filename="localsignals_${df.name}.csv"`, ...common } });
     }
     // (Dec 9, owner: "how can we use the data to make life better for the individual person?" -> "all of them") the guides
     if (path === "/help") { log({ kind: "page", tool: "help" }); return page(origin, "Help - Local Signals", helpHub(origin, esc), null, { desc: "Short guides: is it just me, your options when outages keep happening, help with the bill, medical equipment, and where to go in a long outage." }); }
@@ -1359,7 +1368,7 @@ ${EPISODE_JS}`, null, { desc: eps.length ? `Local Signals Weekly, ${md(eps[0].da
         { desc: "How much battery would keep your fridge, phones and Wi-Fi running through a power outage? Two taps.", url: `${origin}/ready${zr ? "?zip=" + zr : ""}` });
     }
     if (path === "/sitemap.xml") {   // (Dec 7) for search engines on the new address: the pages people search for - every county and ZIP code
-      const urls = ["/", "/news", "/prices", "/data", "/help", ...GUIDES.map(g => "/help/" + g.slug), "/about", "/alerts", "/reliability", "/ready", "/weekly", "/agents", ...COUNTIES.flatMap(c => [`/county/${c.slug}`, `/history/county/${c.slug}`]), ...TOWNS.map(x => `/town/${x.slug}`),
+      const urls = ["/", "/news", "/prices", "/data", ...DATA_FILES.map(f => "/data/" + slugOf(f.name)), "/help", ...GUIDES.map(g => "/help/" + g.slug), "/about", "/alerts", "/reliability", "/ready", "/weekly", "/agents", ...COUNTIES.flatMap(c => [`/county/${c.slug}`, `/history/county/${c.slug}`]), ...TOWNS.map(x => `/town/${x.slug}`),
         ...[...new Set(Object.values(ZIPS_BY_COUNTY).flat().map(z => z[0]))].sort().flatMap(z => [`/zip/${z}`, `/history/${z}`])];
       return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `<url><loc>${SITE}${u}</loc></url>`).join("\n")}\n</urlset>\n`,
         { headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=86400" } });
