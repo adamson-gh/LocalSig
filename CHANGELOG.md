@@ -1,4 +1,6 @@
 # Changelog
+## 0.5.99 - 2026-12-10
+- The Basement Watchdog BWE card has its link (the 2,500 GPH listing); its battery stays the second button.
 ## 0.5.98 - 2026-12-10
 - Lookups the site can't answer keep what was typed (new `asked` column: letters, digits and . , ' - only, 30 characters; nothing for answered lookups, nothing about the person), including the search boxes' misses (/api/where, tool `search`). /stats unknown_asks lists them. Also worth having: Lepro 1000LM lantern and the Esky hand crank radio (links), in place of the generic lantern and the Eton FRX3+.
 ## 0.5.97 - 2026-12-10
