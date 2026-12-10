@@ -99,8 +99,11 @@ export function statements(s, replace = false) {
 const run = async (env, status, detail) => {
   try { await env.DB.prepare("INSERT INTO collector_runs (ts, name, status, detail) VALUES (?, ?, ?, ?)").bind(new Date().toISOString(), "outage_archive", status, String(detail).slice(0, 300)).run(); } catch {}
 };
-export async function pull(feed, since, fetcher, limit = 2000) {
-  const r = await fetcher(feedUrl(feed, since, limit), { headers: { "User-Agent": "Local Signals (public Maryland outage archive)", Accept: "application/json" } });
+// (Dec 10) Maryland Open Data (Socrata) answers 403 to unidentified requests over its shared limit - the Worker's shared Cloudflare
+// addresses hit it from Dec 9 on. A free app token (Worker secret SOCRATA_TOKEN) gives Local Signals its own allowance.
+export const socrataHeaders = (token, ua) => ({ "User-Agent": ua, Accept: "application/json", ...(token ? { "X-App-Token": token } : {}) });
+export async function pull(feed, since, fetcher, limit = 2000, token = "") {
+  const r = await fetcher(feedUrl(feed, since, limit), { headers: socrataHeaders(token, "Local Signals (public Maryland outage archive)") });
   if (!r.ok) throw new Error(`${feed} HTTP ${r.status}`);
   const rows = await r.json();
   if (!Array.isArray(rows)) throw new Error(`${feed} unreadable`);
@@ -115,7 +118,8 @@ export async function collect(env, { fetcher = fetch } = {}) {
     const last = await env.DB.prepare("SELECT ts_src FROM outage_time WHERE status = 'ok' ORDER BY ts_utc DESC LIMIT 1").first();
     const since = last ? last.ts_src : "";
     if (!since) { await run(env, "waiting", "empty archive - run the backfill from the PC first"); return { status: "waiting" }; }
-    const [c, z] = await Promise.all([pull("county", since, fetcher), pull("zip", since, fetcher)]);
+    const tok = env.SOCRATA_TOKEN || "";
+    const [c, z] = await Promise.all([pull("county", since, fetcher, 2000, tok), pull("zip", since, fetcher, 2000, tok)]);
     const cur = shape(c, z);
     if (!cur.times.length) { await run(env, "ok", "no new readings"); return { status: "ok", readings: 0 }; }
     const stamps = cur.times.map(t => t.ts_utc), ph = stamps.map(() => "?").join(",");

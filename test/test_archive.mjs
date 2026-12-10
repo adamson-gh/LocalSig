@@ -1,7 +1,8 @@
 // The outage archive on made-up feed rows and an in-memory SQLite standing in for D1. node test/test_archive.mjs
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
-import { utcOf, setId, shape, rebuild, changes, statements, collect, status, feedUrl } from "../src/archive.js";
+import { utcOf, setId, shape, rebuild, changes, statements, collect, status, feedUrl, pull } from "../src/archive.js";
+import { fetchAll } from "../src/sources.js";
 import W from "../src/worker.js";
 let pass = 0, fail = 0;
 const dec = u => decodeURIComponent(String(u).replace(/\+/g, " "));   // URLSearchParams writes spaces as +
@@ -111,5 +112,14 @@ let waited = null;
 await W.scheduled({}, { ...env }, { waitUntil: p => (waited = p) }, fetcher);
 check("the hourly trigger runs the pull", waited && typeof waited.then === "function" && ((await waited) || {}).status !== undefined);
 
+// (Dec 10) the state portal's app token goes in X-App-Token when set, and only to opendata.maryland.gov
+{ const seen = []; const f = async (u, o) => { seen.push([u, (o && o.headers) || {}]); return new Response("[]"); };
+  await pull("zip", "2026-12-09T00:00:00", f, 2000, "tok123");
+  check("pull sends the app token when set", seen[0][1]["X-App-Token"] === "tok123");
+  seen.length = 0; await pull("zip", "2026-12-09T00:00:00", f);
+  check("pull without a token sends no token header", !("X-App-Token" in seen[0][1]));
+  seen.length = 0; await fetchAll(f, { appToken: "tok123", timeoutMs: 500 }).catch(() => null);
+  const md = seen.filter(([u]) => u.startsWith("https://opendata.maryland.gov/")), other = seen.filter(([u]) => !u.startsWith("https://opendata.maryland.gov/"));
+  check("live fetch: token only to the state portal", md.length > 0 && md.every(([, h]) => h["X-App-Token"] === "tok123") && other.every(([, h]) => !("X-App-Token" in h))); }
 console.log(`${pass}/${pass + fail} pass`);
 if (fail) { console.log("ARCHIVE TESTS FAILED"); process.exit(1); }

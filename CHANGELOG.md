@@ -1,4 +1,6 @@
 # Changelog
+## 0.5.86 - 2026-12-10
+- Maryland Open Data refused the hourly archive pull with HTTP 403 from Dec 9 ~21:17 UTC (Socrata's answer when unidentified requests from shared addresses pass its limit). Requests to opendata.maryland.gov now send the free app token from the Worker secret SOCRATA_TOKEN (X-App-Token) when it is set; without it nothing changes.
 ## 0.5.85 - 2026-12-09
 - Home page: the big search box is gone; home uses the same small box under the menu as every page (hint "20874 or Germantown" - the long one was cut off on a phone). The line under the heading is unchanged (owner's earlier wording), then the map straight away; the ZIP-page line and the grid line moved under the map.
 ## 0.5.84 - 2026-12-09

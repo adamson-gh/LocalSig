@@ -112,14 +112,14 @@ export function parseGrid(xml, now = new Date()) {
 export const SOURCE_TIMEOUT_MS = 6000;
 // (Dec 8, owner's screenshot: every county "?" at 2:07 PM) when the live feed fails and no last good copy is at hand, `fallback`
 // can supply the source's data in its own shape (the worker builds it from the latest stored reading); it is marked stale with its time
-export async function fetchAll(fetcher = fetch, { timeoutMs = SOURCE_TIMEOUT_MS, lastGood = null, fallback = {} } = {}) {
+export async function fetchAll(fetcher = fetch, { timeoutMs = SOURCE_TIMEOUT_MS, lastGood = null, fallback = {}, appToken = "" } = {}) {
   const UA = { "User-Agent": "Local Signals (public Maryland signals)", "Accept": "application/json, application/geo+json, text/xml, text/html, */*" };
   const get = async (k, as) => {
     let timer;
     try {
       const limit = new Promise((_, no) => { timer = setTimeout(() => no(Object.assign(new Error("timeout"), { name: "TimeoutError" })), timeoutMs); });
       const data = await Promise.race([(async () => {
-        const r = await fetcher(SRC[k].url, { headers: UA, cf: { cacheTtl: 300, cacheEverything: true } });
+        const r = await fetcher(SRC[k].url, { headers: appToken && /^https:\/\/opendata\.maryland\.gov\//.test(SRC[k].url) ? { ...UA, "X-App-Token": appToken } : UA, cf: { cacheTtl: 300, cacheEverything: true } });   // (Dec 10) the state portal's own allowance
         if (!r.ok) throw Object.assign(new Error("HTTP " + r.status), { name: "HTTP " + r.status });
         return as === "json" ? await r.json() : await r.text();
       })(), limit]);

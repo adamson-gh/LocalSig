@@ -184,6 +184,11 @@ unknown, how long outages like this usually last here.
   (searchBar in worker.js; home passes the hint "20874 or Germantown"). The home page leads with the map. It uses /api/where like the home box and shows
   the not-found line in place. It is not sticky on purpose: on a phone it would cover the page.
 
+- **State feed token.** Maryland Open Data answers HTTP 403 when unidentified requests from Cloudflare's shared addresses
+  pass its limit (first seen Dec 9). The Worker sends the free Socrata app token from the secret SOCRATA_TOKEN to
+  opendata.maryland.gov only. If the archive falls behind again, check collector_runs `outage_archive` for 403s and the token.
+  Missed readings come back with scripts/archive_backfill.mjs while the state still keeps them (about 3 weeks).
+
 - **Speed.** Pages read one live snapshot kept at the edge for a minute; each source gets 6 seconds and falls back to its
   last good copy (an hour old at most). A page slower than a few seconds means a feed is down or the cache was just
   emptied by a deploy - check again a minute later before changing anything.
