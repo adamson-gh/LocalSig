@@ -16,6 +16,7 @@ import { zipHistory, countyHistory, countyZips, cached, isZip, mdWhen, mdDay, re
 import { parseRange, zipRecord, countyRecord, MAX_DAYS } from "./evidence.js";
 import { PUBLIC_SANS_WOFF2 } from "./font.js";
 import { MD_PATHS, MAP_W, MAP_H } from "./mdmap.js";
+import { replayData, replayBar } from "./replay.js";
 import { ZIPS_BY_COUNTY } from "./zipcounty.js";
 import { TOWNS, townBySlug, townOfZip, townsInCounty } from "./towns.js";
 import { newsData, newsHtml } from "./news.js";
@@ -53,7 +54,7 @@ import { ESSENTIALS, PRODUCTS, ASSOCIATE_NOTE, hasAmazon, sponsorIds } from "./p
 import { hm } from "./hours.js";
 import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText, busyBin, restoreFor, rankText, rankShort, EARLY_NOTE } from "./reliability.js";
 
-export const VERSION = "0.6.3";
+export const VERSION = "0.6.4";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "Local Signals answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
@@ -332,15 +333,18 @@ const lvl = l => `<span class="lvl ${esc(l)}">${esc({ ok: "normal", notable: "no
 // notable (1%) and major (5%) levels are the two darkest steps; gray = the State's numbers couldn't be read. Each county links to its page.
 const SHADES = [[0.1, "#dce6f3", "under 0.1%"], [0.5, "#b4cae7", "0.1 to 0.5%"], [1, "#82a6d6", "0.5 to 1%"], [5, "#4f7fbf", "1 to 5%"], [Infinity, "#1a4480", "5% or more"]];
 const shadeOf = p => p === null || p === undefined ? "#c9ccd0" : SHADES.find(x => p < x[0])[1];
-function mdMap(origin, rows) {
+function mdMap(origin, rows, replay = false) {
   const by = Object.fromEntries(rows.map(r => [r.slug, r]));
   const shapes = Object.entries(MD_PATHS).map(([slug, d]) => { const r = by[slug] || { name: slug, percent: null, out: null };
     const label = `${r.name}: ${r.percent === null ? "can't read the numbers" : r.percent + "% without power (" + Number(r.out).toLocaleString("en-US") + ")"}`;
-    return `<a href="${origin}/county/${slug}" aria-label="${esc(label)}"><path d="${d}" fill="${shadeOf(r.percent)}" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"><title>${esc(label)}</title></path></a>`; }).join("");
+    return `<a href="${origin}/county/${slug}" aria-label="${esc(label)}"><path data-slug="${slug}" d="${d}" fill="${shadeOf(r.percent)}" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"><title>${esc(label)}</title></path></a>`; }).join("");
   const key = SHADES.map(x => `<span style="display:inline-flex;align-items:center;gap:5px"><i style="width:14px;height:14px;border-radius:2px;background:${x[1]};border:1px solid #c6cace"></i>${x[2]}</span>`).join("")
     + `<span style="display:inline-flex;align-items:center;gap:5px"><i style="width:14px;height:14px;border-radius:2px;background:#c9ccd0;border:1px solid #c6cace"></i>can't read</span>`;
-  return `<figure style="margin:8px 0 4px;background:#f3f4f5;border-radius:6px;padding:10px"><svg viewBox="0 0 ${MAP_W} ${MAP_H}" width="100%" style="display:block;height:auto" role="group" aria-label="Map of Maryland counties shaded by the share of customers without power">${shapes}</svg>
+  // (Dec 10) the REPLAY tag sits on the map while the slider is off live (replay.js)
+  const tag = replay ? `<div class="rp-tag" hidden style="position:absolute;top:10px;left:10px;background:#1a4480;color:#fff;border-radius:4px;padding:4px 8px;font-size:13px;line-height:1.3"><b style="letter-spacing:.06em">REPLAY</b><br><span></span></div>` : "";
+  return `<figure style="margin:8px 0 4px;background:#f3f4f5;border-radius:6px;padding:10px;position:relative">${tag}<svg viewBox="0 0 ${MAP_W} ${MAP_H}" width="100%" style="display:block;height:auto" role="group" aria-label="Map of Maryland counties shaded by the share of customers without power">${shapes}</svg>
 <figcaption style="display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--soft);margin-top:8px">${key}</figcaption></figure>
+${replay ? replayBar(SHADES, "#c9ccd0") : ""}
 <p class="src">Share of each county's customers without power. Tap a county for its full report.</p>`;
 }
 const short = (t, n) => t.length <= n ? t : t.slice(0, n).replace(/\s+\S*$/, "") + "…";   // cut at a word
@@ -360,7 +364,7 @@ function homePage(origin, snap, news = null) {
   return page(origin, "Local Outage Guidance - Local Signals (Maryland)", `<h1>Is the power out?</h1>
 <p class="sub">Maryland only: power outages, weather alerts, water notices, and grid alerts for any ZIP code or county – and what to do about each. Public data, checked ${esc(when(snap.fetched))}.</p>
 <!-- (Dec 9, owner: "yes") the map is the centre of the home page: right under the heading; the search is the menu box on every page -->
-${mdMap(origin, rows)}
+${mdMap(origin, rows, true)}
 <p class="src">For your ZIP code: what's happening now, how reliable power has been, the last 30 days, a printable outage record, and alerts.</p>
 ${grid ? `<p class="src"><b>Grid (PJM, the whole region):</b> ${esc(grid.text.replace(/ - outages here are local.*$/, "."))}</p>` : ""}
 <table><tr><th>County</th><th>Without power</th><th>Weather &amp; water alerts</th></tr>${rows.map(r => `<tr><td><a href="${origin}/county/${r.slug}">${esc(r.name)}</a></td><td class="num">${r.percent === null ? "?" : esc(r.percent) + "% (" + esc(Number(r.out).toLocaleString("en-US")) + ")"} ${lvl(r.level)}</td><td>${alerts(r.slug)}</td></tr>`).join("")}</table>
@@ -1189,6 +1193,12 @@ ${EPISODE_JS}`, null, { desc: eps.length ? `Local Signals Weekly, ${md(eps[0].da
       log({ kind: "api", tool: "outages", status: "ok" });
       if (s.zips.error) return json({ error: "Outage numbers by ZIP code couldn't be read right now.", checked: s.fetched }, 503);
       return json({ checked: s.fetched, min, places: outagePlaces(s, origin, want, min) });
+    }
+    if (path === "/api/replay") {   // (Dec 10) the home map's 24-hour replay: county readings from the archive, kept 5 minutes
+      if (!env || !env.DB) return json({ error: "no archive" }, 503);
+      const d = await cachedJson(ctx, `${origin}/__replay/${new Date().toISOString().slice(0, 15)}`, async () => { try { return await replayData(env); } catch (e) { return null; } }, 300);
+      if (!d) return json({ error: "The archive couldn't be read right now." }, 503);
+      return new Response(JSON.stringify(d), { headers: { "content-type": "application/json", "cache-control": "public, max-age=300" } });
     }
     if (path === "/api/where") {   // (Dec 9) the home page's box, answered on the same page
       const u = whereTo(url.searchParams.get("q"));

@@ -1,4 +1,6 @@
 # Changelog
+## 0.6.4 - 2026-12-10
+- Home map: a 24-hour replay (owner). A slider under the map; dragging left repaints the counties from the archive's readings and shows REPLAY and the time on the map. Let go, and after a moment it plays forward to now and returns to Live on its own. New /api/replay (kept 5 minutes). Nothing shows if the readings can't load.
 ## 0.6.3 - 2026-12-10
 - Backup power page: removed "Specs from the maker, checked ..." under Ways to keep power on (owner).
 ## 0.6.2 - 2026-12-10

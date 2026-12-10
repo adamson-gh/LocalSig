@@ -187,6 +187,12 @@ unknown, how long outages like this usually last here.
   (searchBar in worker.js; home passes the hint "20874 or Germantown"). The home page leads with the map. It uses /api/where like the home box and shows
   the not-found line in place. It is not sticky on purpose: on a phone it would cover the page.
 
+- **24-hour map replay.** Under the home map (replay.js; /api/replay = outage_county for the last 24 hours, county percents in
+  COUNTIES order, readings missing most counties left out, cached 5 minutes). Right end of the slider = Live. Dragging shows the REPLAY tag
+  with the time (Maryland clock) on the map; 2.5 s after letting go it plays forward to now (about 2.5 s; with reduced motion it jumps)
+  and returns to Live. The archive is read hourly, so the newest replay step can be up to an hour old - the live map covers that.
+  Hidden until at least 4 readings load. Test: test/test_replay.mjs.
+
 - **Backup power picks.** Tiles stay in size order (power bank, small, medium, large, gas, whole-home): the "Best fit" marker takes
   the first battery that covers the hours, so the order is how it finds the smallest. "Also worth having" (ESSENTIALS in
   products.js) is for what a battery can't do - warmth, the sump pump, light, news. A card or tile gets its button only with a
