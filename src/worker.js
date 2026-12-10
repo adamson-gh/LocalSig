@@ -49,11 +49,11 @@ const MOVED_NOTE = `<div class="card" style="border:2px solid #c05600"><b>Local 
 <ol class="steps" style="margin:8px 0 0"><li>Tap <b>Stop alerts</b> below, so you don't get every alert twice.</li><li>Delete this app: press and hold its icon, then Remove App.</li>
 <li>In Safari, open <b>localsignals.org</b>, tap Share, then Add to Home Screen.</li><li>Open the new app and turn alerts on again.</li></ol></div>`;
 import { readyBody, READY_CSS, longestLine } from "./ready.js";
-import { PRODUCTS, ASSOCIATE_NOTE, hasAmazon, sponsorIds } from "./products.js";
+import { ESSENTIALS, PRODUCTS, ASSOCIATE_NOTE, hasAmazon, sponsorIds } from "./products.js";
 import { hm } from "./hours.js";
 import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText, busyBin, restoreFor, rankText, rankShort, EARLY_NOTE } from "./reliability.js";
 
-export const VERSION = "0.5.93";
+export const VERSION = "0.5.94";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "Local Signals answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
@@ -1356,7 +1356,7 @@ ${EPISODE_JS}`, null, { desc: eps.length ? `Local Signals Weekly, ${md(eps[0].da
     }
     if (path === "/api/click" && request.method === "POST") {   // (Dec 8, owner) which product picks people open - an id, nothing about them
       const id = (await request.text()).slice(0, 40);
-      if (PRODUCTS.some(p => p.id === id) || sponsorIds().includes(id)) log({ kind: "click", tool: id });
+      if (PRODUCTS.some(p => p.id === id) || ESSENTIALS.some(p => p.id === id) || sponsorIds().includes(id)) log({ kind: "click", tool: id });
       return new Response(null, { status: 204 });
     }
     if (path === "/survey" && request.method === "POST") {   // (Dec 6, owner: "yes") the one-tap question - anonymous

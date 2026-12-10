@@ -184,6 +184,11 @@ unknown, how long outages like this usually last here.
   (searchBar in worker.js; home passes the hint "20874 or Germantown"). The home page leads with the map. It uses /api/where like the home box and shows
   the not-found line in place. It is not sticky on purpose: on a phone it would cover the page.
 
+- **Backup power picks.** Tiles stay in size order (power bank, small, medium, large, gas, whole-home): the "Best fit" marker takes
+  the first battery that covers the hours, so the order is how it finds the smallest. "Also worth having" (ESSENTIALS in
+  products.js) is for what a battery can't do - warmth, the sump pump, light, news. A card or tile gets its button only with a
+  paid link (url + store); specs from the maker's sheet with the date checked.
+
 - **Canonical addresses.** Every HTML page gets `<link rel="canonical">` naming https://localsignals.org + its path, no query
   (withCanonical in worker.js). Pages differing only by ?ref= or ?zip= are one page to Google. A page whose query really
   changes its content would need its own canonical - none does today.

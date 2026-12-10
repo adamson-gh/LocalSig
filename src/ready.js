@@ -1,4 +1,4 @@
-import { PRODUCTS, ASSOCIATE_NOTE, PAID_NOTE, storeWords, hasAmazon, ART, SPONSORS } from "./products.js";
+import { PRODUCTS, ASSOCIATE_NOTE, PAID_NOTE, storeWords, hasAmazon, ART, SPONSORS, ESSENTIALS, ESS_ART } from "./products.js";
 import { hm } from "./hours.js";
 import { quoteHtml } from "./quote.js";
 // (Dec 7, owner: "Yes") Be ready: how much backup power would you need? Two taps - how long (from the ZIP's own typical outage)
@@ -12,6 +12,10 @@ export const DEVICES = [   // average watts over a day of normal use, so a fridg
   { id: "cpap", name: "CPAP (overnight)", w: 17, ac: true },
   { id: "freezer", name: "Chest freezer", w: 40, ac: true, motor: true },
   { id: "tv", name: "TV", w: 25, ac: true },
+  // (Dec 10, owner: "Yes go!") the winter outage in an all-electric home: a heated blanket overnight (about 80 W for 8 hours, as a
+  // day's average), and the storm one: a sump pump is too much for a portable battery, so its chip adds a note, not watts
+  { id: "blanket", name: "Heated blanket (overnight)", w: 27, ac: true },
+  { id: "sump", name: "Sump pump", w: 0, note: "A sump pump starts with too big a surge for most portable batteries and runs whenever water comes in: a battery backup sump pump (below) is the dependable answer. " },
 ];
 export const EFFICIENCY = 0.85;   // a battery loses some charge running its inverter
 export function whNeeded(watts, hours) { return watts > 0 ? Math.ceil(watts * hours / EFFICIENCY / 50) * 50 : 0; }
@@ -26,7 +30,7 @@ export function lengths(typical) {
   return out;
 }
 export const READY_CSS = `#fits .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin:12px 0}#fits .tile{border:1px solid #dfe1e2;border-radius:8px;padding:10px;background:#fff;display:flex;flex-direction:column;gap:2px;font-size:14px;line-height:1.3}#fits .tile p{margin:1px 0}#fits .tile.best{border:2px solid #1a4480;box-shadow:0 0 0 3px #d9e8f6}#fits .art{width:64px;height:64px;flex:none}#fits .sh{display:none}#fits .kind{font-weight:700;font-size:13px;color:#3d4551}#fits .top{display:flex;align-items:flex-start;justify-content:space-between;gap:4px}#fits .badge{display:none;background:#1a4480;color:#fff;font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px}#fits .tile.best .badge{display:inline-block}#fits .ps{color:#3d4551;font-size:13px}#fits .pr{font-weight:600}#fits .pr:empty{display:none}#fits .safe{font-size:13px;color:#8b0a03;font-weight:600}#fits .go{display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;padding:6px 8px;border-radius:6px;border:2px solid #1a4480;color:#1a4480;text-decoration:none;min-height:44px;box-sizing:border-box;text-align:center}#fits .tile.best .go{background:#1a4480;color:#fff}#fits .sp{display:inline-block;font-size:11px;font-weight:700;color:#565c65;border:1px solid #a9aeb1;border-radius:4px;padding:0 5px}#fits .go2{display:block;text-align:center;font-size:13px;margin-top:6px;color:#1a4480}#fits .tile .pl{margin-top:auto;padding-top:6px}#fits .paid{display:block;font-size:11px;color:#565c65;text-align:center;margin-top:2px}@media (max-width:600px){#fits .tiles{grid-template-columns:1fr 1fr;gap:8px}#fits .ps,#fits .pw{display:none}#fits .sh{display:block}#fits .art{width:52px;height:52px}#fits .tile{padding:8px;font-size:13px}#fits .kind{font-size:12px}}.bf{margin:8px 0 0;font-weight:600}.bf:empty{display:none}.worst{background:#fef0c8;color:#1b1b1b;border-radius:8px;padding:12px 14px;margin:20px 0 24px}.worst p{margin:0 0 6px}.worst button{font:inherit;font-weight:700;background:none;border:0;padding:4px 0;color:#1a4480;text-decoration:underline;cursor:pointer;min-height:44px}.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}.chips button{font:inherit;font-weight:700;background:#fff;color:#1a4480;border:2px solid #1a4480;border-radius:6px;padding:8px 14px;min-height:44px;cursor:pointer}
-.chips button[aria-pressed=true]{background:var(--brand,#1a4480);border-color:var(--brand,#1a4480);color:#fff}.need{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 6px}.need div{background:#f0f0f0;border-radius:8px;padding:12px}.need b{display:block;font-size:24px}`;
+.chips button[aria-pressed=true]{background:var(--brand,#1a4480);border-color:var(--brand,#1a4480);color:#fff}.need{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 6px}.need div{background:#f0f0f0;border-radius:8px;padding:12px}.need b{display:block;font-size:24px}#ess .ess{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px;margin:12px 0}#ess .ec{display:flex;gap:10px;border:1px solid #dfe1e2;border-radius:8px;padding:10px;background:#fff;font-size:14px;line-height:1.35}#ess .ec p{margin:1px 0}#ess .art{width:52px;height:52px;flex:none}#ess .kind{font-weight:700;font-size:13px;color:#3d4551}#ess .pw{color:#3d4551}#ess .go{font-weight:700;color:#1a4480}#ess .paid{font-size:11px;color:#565c65}`;
 // (Dec 8, owner: "Let's do it") the ZIP's longest outage: a typical 2 hours makes backup power look unneeded. Said honestly - most
 // homes are back when the neighborhood is (big_hours), the last ones can wait much longer (hours) - and "Plan for that" picks a length.
 export function planFor(hours) {
@@ -53,7 +57,7 @@ export function specLine(p) {
 export function fitsHtml(esc, products = PRODUCTS, county = "") {
   const sp = county && SPONSORS[county];
   if (!products.length) return "";
-  const dated = products.find(p => p.checked);
+  const dated = products.filter(p => p.checked).sort((a, b) => b.checked.localeCompare(a.checked))[0];   // the newest check
   return `<section id="fits"><h2>Ways to keep power on</h2>
 <p class="src">One pick for each kind of backup, chosen for fit, not commission. The best fit for your answers above is marked.${dated ? ` Specs from the maker, checked ${esc(new Date(dated.checked + "T12:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }))}.` : ""}</p>
 <div class="tiles">${products.map(p => `<div class="tile" data-kind="${p.kind}" data-wh="${p.wh || 0}" data-w="${p.w || 0}"${p.tankH ? ` data-tank="${p.tankH}"` : ""}>
@@ -69,6 +73,15 @@ ${p.kind === "home" ? `<p class="pl"><a class="go" href="#quote">Get a quote</a>
 ${p.url ? `<p class="pl"><a class="go" href="${esc(p.url)}" target="_blank" rel="sponsored noopener" data-id="${esc(p.id)}" data-see="See ${esc(storeWords(p))}" data-order="Order ${esc(storeWords(p))}">See ${esc(storeWords(p))}</a><span class="paid">Paid link</span></p>` : ""}</div>`).join("")}</div>
 <p class="src">${esc(PAID_NOTE)}${hasAmazon(products) ? " " + esc(ASSOCIATE_NOTE) : ""}</p></section>`;
 }
+// (Dec 10, owner: "Yes go!") what else a Maryland outage calls for: warmth, the sump pump, light, news. Small cards, the same line
+// drawings; a card gets a button only when its paid link is in (url).
+export function essentialsHtml(esc, items = ESSENTIALS) {
+  if (!items.length) return "";
+  return `<section id="ess"><h2>Also worth having</h2>
+<div class="ess">${items.map(p => `<div class="ec"><svg class="art" viewBox="0 0 72 72" fill="none" stroke="#1a4480" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ESS_ART[p.id] || ""}</svg><div>
+${p.what ? `<p class="kind">${esc(p.what)}</p>` : ""}<p class="pn"><b>${esc(p.name)}</b></p><p class="pw">${esc(p.why)}</p>
+${p.url ? `<p class="pl"><a class="go" href="${esc(p.url)}" target="_blank" rel="sponsored noopener" data-id="${esc(p.id)}">See ${esc(storeWords(p))}</a> <span class="paid">Paid link</span></p>` : ""}</div></div>`).join("")}</div></section>`;
+}
 export function readyBody({ origin, zip, place, typical, esc, longest, outNow = 0, county = "" }) {
   const ls = lengths(typical), first = ls[0].h;
   const where = zip ? `ZIP ${esc(zip)}${place ? " (" + esc(place) + ")" : ""}` : "";
@@ -78,11 +91,12 @@ export function readyBody({ origin, zip, place, typical, esc, longest, outNow = 
 ${longest ? `<div class="worst"><p>${esc(longest.text)}</p><button type="button" id="plan" data-plan="${longest.plan}">Plan for that</button></div>` : ""}
 <div class="chips" id="hrs">${ls.map(o => `<button type="button" data-h="${o.h}" aria-pressed="${o.h === first}">${esc(o.label)}</button>`).join("")}</div>
 <p style="margin-top:16px"><b>2. What do you want to keep running?</b></p>
-<div class="chips" id="dev">${DEVICES.map(d => `<button type="button" data-w="${d.w}"${d.ac ? ' data-ac="1"' : ""}${d.motor ? ' data-m="1"' : ""} aria-pressed="${!!d.on}">${esc(d.name)}</button>`).join("")}</div>
+<div class="chips" id="dev">${DEVICES.map(d => `<button type="button" data-w="${d.w}"${d.ac ? ' data-ac="1"' : ""}${d.motor ? ' data-m="1"' : ""}${d.note ? ` data-note="${esc(d.note)}"` : ""} aria-pressed="${!!d.on}">${esc(d.name)}</button>`).join("")}</div>
 <div class="need" aria-live="polite"><div>You'd need about<b id="wh"></b></div><div>That's<b id="sz" style="font-size:18px"></b></div></div>
 <p class="bf" id="bf" aria-live="polite"></p>
 <p class="src" id="rn"></p></div>
 ${outNow ? "" : fitsHtml(esc, PRODUCTS, county)}
+${outNow ? "" : essentialsHtml(esc)}
 ${outNow ? "" : quoteHtml(esc, zip, county)}
 <h2>What to look for</h2><ul class="steps look">
 <li><b>Enough Wh</b> for your hours - the number above.</li>
@@ -91,7 +105,7 @@ ${outNow ? "" : quoteHtml(esc, zip, county)}
 <li><b>A solar input</b> if an outage could run into a second day.</li></ul>
 <h2>Good to know</h2><ul class="steps">
 <li>These are estimates from typical use. A fridge cycles on and off; a battery loses about 15% running its outlets, which is counted here.</li>
-<li>Space heaters, well pumps, sump pumps and central air draw too much for a portable battery. They need a generator or a whole-home battery - ask an electrician.</li>
+<li>Space heaters, well pumps, sump pumps and central air draw too much for a portable battery. They need a generator or a whole-home battery - ask an electrician. For a sump pump, a battery backup sump pump is made for the job.</li>
 <li>If you depend on a medical device, register with your power company as a medical-needs customer, and keep a backup plan with your doctor.</li>
 <li>Never run a generator or grill indoors or in a garage - carbon monoxide kills. Use a battery-powered CO alarm.</li></ul>
 ${zip ? `<p><a href="${origin}/zip/${esc(zip)}">Back to ${where}</a></p>` : ""}
@@ -106,12 +120,12 @@ r.textContent=x});if(!best&&w>0)best=gas;
 f.querySelectorAll('.tile .go[data-see]').forEach(function(a){a.textContent=a.dataset.see});
 if(bf){bf.textContent='';if(best){var nm=best.querySelector('.pn');bf.appendChild(document.createTextNode('Best fit: '));var j=document.createElement('a');j.href='#fits';j.textContent=(nm?nm.textContent:'')+' ('+best.querySelector('.kind').textContent.toLowerCase()+')';bf.appendChild(j)}}
 if(best){best.classList.add('best');var g=best.querySelector('.go');if(g)g.textContent=g.dataset.order}return best}
-function calc(){var w=0,ac=false,m=false;document.querySelectorAll('#dev button').forEach(function(b){if(on(b)){w+=+b.dataset.w;if(b.dataset.ac)ac=true;if(b.dataset.m)m=true}});
+function calc(){var w=0,ac=false,m=false,nt='';document.querySelectorAll('#dev button').forEach(function(b){if(on(b)){w+=+b.dataset.w;if(b.dataset.ac)ac=true;if(b.dataset.m)m=true;if(b.dataset.note)nt+=b.dataset.note}});
 var wh=w>0?Math.ceil(w*H/${EFFICIENCY}/50)*50:0;document.getElementById('wh').textContent=wh?wh.toLocaleString('en-US')+' Wh':'-';
 document.getElementById('sz').textContent=!wh?'-':!ac&&wh<=300?'a power bank':wh<=1000?'a small power station':wh<=2500?'a medium power station':'a large power station';
-var b=fits(w,wh,ac,m);if(b&&b.dataset.kind!=='gas'){var kd=b.querySelector('.kind').textContent.toLowerCase();document.getElementById('sz').textContent=(/^[aeiou]/.test(kd)?'an ':'a ')+kd}document.getElementById('rn').textContent=w>0?(m?'Pick one with at least 500 W of output: a fridge or freezer draws several times more for a moment when it starts. ':ac?'It needs wall outlets (AC), so a power station, not a power bank. ':'')+'A 1,000 Wh power station would run these for about '+Math.round(1000*${EFFICIENCY}/w)+' hours.':'Pick something to keep running.'}
+var b=fits(w,wh,ac,m);if(b&&b.dataset.kind!=='gas'){var kd=b.querySelector('.kind').textContent.toLowerCase();document.getElementById('sz').textContent=(/^[aeiou]/.test(kd)?'an ':'a ')+kd}document.getElementById('rn').textContent=w>0?(m?'Pick one with at least 500 W of output: a fridge or freezer draws several times more for a moment when it starts. ':ac?'It needs wall outlets (AC), so a power station, not a power bank. ':'')+'A 1,000 Wh power station would run these for about '+Math.round(1000*${EFFICIENCY}/w)+' hours.'+(nt?' '+nt:''):(nt||'Pick something to keep running.')}
 document.querySelectorAll('#hrs button').forEach(function(b){b.onclick=function(){document.querySelectorAll('#hrs button').forEach(function(x){x.setAttribute('aria-pressed','false')});b.setAttribute('aria-pressed','true');H=+b.dataset.h;calc()}});
 document.querySelectorAll('#dev button').forEach(function(b){b.onclick=function(){b.setAttribute('aria-pressed',on(b)?'false':'true');calc()}});
-document.querySelectorAll('#fits a[data-id]').forEach(function(a){a.addEventListener('click',function(){try{navigator.sendBeacon('/api/click',a.dataset.id)}catch(e){}})});
+document.querySelectorAll('#fits a[data-id],#ess a[data-id]').forEach(function(a){a.addEventListener('click',function(){try{navigator.sendBeacon('/api/click',a.dataset.id)}catch(e){}})});
 var pl=document.getElementById('plan');if(pl)pl.onclick=function(){var t=document.querySelector('#hrs button[data-h="'+pl.dataset.plan+'"]');if(t)t.click()};calc()})()</script>`;
 }

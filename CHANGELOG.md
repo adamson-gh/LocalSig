@@ -1,4 +1,6 @@
 # Changelog
+## 0.5.94 - 2026-12-10
+- Backup power page, reviewed against what Maryland visitors face (owner: "Yes go!"): the large tile is now the EcoFlow DELTA 3 Ultra (3,072 Wh, 72 lb) in place of the TITAN 5000 Classic (no link until EcoFlow's program approves); a new "Also worth having" row - a heated blanket, the Basement Watchdog BWE battery backup sump pump, a battery LED lantern, the Midland ER310 crank weather radio (buttons appear when their paid links are added); the calculator gains "Heated blanket (overnight)" and a "Sump pump" chip that explains why a backup sump pump is the answer. Their clicks count like the tiles'. The specs date shows the newest check.
 ## 0.5.93 - 2026-12-10
 - Every HTML page names its canonical address (https://localsignals.org + path, no query), for Search Console's "Duplicate without user-selected canonical". The old workers.dev host already forwards its pages; the ones it keeps (the alerts app) now point at localsignals.org too.
 ## 0.5.92 - 2026-12-10
