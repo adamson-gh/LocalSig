@@ -36,7 +36,7 @@ export const ESSENTIALS = [
   { id: "sump-backup", name: "Basement Watchdog BWE", what: "Battery backup sump pump", store: "Amazon",
     why: "Takes over when the power or the main pump fails: about 1,000 gallons an hour at a 10 ft lift. Its 12 V battery is sold separately.",
     extra: { id: "sump-battery", label: "Its battery: BW-27AGM", store: "Amazon", url: "https://link.amazon/B0eQzddXD" } },
-  { id: "co-alarm", name: "First Alert CO400", what: "Battery carbon monoxide alarm", store: "Amazon", url: "https://link.amazon/B0fydPICp",
+  { id: "co-alarm", name: "First Alert CO400", what: "Battery carbon monoxide alarm", store: "Amazon", url: "https://link.amazon/B007w7qAS",
     why: "Generators, grills and heaters make carbon monoxide you can't smell. A battery alarm keeps working when the power is out." },
   { id: "cpap-battery", name: "Bluetti X60", what: "CPAP battery", store: "Bluetti",
     why: "614 Wh with direct CPAP plugs (12, 16 and 24 V): several nights for most machines without the humidifier. About 15 lb." },
