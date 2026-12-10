@@ -9,8 +9,10 @@
 export const PRODUCTS = [
   { id: "belkin-22k", kind: "bank", label: "Power bank", name: "Belkin UltraCharge 22K", wh: 79, w: 120, ac: 0, lbs: 1,
     why: "Charges phones and a laptop for a day or two; no wall outlet", store: "Amazon", url: "https://link.amazon/B0dXl005v", checked: "2026-12-08" },
-  { id: "anker-c1000-g2", kind: "battery", label: "Small power station", name: "Anker SOLIX C1000 Gen 2", wh: 1024, w: 2000, surge: 3000, ac: 5, lbs: 24.9,
-    why: "Runs a fridge, recharges from the wall in under an hour", store: "Amazon", url: "https://link.amazon/B03RtMfZl", checked: "2026-12-08" },
+  // (Dec 10, owner: "also want a jackery in there") the small tile: Jackery's own spec sheet, checked Dec 10 - 1,070 Wh LiFePO4,
+  // 1,500 W rated / 3,000 W surge, 3 AC outlets, about 23.8 lb (Amazon's title says 1024Wh; the maker says 1,070)
+  { id: "jackery-1000-v2", kind: "battery", label: "Small power station", name: "Jackery Explorer 1000 v2", wh: 1070, w: 1500, surge: 3000, ac: 3, lbs: 23.8,
+    why: "Runs a fridge, recharges from the wall in about an hour", store: "Amazon", url: "https://link.amazon/B08j00b7S", checked: "2026-12-10" },
   { id: "ecoflow-d3max", kind: "battery", label: "Medium power station", name: "EcoFlow DELTA 3 Max", wh: 2048, w: 2400, surge: 4800, ac: 4, lbs: 44.8,
     why: "A fridge and more for a day or longer; add a solar panel for a second day", store: "Amazon", url: "https://link.amazon/B0aZPhMTy", checked: "2026-12-08" },
   // (Dec 10, owner: "i don't need to keep the titan ... swap it with a better product") the large tile: 3 kWh that a household can
@@ -65,7 +67,7 @@ export const hasAmazon = (ps = PRODUCTS) => ps.some(p => p.url && p.store === "A
 // navy outline, light-blue fill, white details, amber for power (bolts, sun, fuel)
 export const ART = {
   "belkin-22k": '<rect x="16" y="10" width="26" height="48" rx="7" fill="#d9e8f6"/><rect x="22" y="44" width="14" height="4" rx="1" fill="#1a4480" stroke="none"/><rect x="22" y="50" width="14" height="4" rx="1" fill="#1a4480" stroke="none"/><path d="M31 18l-6 11h7l-5 10" stroke="#e5a000" stroke-width="3"/><path d="M42 50c5 0 5 5 9 5"/><rect x="51" y="32" width="15" height="27" rx="3" fill="#fff"/><path d="M56 54h5"/>',
-  "anker-c1000-g2": '<path d="M26 26v-7h20v7"/><rect x="12" y="26" width="48" height="34" rx="7" fill="#d9e8f6"/><rect x="18" y="32" width="18" height="10" rx="2" fill="#fff"/><circle cx="25" cy="51" r="3.5" fill="#fff"/><circle cx="38" cy="51" r="3.5" fill="#fff"/><path d="M50 32l-4 6h5l-4 6" stroke="#e5a000" stroke-width="3"/>',
+  "jackery-1000-v2": '<path d="M26 26v-7h20v7"/><rect x="12" y="26" width="48" height="34" rx="7" fill="#d9e8f6"/><rect x="18" y="32" width="18" height="10" rx="2" fill="#fff"/><circle cx="25" cy="51" r="3.5" fill="#fff"/><circle cx="38" cy="51" r="3.5" fill="#fff"/><path d="M50 32l-4 6h5l-4 6" stroke="#e5a000" stroke-width="3"/>',
   "ecoflow-d3max": '<path d="M22 20v-8h28v8"/><rect x="5" y="20" width="62" height="42" rx="7" fill="#d9e8f6"/><rect x="11" y="27" width="22" height="11" rx="2" fill="#fff"/><circle cx="17" cy="51" r="3.5" fill="#fff"/><circle cx="29" cy="51" r="3.5" fill="#fff"/><circle cx="41" cy="51" r="3.5" fill="#fff"/><path d="M56 27l-4 7h5l-4 7" stroke="#e5a000" stroke-width="3"/>',
   "ecoflow-d3ultra": '<path d="M22 20v-8h28v8"/><rect x="5" y="20" width="62" height="42" rx="7" fill="#d9e8f6"/><rect x="11" y="27" width="22" height="11" rx="2" fill="#fff"/><circle cx="17" cy="51" r="3.5" fill="#fff"/><circle cx="29" cy="51" r="3.5" fill="#fff"/><circle cx="41" cy="51" r="3.5" fill="#fff"/><path d="M56 27l-4 7h5l-4 7" stroke="#e5a000" stroke-width="3"/>',
   "champion-4500df": '<path d="M18 22v-8h28v8"/><rect x="6" y="22" width="50" height="34" rx="9" fill="#d9e8f6"/><circle cx="21" cy="39" r="7" fill="#fff"/><circle cx="21" cy="39" r="2" fill="#1a4480" stroke="none"/><path d="M35 33h13M35 39h13M35 45h13"/><path d="M12 56v6M50 56v6"/><path d="M60 31c4 3 4 7 0 10M65 26c6 5 6 15 0 20" stroke="#8a97a8"/><path d="M62 4c-3 4-5 7-5 9a5 5 0 0010 0c0-2-2-5-5-9z" fill="#ffd166" stroke="#e5a000"/>',

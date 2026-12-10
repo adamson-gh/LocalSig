@@ -1,4 +1,6 @@
 # Changelog
+## 0.6.1 - 2026-12-10
+- Small tile: Jackery Explorer 1000 v2 (1,070 Wh, 1,500 W / 3,000 W surge, 3 outlets, 23.8 lb) with the owner's Amazon link, in place of the Anker SOLIX C1000 Gen 2. Lineup: Belkin, Jackery, EcoFlow x2, Champion.
 ## 0.6.0 - 2026-12-10
 - The CPAP battery card is the Bluetti X30 (297 Wh, 12/15/24 V CPAP plugs, about 4 lb) with the owner's Amazon link, in place of the X60 waiting on Bluetti's approval. Every Also worth having card now has its link.
 ## 0.5.99 - 2026-12-10

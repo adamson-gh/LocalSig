@@ -158,13 +158,13 @@ await get("/county/frederick", ua("Mozilla/5.0 ChatGPT-User/1.0; +https://openai
 await new Promise(r => setTimeout(r, 30));
 const lg = sql.prepare("SELECT ua, tool FROM calls ORDER BY rowid").all();
 check("his visit is logged as his, the others as they are (6 page fetches + 3 seen signals from the browsers)", lg[0].ua === "localsig-owner" && lg.filter(r => r.ua === "browser").length === 4 && lg.length === 9, lg);
-await get("/api/click", { method: "POST", body: "anker-c1000-g2", headers: { "user-agent": "Mozilla/5.0 (iPhone) Safari" } });   // a tile click
+await get("/api/click", { method: "POST", body: "jackery-1000-v2", headers: { "user-agent": "Mozilla/5.0 (iPhone) Safari" } });   // a tile click
 await get("/api/click", { method: "POST", body: "not-a-product", headers: { "user-agent": "Mozilla/5.0 (iPhone) Safari" } });
 await new Promise(r => setTimeout(r, 30));
 const sv = await (await get("/stats?days=7", { headers: { authorization: "Bearer made-up-key" } })).json();
 check("stats: 3 real (2 visitors' browsers + the person's agent); his 1 apart; 2 bots", sv.real_questions === 3 && sv.owner_views === 1 && sv.crawl_total === 2, [sv.real_questions, sv.owner_views, sv.crawl_total]);
 check("stats: pages by name; alert phones and sign-ups", (sv.by_page || []).some(r => r.tool === "zip" && r.n === 1) && sv.alert_subscribers === 0 && typeof sv.signups === "number", sv.by_page);
-check("stats: Be ready tile clicks by product id, unknown ids not kept", JSON.stringify(sv.clicks) === '[{"tool":"anker-c1000-g2","n":1}]', sv.clicks);
+check("stats: Be ready tile clicks by product id, unknown ids not kept", JSON.stringify(sv.clicks) === '[{"tool":"jackery-1000-v2","n":1}]', sv.clicks);
 check("stats: page views per hour and how many places each page kind covered (people vs something automatic)", Array.isArray(sv.by_hour) && sv.by_hour.reduce((a, r) => a + r.n, 0) === 2 && (sv.page_spread || []).some(r => r.tool === "zip" && r.places === 1), [sv.by_hour, sv.page_spread]);
 // (Dec 8, owner: "#2") the HOA cards: views per card and taps through, by ZIP
 sql.prepare("DELETE FROM calls").run();
