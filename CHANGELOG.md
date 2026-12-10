@@ -1,4 +1,6 @@
 # Changelog
+## 0.5.95 - 2026-12-10
+- Gas tile: Champion 4500W Electric Start Dual Fuel (3,500 / 4,500 W, 14 h gas / 21 h propane, 99.2 lb) with its Amazon link, in place of the gas-only 4000W. Also worth having: Sunbeam Royal Luxe heated blanket and foil emergency blankets (links), Basement Watchdog BWE (its BW-27AGM battery linked; the pump's link to come), First Alert CO400 battery CO alarm (link), Bluetti X60 CPAP battery (link when Bluetti approves), Eton FRX3+ crank radio in place of the sold-out Midland ER310 (link to come). A card can carry a second link; the paid-link notes show under the row.
 ## 0.5.94 - 2026-12-10
 - Backup power page, reviewed against what Maryland visitors face (owner: "Yes go!"): the large tile is now the EcoFlow DELTA 3 Ultra (3,072 Wh, 72 lb) in place of the TITAN 5000 Classic (no link until EcoFlow's program approves); a new "Also worth having" row - a heated blanket, the Basement Watchdog BWE battery backup sump pump, a battery LED lantern, the Midland ER310 crank weather radio (buttons appear when their paid links are added); the calculator gains "Heated blanket (overnight)" and a "Sump pump" chip that explains why a backup sump pump is the answer. Their clicks count like the tiles'. The specs date shows the newest check.
 ## 0.5.93 - 2026-12-10

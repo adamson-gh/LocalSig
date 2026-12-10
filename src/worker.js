@@ -53,7 +53,7 @@ import { ESSENTIALS, PRODUCTS, ASSOCIATE_NOTE, hasAmazon, sponsorIds } from "./p
 import { hm } from "./hours.js";
 import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText, busyBin, restoreFor, rankText, rankShort, EARLY_NOTE } from "./reliability.js";
 
-export const VERSION = "0.5.94";
+export const VERSION = "0.5.95";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "Local Signals answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
@@ -1356,7 +1356,7 @@ ${EPISODE_JS}`, null, { desc: eps.length ? `Local Signals Weekly, ${md(eps[0].da
     }
     if (path === "/api/click" && request.method === "POST") {   // (Dec 8, owner) which product picks people open - an id, nothing about them
       const id = (await request.text()).slice(0, 40);
-      if (PRODUCTS.some(p => p.id === id) || ESSENTIALS.some(p => p.id === id) || sponsorIds().includes(id)) log({ kind: "click", tool: id });
+      if (PRODUCTS.some(p => p.id === id) || ESSENTIALS.some(p => p.id === id || (p.extra && p.extra.id === id)) || sponsorIds().includes(id)) log({ kind: "click", tool: id });
       return new Response(null, { status: 204 });
     }
     if (path === "/survey" && request.method === "POST") {   // (Dec 6, owner: "yes") the one-tap question - anonymous

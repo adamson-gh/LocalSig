@@ -18,8 +18,10 @@ export const PRODUCTS = [
   // No link until EcoFlow's CJ program approves (then its CJ link, store "EcoFlow").
   { id: "ecoflow-d3ultra", kind: "battery", label: "Large power station", name: "EcoFlow DELTA 3 Ultra", wh: 3072, w: 3600, surge: 7200, ac: 4, lbs: 72.1,
     why: "A fridge, a freezer, Wi-Fi and a CPAP for most of a day; recharge by solar for more. 120 V only: no central air or heat pump", checked: "2026-12-10" },
-  { id: "champion-4000", kind: "gas", label: "Gas generator", name: "Champion 4000W", w: 3000, surge: 4000, ac: 3, lbs: 49, tankH: 10,
-    why: "Shuts itself off if carbon monoxide builds up.", store: "Amazon", url: "https://link.amazon/B02cHqxux", checked: "2026-12-08" },
+  // (Dec 10, owner: dual fuel - propane keeps for years, gasoline goes stale) Champion's own comparison table on Amazon, checked Dec 10:
+  // 4,500 W starting / 3,500 W running, electric start, 2.25 gal: 14 h on gas / 21 h on propane at 25% load, 99.2 lb, CO Shield
+  { id: "champion-4500df", kind: "gas", label: "Gas generator", name: "Champion 4500W Dual Fuel", w: 3500, surge: 4500, ac: 3, lbs: 99.2, tankH: 14, fuel: "gasoline or propane",
+    why: "Runs on propane too, which keeps for years. Shuts itself off if carbon monoxide builds up.", store: "Amazon", url: "https://link.amazon/B07gSHseS", checked: "2026-12-10" },
   { id: "whole-home", kind: "home", label: "Whole-home backup", name: "",
     short: "Runs heat and central air too. An electrician sizes and installs it.",
     why: "A standby generator or home battery wired to your panel runs heat and central air too. An electrician sizes and installs it." },
@@ -28,15 +30,26 @@ export const PRODUCTS = [
 // things a Maryland outage actually calls for beyond a battery: staying warm without the heat pump, a basement sump pump in a storm,
 // light, and news. Shown as small cards under the tiles; a card gets its button when its paid link is added (url), never before.
 export const ESSENTIALS = [
-  { id: "heated-blanket", name: "A heated blanket", why: "Warmth without the heat pump: about 50-150 W, so a small power station keeps a bed warm for a night. Check its manual allows a power station." },
-  { id: "sump-backup", name: "Basement Watchdog BWE", what: "Battery backup sump pump", why: "Takes over when the power or the main pump fails: about 1,000 gallons an hour at a 10 ft lift, from its own 12 V battery." },
+  { id: "heated-blanket", name: "Sunbeam Royal Luxe heated blanket", what: "Heated blanket (queen)", store: "Amazon", url: "https://link.amazon/B08LY1Vvl",
+    why: "Warmth without the heat pump: a heated blanket draws about 50-150 W, so a small power station keeps a bed warm for a night. Check its manual allows a power station. No battery? A foil emergency blanket under your comforter holds in body heat.",
+    extra: { id: "foil-blankets", label: "Foil emergency blankets (4)", store: "Amazon", url: "https://link.amazon/B0dBjv2HQ" } },
+  { id: "sump-backup", name: "Basement Watchdog BWE", what: "Battery backup sump pump", store: "Amazon",
+    why: "Takes over when the power or the main pump fails: about 1,000 gallons an hour at a 10 ft lift. Its 12 V battery is sold separately.",
+    extra: { id: "sump-battery", label: "Its battery: BW-27AGM", store: "Amazon", url: "https://link.amazon/B0eQzddXD" } },
+  { id: "co-alarm", name: "First Alert CO400", what: "Battery carbon monoxide alarm", store: "Amazon", url: "https://link.amazon/B0fydPICp",
+    why: "Generators, grills and heaters make carbon monoxide you can't smell. A battery alarm keeps working when the power is out." },
+  { id: "cpap-battery", name: "Bluetti X60", what: "CPAP battery", store: "Bluetti",
+    why: "614 Wh with direct CPAP plugs (12, 16 and 24 V): several nights for most machines without the humidifier. About 15 lb." },
   { id: "led-lantern", name: "A battery LED lantern", why: "The first thing everyone reaches for. Safer than candles; keep spare batteries with it." },
-  { id: "weather-radio", name: "Midland ER310", what: "Crank weather radio", why: "NOAA weather alerts and AM/FM with no power or internet; charges by hand crank, sun or USB." },
+  { id: "weather-radio", name: "Eton FRX3+", what: "Crank weather radio", store: "Amazon",
+    why: "AM/FM and NOAA weather alerts with no power or internet; charges by hand crank or sun, and gives a phone an emergency charge over USB." },
 ];
 export const ESS_ART = {
   "heated-blanket": '<rect x="10" y="20" width="52" height="34" rx="6" fill="#d9e8f6"/><path d="M10 31h52M10 42h52" stroke-width="2"/><path d="M48 54v6h8" /><path d="M30 10c-3 3 3 5 0 8M38 10c-3 3 3 5 0 8" stroke="#e5a000"/>',
   "sump-backup": '<path d="M14 18v40h44V18" /><path d="M14 46h44" stroke-width="2"/><path d="M14 52c6-3 10 3 16 0s10-3 16 0 8 3 12 0" stroke="#1a4480" stroke-width="2"/><rect x="28" y="30" width="16" height="16" rx="3" fill="#d9e8f6"/><path d="M36 30V12h14"/><rect x="50" y="6" width="14" height="10" rx="2" fill="#d9e8f6"/><path d="M57 8l-2 3h3l-2 3" stroke="#e5a000" stroke-width="2"/>',
   "led-lantern": '<path d="M28 14h16M36 8v6"/><rect x="24" y="14" width="24" height="8" rx="2" fill="#d9e8f6"/><rect x="26" y="22" width="20" height="28" rx="4" fill="#fff"/><path d="M31 30h10M31 36h10M31 42h10" stroke="#e5a000"/><rect x="22" y="50" width="28" height="10" rx="3" fill="#d9e8f6"/>',
+  "co-alarm": '<circle cx="36" cy="36" r="24" fill="#d9e8f6"/><circle cx="36" cy="36" r="14" fill="#fff"/><path d="M30 33h12M30 39h12" stroke-width="2"/><circle cx="36" cy="16" r="2" fill="#e5a000" stroke="none"/>',
+  "cpap-battery": '<rect x="10" y="22" width="40" height="34" rx="6" fill="#d9e8f6"/><rect x="16" y="28" width="16" height="9" rx="2" fill="#fff"/><path d="M28 48l-3 4h4l-3 4" stroke="#e5a000" stroke-width="2"/><path d="M50 40h6c6 0 8-4 8-10v-8"/><rect x="58" y="12" width="12" height="10" rx="3" fill="#fff"/>',
   "weather-radio": '<rect x="8" y="24" width="52" height="32" rx="6" fill="#d9e8f6"/><circle cx="24" cy="40" r="8" fill="#fff"/><path d="M38 34h16M38 40h16M38 46h10" stroke-width="2"/><path d="M14 24l20-14"/><path d="M60 34h6v12h-6" /><path d="M48 12c4 2 6 6 6 10" stroke="#e5a000"/>',
 };
 export const ASSOCIATE_NOTE = "As an Amazon Associate I earn from qualifying purchases.";
@@ -52,7 +65,7 @@ export const ART = {
   "anker-c1000-g2": '<path d="M26 26v-7h20v7"/><rect x="12" y="26" width="48" height="34" rx="7" fill="#d9e8f6"/><rect x="18" y="32" width="18" height="10" rx="2" fill="#fff"/><circle cx="25" cy="51" r="3.5" fill="#fff"/><circle cx="38" cy="51" r="3.5" fill="#fff"/><path d="M50 32l-4 6h5l-4 6" stroke="#e5a000" stroke-width="3"/>',
   "ecoflow-d3max": '<path d="M22 20v-8h28v8"/><rect x="5" y="20" width="62" height="42" rx="7" fill="#d9e8f6"/><rect x="11" y="27" width="22" height="11" rx="2" fill="#fff"/><circle cx="17" cy="51" r="3.5" fill="#fff"/><circle cx="29" cy="51" r="3.5" fill="#fff"/><circle cx="41" cy="51" r="3.5" fill="#fff"/><path d="M56 27l-4 7h5l-4 7" stroke="#e5a000" stroke-width="3"/>',
   "ecoflow-d3ultra": '<path d="M22 20v-8h28v8"/><rect x="5" y="20" width="62" height="42" rx="7" fill="#d9e8f6"/><rect x="11" y="27" width="22" height="11" rx="2" fill="#fff"/><circle cx="17" cy="51" r="3.5" fill="#fff"/><circle cx="29" cy="51" r="3.5" fill="#fff"/><circle cx="41" cy="51" r="3.5" fill="#fff"/><path d="M56 27l-4 7h5l-4 7" stroke="#e5a000" stroke-width="3"/>',
-  "champion-4000": '<path d="M18 22v-8h28v8"/><rect x="6" y="22" width="50" height="34" rx="9" fill="#d9e8f6"/><circle cx="21" cy="39" r="7" fill="#fff"/><circle cx="21" cy="39" r="2" fill="#1a4480" stroke="none"/><path d="M35 33h13M35 39h13M35 45h13"/><path d="M12 56v6M50 56v6"/><path d="M60 31c4 3 4 7 0 10M65 26c6 5 6 15 0 20" stroke="#8a97a8"/><path d="M62 4c-3 4-5 7-5 9a5 5 0 0010 0c0-2-2-5-5-9z" fill="#ffd166" stroke="#e5a000"/>',
+  "champion-4500df": '<path d="M18 22v-8h28v8"/><rect x="6" y="22" width="50" height="34" rx="9" fill="#d9e8f6"/><circle cx="21" cy="39" r="7" fill="#fff"/><circle cx="21" cy="39" r="2" fill="#1a4480" stroke="none"/><path d="M35 33h13M35 39h13M35 45h13"/><path d="M12 56v6M50 56v6"/><path d="M60 31c4 3 4 7 0 10M65 26c6 5 6 15 0 20" stroke="#8a97a8"/><path d="M62 4c-3 4-5 7-5 9a5 5 0 0010 0c0-2-2-5-5-9z" fill="#ffd166" stroke="#e5a000"/>',
   "whole-home": '<path d="M6 34L28 15l22 19" /><path d="M11 30v30h34V30" fill="#d9e8f6"/><rect x="23" y="44" width="11" height="16" rx="1" fill="#fff"/><rect x="14" y="36" width="8" height="7" rx="1" fill="#fff"/><path d="M45 52h5"/><rect x="50" y="38" width="17" height="22" rx="3" fill="#d9e8f6"/><path d="M60 42l-4 7h5l-4 7" stroke="#e5a000" stroke-width="3"/>',
 };
 

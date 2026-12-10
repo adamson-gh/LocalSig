@@ -51,7 +51,7 @@ const n = x => Number(x).toLocaleString("en-US");
 export function specLine(p) {
   if (p.kind === "bank") return `${n(p.wh)} Wh · ${n(p.w)} W over USB · no wall outlet · about ${n(p.lbs)} lb`;
   if (p.kind === "battery") return `${n(p.wh)} Wh · ${n(p.w)} W${p.surge ? ` (${n(p.surge)} W surge)` : ""} · ${p.ac} wall outlets · ${n(p.lbs)} lb`;
-  if (p.kind === "gas") return `${n(p.w)} W running (${n(p.surge)} W starting) · gasoline · about ${n(p.lbs)} lb`;
+  if (p.kind === "gas") return `${n(p.w)} W running (${n(p.surge)} W starting) · ${p.fuel || "gasoline"} · about ${n(p.lbs)} lb`;
   return "";
 }
 export function fitsHtml(esc, products = PRODUCTS, county = "") {
@@ -80,7 +80,8 @@ export function essentialsHtml(esc, items = ESSENTIALS) {
   return `<section id="ess"><h2>Also worth having</h2>
 <div class="ess">${items.map(p => `<div class="ec"><svg class="art" viewBox="0 0 72 72" fill="none" stroke="#1a4480" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ESS_ART[p.id] || ""}</svg><div>
 ${p.what ? `<p class="kind">${esc(p.what)}</p>` : ""}<p class="pn"><b>${esc(p.name)}</b></p><p class="pw">${esc(p.why)}</p>
-${p.url ? `<p class="pl"><a class="go" href="${esc(p.url)}" target="_blank" rel="sponsored noopener" data-id="${esc(p.id)}">See ${esc(storeWords(p))}</a> <span class="paid">Paid link</span></p>` : ""}</div></div>`).join("")}</div></section>`;
+${p.url ? `<p class="pl"><a class="go" href="${esc(p.url)}" target="_blank" rel="sponsored noopener" data-id="${esc(p.id)}">See ${esc(storeWords(p))}</a> <span class="paid">Paid link</span></p>` : ""}${p.extra && p.extra.url ? `<p class="pl"><a class="go" href="${esc(p.extra.url)}" target="_blank" rel="sponsored noopener" data-id="${esc(p.extra.id)}">${esc(p.extra.label)}</a> <span class="paid">Paid link</span></p>` : ""}</div></div>`).join("")}</div>
+${items.some(p => (p.url || (p.extra && p.extra.url))) ? `<p class="src">${esc(PAID_NOTE)}${items.some(p => p.store === "Amazon" && (p.url || (p.extra && p.extra.url))) ? " " + esc(ASSOCIATE_NOTE) : ""}</p>` : ""}</section>`;
 }
 export function readyBody({ origin, zip, place, typical, esc, longest, outNow = 0, county = "" }) {
   const ls = lengths(typical), first = ls[0].h;
