@@ -53,5 +53,5 @@ c.innerHTML="<b>Thank you!</b> <span class=\\"src\\">That helps make Local Signa
 /** The house ad for the situation - Local Signals' own next useful thing. */
 export function houseAd(origin, zip, { out, recentOutage, esc }) {
   if (out || recentOutage) return `<b>Need proof of this outage?</b> A printable record with its source and fingerprint, for an insurer, landlord or employer. <a href="${origin}/evidence/${esc(zip)}">Make a record</a>`;
-  return `<b>Know when the power goes out here.</b> A notification on your phone when the power goes out in ${esc(zip)}, and when it's back. Free, nothing about you kept. <a href="${origin}/alerts">Get alerts</a>`;
+  return `<b>Know when the power goes out here.</b> A notification on your phone when the power goes out in ${esc(zip)}, and when it's back. <a href="${origin}/alerts">Get alerts</a>`;
 }
