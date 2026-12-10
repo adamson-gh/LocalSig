@@ -135,3 +135,6 @@ CREATE TABLE IF NOT EXISTS email_subs (
   confirmed INTEGER NOT NULL DEFAULT 0,
   created TEXT NOT NULL, confirmed_at TEXT
 );
+
+-- (Dec 10, 2026) migrations_2026-12-10_calls_asked.sql: what was typed, only for lookups the site couldn't answer
+ALTER TABLE calls ADD COLUMN asked TEXT;

@@ -1,4 +1,6 @@
 # Changelog
+## 0.5.98 - 2026-12-10
+- Lookups the site can't answer keep what was typed (new `asked` column: letters, digits and . , ' - only, 30 characters; nothing for answered lookups, nothing about the person), including the search boxes' misses (/api/where, tool `search`). /stats unknown_asks lists them. Also worth having: Lepro 1000LM lantern and the Esky hand crank radio (links), in place of the generic lantern and the Eton FRX3+.
 ## 0.5.97 - 2026-12-10
 - Visitor counts leave out the owner's old check scripts (user agent "Morty-check", 22 calls on Dec 4-6).
 ## 0.5.96 - 2026-12-10

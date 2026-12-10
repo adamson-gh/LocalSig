@@ -40,9 +40,11 @@ export const ESSENTIALS = [
     why: "Generators, grills and heaters make carbon monoxide you can't smell. A battery alarm keeps working when the power is out." },
   { id: "cpap-battery", name: "Bluetti X60", what: "CPAP battery", store: "Bluetti",
     why: "614 Wh with direct CPAP plugs (12, 16 and 24 V): several nights for most machines without the humidifier. About 15 lb." },
-  { id: "led-lantern", name: "A battery LED lantern", why: "The first thing everyone reaches for. Safer than candles; keep spare batteries with it." },
-  { id: "weather-radio", name: "Eton FRX3+", what: "Crank weather radio", store: "Amazon",
-    why: "AM/FM and NOAA weather alerts with no power or internet; charges by hand crank or sun, and gives a phone an emergency charge over USB." },
+  { id: "led-lantern", name: "Lepro 1000LM LED lantern", what: "Battery LED lantern", store: "Amazon", url: "https://link.amazon/A0dYfeqB9",
+    why: "The first thing everyone reaches for: bright enough for a room, four light modes, runs on batteries. Safer than candles; keep spares with it." },
+  // (Dec 10) the Midland ER310 sold out everywhere; the owner chose the Esky (listing: AM/FM/NOAA, hand crank, solar, 2,000 mAh battery, flashlight, SOS alarm)
+  { id: "weather-radio", name: "Esky hand crank radio", what: "Crank weather radio", store: "Amazon", url: "https://link.amazon/B06yCr5Bc",
+    why: "AM/FM and NOAA weather with no power or internet; charges by hand crank or sun, with a built-in flashlight and SOS alarm." },
 ];
 export const ESS_ART = {
   "heated-blanket": '<rect x="10" y="20" width="52" height="34" rx="6" fill="#d9e8f6"/><path d="M10 31h52M10 42h52" stroke-width="2"/><path d="M48 54v6h8" /><path d="M30 10c-3 3 3 5 0 8M38 10c-3 3 3 5 0 8" stroke="#e5a000"/>',

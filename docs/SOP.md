@@ -178,6 +178,9 @@ unknown, how long outages like this usually last here.
 - **Automatic visitors.** More than 30 page or API views in 10 minutes from one visitor (a daily hash of address and
   browser, held only as an edge counter, never stored) are logged with ua `auto-burst`, left out of visitor counts and
   counted in `/stats` as `automatic`.
+- **Asked for, not found.** A lookup the site can't answer keeps what was typed in `calls.asked` (askedText in log.js: cleaned, 30
+  characters), never for an answered one and never with anything about the person. Morty shows the top ones. Use them to spot
+  Maryland ZIPs or town names the site should know; out-of-state ZIPs need nothing.
 - **Owner's browser.** Visits from the owner's marked browser don't count as visitors; Morty gives the marking link.
 
 - **Search on every page.** Every page, home included, has the same small "ZIP, town or county" box under the menu

@@ -46,13 +46,17 @@ export function agentOf(ua) {
   const s = String(ua || "");
   return KNOWN_AGENTS.find(a => s.toLowerCase().includes(a.toLowerCase())) || (/mozilla/i.test(s) ? "browser" : s.slice(0, 60));
 }
+// (Dec 10, owner: "we should see what people are submitting so that we can adjust") for a lookup the site couldn't answer, what was
+// typed: letters, digits, spaces and . , ' - only, 30 characters. Never kept for an answered lookup, never anything about who asked.
+export const askedText = v => { const s = String(v == null ? "" : v).replace(/[^A-Za-z0-9 .,'-]/g, " ").replace(/\s+/g, " ").trim().slice(0, 30); return s || null; };
 export function logCall(env, ctx, row) {
   if (!env || !env.DB) return;
   const cut = (v, n = 60) => (v == null || v === "" ? null : String(v).slice(0, n));
   try {
-    const stmt = env.DB.prepare("INSERT INTO calls (ts, kind, client, ua, tool, county, zip3, status) VALUES (?,?,?,?,?,?,?,?)")
+    const asked = row.status === "unknown" ? askedText(row.asked != null ? row.asked : row.zip != null && row.zip !== "" ? row.zip : row.county) : null;
+    const stmt = env.DB.prepare("INSERT INTO calls (ts, kind, client, ua, tool, county, zip3, status, asked) VALUES (?,?,?,?,?,?,?,?,?)")
       .bind(new Date().toISOString(), cut(row.kind, 20), cut(row.client, 80), cut(row.ua), cut(row.tool, 40), cut(row.county, 40),
-            /^\d{3}/.test(String(row.zip || "")) ? String(row.zip).slice(0, 3) : null, cut(row.status, 20));
+            /^\d{3}/.test(String(row.zip || "")) ? String(row.zip).slice(0, 3) : null, cut(row.status, 20), asked);
     const p = stmt.run().catch(() => {});
     if (ctx && ctx.waitUntil) ctx.waitUntil(p);
   } catch {}
@@ -90,7 +94,7 @@ export async function stats(request, env, json) {
     by_tool: await q(`SELECT tool, count(*) n FROM calls WHERE ts >= ? AND ${REAL_V} AND tool IS NOT NULL GROUP BY tool ORDER BY n DESC`),
     by_agent: await q(`SELECT coalesce(client, ua) agent, count(*) n FROM calls WHERE ts >= ? AND ${REAL_V} GROUP BY agent ORDER BY n DESC LIMIT 15`),
     top_counties: await q(`SELECT county, count(*) n FROM calls WHERE ts >= ? AND ${REAL_V} AND county IS NOT NULL GROUP BY county ORDER BY n DESC LIMIT 10`),
-    unknown_asks: await q(`SELECT county, count(*) n FROM calls WHERE ts >= ? AND ${REAL} AND status = 'unknown' GROUP BY county ORDER BY n DESC LIMIT 10`),
+    unknown_asks: await q(`SELECT coalesce(asked, county) county, count(*) n FROM calls WHERE ts >= ? AND ${REAL} AND status = 'unknown' GROUP BY coalesce(asked, county) ORDER BY n DESC LIMIT 10`),   // (Dec 10) what was typed
     mcp_connects: await one(`SELECT count(*) n FROM calls WHERE ts >= ? AND kind = 'mcp_init' AND ${NOT_CRAWL} AND NOT ${PROBE_SQL}`),
     self_tests: await one(`SELECT count(*) n FROM calls WHERE ts >= ? AND coalesce(ua, '') LIKE '%${SELF_UA}%'`),
     probe_calls: await one(`SELECT count(*) n FROM calls WHERE ts >= ? AND ${PROBE_SQL}`),

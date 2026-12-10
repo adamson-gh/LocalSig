@@ -53,7 +53,7 @@ import { ESSENTIALS, PRODUCTS, ASSOCIATE_NOTE, hasAmazon, sponsorIds } from "./p
 import { hm } from "./hours.js";
 import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText, busyBin, restoreFor, rankText, rankShort, EARLY_NOTE } from "./reliability.js";
 
-export const VERSION = "0.5.97";
+export const VERSION = "0.5.98";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "Local Signals answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
@@ -1192,6 +1192,7 @@ ${EPISODE_JS}`, null, { desc: eps.length ? `Local Signals Weekly, ${md(eps[0].da
     }
     if (path === "/api/where") {   // (Dec 9) the home page's box, answered on the same page
       const u = whereTo(url.searchParams.get("q"));
+      if (!u) log({ kind: "page", tool: "search", asked: url.searchParams.get("q"), status: "unknown" });   // (Dec 10) the search boxes' misses: what was typed
       return json(u ? { url: origin + u } : { error: NOT_FOUND_MSG });
     }
     if (path === "/api/zip") {
