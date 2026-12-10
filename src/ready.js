@@ -57,9 +57,9 @@ export function specLine(p) {
 export function fitsHtml(esc, products = PRODUCTS, county = "") {
   const sp = county && SPONSORS[county];
   if (!products.length) return "";
-  const dated = products.filter(p => p.checked).sort((a, b) => b.checked.localeCompare(a.checked))[0];   // the newest check
+  // (Dec 10, owner) the "Specs from the maker, checked ..." line is off the page; each product keeps its checked date in products.js
   return `<section id="fits"><h2>Ways to keep power on</h2>
-<p class="src">One pick for each kind of backup, chosen for fit, not commission. The best fit for your answers above is marked.${dated ? ` Specs from the maker, checked ${esc(new Date(dated.checked + "T12:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }))}.` : ""}</p>
+<p class="src">One pick for each kind of backup, chosen for fit, not commission. The best fit for your answers above is marked.</p>
 <div class="tiles">${products.map(p => `<div class="tile" data-kind="${p.kind}" data-wh="${p.wh || 0}" data-w="${p.w || 0}"${p.tankH ? ` data-tank="${p.tankH}"` : ""}>
 <div class="top"><svg class="art" viewBox="0 0 72 72" fill="none" stroke="#1a4480" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ART[p.id] || ""}</svg><span class="badge">Best fit</span></div>
 <p class="kind">${esc(p.label)}</p>${p.name ? `

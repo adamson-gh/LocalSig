@@ -1,4 +1,6 @@
 # Changelog
+## 0.6.3 - 2026-12-10
+- Backup power page: removed "Specs from the maker, checked ..." under Ways to keep power on (owner).
 ## 0.6.2 - 2026-12-10
 - The DELTA 3 Ultra tile has an Amazon link until EcoFlow's CJ program approves. Every tile now has a button.
 ## 0.6.1 - 2026-12-10
