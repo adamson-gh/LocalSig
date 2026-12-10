@@ -104,7 +104,9 @@ const run = async (env, status, detail) => {
 export const socrataHeaders = (token, ua) => ({ "User-Agent": ua, Accept: "application/json", ...(token ? { "X-App-Token": token } : {}) });
 export async function pull(feed, since, fetcher, limit = 2000, token = "") {
   const r = await fetcher(feedUrl(feed, since, limit), { headers: socrataHeaders(token, "Local Signals (public Maryland outage archive)") });
-  if (!r.ok) throw new Error(`${feed} HTTP ${r.status}`);
+  // (Dec 10) a refusal records what answered: Socrata's own JSON error (a token or limit problem) or a bare web-server page (blocked before Socrata)
+  if (!r.ok) { const ct = (r.headers && r.headers.get && r.headers.get("content-type")) || "", body = await r.text().catch(() => "");
+    throw new Error(`${feed} HTTP ${r.status}${token ? " (token sent)" : ""} ${ct.split(";")[0]} ${body.replace(/\s+/g, " ").slice(0, 120)}`.trim()); }
   const rows = await r.json();
   if (!Array.isArray(rows)) throw new Error(`${feed} unreadable`);
   // a full page may end partway through a reading: drop that reading, the next run reads it whole

@@ -1,4 +1,6 @@
 # Changelog
+## 0.5.87 - 2026-12-10
+- The 403s continued with the app token set. A refused archive pull now records whether the token was sent, the content type and the start of the answer, to tell Socrata's own error from a block in front of it.
 ## 0.5.86 - 2026-12-10
 - Maryland Open Data refused the hourly archive pull with HTTP 403 from Dec 9 ~21:17 UTC (Socrata's answer when unidentified requests from shared addresses pass its limit). Requests to opendata.maryland.gov now send the free app token from the Worker secret SOCRATA_TOKEN (X-App-Token) when it is set; without it nothing changes.
 ## 0.5.85 - 2026-12-09
