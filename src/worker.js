@@ -53,7 +53,7 @@ import { PRODUCTS, ASSOCIATE_NOTE, hasAmazon, sponsorIds } from "./products.js";
 import { hm } from "./hours.js";
 import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText, busyBin, restoreFor, rankText, rankShort, EARLY_NOTE } from "./reliability.js";
 
-export const VERSION = "0.5.82";
+export const VERSION = "0.5.83";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "Local Signals answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
@@ -486,7 +486,7 @@ ${d.small ? `<p class="src" style="margin:8px 0 0">Plus ${fmtN(d.small)} small $
 <p style="margin:12px 0 0">${esc(rankText(rel.better_hours_pct, rel.hours, "ZIP codes"))}.</p>
 <div class="rank" role="img" aria-label="${esc(rel.better_hours_pct)}% of Maryland ZIP codes had more outage hours"><i style="width:${Math.max(1, Math.min(100, +rel.better_hours_pct || 0))}%"></i></div><div class="ends"><span>Most outage hours</span><span>Fewest</span></div>
 <p class="src">${d.early ? `${EARLY_NOTE} ` : ""}These are plain counts compared with other ZIP codes, not a score. An outage whose count didn't change for 24 hours or more is left out, because it's probably a stale report. <a href="${origin}/reliability">Compare with other places</a></p>` : ""}
-<p><a href="${origin}/ready?zip=${zip}">How much backup power do you need?</a></p>
+<p><b>Be ready:</b> <a href="${origin}/ready?zip=${zip}">how much backup power do you need?</a></p>
 ${h && h.readings ? `<h2>Last 30 days</h2><div>${dailyChart(h.daily)}</div>
 ${worst && worst.max ? `<p class="src">Worst day: ${esc(mdDate(worst.d + "T12:00:00Z"))}, ${esc(cust(worst.max))} out at once.</p>` : ""}
 ${recent.length ? `<table><tr><th>Started</th><th>Lasted</th><th style="text-align:right">Most out</th></tr>${recent.map(e => `<tr><td>${esc(mdWhen(e.start).replace(/, \d{4},/, ","))}${ongoing && e.start === ongoing.start ? "" : recLink(`${origin}/evidence/${z.zip}`, e)}</td><td style="white-space:nowrap">${ongoing && e.start === ongoing.start ? "ongoing" : esc(dur(e.hours))}${staleTag(e)}</td><td style="text-align:right">${fmtN(e.peak)}${esc(mostlyTag(e))}</td></tr>`).join("")}</table>${staleNote(recent)}${h.outages > recent.length ? `<p class="src">The ${recent.length} most recent - all ${fmtN(h.outages)} are in the <a href="${origin}/history/${zip}">outage history</a>.</p>` : ""}`

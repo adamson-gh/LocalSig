@@ -1,4 +1,6 @@
 # Changelog
+## 0.5.83 - 2026-12-09
+- ZIP page: "Be ready:" lead-in restored before the reworded link ("how much backup power do you need?").
 ## 0.5.82 - 2026-12-09
 - The ZIP page's backup power link reads "How much backup power do you need?" (owner's screenshot - that was the link meant); the footer is back to "Be ready for outages".
 ## 0.5.81 - 2026-12-09
