@@ -21,6 +21,6 @@ const home = await (await get("/")).text();
 check("home page: the item, short, linking to /news", /The Local Signal/.test(home) && /Where Maryland(&#39;|')s power stayed out longest/.test(home) && /href="https:\/\/localsig.test\/news">Sources and the full numbers/.test(home));
 const nw = await (await get("/news")).text();
 check("/news: the whole item with the early note and sources", /<title>The Local Signal: Maryland power outage news - Local Signals<\/title>/.test(nw) && /Early numbers, still settling\./.test(nw) && /psc\.maryland\.gov/.test(nw), nw.slice(0, 300));
-check("no database: the home page still works, without the item", !/The Local Signal/.test(await (await W.fetch(new Request("https://localsig.test/"), {}, { waitUntil: () => {} }, fake)).text()));
+check("no database: the home page still works, without the item", !/<article class="news">/.test(await (await W.fetch(new Request("https://localsig.test/"), {}, { waitUntil: () => {} }, fake)).text()));
 console.log(`${pass}/${pass + fail} pass`);
 if (fail) { console.log("NEWS TESTS FAILED"); process.exit(1); }

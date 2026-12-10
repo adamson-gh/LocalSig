@@ -53,7 +53,7 @@ import { PRODUCTS, ASSOCIATE_NOTE, hasAmazon, sponsorIds } from "./products.js";
 import { hm } from "./hours.js";
 import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText, busyBin, restoreFor, rankText, rankShort, EARLY_NOTE } from "./reliability.js";
 
-export const VERSION = "0.5.76";
+export const VERSION = "0.5.77";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "Local Signals answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
@@ -284,7 +284,9 @@ ul.steps,ul.utl{margin:4px 0 8px;padding-left:22px}ul.steps li,ul.utl li{margin:
 .rank{height:10px;background:var(--line);border-radius:5px;margin-top:8px;overflow:hidden}.rank i{display:block;height:100%;background:var(--accent)}.ends{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:4px}
 .act{display:flex;align-items:center;gap:12px;min-height:64px;padding:12px 14px;border:1px solid #a9aeb1;border-radius:6px;text-decoration:none;color:var(--ink);margin:10px 0}.act b{display:block;font-size:16px}.act small{font-size:14px;color:var(--soft)}.act:hover{border-color:var(--accent)}
 .early{display:inline-block;background:#ffbe2e;color:#1b1b1b;font-weight:700;font-size:11px;padding:1px 6px;border-radius:3px;letter-spacing:.04em}
-footer{background:var(--band);color:var(--soft);font-size:13px;margin-top:32px;padding:16px 0 32px}footer a{color:var(--soft)}footer p{margin:0 0 6px}`;
+footer{background:var(--band);color:var(--soft);font-size:13px;margin-top:32px;padding:20px 0 32px}footer a{color:var(--soft)}footer p{margin:0 0 6px}
+.fcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px 24px;margin:0 0 18px}.fcols b{display:block;color:var(--ink);font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px}
+.fcols a{display:block;color:var(--accent);font-size:15px;font-weight:600;padding:6px 0;text-decoration:none}.fcols a:hover{text-decoration:underline}.fsrc{border-top:1px solid #c9ccd0;padding-top:12px;font-size:12.5px}.fsrc code{font-size:12px}`;
 const GLYPH = `<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" fill="none" stroke="#1a4480" stroke-width="2" stroke-linecap="round"><path d="M3 15h3l2-8 3 12 2-7 2 3h4"/></svg>`;
 const SVGI = {
   bolt: `<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>`,
@@ -305,8 +307,12 @@ function page(origin, title, body, snap, meta = {}) {
   return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <title>${esc(title)}</title><link rel="manifest" href="${origin}/manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#1a4480"><meta name="description" content="${esc(desc)}"><meta property="og:site_name" content="Local Signals"><meta property="og:type" content="website"><meta property="og:title" content="${esc(ogt)}"><meta property="og:description" content="${esc(desc)}">${meta.url ? `<meta property="og:url" content="${esc(meta.url)}">` : ""}<meta property="og:image" content="${origin}/apple-touch-icon.png"><meta name="twitter:card" content="summary"><style>${CSS}</style></head><body>
 <header><div class="in"><a class="mark" href="${origin}/">${GLYPH}<span>Local Signals</span></a><nav><a href="${origin}/">Maryland</a><a href="${origin}/alerts">Alerts</a><a href="${origin}/evidence">Records</a><a href="${origin}/about">About</a><a href="${origin}/agents">For agents</a></nav></div></header>
-<main class="in">${BACK_BTN}${origin === "https://" + OLD_HOST ? MOVED_NOTE : ""}${snap && snap.outages && snap.outages.stale_at ? `<p class="stale" role="status" style="background:#fef0c8;border-radius:8px;padding:10px 14px">The state's live outage feed isn't answering right now. Outage numbers here are from its last reading, ${esc(when(snap.outages.stale_at))}.</p>` : ""}${dashes(body)}</main><footer><div class="in"><p>${snap ? "Checked " + esc(when(snap.fetched)) + " (Maryland time). " : ""}Outage counts come from the utilities through the State of Maryland, every 15 minutes; Local Signals keeps every reading. ${esc(SRC.outages.credit)}. Weather: National Weather Service.</p><p><a href="${SUPPORT_URL}">Support Local Signals</a> · independent and free</p>
-<p>Public data only. Nothing about you is kept, unless you sign up for access or alerts, or ask for a quote.</p><p><a href="${origin}/about">About the data</a> · <a href="${origin}/help">Help</a> · <a href="${origin}/data">Free data</a> · <a href="${origin}/agents">For developers and AI agents</a> · <a href="${origin}/embed">Put it on your site</a> · Local Signals ${VERSION}</p></div></footer></body></html>`,
+<main class="in">${BACK_BTN}${origin === "https://" + OLD_HOST ? MOVED_NOTE : ""}${snap && snap.outages && snap.outages.stale_at ? `<p class="stale" role="status" style="background:#fef0c8;border-radius:8px;padding:10px 14px">The state's live outage feed isn't answering right now. Outage numbers here are from its last reading, ${esc(when(snap.outages.stale_at))}.</p>` : ""}${dashes(body)}</main><footer><div class="in">
+<!-- (Dec 9, owner: "The bottom of this page just all blends together") the links in three groups people can scan, then the small print -->
+<nav class="fcols" aria-label="More from Local Signals"><div><b>For you</b><a href="${origin}/alerts">Outage alerts</a><a href="${origin}/help">Help</a><a href="${origin}/ready">Be ready for outages</a></div>
+<div><b>The data</b><a href="${origin}/reliability">Reliability by county</a><a href="${origin}/evidence">Outage records</a><a href="${origin}/prices">Electricity prices</a><a href="${origin}/data">Free data</a><a href="${origin}/news">The Local Signal</a></div>
+<div><b>Share it</b><a href="${origin}/embed">Put it on your site</a><a href="${origin}/agents">For developers and AI agents</a><a href="${origin}/about">About the data</a><a href="${SUPPORT_URL}">Support Local Signals</a></div></nav>
+<div class="fsrc"><p>${snap ? "Checked " + esc(when(snap.fetched)) + " (Maryland time). " : ""}Outage counts come from the utilities through the State of Maryland, every 15 minutes; Local Signals keeps every reading. ${esc(SRC.outages.credit)}. Weather: National Weather Service.</p><p>Public data only. Nothing about you is kept, unless you sign up for access or alerts, or ask for a quote.</p><p>For programs: <a href="${origin}/api/signals?county=montgomery">/api/signals?county=montgomery</a> · <a href="${origin}/api/zip?zip=21201">/api/zip?zip=21201</a> · MCP <code>${origin}/mcp</code></p><p>Local Signals ${VERSION} · independent and free</p></div></div></footer></body></html>`,
     { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=120" } });
 }
 // (Nov 27) what to do once your own power is out, and where to report it (the power company is on the bill)
@@ -360,8 +366,7 @@ ${grid ? `<p class="src"><b>Grid (PJM, the whole region):</b> ${esc(grid.text.re
 ${mdMap(origin, rows)}
 <table><tr><th>County</th><th>Without power</th><th>Weather &amp; water alerts</th></tr>${rows.map(r => `<tr><td><a href="${origin}/county/${r.slug}">${esc(r.name)}</a></td><td class="num">${r.percent === null ? "?" : esc(r.percent) + "% (" + esc(Number(r.out).toLocaleString("en-US")) + ")"} ${lvl(r.level)}</td><td>${alerts(r.slug)}</td></tr>`).join("")}</table>
 ${newsHtml(origin, news, esc)}
-<p class="src">More: <a href="${origin}/reliability">how reliable power is, county by county</a> · <a href="${origin}/evidence">outage records</a> · <a href="${origin}/alerts">alerts on your phone</a></p>
-<p class="src">For programs: <a href="${origin}/api/signals?county=montgomery">/api/signals?county=montgomery</a>, <a href="${origin}/api/zip?zip=21201">/api/zip?zip=21201</a> · MCP: <code>${origin}/mcp</code></p>`, snap);
+`, snap);
 }
 // (Dec 9, owner: "start with #1" - organic traffic) titles and descriptions read like what people search during an outage
 // ("Germantown, MD power outage"); the power companies are named only where the service areas are clear (CARD_UTILS)

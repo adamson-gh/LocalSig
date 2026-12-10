@@ -25,8 +25,8 @@ for (const p of PAGES) {
   // 2. the alert threshold is a rule, not something people need to read
   const th = t.match(/(25|twenty-five) or more customers|\(25\+?\)|25\+ out/i);
   check(`${p}: no alert threshold shown`, !th, th && th[0]);
-  // 3. the name is Local Signals - not LocalSig, not Local Signal
-  const nm = t.match(/LocalSig\b|Local Signal(?!s)\b/);
+  // 3. the name is Local Signals - not LocalSig, not Local Signal ("The Local Signal" is the news column's own name, Dec 9)
+  const nm = t.match(/LocalSig\b|(?<!The )Local Signal(?!s)\b/);
   check(`${p}: the name is Local Signals`, !nm, nm && t.slice(Math.max(0, nm.index - 60), nm.index + 40));
 }
 console.log(fail ? `${fail} failed, ${pass} passed` : `all ${pass} passed`);

@@ -1,4 +1,6 @@
 # Changelog
+## 0.5.77 - 2026-12-09
+- The footer (owner: "The bottom of this page just all blends together"): links in three labeled groups - For you, The data, Share it - in the site's link color with room to tap, then the sources, privacy line and the API examples for programs as small print under a rule. The home page's More and For programs lines moved into it.
 ## 0.5.76 - 2026-12-09
 - Email alerts send from alerts@mail.localsignals.org, the subdomain verified in Resend (DKIM, SPF and the bounce records in Cloudflare; DMARC p=none on localsignals.org).
 ## 0.5.75 - 2026-12-09
