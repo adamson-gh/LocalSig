@@ -53,7 +53,7 @@ import { PRODUCTS, ASSOCIATE_NOTE, hasAmazon, sponsorIds } from "./products.js";
 import { hm } from "./hours.js";
 import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText, busyBin, restoreFor, rankText, rankShort, EARLY_NOTE } from "./reliability.js";
 
-export const VERSION = "0.5.92";
+export const VERSION = "0.5.93";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "Local Signals answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
@@ -975,6 +975,14 @@ export function seenScript(row) {
     `t=setTimeout(function(){if(sent||document.visibilityState!=="visible")return;sent=1;try{navigator.sendBeacon("/api/seen",d)}catch(e){}},2000)}` +
     `document.addEventListener("visibilitychange",function(){clearTimeout(t);go()});go()})()</script>`;
 }
+// (Dec 10, Search Console: "Duplicate without user-selected canonical") every page names its one real address: localsignals.org +
+// the path, no query (?ref=, ?zip= on /ready, the old workers.dev host and the print host all point at the same page)
+export async function withCanonical(res, request) {
+  if (!res || res.status !== 200 || !/text\/html/.test(res.headers.get("content-type") || "")) return res;
+  const html = await res.text(), path = new URL(request.url).pathname.replace(/\/+$/, "") || "/";
+  const tag = `<link rel="canonical" href="${SITE}${path === "/" ? "/" : path}">`, h = new Headers(res.headers); h.delete("content-length");
+  return new Response(/rel="canonical"/.test(html) ? html : html.replace(/<head>/, "<head>" + tag), { status: res.status, headers: h });
+}
 export async function withSeen(res, row) {
   if (!res || res.status !== 200 || !/text\/html/.test(res.headers.get("content-type") || "")) return res;
   const html = await res.text(), s = seenScript(row);
@@ -1016,7 +1024,7 @@ const handler = {
   },
   async fetch(request, env, ctx, fetcher) {
     const meta = {};
-    const res = await handler.route(request, env, ctx, fetcher, meta);
+    const res = await withCanonical(await handler.route(request, env, ctx, fetcher, meta), request);
     return meta.page ? withSeen(res, meta.page) : res;
   },
   async route(request, env, ctx, fetcher, meta) {

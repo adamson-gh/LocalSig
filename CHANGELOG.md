@@ -1,4 +1,6 @@
 # Changelog
+## 0.5.93 - 2026-12-10
+- Every HTML page names its canonical address (https://localsignals.org + path, no query), for Search Console's "Duplicate without user-selected canonical". The old workers.dev host already forwards its pages; the ones it keeps (the alerts app) now point at localsignals.org too.
 ## 0.5.92 - 2026-12-10
 - The state portal answered "Invalid app_token specified" (403, its own JSON) to the token set this morning. The token is now trimmed, and a rejected token never stops a request: the archive pull and the live numbers try once more without it (the archive notes "[token rejected]").
 ## 0.5.91 - 2026-12-10

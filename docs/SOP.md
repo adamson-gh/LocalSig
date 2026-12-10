@@ -184,6 +184,10 @@ unknown, how long outages like this usually last here.
   (searchBar in worker.js; home passes the hint "20874 or Germantown"). The home page leads with the map. It uses /api/where like the home box and shows
   the not-found line in place. It is not sticky on purpose: on a phone it would cover the page.
 
+- **Canonical addresses.** Every HTML page gets `<link rel="canonical">` naming https://localsignals.org + its path, no query
+  (withCanonical in worker.js). Pages differing only by ?ref= or ?zip= are one page to Google. A page whose query really
+  changes its content would need its own canonical - none does today.
+
 - **Email alert steps.** "Power out" and "Power back"/"Mostly back" emails carry a few steps (stepsFor in email_alerts.js:
   report it, fridge closed 4/48 hours, generator outside; the 40 F / 2-hour food rule, "report again"). Food times are the
   USDA/FDA guidance - change them only if that guidance changes. Phone notifications stay one line.
