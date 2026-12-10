@@ -1,4 +1,6 @@
 # Changelog
+## 0.5.89 - 2026-12-10
+- Alerts page: removed "Free. Checked every 15 minutes from the State's outage feed." from the top and the confirm/stop/kept sentence under "Or by email" (owner).
 ## 0.5.88 - 2026-12-10
 - Free data, modelled on the state's open-data portal: /data is a catalog of dataset cards (what it is, how often updated, rows) plus the full-history card; each dataset has its own page /data/<name> with a summary (who it's for, updated, rows, date range, source, license), CSV and JSON downloads, a column guide with types, a 10-row preview and a ready-to-copy citation. New /data/files/<name>.json. One cached copy of each file's rows a day feeds the page and both downloads. Dataset pages are in the sitemap.
 ## 0.5.87 - 2026-12-10

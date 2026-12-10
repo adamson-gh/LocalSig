@@ -40,7 +40,7 @@ check("there is a cap (the free plan's daily limit)", MAX_EMAIL_SUBS > 0 && MAX_
 // the pages
 const get = (p, e, init) => W.fetch(new Request("https://ls.test" + p, init), e, { waitUntil: () => {} }, async u => new Response(u.includes("arcgis") ? JSON.stringify({ features: [{ attributes: { ZIPCODE1: "20874", ZIPName: "Germantown", outages: 300, dt_stamp: Date.now() } }] }) : "[]"));
 const al = await (await get("/alerts", { DB, RESEND_KEY: "k", VAPID_JWK: null })).text();
-check("alerts page: the email form when switched on, with the plain promise", /Or by email/.test(al) && /Only the address and the places are kept/.test(al));
+check("alerts page: the email form when switched on (Dec 10, owner: the confirm/stop/kept sentence removed)", /Or by email/.test(al) && /id="em-form"/.test(al) && !/Only the address and the places are kept/.test(al));
 check("alerts page: no email form without the key", !/Or by email/.test(await (await get("/alerts", { DB })).text()));
 check("alerts page: fills in the places it was sent with", /q\.get\("places"\)\|\|q\.get\("zip"\)/.test(al));
 const zp = await (await get("/zip/20874", {})).text();

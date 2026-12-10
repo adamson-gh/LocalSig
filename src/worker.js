@@ -53,7 +53,7 @@ import { PRODUCTS, ASSOCIATE_NOTE, hasAmazon, sponsorIds } from "./products.js";
 import { hm } from "./hours.js";
 import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText, busyBin, restoreFor, rankText, rankShort, EARLY_NOTE } from "./reliability.js";
 
-export const VERSION = "0.5.88";
+export const VERSION = "0.5.89";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "Local Signals answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
@@ -891,7 +891,7 @@ const historyBox = (origin, c) => `<div class="card"><b>Outage history</b>: how 
 function alertsPage(origin, env) {
   const on = !!(env && env.DB && env.VAPID_JWK);
   const body = `<h1>Outage alerts</h1>
-<p class="sub">A notification on your phone when the power goes out in a Maryland ZIP code or county you pick, if it's still out after an hour, and when it's back. Free. Checked every 15 minutes from the State's outage feed.</p>
+<p class="sub">A notification on your phone when the power goes out in a Maryland ZIP code or county you pick, if it's still out after an hour, and when it's back.</p>
 ${on ? `<div class="card" id="al-ios" style="display:none"><b>On iPhone, one step first:</b><ul class="steps"><li>Open this page in <b>Safari</b>, tap the Share button, then <b>Add to Home Screen</b>.</li><li>Open <b>Local Signals</b> from your Home Screen and come back to this page.</li></ul><p class="src">iPhones only let a site send notifications once it's on the Home Screen (iOS 16.4 or newer).</p></div>
 <div class="card" id="al-form"><form><label style="flex:1 1 240px">ZIP codes or counties (up to ${MAX_PLACES}) <input id="al-places" style="width:100%" placeholder="e.g. 21209, Montgomery"></label><button id="al-go">Alert me</button></form>
 <p id="al-msg" class="src" style="margin-top:8px"></p>
@@ -901,7 +901,7 @@ ${on ? `<div class="card" id="al-ios" style="display:none"><b>On iPhone, one ste
 ${emailOn(env) ? `<h2>Or by email</h2><div class="card"><form id="em-form"><label style="flex:1 1 220px">Your email <input id="em-addr" type="email" autocomplete="email" required style="width:100%"></label>
 <label style="flex:1 1 220px">ZIP codes or counties <input id="em-places" required style="width:100%" placeholder="e.g. 20874, Montgomery"></label><input id="em-web" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true"><button>Email me</button></form>
 <p id="em-msg" class="src" style="margin-top:8px" role="status"></p></div>
-<p class="src">One email when the power goes out in a place you picked, one when it's back. You confirm first; every email has a link to stop them, which deletes your address. Only the address and the places are kept.</p>
+<p class="src">One email when the power goes out in a place you picked, one when it's back.</p>
 <script>(function(){var f=document.getElementById("em-form"),m=document.getElementById("em-msg");f.addEventListener("submit",function(e){e.preventDefault();m.textContent="Saving...";
 fetch("/alerts/email",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({email:document.getElementById("em-addr").value,places:document.getElementById("em-places").value,website:document.getElementById("em-web").value})})
 .then(function(r){return r.json()}).then(function(j){m.textContent=j.error||(j.confirmed?"You're already signed up - the places are updated.":"Check your email and tap the link to confirm.")}).catch(function(){m.textContent="Not saved - please try again."})})})()</script>` : ""}
