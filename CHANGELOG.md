@@ -1,4 +1,6 @@
 # Changelog
+## 0.6.2 - 2026-12-10
+- The DELTA 3 Ultra tile has an Amazon link until EcoFlow's CJ program approves. Every tile now has a button.
 ## 0.6.1 - 2026-12-10
 - Small tile: Jackery Explorer 1000 v2 (1,070 Wh, 1,500 W / 3,000 W surge, 3 outlets, 23.8 lb) with the owner's Amazon link, in place of the Anker SOLIX C1000 Gen 2. Lineup: Belkin, Jackery, EcoFlow x2, Champion.
 ## 0.6.0 - 2026-12-10

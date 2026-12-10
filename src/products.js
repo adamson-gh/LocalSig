@@ -19,7 +19,7 @@ export const PRODUCTS = [
   // still move, for the long tail (a day-plus outage after a storm). Specs: EcoFlow / Adorama spec sheet (EFDELTA3U-US), checked Dec 10.
   // No link until EcoFlow's CJ program approves (then its CJ link, store "EcoFlow").
   { id: "ecoflow-d3ultra", kind: "battery", label: "Large power station", name: "EcoFlow DELTA 3 Ultra", wh: 3072, w: 3600, surge: 7200, ac: 4, lbs: 72.1,
-    why: "A fridge, a freezer, Wi-Fi and a CPAP for most of a day; recharge by solar for more. 120 V only: no central air or heat pump", checked: "2026-12-10" },
+    why: "A fridge, a freezer, Wi-Fi and a CPAP for most of a day; recharge by solar for more. 120 V only: no central air or heat pump", store: "Amazon", url: "https://link.amazon/B0d39TiW7", checked: "2026-12-10" },
   // (Dec 10, owner: dual fuel - propane keeps for years, gasoline goes stale) Champion's own comparison table on Amazon, checked Dec 10:
   // 4,500 W starting / 3,500 W running, electric start, 2.25 gal: 14 h on gas / 21 h on propane at 25% load, 99.2 lb, CO Shield
   { id: "champion-4500df", kind: "gas", label: "Gas generator", name: "Champion 4500W Dual Fuel", w: 3500, surge: 4500, ac: 3, lbs: 99.2, tankH: 14, fuel: "gasoline or propane",
