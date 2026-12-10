@@ -1,4 +1,6 @@
 # Changelog
+## 0.6.0 - 2026-12-10
+- The CPAP battery card is the Bluetti X30 (297 Wh, 12/15/24 V CPAP plugs, about 4 lb) with the owner's Amazon link, in place of the X60 waiting on Bluetti's approval. Every Also worth having card now has its link.
 ## 0.5.99 - 2026-12-10
 - The Basement Watchdog BWE card has its link (the 2,500 GPH listing); its battery stays the second button.
 ## 0.5.98 - 2026-12-10

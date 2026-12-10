@@ -38,8 +38,9 @@ export const ESSENTIALS = [
     extra: { id: "sump-battery", label: "Its battery: BW-27AGM", store: "Amazon", url: "https://link.amazon/B0eQzddXD" } },
   { id: "co-alarm", name: "First Alert CO400", what: "Battery carbon monoxide alarm", store: "Amazon", url: "https://link.amazon/B007w7qAS",
     why: "Generators, grills and heaters make carbon monoxide you can't smell. A battery alarm keeps working when the power is out." },
-  { id: "cpap-battery", name: "Bluetti X60", what: "CPAP battery", store: "Bluetti",
-    why: "614 Wh with direct CPAP plugs (12, 16 and 24 V): several nights for most machines without the humidifier. About 15 lb." },
+  // (Dec 10, owner's Amazon pick) the X30: Bluetti spec sheet - 297 Wh, DC 12 V/5 A, 15 V/4 A, 24 V/4 A, USB-A; about 4 lb (1.8 kg)
+  { id: "cpap-battery", name: "Bluetti X30", what: "CPAP battery", store: "Amazon", url: "https://link.amazon/B0auwVyZf",
+    why: "297 Wh with direct CPAP plugs (12, 15 and 24 V), so no power station is needed: a few nights for most machines with the humidifier off. About 4 lb." },
   { id: "led-lantern", name: "Lepro 1000LM LED lantern", what: "Battery LED lantern", store: "Amazon", url: "https://link.amazon/A0dYfeqB9",
     why: "The first thing everyone reaches for: bright enough for a room, four light modes, runs on batteries. Safer than candles; keep spares with it." },
   // (Dec 10) the Midland ER310 sold out everywhere; the owner chose the Esky (listing: AM/FM/NOAA, hand crank, solar, 2,000 mAh battery, flashlight, SOS alarm)
