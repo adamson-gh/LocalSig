@@ -1,4 +1,6 @@
 # Changelog
+## 0.5.97 - 2026-12-10
+- Visitor counts leave out the owner's old check scripts (user agent "Morty-check", 22 calls on Dec 4-6).
 ## 0.5.96 - 2026-12-10
 - The CO alarm card's link is the owner's CO400 listing.
 ## 0.5.95 - 2026-12-10
