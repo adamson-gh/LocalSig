@@ -21,7 +21,7 @@ export async function layersData(env, snap, now = Date.now()) {
     const day = mdDay(now), by = {};
     for (const r of (await env.DB.prepare("SELECT county, low_f FROM forecast_day f WHERE day = ? AND low_f IS NOT NULL AND issued = (SELECT MAX(issued) FROM forecast_day g WHERE g.county = f.county AND g.day = f.day AND g.low_f IS NOT NULL)").bind(day).all()).results || [])
       by[r.county] = r.low_f;
-    if (Object.keys(by).length) out.cold = { day, by };
+    if (Object.keys(by).length) out.cold = { day, by, night: nightOf(day), short: nightOf(day, true) };
   } catch (e) {}
   if (snap) for (const c of COUNTIES) {
     const r = forCounty(c.slug, snap);
@@ -41,6 +41,10 @@ export async function layersData(env, snap, now = Date.now()) {
 export const REL_STEPS = [[1, "#fde8d4", "under 1 hour"], [4, "#f9c28e", "1 to 4 hours"], [12, "#ef9443", "4 to 12 hours"], [24, "#c75d10", "12 to 24 hours"], [1e9, "#7f3a06", "a day or more"]];
 // (Dec 10, owner: "it should be frost warning, not cold temp grading") frost risk from tonight's low, in the levels gardeners use
 export const COLD_STEPS = [[29, "#3f1d6b", "hard freeze (28°F or below)"], [33, "#6b46a3", "freeze (29 to 32°F)"], [37, "#b39ddb", "frost possible (33 to 36°F)"], [1e9, "#f1edf7", "no frost (37°F or warmer)"]];
+// (Dec 11, owner: "yes") the frost layer names the night it shows - it rolls to the next night at midnight, so "tonight" at 5 AM
+// meant the coming night, not the one ending. "2026-12-11" -> "Friday night" (short: "Fri night").
+const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+export const nightOf = (day, short = false) => { const d = new Date(String(day) + "T12:00:00Z").getUTCDay(); return Number.isFinite(d) ? (short ? DAYS[d].slice(0, 3) : DAYS[d]) + " night" : "tonight"; };
 export const frostOf = low => low === null || low === undefined ? null : low <= 28 ? "hard freeze" : low <= 32 ? "freeze" : low <= 36 ? "frost possible" : "no frost";
 
 export const layersBar = () => `<div id="ly" hidden role="group" aria-label="Map layers" style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px">
@@ -62,7 +66,7 @@ function ttl(k,t){var p=paths[k];var e=p.querySelector("title");if(e)e.textConte
 function paint(){for(var k in paths){var p=paths[k];
  if(mode==="power"){p.setAttribute("fill",p.getAttribute("data-live"));ttl(k,p.getAttribute("data-ttl"));}
  else if(mode==="rel"){var h=D.rel?D.rel.by[k]:null;h=(h===undefined&&D.rel)?0:h;p.setAttribute("fill",step(REL,h));ttl(k,NAMES[k]+": "+(h===null||h===undefined?"no reading":h+" hours without power in notable outages, "+D.rel.period));}
- else{var c=D.cold?D.cold.by[k]:null;p.setAttribute("fill",step(COLD,c));ttl(k,NAMES[k]+": "+(c===null||c===undefined?"no forecast":(c<=28?"hard freeze":c<=32?"freeze":c<=36?"frost possible":"no frost")+" tonight (low "+c+"°F)"));}
+ else{var c=D.cold?D.cold.by[k]:null;p.setAttribute("fill",step(COLD,c));ttl(k,NAMES[k]+": "+(c===null||c===undefined?"no forecast":(c<=28?"hard freeze":c<=32?"freeze":c<=36?"frost possible":"no frost")+" "+(D.cold.night||"tonight")+" (low "+c+"°F)"));}
  var a=on.alerts&&D.alerts[k];p.setAttribute("stroke",a?(a.level==="warning"?"#b50909":a.level==="watch"?"#c05600":"#565c65"):"#fff");p.setAttribute("stroke-width",a?3:1.2);
  if(a){var e=p.querySelector("title");if(e)e.textContent+=" · Weather "+a.level+": "+a.text;}}
  if(on.alerts){var n=0;for(var j in paths)if(D.alerts[j]){svg.appendChild(paths[j].parentNode);n++;}}
@@ -80,14 +84,14 @@ function paint(){for(var k in paths){var p=paths[k];
  if(on.water)ex+='<span style="display:inline-flex;align-items:center;gap:5px"><i style="width:14px;height:14px;border:2px solid #005ea2;border-radius:50%;background:#fff"></i>number of open water main breaks and leaks (WSSC)</span>';
  if(on.potholes&&D.potholes)ex+='<span style="display:inline-flex;align-items:center;gap:5px"><i style="width:10px;height:10px;border-radius:50%;background:#1b1b1b;border:2px solid #fff;box-shadow:0 0 0 1px #1b1b1b"></i>open pothole report (Baltimore City)</span><span style="display:inline-flex;align-items:center;gap:5px"><i style="width:16px;height:12px;border-radius:3px;background:#3d4551"></i>open pothole reports by county (no street given)</span>';
  cap.innerHTML=(mode==="power"?PK:mode==="rel"?key(REL,NOD):key(COLD,NOD))+ex;
- if(note)note.innerHTML=mode==="power"?PN:mode==="rel"?"Hours each county spent in notable outages (1% of customers or 1,000 out), "+(D.rel?D.rel.period:"")+", from Local Signals' archive. Tap a county for its full report.":"Frost risk tonight, from the National Weather Service's forecast low. Frost possible: cover tender plants. Freeze: bring potted plants in and drain outdoor hoses. Hard freeze: protect pipes too. <a href='/alerts#frost'>Get an email before the first frost</a>.";
+ if(note)note.innerHTML=mode==="power"?PN:mode==="rel"?"Hours each county spent in notable outages (1% of customers or 1,000 out), "+(D.rel?D.rel.period:"")+", from Local Signals' archive. Tap a county for its full report.":"Frost risk "+(D.cold&&D.cold.night||"tonight")+", from the National Weather Service's forecast low. Frost possible: cover tender plants. Freeze: bring potted plants in and drain outdoor hoses. Hard freeze: protect pipes too. <a href='/alerts#frost'>Get an email before the first frost</a>.";
  if(rp)rp.style.display=mode==="power"?"":"none";var tg=fig.querySelector(".rp-tag");if(tg)tg.style.visibility=mode==="power"?"":"hidden";}   // (Dec 10, owner: "the card could stay on all layers")
 bar.addEventListener("click",function(ev){var b=ev.target.closest("button");if(!b||!D)return;
  if(b.dataset.m){if(mode==="power"&&b.dataset.m!=="power"&&rp){var s=document.getElementById("rp-s");if(s&&+s.value<+s.max){s.value=s.max;s.dispatchEvent(new Event("input"));}}
   mode=b.dataset.m;bar.querySelectorAll(".ly-b").forEach(function(x){x.setAttribute("aria-pressed",String(x===b));});}
  else{on[b.dataset.o]=!on[b.dataset.o];b.setAttribute("aria-pressed",String(on[b.dataset.o]));}paint();});
 fetch("/api/layers").then(function(r){return r.ok?r.json():null;}).then(function(d){if(!d)return;D=d;
- if(!d.rel)bar.querySelector('[data-m=rel]').remove();if(!d.cold)bar.querySelector('[data-m=cold]').remove();
+ if(!d.rel)bar.querySelector('[data-m=rel]').remove();if(!d.cold)bar.querySelector('[data-m=cold]').remove();else if(d.cold.short)bar.querySelector('[data-m=cold]').textContent='Frost '+d.cold.short;
  if(!Object.keys(d.water).length)bar.querySelector('[data-o=water]').remove();
 
  var a=Object.keys(d.alerts).length,ab=bar.querySelector('[data-o=alerts]');if(!a)ab.remove();else ab.textContent="Weather alerts ("+a+")";

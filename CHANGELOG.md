@@ -1,4 +1,6 @@
 # Changelog
+## 0.7.10 - 2026-12-11
+- The frost layer names the night it shows ("Frost Fri night"), and so do the replay summary and the county and ZIP frost lines (owner): it rolls to the next night at midnight, so "tonight" read early in the morning meant the coming night, not the one ending.
 ## 0.7.9 - 2026-12-11
 - ZIP page: "Too many outages?" is a button like the calculator's (owner). Be ready: Good to know is down to medical devices and carbon monoxide; the heated blanket and lantern notes are shorter.
 ## 0.7.8 - 2026-12-11

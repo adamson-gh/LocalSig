@@ -1,6 +1,7 @@
 // (Dec 10) home map layers: the buttons and script on the home page; /api/layers' data from made-up archive rows.
 import assert from "node:assert/strict";
 import { layersData, REL_STEPS, COLD_STEPS } from "../src/layers.js";
+import { nightOf } from "../src/layers.js";
 import W from "../src/worker.js";
 const fakeEnv = { DB: { prepare(sql) { return { bind() { return this; }, async all() {
   if (/FROM reliability/.test(sql)) return { results: [{ k: "montgomery", hours: 14.5, days: 40 }, { k: "garrett", hours: 0.5, days: 40 }] };
@@ -12,6 +13,10 @@ assert.equal(d.rel.by.montgomery, 14.5, "reliability hours by county");
 assert.equal(d.rel.period, "in recent weeks", "the period in words");
 assert.equal(d.cold.by.montgomery, 18, "tonight's low by county");
 assert.equal(d.cold.day, "2026-12-10", "tonight = the Maryland day");
+// (Dec 11, owner: "yes") the layer names the night it shows
+assert.equal(nightOf("2026-12-11"), "Friday night"); assert.equal(nightOf("bad"), "tonight");
+assert.equal(d.cold.night, "Thursday night", "the night's name");
+assert.equal(d.cold.short, "Thu night", "short name for the button");
 assert.deepEqual(d.water.montgomery, { breaks: 2, leaks: 3 }, "open breaks and leaks by county");
 assert.ok(REL_STEPS.length === 5 && COLD_STEPS.length === 4, "five reliability steps, four frost levels");
 import { frostOf } from "../src/layers.js";

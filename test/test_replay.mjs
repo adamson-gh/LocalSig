@@ -34,3 +34,8 @@ assert.ok(sb.startsWith("A busy day in Montgomery County: up to 12,400 customers
 assert.ok(sb.includes("Still out now: 1,500 in Montgomery County.") && sb.includes("Hard freeze tonight in 1 county, a freeze in 1 more."), sb);
 assert.ok(!/%/.test(sb), "no percentages");
 console.log("test_replay summary ok");
+// (Dec 11, owner: "yes") the summary names the night, not "tonight"
+{ const { summarize } = await import("../src/replay.js");
+  const t = summarize(quiet, { montgomery: 30, frederick: 25 }, "Friday night");
+  if (!/Hard freeze Friday night in 1 county, a freeze in 1 more/.test(t)) { console.log("FAIL night name in summary", t); process.exit(1); }
+  console.log("test_replay night ok"); }

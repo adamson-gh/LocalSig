@@ -116,6 +116,9 @@ unknown, how long outages like this usually last here.
   (big_hours) and how long the last home waited (hours) - never the long tail alone as if it were everyone's. Shown only at
   8 hours or more. Good to know keeps two notes: medical devices and carbon monoxide (Dec 11, owner). Product notes stay short:
   one line on why, one on what to check.
+- **Frost nights.** The frost layer, the replay summary and the county/ZIP frost lines name the night ("Friday night"), never
+  "tonight": the forecast low for a day is the night that starts that evening, and the site moves to the next night at midnight
+  (Dec 11, owner).
 - **ZIP page buttons.** Links that act like actions (Too many outages?) look like the calculator's buttons: white, navy outline (Dec 11).
 - **Product picks (Amazon Associates, since Dec 8).** They live in `src/products.js`: one pick per kind of backup
   (power bank, small/medium/large power station, gas inverter generator, whole-home with no product), each with specs

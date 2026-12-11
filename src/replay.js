@@ -3,6 +3,7 @@
 // readings (outage_county: customers out / customers served), for the home map's slider.
 import { COUNTIES } from "./counties.js";
 import { slugOfArea } from "./reliability.js";
+import { nightOf } from "./layers.js";
 
 export const REPLAY_HOURS = 24;
 const ORDER = COUNTIES.map(c => c.slug);
@@ -29,7 +30,7 @@ const mdTime = t => new Date(t).toLocaleString("en-US", { timeZone: "America/New
 /** (Dec 10, owner: "after the replay caption the past 24 hours ... quiet, busy" -> "replace percentages ... with minimal or normal levels")
  * One or two sentences from the numbers: the last 24 hours in words (the site's levels: notable = 1% of a county or 1,000 out, major = 5%),
  * what's still out now, and tonight's frost. rows: outage_county; lows: {slug: tonight's low °F}. Never a percentage. */
-export function summarize(rows, lows = {}) {
+export function summarize(rows, lows = {}, night = "tonight") {
   const peak = {}, last = {};
   let lastTs = "";
   for (const r of rows || []) {
@@ -54,9 +55,9 @@ export function summarize(rows, lows = {}) {
   }
   const lv = Object.values(lows).filter(Number.isFinite);
   const hard = lv.filter(x => x <= 28).length, frz = lv.filter(x => x <= 32).length, frost = lv.filter(x => x <= 36).length;
-  if (hard) out.push(`Hard freeze tonight in ${hard} ${hard === 1 ? "county" : "counties"}${frz > hard ? `, a freeze in ${frz - hard} more` : ""}.`);
-  else if (frz) out.push(`Freeze tonight in ${frz} ${frz === 1 ? "county" : "counties"}.`);
-  else if (frost) out.push(`Frost possible tonight in ${frost} ${frost === 1 ? "county" : "counties"}.`);
+  if (hard) out.push(`Hard freeze ${night} in ${hard} ${hard === 1 ? "county" : "counties"}${frz > hard ? `, a freeze in ${frz - hard} more` : ""}.`);
+  else if (frz) out.push(`Freeze ${night} in ${frz} ${frz === 1 ? "county" : "counties"}.`);
+  else if (frost) out.push(`Frost possible ${night} in ${frost} ${frost === 1 ? "county" : "counties"}.`);
   return out.join(" ");
 }
 
@@ -68,7 +69,7 @@ export async function replayData(env, now = new Date()) {
     for (const r of (await env.DB.prepare("SELECT county, low_f FROM forecast_day f WHERE day = ? AND low_f IS NOT NULL AND issued = (SELECT MAX(issued) FROM forecast_day g WHERE g.county = f.county AND g.day = f.day AND g.low_f IS NOT NULL)").bind(mdDay(now)).all()).results || [])
       lows[r.county] = r.low_f;
   } catch (e) {}
-  return { hours: REPLAY_HOURS, ...replaySteps(rows), summary: summarize(rows, lows) };
+  return { hours: REPLAY_HOURS, ...replaySteps(rows), summary: summarize(rows, lows, nightOf(mdDay(now))) };
 }
 
 // The slider under the map, and the script that repaints the counties. Without the script (or with no readings) nothing shows.

@@ -17,7 +17,7 @@ import { parseRange, zipRecord, countyRecord, MAX_DAYS } from "./evidence.js";
 import { PUBLIC_SANS_WOFF2 } from "./font.js";
 import { MD_PATHS, MAP_W, MAP_H } from "./mdmap.js";
 import { replayData, replayBar } from "./replay.js";
-import { layersData, layersBar, layersScript } from "./layers.js";
+import { layersData, layersBar, layersScript, nightOf } from "./layers.js";
 import { frostSignup, frostConfirm, frostStop, frostCheck, frostLine } from "./frost.js";
 import { collectPotholes } from "./potholes.js";
 import { recordDay } from "./nuggets.js";
@@ -451,7 +451,7 @@ function countyPage(origin, r, snap, river = null, low = null) {
 ${shareButton(`${r.county.name}: ${r.answer}`, `${origin}/county/${r.county.slug}`)}
 ${r.signals.map(s => `<div class="card">${lvl(s.level)}<b>${esc({ power: "Power", weather: "Weather", water: "Water", grid: "Grid" }[s.kind])}</b>: ${esc(s.text)}
 ${s.what_to_do ? `<p class="todo"><b>What to do:</b> ${esc(s.what_to_do)}</p>` : ""}${s.kind === "power" && (s.level === "notable" || s.level === "major") ? outBlock() : ""}<div class="src">Source: <a href="${esc(s.link)}" rel="noopener">${esc(s.source)}</a></div></div>`).join("")}
-${frostLine(low) ? `<div class="card"><b>Tonight</b>: ${esc(frostLine(low))} - the National Weather Service's forecast low. <a href="${origin}/alerts#frost">Frost heads-up by email</a></div>` : ""}
+${frostLine(low) ? `<div class="card"><b>${nightOf(mdDay(Date.now()))[0].toUpperCase() + nightOf(mdDay(Date.now())).slice(1)}</b>: ${esc(frostLine(low))} - the National Weather Service's forecast low. <a href="${origin}/alerts#frost">Frost heads-up by email</a></div>` : ""}
 ${r.signals.some(s => s.kind === "power" && (s.level === "notable" || s.level === "major")) ? "" : `<details class="card"><summary><b>If your power goes out</b></summary>${outBlock(null)}</details>`}
 ${riverCard(river, esc)}
 ${historyBox(origin, r.county)}
@@ -490,7 +490,7 @@ ${x.help && x.help.cold ? coldCard(x.help.cold) : ""}${few && (ongoing || (x.hel
 ${z.out >= ZIP_FEW ? `<p style="font-size:15px"><b>Out at your place?</b> Report it to your power company - the numbers are below.</p>` : ""}${alertLine(origin, [z.zip], z.out >= ZIP_FEW, c ? c.slug : "")}</div></section>${shareButton(shareText, `${origin}/zip/${z.zip}`)}
 ${z.out > 0 ? `<h2>What to do</h2>${z.what_to_do ? `<p><b>If you still have power:</b> ${esc(z.what_to_do.replace(/^If you still have power: /i, ""))}</p>` : ""}${outBlock()}`
   : `<details class="card"><summary><b>If your power goes out</b></summary>${outBlock(null)}</details>`}
-<div class="rows">${row("Weather alerts", sig.find(s0 => s0.kind === "weather"), "None")}${frostLine(x.low) ? `<div><span>Tonight</span><span style="text-align:right">${esc(frostLine(x.low))}</span></div>` : ""}${row("Water (WSSC)", water, "None")}${row("Grid (PJM)", sig.find(s0 => s0.kind === "grid"), "Normal")}</div>
+<div class="rows">${row("Weather alerts", sig.find(s0 => s0.kind === "weather"), "None")}${frostLine(x.low) ? `<div><span>${nightOf(mdDay(Date.now()))}</span><span style="text-align:right">${esc(frostLine(x.low))}</span></div>` : ""}${row("Water (WSSC)", water, "None")}${row("Grid (PJM)", sig.find(s0 => s0.kind === "grid"), "Normal")}</div>
 ${riverCard(x.river, esc)}
 ${(() => { const recentOut = !!(h && h.recent && h.recent[0] && Date.now() - Date.parse(h.recent[0].end) < 864e5);
   return surveyCard(z.out > 0 || recentOut ? "helped" : "why", houseAd(origin, z.zip, { out: z.out > 0, recentOutage: recentOut, esc }), { zip: z.zip, esc }); })()}
