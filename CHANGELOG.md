@@ -1,4 +1,6 @@
 # Changelog
+## 0.7.4 - 2026-12-10
+- Potholes button: no count on it (owner).
 ## 0.7.3 - 2026-12-10
 - The Local Signal leads with the day's most notable item from everything Local Signals collects (owner): the season's first freeze or frost, the most open pothole reports since we started counting, twice the usual water main breaks - written from the numbers, with its source; the outage story follows in brief ("Also:"). A quiet day keeps the outage story. Daily values kept in nugget_day (src/nuggets.js); records and "usual" need a week of history.
 ## 0.7.2 - 2026-12-10

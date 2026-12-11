@@ -89,7 +89,7 @@ bar.addEventListener("click",function(ev){var b=ev.target.closest("button");if(!
 fetch("/api/layers").then(function(r){return r.ok?r.json():null;}).then(function(d){if(!d)return;D=d;
  if(!d.rel)bar.querySelector('[data-m=rel]').remove();if(!d.cold)bar.querySelector('[data-m=cold]').remove();
  if(!Object.keys(d.water).length)bar.querySelector('[data-o=water]').remove();
- var phb=bar.querySelector('[data-o=potholes]');if(!d.potholes)phb.remove();else phb.textContent="Potholes ("+d.potholes.total+")";
+ var phb=bar.querySelector('[data-o=potholes]');if(!d.potholes)phb.remove();   // (Dec 10, owner) no count on the button
  var a=Object.keys(d.alerts).length,ab=bar.querySelector('[data-o=alerts]');if(!a)ab.remove();else ab.textContent="Weather alerts ("+a+")";
  bar.hidden=false;bar.style.display="flex";}).catch(function(){});
 })();</script>`;
