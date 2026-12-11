@@ -67,7 +67,7 @@ check("About links to it", /href="https:\/\/localsig\.test\/ready">how much back
   const off = readyBody({ origin: "o", zip: "20871", place: "", typical: 2, esc, longest: null, outNow: true });
   check("a Best fit line up by the answer points down to the pick", /<p class="bf" id="bf"/.test(on) && /'Best fit: '/.test(on) && /j\.href='#fits'/.test(on));
   check("the size word follows the best fit (a fridge needs a medium station even when the Wh fits a small one)", /var b=fits\(w,wh,ac,m\);if\(b&&b\.dataset\.kind!=='gas'\)/.test(on));
-  check("no tiles while this ZIP has an outage", /id="fits"/.test(on) && !/id="fits"/.test(off));
+  check("tiles stay while this ZIP has an outage (owner, Dec 11)", /id="fits"/.test(on) && /id="fits"/.test(off));
   check("the page marks the best fit (smallest battery that covers, else gas) and counts clicks by id only", /function fits\(w,wh,ac,m\)/.test(on) && /if\(!best&&w>0\)best=gas/.test(on) && /g\.textContent=g\.dataset\.order/.test(on) && /data-order="Order on Amazon"/.test(on) && /sendBeacon\('\/api\/click',a\.dataset\.id\)/.test(on));
   check("tiles run small to large so the first that covers is the smallest", PRODUCTS.filter(p => p.wh).every((p, i, a) => !i || a[i - 1].wh < p.wh));
   check("every product has the facts its tile needs", PRODUCTS.every(p => p.id && p.kind && p.label && p.why) && linked.every(p => p.name && p.w > 0 && /^\d{4}-\d\d-\d\d$/.test(p.checked)) && PRODUCTS.filter(p => p.kind === "bank" || p.kind === "battery").every(p => p.wh > 0)); }
@@ -91,6 +91,6 @@ check("About links to it", /href="https:\/\/localsig\.test\/ready">how much back
   const esc = x => String(x);
   const pg = readyBody({ origin: "o", zip: "20871", place: "", typical: 2, esc, longest: null, county: "montgomery" });
   check("the form: consent box naming one installer and the email first, 90 days, Get a quote on the whole-home tile", /id="quote"/.test(pg) && /Share my request with one licensed installer serving my county/.test(pg) && /tell me the installer's name first/.test(pg) && /Kept 90 days, then deleted/.test(pg) && /href="#quote">Get a quote<\/a><span class="paid">Free, no obligation<\/span>/.test(pg) && /a licensed professional serving your county will be in touch/.test(pg) && !/keep this link/.test(pg) && (pg.match(/<select name=/g) || []).length === 5 && !/medical|health/i.test(pg.split('id="quote"')[1].split("</section>")[0]));
-  check("no quote form while this ZIP is out", !/id="quote"/.test(readyBody({ origin: "o", zip: "20871", place: "", typical: 2, esc, longest: null, outNow: true }))); }
+  check("the quote form stays while this ZIP is out (owner, Dec 11)", /id="quote"/.test(readyBody({ origin: "o", zip: "20871", place: "", typical: 2, esc, longest: null, outNow: true }))); }
 console.log(fail ? `${fail} failed, ${pass} passed` : `all ${pass} passed`);
 if (fail) process.exit(1);

@@ -58,7 +58,7 @@ export function quoteHtml(esc, zip, county) {
 ${zip ? `<form id="qf" novalidate><div class="qg"><label class="w2">Name <input name="name" maxlength="80" autocomplete="name" required></label>
 <fieldset class="qm w2"><legend>Best way to reach you</legend><label><input type="radio" name="method" value="email" checked> Email</label><label><input type="radio" name="method" value="call"> Call</label><label><input type="radio" name="method" value="text"> Text</label></fieldset>
 <label class="w2"><span id="ql">Email</span> <input name="contact" maxlength="120" autocomplete="email" inputmode="email" required></label>
-${DETAILS.map(d => `<label>${esc(d.label)} <select name="${d.k}"><option value="">-</option>${d.opts.map(o => `<option value="${o[0]}">${esc(o[1])}</option>`).join("")}</select></label>`).join("")}</div>
+${DETAILS.map(d => `<label>${esc(d.label)} <select name="${d.k}"><option value="">Choose</option>${d.opts.map(o => `<option value="${o[0]}">${esc(o[1])}</option>`).join("")}</select></label>`).join("")}</div>
 <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
 <label class="qc"><input type="checkbox" name="consent"> Share my request with one licensed installer serving my county, who may contact me the way I picked. Local Signals will tell me the installer's name first.</label>
 <button type="submit">Ask for a quote</button> <span id="qr" role="status" class="src"></span>

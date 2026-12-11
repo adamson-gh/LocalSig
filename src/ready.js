@@ -103,9 +103,9 @@ ${longest ? `<div class="worst"><p>${esc(longest.text)}</p><button type="button"
 <li>Charge phones in a car (outside, never in a closed garage) or at a library or community center.</li>
 <li>Too hot or too cold at home? Call 211 for open warming and cooling centers.</li>
 <li>A generator only ever runs outside, far from windows and doors.</li></ul></div>
-${outNow ? "" : fitsHtml(esc, PRODUCTS, county)}
-${outNow ? "" : essentialsHtml(esc)}
-${outNow ? "" : quoteHtml(esc, zip, county)}
+${fitsHtml(esc, PRODUCTS, county)}
+${essentialsHtml(esc)}
+${quoteHtml(esc, zip, county)}
 <h2>What to look for</h2><ul class="steps look">
 <li><b>Enough Wh</b> for your hours - the number above.</li>
 <li><b>500 W or more</b> of output if it runs a fridge or freezer.</li>

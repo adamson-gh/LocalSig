@@ -16,7 +16,7 @@ The line: the data serves the reader, never the sale. Every change is checked ag
 3. No pressure: no "act now", fear, countdowns or urgency in anything that sells.
 4. Always labeled: every paid link says Paid link (and the Amazon associate note where Amazon links are used).
 5. Money never touches the data: ranks, reliability, the news, the summaries and product order on data pages are never shaped by commission.
-6. Not in the worst moments: a page with an outage on (ZIP page at the "some customers" level or more, the Be ready page while the area is out) shows nothing to buy.
+6. During an outage, status and safety come first on the page; the Be ready link and its picks stay available after them (owner, Dec 11: "people are mostly safe, are still getting the help, plus can start their research").
 7. Say how the site is paid for: the About page's "How Local Signals is paid for".
 
 - **Plain words.** "Homes and businesses", not "customers"; "about 48 hours - two full days", not "47.75 h".

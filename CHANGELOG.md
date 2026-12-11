@@ -1,4 +1,6 @@
 # Changelog
+## 0.7.7 - 2026-12-11
+- Be ready stays available during outages (owner): the ZIP page's link and the page's picks show while the area is out, after the status and the free steps.
 ## 0.7.6 - 2026-12-11
 - Selling rules (owner), written into the SOP. The Be ready page opens with free ways through an outage before any product; a ZIP page with an outage on shows no Be ready link; the About page says how Local Signals is paid for and that it never affects the data.
 ## 0.7.5 - 2026-12-10
