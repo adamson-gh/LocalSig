@@ -114,7 +114,9 @@ unknown, how long outages like this usually last here.
   the biggest outage's size, so residents who weren't out don't doubt it.
 - **Be ready page.** The "longest here" line uses the ZIP's longest significant outage: how long most homes were out
   (big_hours) and how long the last home waited (hours) - never the long tail alone as if it were everyone's. Shown only at
-  8 hours or more.
+  8 hours or more. Good to know keeps two notes: medical devices and carbon monoxide (Dec 11, owner). Product notes stay short:
+  one line on why, one on what to check.
+- **ZIP page buttons.** Links that act like actions (Too many outages?) look like the calculator's buttons: white, navy outline (Dec 11).
 - **Product picks (Amazon Associates, since Dec 8).** They live in `src/products.js`: one pick per kind of backup
   (power bank, small/medium/large power station, gas inverter generator, whole-home with no product), each with specs
   from the maker, one plain reason, the Amazon link, the date checked, and its line drawing in `ART` - our own art in one
