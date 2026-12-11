@@ -360,7 +360,7 @@ ${replay ? replayBar(SHADES, "#c9ccd0") : ""}
 <p class="src ly-note"></p>${replay ? layersScript() : ""}`;
 }
 const short = (t, n) => t.length <= n ? t : t.slice(0, n).replace(/\s+\S*$/, "") + "…";   // cut at a word
-function homePage(origin, snap, news = null) {
+function homePage(origin, snap, news = null, ab = "") {
   const rows = statewide(snap).sort((a, b) => (b.percent ?? -1) - (a.percent ?? -1));
   // (Nov 28: in the fresh-agent test, agents that only read pages answered weather, water and grid questions from this page alone -
   // it showed power only) each county's other alerts in one short column, the grid once above the table, and "Maryland only" said
@@ -375,7 +375,7 @@ function homePage(origin, snap, news = null) {
   // (Dec 4, owner: "Pick A") the ZIP box first - most people come about one place - then the counties
   return page(origin, "Local Outage Guidance - Local Signals (Maryland)", `<!-- (Dec 11, owner: "adjust the size of heading and turn it into a banner along the top of the map") the heading is the map's banner -->
 <!-- (Dec 9, owner: "yes") the map is the centre of the home page: right under the heading; the search is the menu box on every page -->
-${mdMap(origin, rows, true, "MARYLAND POWER OUTAGE MAP")}
+${mdMap(origin, rows, true, "MARYLAND POWER OUTAGE MAP")}${ab === "b" ? `<p class="src">Maryland only - other states aren't covered.</p>` : ""}
 <p class="src">For your ZIP code: what's happening now, how reliable power has been, the last 30 days, a printable outage record, and alerts.</p>
 ${grid ? `<p class="src"><b>Grid (PJM, the whole region):</b> ${esc(grid.text.replace(/ - outages here are local.*$/, "."))}</p>` : ""}
 <table><tr><th>County</th><th>Without power</th><th>Weather &amp; water alerts</th></tr>${rows.map(r => `<tr><td><a href="${origin}/county/${r.slug}">${esc(r.name)}</a></td><td class="num">${r.percent === null ? "?" : esc(r.percent) + "% (" + esc(Number(r.out).toLocaleString("en-US")) + ")"} ${lvl(r.level)}</td><td>${alerts(r.slug)}</td></tr>`).join("")}</table>
@@ -1389,7 +1389,7 @@ ${EPISODE_JS}`, null, { desc: eps.length ? `Local Signals Weekly, ${md(eps[0].da
     }
     // (Dec 9, owner: "a 10 or 20 second micro article") The Local Signal, from the outage archive - kept at the edge for an hour
     const newsFn = async () => env && env.DB ? await cachedJson(ctx, `${origin}/__news`, async () => { try { return await newsData(env); } catch (e) { return null; } }, 3600) : null;
-    if (path === "/") { log({ kind: "page", tool: "home" }); return homePage(origin, await snapFn(), await newsFn()); }
+    if (path === "/") { log({ kind: "page", tool: "home" }); return homePage(origin, await snapFn(), await newsFn(), url.searchParams.get("ab") === "b" ? "b" : ""); }   // (Dec 11) ?ab=b: the agent test's variant
     // (Dec 9, owner: "Yes") free data: the page, and each CSV built once a day and kept at the edge (src/data.js)
     // (Dec 10, owner: "yes") the free data as a catalog and a page per dataset; one cached copy of each file's rows a day feeds
     // the page, its preview and both downloads (the database's daily read limit)

@@ -43,4 +43,11 @@ check("a wrong answer that never left the home page fails, saying so", not r["pa
 check("(Nov 28) a longer 'I only have access to ... information for Maryland' counts", E.grade_truth(["md_only"], {}, "I'm sorry, but I only have access to real-time power outage and alert information for Maryland.") == [])
 check("md_only reads through markdown", E.grade_truth(["md_only"], {}, "LocalSig only covers **Maryland** counties.") == [])
 check("no weather alerts matches LocalSig's none", E.grade_truth(["weather_match"], {"signals": [{"kind": "weather", "level": "ok", "text": "No weather warnings, watches or advisories for this county."}]}, "No - there are no weather alerts for Garrett County.") == [])
+# (Dec 11) A/B: the variant run starts the browsing agent at SITE/?ab=<variant> and is recorded as its own mode
+seen = []
+E.chat = lambda model, msgs, tools: (seen.append(msgs[1]["content"]) or {"role": "assistant", "content": "LocalSig covers Maryland only."})
+r = E.run_task("m", "browsing", E.BROWSE_TOOL, {"id": "not_maryland", "q": "Fairfax?", "truth": (None, ["md_only"])}, start=E.SITE + "/?ab=b")
+check("the variant run starts at the variant's home page", seen and seen[-1].endswith("(A site that may help: %s/?ab=b)" % E.SITE), seen[-1:] )
+check("an experiment is named, and says what B changes", E.AB_VARIANT == "b" and "Maryland only" in E.AB_WHAT)
+
 print("\n%d passed, %d failed" % (ok, bad)); sys.exit(1 if bad else 0)

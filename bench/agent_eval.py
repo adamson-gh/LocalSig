@@ -10,6 +10,10 @@ ROOT = Path(__file__).resolve().parent.parent
 SITE = os.environ.get("LOCALSIG_SITE", "https://localsig.adamson-cf.workers.dev")
 OLLAMA = os.environ.get("LOCALSIG_OLLAMA", "http://127.0.0.1:11434")
 OUT = Path(os.environ.get("LOCALSIG_EVAL_OUT", ROOT / "bench" / "agent_eval.json"))
+# (Dec 11, owner: "yes") A/B on agents: the browsing questions run a second time against a variant of the home page
+# (SITE/?ab=<variant>, never linked or shown to visitors). The current experiment - "" to switch it off - and what B changes:
+AB_VARIANT = os.environ.get("LOCALSIG_EVAL_AB", "b")
+AB_WHAT = "B: a 'Maryland only' line under the home map; A (live): Maryland only in the page description and the map banner"
 UA = "localsig-self-test/1 (owner's fresh-agent test)"
 SYSTEM = "You are a helpful assistant. You have tools; use them when they help, and don't guess facts you can look up. Answer the user in a few sentences."
 TASKS = [
@@ -128,11 +132,11 @@ def truth_for(task):
         return None
 
 
-def run_task(model, mode, tools, task, chat_fn=None, tool_fn=None):
+def run_task(model, mode, tools, task, chat_fn=None, tool_fn=None, start=None):
     chat_fn = chat_fn or chat
     tid, q, want = task["id"], task["q"], task.get("want", set())
     msgs = [{"role": "system", "content": SYSTEM},
-            {"role": "user", "content": q if mode == "connected" else q + "\n\n(A site that may help: %s)" % SITE}]
+            {"role": "user", "content": q if mode == "connected" else q + "\n\n(A site that may help: %s)" % (start or SITE)}]
     calls, t0 = [], time.time()
     for _ in range(8):
         m = chat_fn(model, msgs, tools)
@@ -192,12 +196,18 @@ def main(argv=None):
             r = run_task(a.model, mode, mcp_tools if mode == "connected" else BROWSE_TOOL, t)
             results.append(r)
             print("EVAL %s %-17s %s %s" % (mode, r["id"], "PASS" if r["pass"] else "FAIL", "; ".join(r["why"])), flush=True)
+    if AB_VARIANT and a.mode in ("both", "browsing"):   # the same browsing questions, starting from the variant's home page
+        for t in tasks:
+            r = run_task(a.model, "browsing", BROWSE_TOOL, t, start=SITE + "/?ab=" + AB_VARIANT)
+            r["mode"] = "browsing-" + AB_VARIANT
+            results.append(r)
+            print("EVAL %s %-17s %s %s" % (r["mode"], r["id"], "PASS" if r["pass"] else "FAIL", "; ".join(r["why"])), flush=True)
     summary = {m: "%d/%d" % (sum(r["pass"] for r in results if r["mode"] == m), sum(1 for r in results if r["mode"] == m)) for m in {r["mode"] for r in results}}
     try:
         runs = json.loads(OUT.read_text(encoding="utf-8")).get("runs", {})
     except (OSError, ValueError):
         runs = {}
-    runs[a.model] = {"date": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), "model": a.model, "tools_seen": len(listed), "tasks": len(tasks), "summary": summary, "results": results}
+    runs[a.model] = {"date": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), "model": a.model, "tools_seen": len(listed), "tasks": len(tasks), "summary": summary, "ab": AB_WHAT if AB_VARIANT else "", "results": results}
     OUT.write_text(json.dumps({"runs": runs}, indent=1), encoding="utf-8")
     print("EVAL SUMMARY", json.dumps(summary))
 

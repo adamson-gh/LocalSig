@@ -276,6 +276,14 @@ unknown, how long outages like this usually last here.
   last good copy (an hour old at most). A page slower than a few seconds means a feed is down or the cache was just
   emptied by a deploy - check again a minute later before changing anything.
 
+**Agent A/B tests (Dec 11, owner: "yes").** People traffic is too small for A/B tests on visitors (about 120 page views a
+week), so experiments run on the nightly fresh-agent test: `bench/agent_eval.py` runs the browsing questions again from
+`/?ab=<variant>` (AB_VARIANT, AB_WHAT say which and what it changes; "" switches it off) and records them as mode
+`browsing-<variant>`. A variant is never linked and never shown to visitors who don't type it. Never test safety steps, outage
+numbers or anything that puts products ahead of free help. Current: B = a "Maryland only" line under the home map; A (live) =
+Maryland only in the page description and the map banner (owner's pick). Read it after a week of nights: the md_only
+questions (not_maryland, bad_zip) per mode.
+
 ## 4. When something breaks
 
 | What you see | Usually | Who |
