@@ -1,4 +1,6 @@
 # Changelog
+## 0.6.16 - 2026-12-10
+- Home map (owner): the Last 24 hours card stays on every layer; on phones it sits right under the slider (the text below stays where it was).
 ## 0.6.15 - 2026-12-10
 - Home map: the 24-hour summary is a card headed "Last 24 hours" - in the empty lower-left of the map (Virginia / West Virginia) on wider screens, under the slider on phones (owner: it blended in). It hides on the Reliability and Frost layers.
 ## 0.6.14 - 2026-12-10

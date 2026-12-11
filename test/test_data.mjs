@@ -8,7 +8,9 @@ let pass = 0, fail = 0;
 const check = (name, ok, got) => { if (ok) pass++; else { fail++; console.log("  FAIL", name, got === undefined ? "" : String(got).slice(0, 400)); } };
 const sql = new DatabaseSync(":memory:"); sql.exec(readFileSync(new URL("../schema.sql", import.meta.url), "utf8"));
 const now = Date.now(), iso = ms => new Date(ms).toISOString().slice(0, 19) + "Z";
-for (let i = 0; i < 8; i++) sql.prepare("INSERT INTO outage_zip (ts_utc, zip, outages) VALUES (?, ?, ?)").run(iso(now - 2 * 864e5 + i * 9e5), "20874", 30 + i);
+// (Dec 10: failed late at night - the 8 readings crossed Maryland midnight and split into two days) they start at 11 AM Maryland time
+const noon2 = Date.parse(new Date(now - 2 * 864e5).toISOString().slice(0, 10) + "T16:00:00Z");
+for (let i = 0; i < 8; i++) sql.prepare("INSERT INTO outage_zip (ts_utc, zip, outages) VALUES (?, ?, ?)").run(iso(noon2 + i * 9e5), "20874", 30 + i);
 sql.prepare("INSERT INTO outage_zip (ts_utc, zip, outages) VALUES (?, ?, ?)").run(iso(now - 40 * 864e5), "20874", 99);   // older than 30 days
 sql.prepare("INSERT INTO outage_zip (ts_utc, zip, outages) VALUES (?, ?, ?)").run("2026-12-02T15:00:00Z", "20874", 12);   // in the sample week
 sql.prepare("INSERT INTO outage_zip (ts_utc, zip, outages) VALUES (?, ?, ?)").run("2026-12-02T15:00:00Z", "21201", 40);   // not Montgomery

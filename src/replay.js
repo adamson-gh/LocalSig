@@ -76,8 +76,8 @@ export async function replayData(env, now = new Date()) {
 export const replayBar = (shades, gray) => `<div id="rp" hidden style="margin:2px 0 6px">
 <label for="rp-s" style="display:flex;justify-content:space-between;font-size:13px;color:var(--soft)"><span>24 hours ago</span><span id="rp-l"><b>Live</b> – drag left to replay the last 24 hours</span></label>
 <input id="rp-s" type="range" min="0" max="0" step="1" value="0" style="width:100%;accent-color:#1a4480" aria-describedby="rp-l">
-<p id="rp-sum" class="rp-summ" role="status" style="margin:8px 0 0" hidden></p>
 </div>
+<p id="rp-sum" class="rp-summ" role="status" style="margin:-7px 0 29px" hidden></p>   <!-- (Dec 10, owner: 75% closer to the slider; the text below stays put) -->
 <script>(function(){
 var SH=${JSON.stringify(shades.map(x => [x[0] === Infinity ? 1e9 : x[0], x[1]]))},G=${JSON.stringify(gray)};
 var box=document.getElementById("rp"),s=document.getElementById("rp-s"),lab=document.getElementById("rp-l"),fig=box.previousElementSibling;
