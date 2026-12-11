@@ -1,4 +1,6 @@
 # Changelog
+## 0.7.24 - 2026-12-11
+- "Too many outages?" page: the box after the steps points to Be ready instead of one product, with a little more space above it (owner).
 ## 0.7.23 - 2026-12-11
 - "Too many outages?" page: step 4 is gone; a labeled backup-battery pick (Bluetti AC180, brand link) sits after the steps, with the free ways on Be ready first (owner).
 ## 0.7.22 - 2026-12-11

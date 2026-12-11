@@ -1,4 +1,3 @@
-import { BACKUPS, PAID_NOTE } from "./products.js";
 // (Dec 9, 2026, owner: "forget the selling angle for a minute, how can we use the data to make life better for the individual person?"
 // -> "all of them") Five short guides for the moments people are in: is it just me, your options when outages keep happening (with the
 // free outage record as proof), help with the bill, households that depend on power, and where to go in a long outage. Facts only,
@@ -20,15 +19,13 @@ export const GUIDES = [
   { slug: "medical", title: "When someone at home depends on power", short: "Medical equipment" },
   { slug: "long-outage", title: "A long outage: where to go", short: "Long outages" },
 ];
-// (Dec 11, owner: "get rid of #4 ... instead put an ad") one labeled pick after the steps, never inside them (selling rule 1): the
-// brand link (CJ) from products.js, so the link lives in one place; the free ways stay first on Be ready (rule 2).
+// (Dec 11, owner: "get rid of #4 ... instead put an ad", then "changing the ad from the bluetti to the overall be prepared page")
+// a box after the steps, never inside them (selling rule 1), sending people to Be ready, where the free ways come first (rule 2)
+// and the calculator finds the right size. Not a paid link itself, so no label. 15px above it: 25% more than the 12px gap before.
 function rightsAd(origin) {
-  const p = (BACKUPS["jackery-1000-v2"] || []).find(x => x.url && x.via === "cj");
-  if (!p) return "";
-  return `<div class="card ad"><p style="margin:0;font-size:13px;font-weight:700;color:#3d4551">For the next outage: a backup battery</p>
-<p style="margin:4px 0"><b>${p.brand} ${p.name}</b>: ${p.wh.toLocaleString("en-US")} Wh, ${p.w.toLocaleString("en-US")} W. Keeps phones, lights, Wi-Fi and a fridge going for several hours.</p>
-<p style="margin:8px 0 0"><a href="${p.url}" target="_blank" rel="sponsored noopener" data-id="${p.id}" style="display:inline-block;font-weight:700;background:#fff;color:#1a4480;border:2px solid #1a4480;border-radius:6px;padding:8px 14px;min-height:44px;line-height:24px;text-decoration:none">See from ${p.brand}</a> <span style="font-size:12px;color:#565c65">Paid link</span></p>
-<p class="src" style="margin:6px 0 0">Free ways through an outage come first: <a href="${origin}/ready">Be ready</a>. ${PAID_NOTE}</p></div>`;
+  return `<div class="card ad" style="margin-top:15px"><p style="margin:0;font-size:13px;font-weight:700;color:#3d4551">For the next outage: be ready</p>
+<p style="margin:4px 0">Free ways through an outage first, then how much backup power would keep what matters running. Two taps - no need to know your home's electricity use.</p>
+<p style="margin:8px 0 0"><a href="${origin}/ready" style="display:inline-block;font-weight:700;background:#fff;color:#1a4480;border:2px solid #1a4480;border-radius:6px;padding:8px 14px;min-height:44px;line-height:24px;text-decoration:none">Be ready</a></p></div>`;
 }
 const tel = n => `<a href="tel:${n.replace(/[^\d]/g, "")}">${n}</a>`;
 
