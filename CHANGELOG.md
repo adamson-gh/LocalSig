@@ -1,4 +1,6 @@
 # Changelog
+## 0.7.19 - 2026-12-11
+- `video/weekly_video.py`: the weekly captioned episode from the week's numbers in one run (scenes, the owner's clips by step, a soft pad), Inter fonts bundled (OFL) so it renders the same on any PC.
 ## 0.7.18 - 2026-12-11
 - Local Signals Weekly as a captioned video, no presenter: the scene and clip scripts are in `video/` (owner). First episode published Dec 11.
 ## 0.7.17 - 2026-12-11

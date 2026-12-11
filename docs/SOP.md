@@ -67,6 +67,13 @@ do" steps, and a soft pad made in code (`video/pad.py` - no license). Written fo
 `video/clips.py` cuts the owner's clips in full screen with the lower third (people's faces and personal photos framed out),
 1920x1080 30 fps, joined with -c copy. The owner reviews every episode, uploads it, then Morty `weekly published <link>`.
 First one: Dec 11, 2026 (https://youtu.be/-ImMaEfvw_0).
+**One command (Dec 11, owner: "yes").** In Morty: `weekly video`. It takes the week's numbers and the frost lows,
+`video/weekly_video.py` makes the episode in about a minute and puts it in Movies › Accessible Folder as
+"Local Signals Weekly - Maryland outages, <dates>.mp4"; `weekly video status` says when it's ready. The on-screen text is saved
+as the week's script, so `weekly published <link>` posts a matching transcript. A hard freeze in the forecast picks the four freeze
+steps; otherwise the script's own demo, one idea a line. **Clips:** name them `1 …`, `2 …` in step order (otherwise the newest
+from the last week go in filming order); a step without a clip gets a text card. Fonts: Inter (SIL OFL, `video/fonts`).
+The owner watches every episode before uploading - faces and personal photos are his call, framed out where he wants.
 
 **Storm week:** a shorter episode (about 45 seconds) the evening before - what to do tonight, what's known and
 unknown, how long outages like this usually last here.
