@@ -1,4 +1,6 @@
 # Changelog
+## 0.6.12 - 2026-12-10
+- Home map: the landing replay plays for everyone, reduced-motion settings included (owner's desktop showed only LIVE). Only the colours change; any tap stops it.
 ## 0.6.11 - 2026-12-10
 - Home map: visitors with reduced motion on also see the LIVE tag on landing (the replay doesn't play for them).
 ## 0.6.10 - 2026-12-10

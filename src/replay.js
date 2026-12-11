@@ -53,7 +53,9 @@ s.addEventListener("input",function(){stop();+s.value>=+s.max?live():show(+s.val
 s.addEventListener("change",function(){if(+s.value<+s.max)back();});
 s.addEventListener("pointerdown",stop);
 // (Dec 10, owner: "let the replay auto run through the 24 hours in about 20 seconds when first landing. then have it say live")
-function intro(){if(!D)return;if(still){live();return;}s.value=0;show(0);var n=+s.max;anim=setInterval(function(){var v=+s.value+1;if(v>=n){stop();live();return;}s.value=v;show(v);},Math.max(40,20000/n));}
+// (Dec 10, owner: refreshed on his desktop and saw only LIVE - Windows had animations off) the intro plays for everyone: the map
+// doesn't move, only its colours change, and any tap stops it
+function intro(){if(!D)return;s.value=0;show(0);var n=+s.max;anim=setInterval(function(){var v=+s.value+1;if(v>=n){stop();live();return;}s.value=v;show(v);},Math.max(40,20000/n));}
 document.addEventListener("click",function(ev){if(anim&&ev.target.closest&&ev.target.closest("#ly button")){stop();live();}},true);
 fetch("/api/replay").then(function(r){return r.ok?r.json():null;}).then(function(d){if(!d||!d.steps||d.steps.length<4)return;D=d;
   s.max=d.steps.length;s.value=d.steps.length;box.hidden=false;s.setAttribute("aria-valuetext","Live");
