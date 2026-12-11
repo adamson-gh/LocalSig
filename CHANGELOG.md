@@ -1,4 +1,6 @@
 # Changelog
+## 0.7.22 - 2026-12-11
+- "Too many outages?" page: step 4 is now a backup battery for the next outage, with a link to Be ready, in place of the damages note (owner).
 ## 0.7.21 - 2026-12-11
 - Site ownership tag for the Impact affiliate network in the page head (owner). Not Impact's tracking script - the site loads no outside trackers.
 ## 0.7.20 - 2026-12-11

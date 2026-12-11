@@ -38,7 +38,7 @@ ${back}`;
 <ol class="steps"><li><b>Start with your power company.</b> Tell them how often and how long you've lost power. Write down the date and who you spoke to. The Commission asks you to give the company a chance first.</li>
 <li><b>Bring proof.</b> Your ZIP code's printable outage record on Local Signals lists each outage - when it started, when it ended, how many were out - from the State's own readings. Find it on your ZIP's page under "printable outage record".</li>
 <li><b>Not resolved? File a complaint with the Commission's Consumer Affairs Division</b> - online, or call ${tel(PSC_CAD.phone)} (toll free ${tel(PSC_CAD.tollFree)}), ${PSC_CAD.hours}.</li>
-<li><b>Damage or spoiled food?</b> The Commission doesn't award damages; for those, the usual routes are your power company's claims process, your insurance, or the courts.</li></ol>
+<li><b>Get a backup battery for the next one.</b> While you wait for things to improve, a charged power bank or a small power station keeps your phone, lights and Wi-Fi running until the power's back. <a href="${origin}/ready">Be ready</a> shows what's worth having.</li></ol>
 <p class="src">Sources: ${src("Maryland Public Service Commission - Get help", PSC_CAD.url)} · ${src("Office of People's Counsel - How to file a complaint", "https://opc.maryland.gov/Get-Help/Filing-a-Complaint")}</p>${back}`;
     case "bill": return `<h1>Help with your electric bill</h1>
 <p class="sub">Maryland's Office of Home Energy Programs helps households with heating and electric bills, and with past-due amounts. It's year-round, it's based on income, and you don't need a shut-off notice to apply.</p>
