@@ -20,6 +20,8 @@ jobs:
           python-version: "3.12"
       # (Dec 6) the QR code library for printable records (the only runtime package); not the dev tools
       - run: npm ci --omit=dev
+      # (Dec 11) the weekly video's planner draws with Pillow (test/test_weekly_video.py)
+      - run: pip install pillow
       - run: npm test
         env:
           CI: "true"

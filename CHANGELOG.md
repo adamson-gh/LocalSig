@@ -1,4 +1,6 @@
 # Changelog
+## 0.7.20 - 2026-12-11
+- CI installs Pillow for the weekly video's test (the GitHub run failed without it).
 ## 0.7.19 - 2026-12-11
 - `video/weekly_video.py`: the weekly captioned episode from the week's numbers in one run (scenes, the owner's clips by step, a soft pad), Inter fonts bundled (OFL) so it renders the same on any PC.
 ## 0.7.18 - 2026-12-11
