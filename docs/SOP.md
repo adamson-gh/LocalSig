@@ -122,7 +122,8 @@ unknown, how long outages like this usually last here.
 - **ZIP page email box (Dec 11).** Under the alert link in the status box: an email box with the ZIP filled in (`zipEmailBox`),
   only when email alerts are on (RESEND_KEY). It posts to /alerts/email with add: true, so a confirmed subscriber's ZIP is added
   to their places, not swapped in. Same confirm-first sign-up, cap and stop link as the Alerts page.
-- **ZIP page buttons.** Links that act like actions (Too many outages?) look like the calculator's buttons: white, navy outline (Dec 11).
+- **Buttons.** Every button and action link (the map's layer buttons, Too many outages?) looks like the calculator's: white, navy
+  2px outline, bold, 44 px tall; pressed = navy fill, white text (Dec 11, owner). The ZIP page doesn't show the small-outage count.
 - **Product picks (Amazon Associates, since Dec 8).** They live in `src/products.js`: one pick per kind of backup
   (power bank, small/medium/large power station, gas inverter generator, whole-home with no product), each with specs
   from the maker, one plain reason, the Amazon link, the date checked, and its line drawing in `ART` - our own art in one

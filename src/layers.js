@@ -50,8 +50,8 @@ export const frostOf = low => low === null || low === undefined ? null : low <= 
 export const layersBar = () => `<div id="ly" hidden role="group" aria-label="Map layers" style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px">
 <button type="button" class="ly-b" data-m="power" aria-pressed="true">Power now</button><button type="button" class="ly-b" data-m="rel" aria-pressed="false">Reliability</button><button type="button" class="ly-b" data-m="cold" aria-pressed="false">Frost tonight</button>
 <span style="width:8px"></span><button type="button" class="ly-t" data-o="alerts" aria-pressed="false">Weather alerts</button><button type="button" class="ly-t" data-o="water" aria-pressed="false">Water breaks</button>
-</div><style>#ly button{font:inherit;font-size:13px;padding:5px 10px;border-radius:999px;border:1px solid #a9aeb1;background:#fff;color:#1b1b1b;cursor:pointer}
-#ly button[aria-pressed=true]{background:#1a4480;border-color:#1a4480;color:#fff}#ly .ly-t[aria-pressed=true]{background:#fff;color:#1a4480;border:2px solid #1a4480;font-weight:600}</style>`;
+</div><style>#ly button{font:inherit;font-weight:700;background:#fff;color:#1a4480;border:2px solid #1a4480;border-radius:6px;padding:8px 14px;min-height:44px;cursor:pointer}
+#ly button[aria-pressed=true]{background:#1a4480;border-color:#1a4480;color:#fff}</style>`;   // (Dec 11, owner) the same buttons as the power needs calculator
 
 export const layersScript = powerKey => `<script>(function(){
 var bar=document.getElementById("ly");if(!bar||!window.fetch)return;var fig=bar.nextElementSibling;while(fig&&fig.tagName!=="FIGURE")fig=fig.nextElementSibling;if(!fig)return;

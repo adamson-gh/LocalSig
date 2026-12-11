@@ -507,7 +507,7 @@ ${d ? `<h2>How reliable is power here?</h2>
 <p class="src" style="margin:0 0 10px">${d.early ? `<span class="early">EARLY</span> Recent weeks` : `Over the last ${fmtN(rel.days)} days, per year`}</p>
 <div class="stats num"><div><b>${fmtN(d.outages)}</b><span>significant ${d.outages === 1 ? "outage" : "outages"}</span></div><div><b>${esc(dur(d.hours))}</b><span>with an outage</span></div><div><b>${rel.outages ? esc(dur(d.typical)) : "-"}</b><span>typical length</span></div></div>
 <p style="margin:10px 0"><a href="${origin}/help/rights" style="display:inline-block;font-weight:700;background:#fff;color:#1a4480;border:2px solid #1a4480;border-radius:6px;padding:8px 14px;min-height:44px;line-height:24px;text-decoration:none">Too many outages?</a></p>
-${d.small ? `<p class="src" style="margin:8px 0 0">Plus ${fmtN(d.small)} small ${d.small === 1 ? "outage" : "outages"}, likely one home or one street each. They're in the history below but not in the rank.</p>` : ""}
+${"" /* (Dec 11, owner) the small-outage count is left off the ZIP page - it said more than people need here */}
 <p style="margin:12px 0 0">${esc(rankText(rel.better_hours_pct, rel.hours, "ZIP codes"))}.</p>
 <div class="rank" role="img" aria-label="${esc(rel.better_hours_pct)}% of Maryland ZIP codes had more outage hours"><i style="width:${Math.max(1, Math.min(100, +rel.better_hours_pct || 0))}%"></i></div><div class="ends"><span>Most outage hours</span><span>Fewest</span></div>
 <p class="src">${d.early ? `${EARLY_NOTE} ` : ""}These are plain counts compared with other ZIP codes, not a score. <a href="${origin}/reliability">Compare with other places</a></p>` : ""}
