@@ -6,5 +6,5 @@ check("no unclear 'It needs 6 months' left", !/it needs 6 months/i.test(src));
 // (Dec 7, owner) no "only been recording for N days" or day counts that read as just started
 check("no 'been recording' or 'days so far'", !/been recording|days so far/.test(src));
 check("early note names the numbers settling", (src.match(/EARLY_NOTE/g) || []).length >= 3 && /Early numbers, still settling\./.test(src));
-check("stale-report line says why it's left out", src.includes("because it's probably a stale report"));
+check("the ZIP card no longer explains stale reports (Dec 10, owner: remove)", !src.includes("because it's probably a stale report"));
 process.exit(fail ? 1 : 0);

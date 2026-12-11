@@ -1,4 +1,7 @@
 # Changelog
+## 0.6.9 - 2026-12-10
+- Home map: the layer buttons work again (a quote in the Frost note's link broke the script).
+- ZIP page, How reliable is power: removed the stale-report sentence (owner).
 ## 0.6.8 - 2026-12-10
 - County and ZIP pages: "Tonight: Freeze (low 31°F)" (the word tonight was said twice).
 ## 0.6.7 - 2026-12-10

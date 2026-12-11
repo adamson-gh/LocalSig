@@ -20,4 +20,6 @@ const h = await (await W.fetch(new Request("https://localsignals.org/"), {}, { w
 assert.ok(h.includes('id="ly" hidden') && h.includes('data-m="rel"') && h.includes('data-m="cold"') && h.includes('data-o="alerts"') && h.includes('data-o="water"'), "the layer buttons, hidden until the data loads");
 assert.ok(h.indexOf('id="ly"') < h.indexOf("<figure"), "the buttons sit above the map");
 assert.ok(h.includes('class="src ly-note"') && h.includes('fetch("/api/layers")'), "the note and the script");
+// (Dec 10: a quote in the Frost note broke the whole script - the buttons did nothing) every inline script on the home page parses
+for (const m of h.matchAll(/<script>([\s\S]*?)<\/script>/g)) assert.doesNotThrow(() => new Function(m[1]), "an inline script on the home page doesn't parse: " + m[1].slice(0, 80));
 console.log("test_layers ok");
