@@ -119,6 +119,9 @@ unknown, how long outages like this usually last here.
 - **Frost nights.** The frost layer, the replay summary and the county/ZIP frost lines name the night ("Friday night"), never
   "tonight": the forecast low for a day is the night that starts that evening, and the site moves to the next night at midnight
   (Dec 11, owner).
+- **ZIP page email box (Dec 11).** Under the alert link in the status box: an email box with the ZIP filled in (`zipEmailBox`),
+  only when email alerts are on (RESEND_KEY). It posts to /alerts/email with add: true, so a confirmed subscriber's ZIP is added
+  to their places, not swapped in. Same confirm-first sign-up, cap and stop link as the Alerts page.
 - **ZIP page buttons.** Links that act like actions (Too many outages?) look like the calculator's buttons: white, navy outline (Dec 11).
 - **Product picks (Amazon Associates, since Dec 8).** They live in `src/products.js`: one pick per kind of backup
   (power bank, small/medium/large power station, gas inverter generator, whole-home with no product), each with specs

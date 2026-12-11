@@ -1,4 +1,6 @@
 # Changelog
+## 0.7.11 - 2026-12-11
+- ZIP pages: an email box right in the status box, this ZIP filled in - one email when the power goes out here, one when it's back. Same confirmed sign-up as the Alerts page; from a ZIP page the ZIP is added to any places already picked.
 ## 0.7.10 - 2026-12-11
 - The frost layer names the night it shows ("Frost Fri night"), and so do the replay summary and the county and ZIP frost lines (owner): it rolls to the next night at midnight, so "tonight" read early in the morning meant the coming night, not the one ending.
 ## 0.7.9 - 2026-12-11

@@ -460,6 +460,15 @@ ${townsLine(origin, r.county.slug)}
 }
 // (Dec 4, owner: "Pick A") the ZIP page is the hub: what's happening now, how reliable power has been, the last 30 days, proof, alerts
 const placeOf = zip => { for (const [slug, zs] of Object.entries(ZIPS_BY_COUNTY)) { const f = zs.find(x => x[0] === zip); if (f) return { county: COUNTIES.find(c => c.slug === slug) || null, place: f[1] || "" }; } return { county: null, place: "" }; };
+// (Dec 11, owner: "keep going" - the planned email sign-up on ZIP pages) the email alert right in the status box: one box, this ZIP
+// already filled in, the same sign-up as the Alerts page (confirm first, a stop link in every email). Only when email is switched on.
+function zipEmailBox(zip) {
+  return `<form id="em-z" data-zip="${esc(zip)}" style="display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0"><input id="em-z-addr" type="email" autocomplete="email" required aria-label="Your email" placeholder="Or by email: you@example.com" style="flex:1 1 200px;min-height:44px;font:inherit;padding:6px 10px"><input id="em-z-web" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true"><button style="font:inherit;font-weight:700;background:#fff;color:#1a4480;border:2px solid #1a4480;border-radius:6px;padding:8px 14px;min-height:44px;cursor:pointer">Email me</button></form>
+<p id="em-z-msg" class="src" style="margin:6px 0 0" role="status">One email when the power goes out here, one when it's back. Your address is used only for that.</p>
+<script>(function(){var f=document.getElementById("em-z"),m=document.getElementById("em-z-msg");if(!f||!window.fetch)return;f.addEventListener("submit",function(e){e.preventDefault();m.textContent="Saving...";
+fetch("/alerts/email",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({add:true,email:document.getElementById("em-z-addr").value,places:f.dataset.zip,website:document.getElementById("em-z-web").value})})
+.then(function(r){return r.json()}).then(function(j){m.textContent=j.error||(j.confirmed?"You're already signed up - this ZIP is added.":"Check your email and tap the link to confirm.")}).catch(function(){m.textContent="Not saved - please try again."})})})()</script>`;
+}
 function zipPage(origin, z, snap, x = {}) {
   const zip = esc(z.zip), c = x.county, place = z.name || x.place || "", h = x.hist, rel = x.rel;
   const ongoing = h && h.recent && h.recent[0] && z.out > 0 && h.recent[0].end === h.to ? h.recent[0] : null;
@@ -487,7 +496,7 @@ ${few ? `<p style="font-size:15px">Probably one home or one street, not the whol
 ${z.out > 0 && x.restore ? `<p style="font-size:15px">${restoreLine(x.restore, x.county)}</p>` : ""}
 ${few && (ongoing || (x.help && x.help.cold)) ? `<details class="card"><summary><b>If it's your home</b></summary>` : ""}${ongoing ? foodClock((x.help && x.help.since) || ongoing.start) : ""}
 ${x.help && x.help.cold ? coldCard(x.help.cold) : ""}${few && (ongoing || (x.help && x.help.cold)) ? `</details>` : ""}
-${z.out >= ZIP_FEW ? `<p style="font-size:15px"><b>Out at your place?</b> Report it to your power company - the numbers are below.</p>` : ""}${alertLine(origin, [z.zip], z.out >= ZIP_FEW, c ? c.slug : "")}</div></section>${shareButton(shareText, `${origin}/zip/${z.zip}`)}
+${z.out >= ZIP_FEW ? `<p style="font-size:15px"><b>Out at your place?</b> Report it to your power company - the numbers are below.</p>` : ""}${alertLine(origin, [z.zip], z.out >= ZIP_FEW, c ? c.slug : "")}${x.email ? zipEmailBox(z.zip) : ""}</div></section>${shareButton(shareText, `${origin}/zip/${z.zip}`)}
 ${z.out > 0 ? `<h2>What to do</h2>${z.what_to_do ? `<p><b>If you still have power:</b> ${esc(z.what_to_do.replace(/^If you still have power: /i, ""))}</p>` : ""}${outBlock()}`
   : `<details class="card"><summary><b>If your power goes out</b></summary>${outBlock(null)}</details>`}
 <div class="rows">${row("Weather alerts", sig.find(s0 => s0.kind === "weather"), "None")}${frostLine(x.low) ? `<div><span>${nightOf(mdDay(Date.now()))}</span><span style="text-align:right">${esc(frostLine(x.low))}</span></div>` : ""}${row("Water (WSSC)", water, "None")}${row("Grid (PJM)", sig.find(s0 => s0.kind === "grid"), "Normal")}</div>
@@ -1484,7 +1493,7 @@ ${EPISODE_JS}`, null, { desc: eps.length ? `Local Signals Weekly, ${md(eps[0].da
       const restore = help ? help.restore : null;
       const river = pl.county && pl.county.wssc && env && env.DB ? await cachedJson(ctx, `${origin}/__river`, async () => { try { return await riverStatus(env); } catch (e) { return null; } }) : null;
       const low = pl.county && env && env.DB ? await cachedJson(ctx, `${origin}/__low/${pl.county.slug}`, async () => ({ v: await tonightLow(env, pl.county.slug) }), 900).then(x => x && Number.isFinite(x.v) ? x.v : null).catch(() => null) : null;   // (Dec 10) tonight's frost level
-      return zipPage(origin, r, s, { county: pl.county, place: pl.place, cr: pl.county ? forCounty(pl.county.slug, s) : null, ...more, river, restore, help, low });
+      return zipPage(origin, r, s, { county: pl.county, place: pl.place, cr: pl.county ? forCounty(pl.county.slug, s) : null, ...more, river, restore, help, low, email: emailOn(env) });
     }
     // (Dec 5, the D1 read limit) crawlers stay off the pages that read the most: records, the API, MCP
     if (path === "/robots.txt") return new Response("User-agent: *\nDisallow: /evidence\nDisallow: /data/files/\nDisallow: /widget/\nDisallow: /weekly/\nDisallow: /api/\nDisallow: /mcp\nDisallow: /reliability/rebuild\nDisallow: /access/list\nDisallow: /owner/\nDisallow: /health/report\nSitemap: " + SITE + "/sitemap.xml\n",

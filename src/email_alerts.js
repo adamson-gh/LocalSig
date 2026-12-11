@@ -35,7 +35,9 @@ export async function emailSignup(env, b, origin, { sender = send } = {}) {
   if (!isOn(env)) return { error: "Email alerts aren't switched on yet." };
   const r = readEmailSignup(b);
   if (r.error) return r;
-  const had = await env.DB.prepare("SELECT id, token, confirmed FROM email_subs WHERE email = ?").bind(r.email).first();
+  const had = await env.DB.prepare("SELECT id, token, confirmed, places FROM email_subs WHERE email = ?").bind(r.email).first();
+  // (Dec 11) from a ZIP page's box (add: true) the ZIP joins the places already picked instead of replacing them
+  if (had && b && b.add) { try { const old = JSON.parse(had.places || "[]"); r.places = [...old, ...r.places.filter(p => !old.some(o => o.key === p.key && o.kind === p.kind))]; } catch (e) { /* unreadable old list: keep the new one */ } }
   if (!had) {
     const n = (await env.DB.prepare("SELECT count(*) n FROM email_subs").first()) || {};
     if ((n.n || 0) >= MAX_EMAIL_SUBS) return { error: "Email alerts are full right now - phone alerts above still work." };

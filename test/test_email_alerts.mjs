@@ -45,6 +45,16 @@ check("alerts page: no email form without the key", !/Or by email/.test(await (a
 check("alerts page: fills in the places it was sent with", /q\.get\("places"\)\|\|q\.get\("zip"\)/.test(al));
 const zp = await (await get("/zip/21014", {})).text();
 check("ZIP page out: the alert line in the status box, bold", /href="https:\/\/ls.test\/alerts\?places=21014" style="font-weight:800">Get an alert when it(&#39;|')s back/.test(zp) || /alerts\?places=21014" style="font-weight:800">Get an alert when it's back/.test(zp), zp.slice(zp.indexOf('class="status"'), zp.indexOf('class="status"') + 900));
+// (Dec 11) the email box on the ZIP page: this ZIP filled in, only when email is on; from there a ZIP is added, not swapped in
+const zpOn = await (await get("/zip/21014", { DB, RESEND_KEY: "k" })).text();
+check("ZIP page: an email box for this ZIP when email is on", /<form id="em-z" data-zip="21014"/.test(zpOn) && /add:true/.test(zpOn) && /used only for that/.test(zpOn));
+check("ZIP page: no email box when email is off", !/id="em-z"/.test(zp));
+{ let ok = true; for (const m of zpOn.matchAll(/<script>([\s\S]*?)<\/script>/g)) { try { new Function(m[1]); } catch (e) { ok = false; } } check("ZIP page scripts all parse", ok); }
+await emailSignup(env, { email: "adder@example.com", places: "21014" }, "https://ls.test", { sender });
+sql.prepare("UPDATE email_subs SET confirmed = 1 WHERE email = ?").run("adder@example.com");
+const add = await emailSignup(env, { email: "adder@example.com", places: "21015", add: true }, "https://ls.test", { sender });
+const kept = JSON.parse(sql.prepare("SELECT places FROM email_subs WHERE email = ?").get("adder@example.com").places).map(p => p.key).sort().join();
+check("from a ZIP page the ZIP joins the places already picked", add.confirmed && kept === "21014,21015", kept);
 const tw = await (await get("/town/bel-air", {})).text();
 check("town page: the alert line with the town's ZIPs", /alerts\?places=21014,21015"/.test(tw));
 const cf = await (await get("/alerts/email/stop?t=" + "a".repeat(32), { DB })).text();
