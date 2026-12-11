@@ -1,0 +1,83 @@
+// (Dec 10, owner: "yes to all") map layers on the home page. Three shadings take turns (one at a time, each with its own colours and
+// key): Power now (the live outage share, and the 24-hour replay), Reliability (hours without power in notable outages over the
+// archive's period) and Cold tonight (tonight's forecast low). Two overlays sit on top of whichever shading is showing: Weather
+// alerts (a county under a warning, watch or advisory gets a coloured outline) and Water breaks (open WSSC main breaks and leaks, a
+// count on Montgomery and Prince George's). Data: /api/layers, kept 10 minutes. Without the script the map is just Power now.
+import { COUNTIES } from "./counties.js";
+import { forCounty } from "./signals.js";
+import { allReliability, periodText } from "./reliability.js";
+
+const mdDay = t => new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(t));
+
+export async function layersData(env, snap, now = Date.now()) {
+  const out = { rel: null, cold: null, alerts: {}, water: {} };
+  try {
+    const rows = await allReliability(env, "county");
+    if (rows.length) out.rel = { period: periodText(rows[0].days || 0), by: Object.fromEntries(rows.map(r => [r.k, r.hours])) };
+  } catch (e) {}
+  try {
+    const day = mdDay(now), by = {};
+    for (const r of (await env.DB.prepare("SELECT county, low_f FROM forecast_day f WHERE day = ? AND low_f IS NOT NULL AND issued = (SELECT MAX(issued) FROM forecast_day g WHERE g.county = f.county AND g.day = f.day AND g.low_f IS NOT NULL)").bind(day).all()).results || [])
+      by[r.county] = r.low_f;
+    if (Object.keys(by).length) out.cold = { day, by };
+  } catch (e) {}
+  if (snap) for (const c of COUNTIES) {
+    const r = forCounty(c.slug, snap);
+    const w = (r ? r.signals : []).filter(s => s.kind === "weather" && ["major", "notable", "minor"].includes(s.level));
+    if (w.length) out.alerts[c.slug] = { level: w.some(s => s.level === "major") ? "warning" : w.some(s => s.level === "notable") ? "watch" : "advisory", text: w.map(s => s.text).join(" ").slice(0, 200) };
+  }
+  try {
+    for (const r of (await env.DB.prepare("SELECT county, kind, count(*) n FROM water_wo WHERE open = 1 AND county IS NOT NULL GROUP BY county, kind").all()).results || []) {
+      const o = out.water[r.county] = out.water[r.county] || { breaks: 0, leaks: 0 };
+      o[r.kind === "break" ? "breaks" : "leaks"] += r.n;
+    }
+  } catch (e) {}
+  return out;
+}
+
+// One hue per shading; the levels are what a reader can act on. Weather outlines use the status colours, never a shading's hue.
+export const REL_STEPS = [[1, "#fde8d4", "under 1 hour"], [4, "#f9c28e", "1 to 4 hours"], [12, "#ef9443", "4 to 12 hours"], [24, "#c75d10", "12 to 24 hours"], [1e9, "#7f3a06", "a day or more"]];
+export const COLD_STEPS = [[10, "#3f1d6b", "below 10°F"], [20, "#6b46a3", "10 to 19°F"], [32, "#9b7fcb", "20 to 31°F"], [40, "#cbbbe6", "32 to 39°F"], [1e9, "#efe9f8", "40°F or warmer"]];
+
+export const layersBar = () => `<div id="ly" hidden role="group" aria-label="Map layers" style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px">
+<button type="button" class="ly-b" data-m="power" aria-pressed="true">Power now</button><button type="button" class="ly-b" data-m="rel" aria-pressed="false">Reliability</button><button type="button" class="ly-b" data-m="cold" aria-pressed="false">Cold tonight</button>
+<span style="width:8px"></span><button type="button" class="ly-t" data-o="alerts" aria-pressed="false">Weather alerts</button><button type="button" class="ly-t" data-o="water" aria-pressed="false">Water breaks</button>
+</div><style>#ly button{font:inherit;font-size:13px;padding:5px 10px;border-radius:999px;border:1px solid #a9aeb1;background:#fff;color:#1b1b1b;cursor:pointer}
+#ly button[aria-pressed=true]{background:#1a4480;border-color:#1a4480;color:#fff}#ly .ly-t[aria-pressed=true]{background:#fff;color:#1a4480;border:2px solid #1a4480;font-weight:600}</style>`;
+
+export const layersScript = powerKey => `<script>(function(){
+var bar=document.getElementById("ly");if(!bar||!window.fetch)return;var fig=bar.nextElementSibling;while(fig&&fig.tagName!=="FIGURE")fig=fig.nextElementSibling;if(!fig)return;
+var svg=fig.querySelector("svg"),cap=fig.querySelector("figcaption"),note=fig.parentNode.querySelector(".ly-note"),rp=document.getElementById("rp");
+var paths={};fig.querySelectorAll("path[data-slug]").forEach(function(p){paths[p.getAttribute("data-slug")]=p;if(!p.getAttribute("data-live"))p.setAttribute("data-live",p.getAttribute("fill"));p.setAttribute("data-ttl",(p.querySelector("title")||{}).textContent||"");});
+var REL=${JSON.stringify(REL_STEPS)},COLD=${JSON.stringify(COLD_STEPS)},PK=cap.innerHTML,PN=note?note.textContent:"",D=null,mode="power",on={alerts:false,water:false};
+var NAMES=${JSON.stringify(Object.fromEntries(COUNTIES.map(c => [c.slug, c.name])))},GRAY="#c9ccd0";
+function step(S,v){if(v===null||v===undefined)return GRAY;for(var i=0;i<S.length;i++)if(v<S[i][0])return S[i][1];return S[S.length-1][1];}
+function key(S,extra){return S.map(function(x){return '<span style="display:inline-flex;align-items:center;gap:5px"><i style="width:14px;height:14px;border-radius:2px;background:'+x[1]+';border:1px solid #c6cace"></i>'+x[2]+'</span>';}).join("")+(extra||"");}
+var NOD='<span style="display:inline-flex;align-items:center;gap:5px"><i style="width:14px;height:14px;border-radius:2px;background:'+GRAY+';border:1px solid #c6cace"></i>no reading</span>';
+function ttl(k,t){var p=paths[k];var e=p.querySelector("title");if(e)e.textContent=t;if(p.parentNode)p.parentNode.setAttribute("aria-label",t);}
+function paint(){for(var k in paths){var p=paths[k];
+ if(mode==="power"){p.setAttribute("fill",p.getAttribute("data-live"));ttl(k,p.getAttribute("data-ttl"));}
+ else if(mode==="rel"){var h=D.rel?D.rel.by[k]:null;h=(h===undefined&&D.rel)?0:h;p.setAttribute("fill",step(REL,h));ttl(k,NAMES[k]+": "+(h===null||h===undefined?"no reading":h+" hours without power in notable outages, "+D.rel.period));}
+ else{var c=D.cold?D.cold.by[k]:null;p.setAttribute("fill",step(COLD,c));ttl(k,NAMES[k]+": "+(c===null||c===undefined?"no forecast":"tonight's low "+c+"°F"));}
+ var a=on.alerts&&D.alerts[k];p.setAttribute("stroke",a?(a.level==="warning"?"#b50909":a.level==="watch"?"#c05600":"#565c65"):"#fff");p.setAttribute("stroke-width",a?3:1.2);
+ if(a){var e=p.querySelector("title");if(e)e.textContent+=" · Weather "+a.level+": "+a.text;}}
+ if(on.alerts){var n=0;for(var j in paths)if(D.alerts[j]){svg.appendChild(paths[j].parentNode);n++;}}
+ var old=svg.querySelectorAll(".ly-w");old.forEach(function(x){x.remove();});
+ if(on.water)for(var w in D.water){var q=paths[w];if(!q)continue;var bb=q.getBBox(),t=D.water[w].breaks+D.water[w].leaks;if(!t)continue;
+  var g=document.createElementNS("http://www.w3.org/2000/svg","g");g.setAttribute("class","ly-w");g.setAttribute("pointer-events","none");
+  var cx=bb.x+bb.width/2,cy=bb.y+bb.height/2;g.innerHTML='<circle cx="'+cx+'" cy="'+cy+'" r="20" fill="#fff" stroke="#005ea2" stroke-width="2.5"/><text x="'+cx+'" y="'+(cy+6)+'" text-anchor="middle" font-size="18" font-weight="700" fill="#005ea2">'+t+'</text>';svg.appendChild(g);}
+ var ex="";if(on.alerts)ex+='<span style="display:inline-flex;align-items:center;gap:5px"><i style="width:14px;height:14px;border:3px solid #b50909;border-radius:2px"></i>warning</span><span style="display:inline-flex;align-items:center;gap:5px"><i style="width:14px;height:14px;border:3px solid #c05600;border-radius:2px"></i>watch</span><span style="display:inline-flex;align-items:center;gap:5px"><i style="width:14px;height:14px;border:3px solid #565c65;border-radius:2px"></i>advisory</span>';
+ if(on.water)ex+='<span style="display:inline-flex;align-items:center;gap:5px"><i style="width:16px;height:16px;border:2px solid #005ea2;border-radius:50%;font-size:10px;line-height:16px;text-align:center;color:#005ea2;font-style:normal;font-weight:700">3</i>open water main breaks and leaks (WSSC)</span>';
+ cap.innerHTML=(mode==="power"?PK:mode==="rel"?key(REL,NOD):key(COLD,NOD))+ex;
+ if(note)note.textContent=mode==="power"?PN:mode==="rel"?"Hours each county spent in notable outages (1% of customers or 1,000 out), "+(D.rel?D.rel.period:"")+", from Local Signals' archive. Tap a county for its full report.":"Tonight's forecast low from the National Weather Service. In an outage on a cold night, keep warm safely: never run a generator indoors. Tap a county for its full report.";
+ if(rp)rp.style.display=mode==="power"?"":"none";}
+bar.addEventListener("click",function(ev){var b=ev.target.closest("button");if(!b||!D)return;
+ if(b.dataset.m){if(mode==="power"&&b.dataset.m!=="power"&&rp){var s=document.getElementById("rp-s");if(s&&+s.value<+s.max){s.value=s.max;s.dispatchEvent(new Event("input"));}}
+  mode=b.dataset.m;bar.querySelectorAll(".ly-b").forEach(function(x){x.setAttribute("aria-pressed",String(x===b));});}
+ else{on[b.dataset.o]=!on[b.dataset.o];b.setAttribute("aria-pressed",String(on[b.dataset.o]));}paint();});
+fetch("/api/layers").then(function(r){return r.ok?r.json():null;}).then(function(d){if(!d)return;D=d;
+ if(!d.rel)bar.querySelector('[data-m=rel]').remove();if(!d.cold)bar.querySelector('[data-m=cold]').remove();
+ if(!Object.keys(d.water).length)bar.querySelector('[data-o=water]').remove();
+ var a=Object.keys(d.alerts).length,ab=bar.querySelector('[data-o=alerts]');if(!a)ab.remove();else ab.textContent="Weather alerts ("+a+")";
+ bar.hidden=false;bar.style.display="flex";}).catch(function(){});
+})();</script>`;

@@ -1,4 +1,6 @@
 # Changelog
+## 0.6.5 - 2026-12-10
+- Home map layers (owner). Buttons above the map: Power now (default, with the replay), Reliability (hours in notable outages over the archive's period) and Cold tonight (tonight's forecast low) take turns shading the counties, each with its own colours and key; Weather alerts (coloured outlines: warning, watch, advisory) and Water breaks (open WSSC breaks and leaks, a count on the county) go on top of any of them. New /api/layers (kept 10 minutes). A layer with no data has no button.
 ## 0.6.4 - 2026-12-10
 - Home map: a 24-hour replay (owner). A slider under the map; dragging left repaints the counties from the archive's readings and shows REPLAY and the time on the map. Let go, and after a moment it plays forward to now and returns to Live on its own. New /api/replay (kept 5 minutes). Nothing shows if the readings can't load.
 ## 0.6.3 - 2026-12-10

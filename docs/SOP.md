@@ -187,6 +187,13 @@ unknown, how long outages like this usually last here.
   (searchBar in worker.js; home passes the hint "20874 or Germantown"). The home page leads with the map. It uses /api/where like the home box and shows
   the not-found line in place. It is not sticky on purpose: on a phone it would cover the page.
 
+- **Map layers.** Above the home map (layers.js; /api/layers cached 10 minutes). Shadings, one at a time: Power now (live share,
+  blue; the replay slider shows only here), Reliability (orange: reliability table's county hours in notable outages, the period in
+  words), Cold tonight (purple: forecast_day's newest low for today's Maryland day). Overlays on any shading: Weather alerts (county
+  outline in the status colours - warning red, watch orange, advisory gray - from the live weather signals) and Water breaks (a count of
+  open WSSC work orders per county, on the county). The key and the note under the map change with the shading. A layer whose data is
+  missing has no button; without the script the map is Power now. Test: test/test_layers.mjs.
+
 - **24-hour map replay.** Under the home map (replay.js; /api/replay = outage_county for the last 24 hours, county percents in
   COUNTIES order, readings missing most counties left out, cached 5 minutes). Right end of the slider = Live. Dragging shows the REPLAY tag
   with the time (Maryland clock) on the map; 2.5 s after letting go it plays forward to now (about 2.5 s; with reduced motion it jumps)

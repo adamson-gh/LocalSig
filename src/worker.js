@@ -17,6 +17,7 @@ import { parseRange, zipRecord, countyRecord, MAX_DAYS } from "./evidence.js";
 import { PUBLIC_SANS_WOFF2 } from "./font.js";
 import { MD_PATHS, MAP_W, MAP_H } from "./mdmap.js";
 import { replayData, replayBar } from "./replay.js";
+import { layersData, layersBar, layersScript } from "./layers.js";
 import { ZIPS_BY_COUNTY } from "./zipcounty.js";
 import { TOWNS, townBySlug, townOfZip, townsInCounty } from "./towns.js";
 import { newsData, newsHtml } from "./news.js";
@@ -54,7 +55,7 @@ import { ESSENTIALS, PRODUCTS, ASSOCIATE_NOTE, hasAmazon, sponsorIds } from "./p
 import { hm } from "./hours.js";
 import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText, busyBin, restoreFor, rankText, rankShort, EARLY_NOTE } from "./reliability.js";
 
-export const VERSION = "0.6.4";
+export const VERSION = "0.6.5";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "Local Signals answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
@@ -342,10 +343,10 @@ function mdMap(origin, rows, replay = false) {
     + `<span style="display:inline-flex;align-items:center;gap:5px"><i style="width:14px;height:14px;border-radius:2px;background:#c9ccd0;border:1px solid #c6cace"></i>can't read</span>`;
   // (Dec 10) the REPLAY tag sits on the map while the slider is off live (replay.js)
   const tag = replay ? `<div class="rp-tag" hidden style="position:absolute;top:10px;left:10px;background:#1a4480;color:#fff;border-radius:4px;padding:4px 8px;font-size:13px;line-height:1.3"><b style="letter-spacing:.06em">REPLAY</b><br><span></span></div>` : "";
-  return `<figure style="margin:8px 0 4px;background:#f3f4f5;border-radius:6px;padding:10px;position:relative">${tag}<svg viewBox="0 0 ${MAP_W} ${MAP_H}" width="100%" style="display:block;height:auto" role="group" aria-label="Map of Maryland counties shaded by the share of customers without power">${shapes}</svg>
+  return `${replay ? layersBar() : ""}<figure style="margin:8px 0 4px;background:#f3f4f5;border-radius:6px;padding:10px;position:relative">${tag}<svg viewBox="0 0 ${MAP_W} ${MAP_H}" width="100%" style="display:block;height:auto" role="group" aria-label="Map of Maryland counties shaded by the share of customers without power">${shapes}</svg>
 <figcaption style="display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--soft);margin-top:8px">${key}</figcaption></figure>
 ${replay ? replayBar(SHADES, "#c9ccd0") : ""}
-<p class="src">Share of each county's customers without power. Tap a county for its full report.</p>`;
+<p class="src ly-note">Share of each county's customers without power. Tap a county for its full report.</p>${replay ? layersScript() : ""}`;
 }
 const short = (t, n) => t.length <= n ? t : t.slice(0, n).replace(/\s+\S*$/, "") + "…";   // cut at a word
 function homePage(origin, snap, news = null) {
@@ -1193,6 +1194,13 @@ ${EPISODE_JS}`, null, { desc: eps.length ? `Local Signals Weekly, ${md(eps[0].da
       log({ kind: "api", tool: "outages", status: "ok" });
       if (s.zips.error) return json({ error: "Outage numbers by ZIP code couldn't be read right now.", checked: s.fetched }, 503);
       return json({ checked: s.fetched, min, places: outagePlaces(s, origin, want, min) });
+    }
+    if (path === "/api/layers") {   // (Dec 10) the home map's layers: reliability, tonight's low, weather alerts, water breaks - kept 10 minutes
+      if (!env || !env.DB) return json({ error: "no archive" }, 503);
+      const s = await snapFn();
+      const d = await cachedJson(ctx, `${origin}/__layers/${new Date().toISOString().slice(0, 15)}`, async () => { try { return await layersData(env, s); } catch (e) { return null; } }, 600);
+      if (!d) return json({ error: "The layers couldn't be read right now." }, 503);
+      return new Response(JSON.stringify(d), { headers: { "content-type": "application/json", "cache-control": "public, max-age=600" } });
     }
     if (path === "/api/replay") {   // (Dec 10) the home map's 24-hour replay: county readings from the archive, kept 5 minutes
       if (!env || !env.DB) return json({ error: "no archive" }, 503);
