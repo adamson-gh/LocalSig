@@ -56,7 +56,7 @@ import { ESSENTIALS, PRODUCTS, ASSOCIATE_NOTE, hasAmazon, sponsorIds } from "./p
 import { hm } from "./hours.js";
 import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText, busyBin, restoreFor, rankText, rankShort, EARLY_NOTE } from "./reliability.js";
 
-export const VERSION = "0.6.9";
+export const VERSION = "0.6.10";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "Local Signals answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
@@ -364,7 +364,7 @@ function homePage(origin, snap, news = null) {
   // (Nov 27, owner: title "Local Outage Guidance"; the subtitle ends with when it was checked)
   // (Dec 4, owner: "Pick A") the ZIP box first - most people come about one place - then the counties
   return page(origin, "Local Outage Guidance - Local Signals (Maryland)", `<h1>Is the power out?</h1>
-<p class="sub">Maryland only: power outages, weather alerts, water notices, and grid alerts for any ZIP code or county – and what to do about each. Public data, checked ${esc(when(snap.fetched))}.</p>
+<p class="sub">Maryland only: power outages, weather alerts, water notices, and grid alerts for any ZIP code or county – and what to do about each.</p>
 <!-- (Dec 9, owner: "yes") the map is the centre of the home page: right under the heading; the search is the menu box on every page -->
 ${mdMap(origin, rows, true)}
 <p class="src">For your ZIP code: what's happening now, how reliable power has been, the last 30 days, a printable outage record, and alerts.</p>

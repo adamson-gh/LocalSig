@@ -1,4 +1,7 @@
 # Changelog
+## 0.6.10 - 2026-12-10
+- Home map (owner): on landing, the replay plays the last 24 hours in about 20 seconds, then the tag on the map says LIVE (green). Tapping the slider or a layer button stops it; reduced-motion visitors land on live.
+- Home subtitle: removed "Public data, checked ..." (owner).
 ## 0.6.9 - 2026-12-10
 - Home map: the layer buttons work again (a quote in the Frost note's link broke the script).
 - ZIP page, How reliable is power: removed the stale-report sentence (owner).

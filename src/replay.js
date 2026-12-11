@@ -41,17 +41,21 @@ var paths={};fig.querySelectorAll("path[data-slug]").forEach(function(p){paths[p
 var D=null,timer=null,anim=null,still=matchMedia("(prefers-reduced-motion: reduce)").matches;
 function shade(v){if(v===null||v===undefined)return G;for(var i=0;i<SH.length;i++)if(v<SH[i][0])return SH[i][1];return SH[SH.length-1][1];}
 function when(t){return new Date(t).toLocaleString("en-US",{timeZone:"America/New_York",weekday:"short",hour:"numeric",minute:"2-digit"});}
-function live(){s.value=s.max;for(var k in paths)paths[k].setAttribute("fill",paths[k].getAttribute("data-live"));tag.hidden=true;
+function live(){s.value=s.max;for(var k in paths)paths[k].setAttribute("fill",paths[k].getAttribute("data-live"));
+  if(D){tag.hidden=false;tag.style.background="#00703c";tag.querySelector("b").textContent="LIVE";tag.querySelector("span").textContent="now";}else tag.hidden=true;
   lab.innerHTML="<b>Live</b> – drag left to replay the last 24 hours";s.setAttribute("aria-valuetext","Live");}
 function show(i){var st=D.steps[i];if(!st){live();return;}D.slugs.forEach(function(k,j){if(paths[k])paths[k].setAttribute("fill",shade(st.p[j]));});
-  var w=when(st.t);tag.hidden=false;tag.querySelector("span").textContent=w;lab.innerHTML="<b>Replay</b> – "+w;s.setAttribute("aria-valuetext","Replay, "+w);}
+  var w=when(st.t);tag.hidden=false;tag.style.background="#1a4480";tag.querySelector("b").textContent="REPLAY";tag.querySelector("span").textContent=w;lab.innerHTML="<b>Replay</b> – "+w;s.setAttribute("aria-valuetext","Replay, "+w);}
 function stop(){clearTimeout(timer);clearInterval(anim);timer=anim=null;}
 function back(){stop();timer=setTimeout(function(){if(still){live();return;}
   anim=setInterval(function(){var v=+s.value+1;if(v>=+s.max){stop();live();return;}s.value=v;show(v);},Math.max(25,2500/Math.max(1,s.max-s.value)));},2500);}
 s.addEventListener("input",function(){stop();+s.value>=+s.max?live():show(+s.value);});
 s.addEventListener("change",function(){if(+s.value<+s.max)back();});
 s.addEventListener("pointerdown",stop);
+// (Dec 10, owner: "let the replay auto run through the 24 hours in about 20 seconds when first landing. then have it say live")
+function intro(){if(still||!D)return;s.value=0;show(0);var n=+s.max;anim=setInterval(function(){var v=+s.value+1;if(v>=n){stop();live();return;}s.value=v;show(v);},Math.max(40,20000/n));}
+document.addEventListener("click",function(ev){if(anim&&ev.target.closest&&ev.target.closest("#ly button")){stop();live();}},true);
 fetch("/api/replay").then(function(r){return r.ok?r.json():null;}).then(function(d){if(!d||!d.steps||d.steps.length<4)return;D=d;
   s.max=d.steps.length;s.value=d.steps.length;box.hidden=false;s.setAttribute("aria-valuetext","Live");
-  document.querySelector("#rp label span").textContent=when(d.steps[0].t);}).catch(function(){});
+  document.querySelector("#rp label span").textContent=when(d.steps[0].t);intro();}).catch(function(){});
 })();</script>`;
