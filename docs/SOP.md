@@ -193,7 +193,8 @@ unknown, how long outages like this usually last here.
   has the county. Town pages come from src/towns.js (the State's ZIP names shared by 2+ ZIPs). A new county's
   utilities go in CARD_UTILS only when its service areas are clear.
 - **Real API and MCP use (Dec 9).** Only named assistants acting for a person, or agent software that isn't a checker,
-  count. "browser" or blank labels on the API are scripts; names with probe, monitor, liveness, catalog, directory,
+  count. "browser" or blank labels on the API are scripts; names with probe, monitor, liveness, catalog, directory, bot, livecheck, free-test (Dec 11: directory bots call
+  every tool with no arguments),
   index or census are checkers (`probe_calls`). Don't quote API totals without this filter.
 - **Real page views (Dec 9).** A page view counts only when the browser sends /api/seen, which the script added to every
   logged page does once the page has been visible for 2 seconds (withSeen in worker.js). Scrapers that only fetch pages

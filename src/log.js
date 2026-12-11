@@ -67,7 +67,8 @@ const IS_CRAWL = "((" + CRAWLERS.map(c => `coalesce(ua, '') LIKE '%${c}%'`).join
 // (Dec 10, owner: "yes") the owner's own check scripts ("Morty-check", Dec 4-6) are his, not visitors
 const NOT_CRAWL = `(NOT ${IS_CRAWL} AND coalesce(ua, '') NOT LIKE '%${SELF_UA}%' AND coalesce(ua, '') NOT LIKE '%${OWNER_UA}%' AND coalesce(ua, '') NOT LIKE '%Morty-check%' AND coalesce(ua, '') <> '${BURST_UA}')`;
 // (Dec 9, owner: "yes") MCP directory and uptime checkers too: prober, liveness, catalog, directory, index, census
-const PROBE_SQL = "(" + ["probe", "monitor", "mcpbeat", "sentinel", "uptime", "healthcheck", "statuscake", "pingdom", "liveness", "catalog", "directory", "index", "census"].map(w => `lower(coalesce(client, '') || ' ' || coalesce(ua, '')) LIKE '%${w}%'`).join(" OR ") + ")";
+// (Dec 11) and the directory bots that call each tool with no arguments (BrickBlueBot, ProngBot, KitScout's LiveCheck and free-test)
+const PROBE_SQL = "(" + ["probe", "monitor", "mcpbeat", "sentinel", "uptime", "healthcheck", "statuscake", "pingdom", "liveness", "catalog", "directory", "index", "census", "bot", "livecheck", "free-test"].map(w => `lower(coalesce(client, '') || ' ' || coalesce(ua, '')) LIKE '%${w}%'`).join(" OR ") + ")";
 const REAL = `${NOT_CRAWL} AND NOT ${PROBE_SQL} AND kind IN ('mcp_call', 'api', 'page')`;
 // (Dec 9, owner: "yes") a person's page view is the browser's own "seen" signal (worker.js withSeen) - a page fetched by something that
 // never shows it isn't one. Agents and the API are counted by their requests, as before. SEEN_START: the first day of seen signals.
@@ -94,7 +95,7 @@ export async function stats(request, env, json) {
     by_tool: await q(`SELECT tool, count(*) n FROM calls WHERE ts >= ? AND ${REAL_V} AND tool IS NOT NULL GROUP BY tool ORDER BY n DESC`),
     by_agent: await q(`SELECT coalesce(client, ua) agent, count(*) n FROM calls WHERE ts >= ? AND ${REAL_V} GROUP BY agent ORDER BY n DESC LIMIT 15`),
     top_counties: await q(`SELECT county, count(*) n FROM calls WHERE ts >= ? AND ${REAL_V} AND county IS NOT NULL GROUP BY county ORDER BY n DESC LIMIT 10`),
-    unknown_asks: await q(`SELECT coalesce(asked, county) county, count(*) n FROM calls WHERE ts >= ? AND ${REAL} AND status = 'unknown' GROUP BY coalesce(asked, county) ORDER BY n DESC LIMIT 10`),   // (Dec 10) what was typed
+    unknown_asks: await q(`SELECT coalesce(asked, county, 'ZIP ' || zip3 || '..') county, count(*) n FROM calls WHERE ts >= ? AND ${REAL} AND status = 'unknown' GROUP BY 1 ORDER BY n DESC LIMIT 10`),   // (Dec 11) a ZIP page that found nothing shows its first 3 digits   // (Dec 10) what was typed
     mcp_connects: await one(`SELECT count(*) n FROM calls WHERE ts >= ? AND kind = 'mcp_init' AND ${NOT_CRAWL} AND NOT ${PROBE_SQL}`),
     self_tests: await one(`SELECT count(*) n FROM calls WHERE ts >= ? AND coalesce(ua, '') LIKE '%${SELF_UA}%'`),
     probe_calls: await one(`SELECT count(*) n FROM calls WHERE ts >= ? AND ${PROBE_SQL}`),

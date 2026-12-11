@@ -1,4 +1,6 @@
 # Changelog
+## 0.7.13 - 2026-12-11
+- Owner stats: directory bots that call every tool with no arguments (BrickBlueBot, ProngBot, KitScout) count as probes, not real questions; a ZIP page that found nothing shows the ZIP's first 3 digits under "asked for, not found".
 ## 0.7.12 - 2026-12-11
 - Home map: the layer buttons look like the power needs calculator's (owner). ZIP page: the small-outage count line is gone (owner).
 ## 0.7.11 - 2026-12-11
