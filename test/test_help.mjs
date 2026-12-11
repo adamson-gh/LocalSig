@@ -17,6 +17,8 @@ check("medical: honest that certification doesn't mean faster restoration", /doe
 check("long outage: the county's own lines when the county is known", /Your county:<\/b> Call 311/.test(await txt("/help/long-outage?county=montgomery")) && !/Your county:/.test(await txt("/help/long-outage")));
 const on = await txt("/zip/20874", 0), out = await txt("/zip/20874", 400);
 check("ZIP page, power on: 'is it just me?' in the status box", /href="https:\/\/ls.test\/help\/just-me">Out at your home, but not here\? Is it just me\?/.test(on));
+import { alertLine as _al } from "../src/worker.js";
+check("a small outage in the ZIP: no 'Out at your home, but not here?' (owner, Dec 11)", !/just-me/.test(_al("https://ls.test", ["20874"], false, "", true)) && /just-me/.test(_al("https://ls.test", ["20874"], false, "", false)));
 check("ZIP page, power out: where to go if it runs long (with the county) and medical equipment", /help\/long-outage\?county=montgomery">If it runs long: where to go/.test(out) && /help\/medical">medical equipment/.test(out));
 check("the footer links Help", /href="https:\/\/ls.test\/help">Help<\/a>/.test(on));
 check("the sitemap lists the guides", GUIDES.every(async g => true) && /\/help\/rights<\/loc>/.test(await txt("/sitemap.xml")));

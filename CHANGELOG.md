@@ -1,4 +1,7 @@
 # Changelog
+## 0.7.27 - 2026-12-11
+- ZIP and town pages: "Out at your home, but not here?" only shows when nothing is out there, not during a small outage (owner).
+- "How long it may last" is one plain sentence: based on previous outages of this kind, the data suggests it will be over within X of starting. The counts behind it stay in the agents' text and the API (owner).
 ## 0.7.26 - 2026-12-11
 - "Too many outages?" page: the Be ready box is a navy band with Be ready's power station drawing, the words, and a solid button side by side (stacked on a phone) (owner). Step 3 no longer ends "p.m..".
 ## 0.7.25 - 2026-12-11

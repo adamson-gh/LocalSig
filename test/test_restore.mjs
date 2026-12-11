@@ -21,8 +21,8 @@ const storm = [...Array(24)].map((_, i) => ({ hours: i < 8 ? 12 : 4, peak: 40, b
 const e2 = restoreEstimate(storm, { out: 40, elapsed: 0, busy: 6 });
 check("storm outages matched with storm outages: longer, 1 in 3 over 8 h", e2 && e2.typical === 4 && Math.abs(e2.over8 - 1 / 3) < 1e-9, e2);
 const l = restoreLine({ ...e2, scope: "maryland" }, { name: "Montgomery County" });
-check("the line: within, 1 in N, the count and what it matched on, not a promise", /usually over within 4 h of starting; 1 in 3 took over 8 h/.test(l) && /Based on 24 past outages/.test(l) && /Montgomery County had a similar share/.test(l) && /not a promise/.test(l) && /in Maryland/.test(l), l);
-check("none over 8 h said; when long ones are common, no contradicting 'most took over 8 h' (owner, Dec 7)", /none took over 8 h/.test(restoreLine({ n: 20, typical: 1, over8: 0, scope: "zip" })) && !/over 8 h/.test(restoreLine({ n: 20, typical: 9, over8: 0.6, scope: "zip" })) && /usually over within 9 h of starting\./.test(restoreLine({ n: 20, typical: 9, over8: 0.6, scope: "zip" })) && /in this ZIP/.test(restoreLine({ n: 20, typical: 1, over8: 0, scope: "zip" })));
+check("the line: one plain sentence - within, 1 in N, not a promise (owner, Dec 11: too lengthy)", /based on previous outages of this kind, the data suggests it will be over within 4 h of starting; 1 in 3 took over 8 h/.test(l) && /not a promise/.test(l) && !/Based on 24/.test(l), l);
+check("none over 8 h said; when long ones are common, no contradicting 'most took over 8 h' (owner, Dec 7)", /none took over 8 h/.test(restoreLine({ n: 20, typical: 1, over8: 0, scope: "zip" })) && !/over 8 h/.test(restoreLine({ n: 20, typical: 9, over8: 0.6, scope: "zip" })) && /will be over within 9 h of starting\./.test(restoreLine({ n: 20, typical: 9, over8: 0.6, scope: "zip" })) && /in this ZIP/.test(restoreLine({ n: 20, typical: 1, over8: 0, scope: "zip" })));
 
 // ---- from the archive
 const sql = new DatabaseSync(":memory:");

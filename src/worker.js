@@ -421,8 +421,9 @@ export function whereTo(q) {
   return zs.length === 1 ? `/zip/${zs[0][0]}` : null;
 }
 export // (Dec 9, owner: "yes both") in the status box: the alert sign-up, bolder when the power is out - the moment people want it most
-const alertLine = (origin, zips, out, county = "") => (out ? `<p style="font-size:15px;margin:10px 0 0"><a href="${origin}/help/long-outage${county ? "?county=" + county : ""}">If it runs long: where to go</a> · <a href="${origin}/help/medical">medical equipment</a></p>`
-  : `<p style="font-size:15px;margin:10px 0 0"><a href="${origin}/help/just-me">Out at your home, but not here? Is it just me?</a></p>`) + `<p style="font-size:15px;margin:10px 0 0"><a href="${origin}/alerts?places=${zips.join(",")}" style="${out ? "font-weight:800" : "font-weight:600"}">${out ? "Get an alert when it's back, and the next time it goes out" : "Get an alert the next time power goes out here"}</a></p>`;
+// (Dec 11, owner: "not sure we want the 'Out at your home, but not here?' on an outage; even if it's a small one") only when nothing is out
+const alertLine = (origin, zips, out, county = "", anyOut = false) => (out ? `<p style="font-size:15px;margin:10px 0 0"><a href="${origin}/help/long-outage${county ? "?county=" + county : ""}">If it runs long: where to go</a> · <a href="${origin}/help/medical">medical equipment</a></p>`
+  : anyOut ? "" : `<p style="font-size:15px;margin:10px 0 0"><a href="${origin}/help/just-me">Out at your home, but not here? Is it just me?</a></p>`) + `<p style="font-size:15px;margin:10px 0 0"><a href="${origin}/alerts?places=${zips.join(",")}" style="${out ? "font-weight:800" : "font-weight:600"}">${out ? "Get an alert when it's back, and the next time it goes out" : "Get an alert the next time power goes out here"}</a></p>`;
 export const NOT_FOUND_MSG = "That isn't a Maryland ZIP code, county or town we know. Maryland ZIP codes start 206 to 219; counties look like Montgomery or Baltimore City.";
 // a town that spans several ZIP codes: every ZIP's count on one page, each linked to its own page
 export function townPage(origin, town, snap) {
@@ -437,7 +438,7 @@ export function townPage(origin, town, snap) {
   return page(origin, `${where} power outages now - Local Signals`, `<h1>${esc(town.name)}, MD</h1>
 <p class="sub">${town.counties.map(c => `<a href="${origin}/county/${c.slug}">${esc(c.name)}</a>`).join(" · ")} · checked ${esc(when(snap.fetched))}</p>
 <section class="status" style="border-color:${st[0]}"><div class="bar" style="background:${st[0]}">${st[1]}${st[2]}</div><div class="body">
-${total > 0 ? `<p class="big num">${fmtN(total)} <span style="font-size:16px;font-weight:600">${total === 1 ? "customer" : "customers"} out</span></p>` : ""}<p>${esc(line)}</p>${alertLine(origin, town.zips.slice(0, 5), total >= ZIP_FEW, slugs[0] || "")}</div></section>
+${total > 0 ? `<p class="big num">${fmtN(total)} <span style="font-size:16px;font-weight:600">${total === 1 ? "customer" : "customers"} out</span></p>` : ""}<p>${esc(line)}</p>${alertLine(origin, town.zips.slice(0, 5), total >= ZIP_FEW, slugs[0] || "", total > 0)}</div></section>
 ${shareButton(`${where}: ${line}`, `${origin}/town/${town.slug}`)}
 <h2>By ZIP code</h2>
 <table><tr><th>ZIP code</th><th>Without power</th><th></th></tr>${rows.map(r => `<tr><td><a href="${origin}/zip/${r.zip}">${esc(r.zip)}</a></td><td class="num">${err ? "?" : fmtN(r.out || 0)}</td><td><a href="${origin}/history/${r.zip}">history</a></td></tr>`).join("")}</table>
@@ -495,7 +496,7 @@ ${few ? `<p style="font-size:15px">Probably one home or one street, not the whol
 ${z.out > 0 && x.restore ? `<p style="font-size:15px">${restoreLine(x.restore, x.county)}</p>` : ""}
 ${few && (ongoing || (x.help && x.help.cold)) ? `<details class="card"><summary><b>If it's your home</b></summary>` : ""}${ongoing ? foodClock((x.help && x.help.since) || ongoing.start) : ""}
 ${x.help && x.help.cold ? coldCard(x.help.cold) : ""}${few && (ongoing || (x.help && x.help.cold)) ? `</details>` : ""}
-${z.out >= ZIP_FEW ? `<p style="font-size:15px"><b>Out at your place?</b> Report it to your power company - the numbers are below.</p>` : ""}${alertLine(origin, [z.zip], z.out >= ZIP_FEW, c ? c.slug : "")}${x.email ? zipEmailBox(z.zip) : ""}</div></section>${shareButton(shareText, `${origin}/zip/${z.zip}`)}
+${z.out >= ZIP_FEW ? `<p style="font-size:15px"><b>Out at your place?</b> Report it to your power company - the numbers are below.</p>` : ""}${alertLine(origin, [z.zip], z.out >= ZIP_FEW, c ? c.slug : "", z.out > 0)}${x.email ? zipEmailBox(z.zip) : ""}</div></section>${shareButton(shareText, `${origin}/zip/${z.zip}`)}
 ${z.out > 0 ? `<h2>What to do</h2>${z.what_to_do ? `<p><b>If you still have power:</b> ${esc(z.what_to_do.replace(/^If you still have power: /i, ""))}</p>` : ""}${outBlock()}`
   : `<details class="card"><summary><b>If your power goes out</b></summary>${outBlock(null)}</details>`}
 <div class="rows">${row("Weather alerts", sig.find(s0 => s0.kind === "weather"), "None")}${frostLine(x.low) ? `<div><span>${nightOf(mdDay(Date.now()))}</span><span style="text-align:right">${esc(frostLine(x.low))}</span></div>` : ""}${row("Water (WSSC)", water, "None")}${row("Grid (PJM)", sig.find(s0 => s0.kind === "grid"), "Normal")}</div>
@@ -619,7 +620,8 @@ export function foodClock(start, now = Date.now()) {
 export function restoreLine(e, county) {
   // (Dec 7, owner's screenshot: "usually over within 8.5 h ... most took over 8 h") the long-outage share only when it adds something: when long ones are rare
   const p = e.over8, tail = p === 0 ? "; none took over 8 h" : p > 0 && p <= 0.34 && Number(e.typical) < 8 ? `; 1 in ${Math.round(1 / p)} took over 8 h` : "";
-  return `<b>How long it may last:</b> outages like this ${e.scope === "zip" ? "in this ZIP" : "in Maryland"} were usually over within ${esc(dur(e.typical))} of starting${tail}. <span class="src">(Based on ${fmtN(e.n)} past outages of similar size that had already lasted this long, while ${esc(county ? county.name : "the county")} had a similar share of customers out. A guide from past outages, not a promise.)</span>`;
+  // (Dec 11, owner: "this is too lengthy") one plain sentence; the counts behind it stay in the agents' text and the API
+  return `<b>How long it may last:</b> based on previous outages of this kind${e.scope === "zip" ? " in this ZIP" : ""}, the data suggests it will be over within ${esc(dur(e.typical))} of starting${tail}. <span class="src">A guide from past outages, not a promise.</span>`;
 }
 // (Dec 7, owner: two HOA sites - "can we make something compatible looking") the card can take on the host site's look:
 // ?title= its own heading, &accent= &border= (hex), &bw= border width, &radius=, &align=center, &font=condensed|serif|system, &icon=1
