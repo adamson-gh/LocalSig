@@ -50,7 +50,9 @@ export const NEWS_CSS = `.news{border-top:3px solid var(--ink);padding:10px 0 4p
 const day = iso => new Date(iso + "T12:00:00Z").toLocaleDateString("en-US", { timeZone: "America/New_York", month: "long", day: "numeric", year: "numeric" });
 
 /** The item's HTML: short on the home page (a link to /news), whole on /news (sources, the early note). */
-export function newsHtml(origin, n, esc, { full = false, today = new Date().toISOString().slice(0, 10) } = {}) {
+// (Dec 10, owner: "the local signal article is dated tomorrow") the dateline is the Maryland day, not the UTC one (8 PM on, UTC is tomorrow)
+const mdToday = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+export function newsHtml(origin, n, esc, { full = false, today = mdToday() } = {}) {
   if (!n) return "";
   return `<style>${NEWS_CSS}</style><article class="news"><div class="kick"><span>The Local Signal</span><span>${esc(day(today))}</span></div>
 <h2>${esc(n.headline)}</h2>

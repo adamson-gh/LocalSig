@@ -1,4 +1,7 @@
 # Changelog
+## 0.6.17 - 2026-12-10
+- The Local Signal's dateline is the Maryland date (it showed tomorrow's after 7 PM).
+- Home map (owner): the landing replay plays in about 10 seconds (twice as fast); the Last 24 hours card waits a beat, then fades in.
 ## 0.6.16 - 2026-12-10
 - Home map (owner): the Last 24 hours card stays on every layer; on phones it sits right under the slider (the text below stays where it was).
 ## 0.6.15 - 2026-12-10
