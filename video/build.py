@@ -161,7 +161,7 @@ def s_todo(t):
         d.ellipse([96, y, 160, y + 64], fill=AMBER if (t - t0) < 2.6 or i == 3 else (120, 146, 186))
         d.text((128, y + 32), str(i + 1), font=font("Inter-Black.otf", 38), fill=NAVY, anchor="mm")
         text_in(d, (190, y + 6), s, font("Inter-Bold.otf", 50), INK, t, t0, dy=12)
-    # where David's own clip goes: the current step's shot
+    # where the owner's own clip goes: the current step's shot
     i = min(3, max(0, int((t - 1.0) // 2.6)))
     if t > 1.0:
         x0, y0, x1, y1 = 1290, 380, 1824, 680
