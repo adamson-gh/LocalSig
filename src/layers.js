@@ -37,10 +37,12 @@ export async function layersData(env, snap, now = Date.now()) {
 
 // One hue per shading; the levels are what a reader can act on. Weather outlines use the status colours, never a shading's hue.
 export const REL_STEPS = [[1, "#fde8d4", "under 1 hour"], [4, "#f9c28e", "1 to 4 hours"], [12, "#ef9443", "4 to 12 hours"], [24, "#c75d10", "12 to 24 hours"], [1e9, "#7f3a06", "a day or more"]];
-export const COLD_STEPS = [[10, "#3f1d6b", "below 10°F"], [20, "#6b46a3", "10 to 19°F"], [32, "#9b7fcb", "20 to 31°F"], [40, "#cbbbe6", "32 to 39°F"], [1e9, "#efe9f8", "40°F or warmer"]];
+// (Dec 10, owner: "it should be frost warning, not cold temp grading") frost risk from tonight's low, in the levels gardeners use
+export const COLD_STEPS = [[29, "#3f1d6b", "hard freeze (28°F or below)"], [33, "#6b46a3", "freeze (29 to 32°F)"], [37, "#b39ddb", "frost possible (33 to 36°F)"], [1e9, "#f1edf7", "no frost (37°F or warmer)"]];
+export const frostOf = low => low === null || low === undefined ? null : low <= 28 ? "hard freeze" : low <= 32 ? "freeze" : low <= 36 ? "frost possible" : "no frost";
 
 export const layersBar = () => `<div id="ly" hidden role="group" aria-label="Map layers" style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px">
-<button type="button" class="ly-b" data-m="power" aria-pressed="true">Power now</button><button type="button" class="ly-b" data-m="rel" aria-pressed="false">Reliability</button><button type="button" class="ly-b" data-m="cold" aria-pressed="false">Cold tonight</button>
+<button type="button" class="ly-b" data-m="power" aria-pressed="true">Power now</button><button type="button" class="ly-b" data-m="rel" aria-pressed="false">Reliability</button><button type="button" class="ly-b" data-m="cold" aria-pressed="false">Frost tonight</button>
 <span style="width:8px"></span><button type="button" class="ly-t" data-o="alerts" aria-pressed="false">Weather alerts</button><button type="button" class="ly-t" data-o="water" aria-pressed="false">Water breaks</button>
 </div><style>#ly button{font:inherit;font-size:13px;padding:5px 10px;border-radius:999px;border:1px solid #a9aeb1;background:#fff;color:#1b1b1b;cursor:pointer}
 #ly button[aria-pressed=true]{background:#1a4480;border-color:#1a4480;color:#fff}#ly .ly-t[aria-pressed=true]{background:#fff;color:#1a4480;border:2px solid #1a4480;font-weight:600}</style>`;
@@ -58,7 +60,7 @@ function ttl(k,t){var p=paths[k];var e=p.querySelector("title");if(e)e.textConte
 function paint(){for(var k in paths){var p=paths[k];
  if(mode==="power"){p.setAttribute("fill",p.getAttribute("data-live"));ttl(k,p.getAttribute("data-ttl"));}
  else if(mode==="rel"){var h=D.rel?D.rel.by[k]:null;h=(h===undefined&&D.rel)?0:h;p.setAttribute("fill",step(REL,h));ttl(k,NAMES[k]+": "+(h===null||h===undefined?"no reading":h+" hours without power in notable outages, "+D.rel.period));}
- else{var c=D.cold?D.cold.by[k]:null;p.setAttribute("fill",step(COLD,c));ttl(k,NAMES[k]+": "+(c===null||c===undefined?"no forecast":"tonight's low "+c+"°F"));}
+ else{var c=D.cold?D.cold.by[k]:null;p.setAttribute("fill",step(COLD,c));ttl(k,NAMES[k]+": "+(c===null||c===undefined?"no forecast":(c<=28?"hard freeze":c<=32?"freeze":c<=36?"frost possible":"no frost")+" tonight (low "+c+"°F)"));}
  var a=on.alerts&&D.alerts[k];p.setAttribute("stroke",a?(a.level==="warning"?"#b50909":a.level==="watch"?"#c05600":"#565c65"):"#fff");p.setAttribute("stroke-width",a?3:1.2);
  if(a){var e=p.querySelector("title");if(e)e.textContent+=" · Weather "+a.level+": "+a.text;}}
  if(on.alerts){var n=0;for(var j in paths)if(D.alerts[j]){svg.appendChild(paths[j].parentNode);n++;}}
@@ -69,7 +71,7 @@ function paint(){for(var k in paths){var p=paths[k];
  var ex="";if(on.alerts)ex+='<span style="display:inline-flex;align-items:center;gap:5px"><i style="width:14px;height:14px;border:3px solid #b50909;border-radius:2px"></i>warning</span><span style="display:inline-flex;align-items:center;gap:5px"><i style="width:14px;height:14px;border:3px solid #c05600;border-radius:2px"></i>watch</span><span style="display:inline-flex;align-items:center;gap:5px"><i style="width:14px;height:14px;border:3px solid #565c65;border-radius:2px"></i>advisory</span>';
  if(on.water)ex+='<span style="display:inline-flex;align-items:center;gap:5px"><i style="width:16px;height:16px;border:2px solid #005ea2;border-radius:50%;font-size:10px;line-height:16px;text-align:center;color:#005ea2;font-style:normal;font-weight:700">3</i>open water main breaks and leaks (WSSC)</span>';
  cap.innerHTML=(mode==="power"?PK:mode==="rel"?key(REL,NOD):key(COLD,NOD))+ex;
- if(note)note.textContent=mode==="power"?PN:mode==="rel"?"Hours each county spent in notable outages (1% of customers or 1,000 out), "+(D.rel?D.rel.period:"")+", from Local Signals' archive. Tap a county for its full report.":"Tonight's forecast low from the National Weather Service. In an outage on a cold night, keep warm safely: never run a generator indoors. Tap a county for its full report.";
+ if(note)note.textContent=mode==="power"?PN:mode==="rel"?"Hours each county spent in notable outages (1% of customers or 1,000 out), "+(D.rel?D.rel.period:"")+", from Local Signals' archive. Tap a county for its full report.":"Frost risk tonight, from the National Weather Service's forecast low. Frost possible: cover tender plants. Freeze: bring potted plants in and drain outdoor hoses. Hard freeze: protect pipes too. Tap a county for its full report.";
  if(rp)rp.style.display=mode==="power"?"":"none";}
 bar.addEventListener("click",function(ev){var b=ev.target.closest("button");if(!b||!D)return;
  if(b.dataset.m){if(mode==="power"&&b.dataset.m!=="power"&&rp){var s=document.getElementById("rp-s");if(s&&+s.value<+s.max){s.value=s.max;s.dispatchEvent(new Event("input"));}}

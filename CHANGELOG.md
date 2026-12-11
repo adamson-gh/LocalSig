@@ -1,4 +1,6 @@
 # Changelog
+## 0.6.6 - 2026-12-10
+- Map: "Cold tonight" is now "Frost tonight" (owner): hard freeze (28°F or below), freeze (29 to 32°F), frost possible (33 to 36°F), no frost - with what to do for plants, hoses and pipes.
 ## 0.6.5 - 2026-12-10
 - Home map layers (owner). Buttons above the map: Power now (default, with the replay), Reliability (hours in notable outages over the archive's period) and Cold tonight (tonight's forecast low) take turns shading the counties, each with its own colours and key; Weather alerts (coloured outlines: warning, watch, advisory) and Water breaks (open WSSC breaks and leaks, a count on the county) go on top of any of them. New /api/layers (kept 10 minutes). A layer with no data has no button.
 ## 0.6.4 - 2026-12-10

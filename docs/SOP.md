@@ -189,7 +189,7 @@ unknown, how long outages like this usually last here.
 
 - **Map layers.** Above the home map (layers.js; /api/layers cached 10 minutes). Shadings, one at a time: Power now (live share,
   blue; the replay slider shows only here), Reliability (orange: reliability table's county hours in notable outages, the period in
-  words), Cold tonight (purple: forecast_day's newest low for today's Maryland day). Overlays on any shading: Weather alerts (county
+  words), Frost tonight (purple, owner Dec 10: frost risk from forecast_day's newest low for today's Maryland day - hard freeze <=28, freeze 29-32, frost possible 33-36, no frost). Overlays on any shading: Weather alerts (county
   outline in the status colours - warning red, watch orange, advisory gray - from the live weather signals) and Water breaks (a count of
   open WSSC work orders per county, on the county). The key and the note under the map change with the shading. A layer whose data is
   missing has no button; without the script the map is Power now. Test: test/test_layers.mjs.
