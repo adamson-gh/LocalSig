@@ -1,4 +1,6 @@
 # Changelog
+## 0.7.16 - 2026-12-11
+- Home: no line under the map for Power now - the legend already says it (owner); the note still explains Reliability and Frost.
 ## 0.7.15 - 2026-12-11
 - Home: the heading is a navy banner along the top of the map, smaller (owner).
 ## 0.7.14 - 2026-12-11

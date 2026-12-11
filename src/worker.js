@@ -353,11 +353,11 @@ function mdMap(origin, rows, replay = false, banner = "") {
   // summary sits in the empty lower-left of the map (Virginia / West Virginia) on wide screens; on a phone it's a card under the slider
   const sumBox = replay ? `<div id="rp-sum-map" class="rp-summ" hidden></div>` : "";
   return `${replay ? layersBar() : ""}<style>.rp-summ{background:#fff;border-left:4px solid #1a4480;border-radius:4px;padding:8px 10px;font-size:14px;line-height:1.35;color:#1b1b1b;box-shadow:0 1px 3px rgba(0,0,0,.12)}
-#rp-sum-map{position:absolute;left:0;top:40%;width:38%}.map-banner{margin:-10px -10px 10px;padding:9px 14px;background:#1a4480;color:#fff;border-radius:6px 6px 0 0;font-size:18px;line-height:1.2;font-weight:800;letter-spacing:.08em}@media (max-width:640px){.map-banner{font-size:15px;padding:8px 12px}}@media (max-width:640px){#rp-sum-map{display:none!important}}@media (min-width:641px){#rp-sum{display:none!important}}</style>
+#rp-sum-map{position:absolute;left:0;top:40%;width:38%}.ly-note:empty{display:none}.map-banner{margin:-10px -10px 10px;padding:9px 14px;background:#1a4480;color:#fff;border-radius:6px 6px 0 0;font-size:18px;line-height:1.2;font-weight:800;letter-spacing:.08em}@media (max-width:640px){.map-banner{font-size:15px;padding:8px 12px}}@media (max-width:640px){#rp-sum-map{display:none!important}}@media (min-width:641px){#rp-sum{display:none!important}}</style>
 <figure style="margin:8px 0 4px;background:#f3f4f5;border-radius:6px;padding:10px;position:relative">${banner ? `<h1 class="map-banner">${esc(banner)}</h1>` : ""}<div style="position:relative">${tag}<svg viewBox="0 0 ${MAP_W} ${MAP_H}" width="100%" style="display:block;height:auto" role="group" aria-label="Map of Maryland counties shaded by the share of customers without power">${shapes}</svg>${sumBox}</div>
 <figcaption style="display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--soft);margin-top:8px">${key}</figcaption></figure>
 ${replay ? replayBar(SHADES, "#c9ccd0") : ""}
-<p class="src ly-note">Share of each county's customers without power. Tap a county for its full report.</p>${replay ? layersScript() : ""}`;
+<p class="src ly-note"></p>${replay ? layersScript() : ""}`;
 }
 const short = (t, n) => t.length <= n ? t : t.slice(0, n).replace(/\s+\S*$/, "") + "…";   // cut at a word
 function homePage(origin, snap, news = null) {
