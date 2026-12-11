@@ -373,8 +373,7 @@ function homePage(origin, snap, news = null) {
   const g = forCounty(COUNTIES[0].slug, snap), grid = g ? g.signals.find(x => x.kind === "grid") : null;
   // (Nov 27, owner: title "Local Outage Guidance"; the subtitle ends with when it was checked)
   // (Dec 4, owner: "Pick A") the ZIP box first - most people come about one place - then the counties
-  return page(origin, "Local Outage Guidance - Local Signals (Maryland)", `<h1>Is the power out?</h1>
-<p class="sub">Maryland only: power outages, weather alerts, water notices, and grid alerts for any ZIP code or county – and what to do about each.</p>
+  return page(origin, "Local Outage Guidance - Local Signals (Maryland)", `<h1>MARYLAND POWER OUTAGE MAP</h1>
 <!-- (Dec 9, owner: "yes") the map is the centre of the home page: right under the heading; the search is the menu box on every page -->
 ${mdMap(origin, rows, true)}
 <p class="src">For your ZIP code: what's happening now, how reliable power has been, the last 30 days, a printable outage record, and alerts.</p>

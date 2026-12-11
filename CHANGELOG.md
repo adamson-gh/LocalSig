@@ -1,4 +1,6 @@
 # Changelog
+## 0.7.14 - 2026-12-11
+- Home: the heading is MARYLAND POWER OUTAGE MAP, with no subheading (owner).
 ## 0.7.13 - 2026-12-11
 - Owner stats: directory bots that call every tool with no arguments (BrickBlueBot, ProngBot, KitScout) count as probes, not real questions; a ZIP page that found nothing shows the ZIP's first 3 digits under "asked for, not found".
 ## 0.7.12 - 2026-12-11
