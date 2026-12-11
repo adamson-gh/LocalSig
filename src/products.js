@@ -48,7 +48,7 @@ export const BACKUPS = {
 
 export const ESSENTIALS = [
   { id: "heated-blanket", name: "Sunbeam Royal Luxe heated blanket", what: "Heated blanket (queen)", store: "Amazon", url: "https://link.amazon/B08LY1Vvl",
-    why: "Warmth without the heat pump: a heated blanket draws about 50-150 W, so a small power station keeps a bed warm for a night. Check its manual allows a power station. No battery? A foil emergency blanket under your comforter holds in body heat.",
+    why: "Warmth without the heat pump: about 50-150 W, so a small power station keeps a bed warm all night. Check its manual allows one.",
     extra: { id: "foil-blankets", label: "Foil emergency blankets (4)", store: "Amazon", url: "https://link.amazon/B0dBjv2HQ" } },
   { id: "sump-backup", name: "Basement Watchdog BWE", what: "Battery backup sump pump", store: "Amazon", url: "https://link.amazon/B0aWl805M",
     why: "Takes over when the power or the main pump fails: up to 2,500 gallons an hour (less the higher it pumps), from its own 12 V battery - sold separately.",
@@ -59,7 +59,7 @@ export const ESSENTIALS = [
   { id: "cpap-battery", name: "Bluetti X30", what: "CPAP battery", store: "Amazon", url: "https://link.amazon/B0auwVyZf",
     why: "297 Wh with direct CPAP plugs (12, 15 and 24 V), so no power station is needed: a few nights for most machines with the humidifier off. About 4 lb." },
   { id: "led-lantern", name: "Lepro 1000LM LED lantern", what: "Battery LED lantern", store: "Amazon", url: "https://link.amazon/A0dYfeqB9",
-    why: "The first thing everyone reaches for: bright enough for a room, four light modes, runs on batteries. Safer than candles; keep spares with it." },
+    why: "The first thing everyone reaches for: bright enough for a room, four light modes, runs on batteries. Safer than candles." },
   // (Dec 10) the Midland ER310 sold out everywhere; the owner chose the Esky (listing: AM/FM/NOAA, hand crank, solar, 2,000 mAh battery, flashlight, SOS alarm)
   { id: "weather-radio", name: "Esky hand crank radio", what: "Crank weather radio", store: "Amazon", url: "https://link.amazon/B06yCr5Bc",
     why: "AM/FM and NOAA weather with no power or internet; charges by hand crank or sun, with a built-in flashlight and SOS alarm." },

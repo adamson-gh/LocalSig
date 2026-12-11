@@ -112,8 +112,6 @@ ${quoteHtml(esc, zip, county)}
 <li><b>A LiFePO4 battery:</b> it lasts thousands of charges, not hundreds.</li>
 <li><b>A solar input</b> if an outage could run into a second day.</li></ul>
 <h2>Good to know</h2><ul class="steps">
-<li>These are estimates from typical use. A fridge cycles on and off; a battery loses about 15% running its outlets, which is counted here.</li>
-<li>Space heaters, well pumps, sump pumps and central air draw too much for a portable battery. They need a generator or a whole-home battery - ask an electrician. For a sump pump, a battery backup sump pump is made for the job.</li>
 <li>If you depend on a medical device, register with your power company as a medical-needs customer, and keep a backup plan with your doctor.</li>
 <li>Never run a generator or grill indoors or in a garage - carbon monoxide kills. Use a battery-powered CO alarm.</li></ul>
 ${zip ? `<p><a href="${origin}/zip/${esc(zip)}">Back to ${where}</a></p>` : ""}

@@ -1,4 +1,6 @@
 # Changelog
+## 0.7.9 - 2026-12-11
+- ZIP page: "Too many outages?" is a button like the calculator's (owner). Be ready: Good to know is down to medical devices and carbon monoxide; the heated blanket and lantern notes are shorter.
 ## 0.7.8 - 2026-12-11
 - Errors we can see (owner): page crashes, browser script errors and parts left off a page are counted (page and error only, no visitor details) and flagged in the owner's health report. A crashing page shows a plain error page instead of Cloudflare's.
 - Picks: a brand's own link comes before Amazon (owner); each tile's backups listed for the stock check to come.
