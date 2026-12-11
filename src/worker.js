@@ -56,7 +56,7 @@ import { ESSENTIALS, PRODUCTS, ASSOCIATE_NOTE, hasAmazon, sponsorIds } from "./p
 import { hm } from "./hours.js";
 import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText, busyBin, restoreFor, rankText, rankShort, EARLY_NOTE } from "./reliability.js";
 
-export const VERSION = "0.6.14";
+export const VERSION = "0.6.15";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "Local Signals answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
@@ -343,8 +343,13 @@ function mdMap(origin, rows, replay = false) {
   const key = SHADES.map(x => `<span style="display:inline-flex;align-items:center;gap:5px"><i style="width:14px;height:14px;border-radius:2px;background:${x[1]};border:1px solid #c6cace"></i>${x[2]}</span>`).join("")
     + `<span style="display:inline-flex;align-items:center;gap:5px"><i style="width:14px;height:14px;border-radius:2px;background:#c9ccd0;border:1px solid #c6cace"></i>can't read</span>`;
   // (Dec 10) the REPLAY tag sits on the map while the slider is off live (replay.js)
-  const tag = replay ? `<div class="rp-tag" hidden style="position:absolute;top:10px;left:10px;background:#1a4480;color:#fff;border-radius:4px;padding:4px 8px;font-size:13px;line-height:1.3"><b style="letter-spacing:.06em">REPLAY</b><br><span></span></div>` : "";
-  return `${replay ? layersBar() : ""}<figure style="margin:8px 0 4px;background:#f3f4f5;border-radius:6px;padding:10px;position:relative">${tag}<svg viewBox="0 0 ${MAP_W} ${MAP_H}" width="100%" style="display:block;height:auto" role="group" aria-label="Map of Maryland counties shaded by the share of customers without power">${shapes}</svg>
+  const tag = replay ? `<div class="rp-tag" hidden style="position:absolute;z-index:2;top:10px;left:10px;background:#1a4480;color:#fff;border-radius:4px;padding:4px 8px;font-size:13px;line-height:1.3"><b style="letter-spacing:.06em">REPLAY</b><br><span></span></div>` : "";
+  // (Dec 10, owner: "use the open space where west va/va live to present summary because its blending in too much") the 24-hour
+  // summary sits in the empty lower-left of the map (Virginia / West Virginia) on wide screens; on a phone it's a card under the slider
+  const sumBox = replay ? `<div id="rp-sum-map" class="rp-summ" hidden></div>` : "";
+  return `${replay ? layersBar() : ""}<style>.rp-summ{background:#fff;border-left:4px solid #1a4480;border-radius:4px;padding:8px 10px;font-size:14px;line-height:1.35;color:#1b1b1b;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+#rp-sum-map{position:absolute;left:0;top:40%;width:38%}@media (max-width:640px){#rp-sum-map{display:none!important}}@media (min-width:641px){#rp-sum{display:none!important}}</style>
+<figure style="margin:8px 0 4px;background:#f3f4f5;border-radius:6px;padding:10px;position:relative">${tag}<div style="position:relative"><svg viewBox="0 0 ${MAP_W} ${MAP_H}" width="100%" style="display:block;height:auto" role="group" aria-label="Map of Maryland counties shaded by the share of customers without power">${shapes}</svg>${sumBox}</div>
 <figcaption style="display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--soft);margin-top:8px">${key}</figcaption></figure>
 ${replay ? replayBar(SHADES, "#c9ccd0") : ""}
 <p class="src ly-note">Share of each county's customers without power. Tap a county for its full report.</p>${replay ? layersScript() : ""}`;

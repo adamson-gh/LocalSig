@@ -1,4 +1,6 @@
 # Changelog
+## 0.6.15 - 2026-12-10
+- Home map: the 24-hour summary is a card headed "Last 24 hours" - in the empty lower-left of the map (Virginia / West Virginia) on wider screens, under the slider on phones (owner: it blended in). It hides on the Reliability and Frost layers.
 ## 0.6.14 - 2026-12-10
 - Home map: after the replay, a line sums up the last 24 hours and tonight in words, written from the numbers (owner) - "A quiet day: outages stayed at minimal levels across Maryland. Freeze tonight in 9 counties." A busy day names the county, how many were out at the peak and what's still out. No percentages.
 ## 0.6.13 - 2026-12-10

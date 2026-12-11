@@ -76,7 +76,7 @@ export async function replayData(env, now = new Date()) {
 export const replayBar = (shades, gray) => `<div id="rp" hidden style="margin:2px 0 6px">
 <label for="rp-s" style="display:flex;justify-content:space-between;font-size:13px;color:var(--soft)"><span>24 hours ago</span><span id="rp-l"><b>Live</b> – drag left to replay the last 24 hours</span></label>
 <input id="rp-s" type="range" min="0" max="0" step="1" value="0" style="width:100%;accent-color:#1a4480" aria-describedby="rp-l">
-<p id="rp-sum" class="src" role="status" style="margin:6px 0 0;color:var(--ink,#1b1b1b);font-size:15px" hidden></p>
+<p id="rp-sum" class="rp-summ" role="status" style="margin:8px 0 0" hidden></p>
 </div>
 <script>(function(){
 var SH=${JSON.stringify(shades.map(x => [x[0] === Infinity ? 1e9 : x[0], x[1]]))},G=${JSON.stringify(gray)};
@@ -86,12 +86,12 @@ var paths={};fig.querySelectorAll("path[data-slug]").forEach(function(p){paths[p
 var D=null,timer=null,anim=null,still=matchMedia("(prefers-reduced-motion: reduce)").matches;
 function shade(v){if(v===null||v===undefined)return G;for(var i=0;i<SH.length;i++)if(v<SH[i][0])return SH[i][1];return SH[SH.length-1][1];}
 function when(t){return new Date(t).toLocaleString("en-US",{timeZone:"America/New_York",weekday:"short",hour:"numeric",minute:"2-digit"});}
-var sum=document.getElementById("rp-sum");
-function live(){s.value=s.max;if(D&&D.summary&&sum){sum.textContent=D.summary;sum.hidden=false;}for(var k in paths)paths[k].setAttribute("fill",paths[k].getAttribute("data-live"));
+var sum=document.getElementById("rp-sum"),sum2=document.getElementById("rp-sum-map");
+function live(){s.value=s.max;if(D&&D.summary){[sum,sum2].forEach(function(e){if(e){e.innerHTML="<b>Last 24 hours</b><br>";e.appendChild(document.createTextNode(D.summary));e.hidden=false;}});}for(var k in paths)paths[k].setAttribute("fill",paths[k].getAttribute("data-live"));
   if(D){tag.hidden=false;tag.style.background="#00703c";tag.querySelector("b").textContent="LIVE";tag.querySelector("span").textContent="now";}else tag.hidden=true;
   lab.innerHTML="<b>Live</b> – drag left to replay the last 24 hours";s.setAttribute("aria-valuetext","Live");}
 function show(i){var st=D.steps[i];if(!st){live();return;}D.slugs.forEach(function(k,j){if(paths[k])paths[k].setAttribute("fill",shade(st.p[j]));});
-  if(sum)sum.hidden=true;var w=when(st.t);tag.hidden=false;tag.style.background="#1a4480";tag.querySelector("b").textContent="REPLAY";tag.querySelector("span").textContent=w;lab.innerHTML="<b>Replay</b> – "+w;s.setAttribute("aria-valuetext","Replay, "+w);}
+  [sum,sum2].forEach(function(e){if(e)e.hidden=true;});var w=when(st.t);tag.hidden=false;tag.style.background="#1a4480";tag.querySelector("b").textContent="REPLAY";tag.querySelector("span").textContent=w;lab.innerHTML="<b>Replay</b> – "+w;s.setAttribute("aria-valuetext","Replay, "+w);}
 function stop(){clearTimeout(timer);clearInterval(anim);timer=anim=null;}
 function back(){stop();timer=setTimeout(function(){if(still){live();return;}
   anim=setInterval(function(){var v=+s.value+1;if(v>=+s.max){stop();live();return;}s.value=v;show(v);},Math.max(25,2500/Math.max(1,s.max-s.value)));},2500);}

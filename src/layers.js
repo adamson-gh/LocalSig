@@ -72,7 +72,7 @@ function paint(){for(var k in paths){var p=paths[k];
  if(on.water)ex+='<span style="display:inline-flex;align-items:center;gap:5px"><i style="width:14px;height:14px;border:2px solid #005ea2;border-radius:50%;background:#fff"></i>number of open water main breaks and leaks (WSSC)</span>';
  cap.innerHTML=(mode==="power"?PK:mode==="rel"?key(REL,NOD):key(COLD,NOD))+ex;
  if(note)note.innerHTML=mode==="power"?PN:mode==="rel"?"Hours each county spent in notable outages (1% of customers or 1,000 out), "+(D.rel?D.rel.period:"")+", from Local Signals' archive. Tap a county for its full report.":"Frost risk tonight, from the National Weather Service's forecast low. Frost possible: cover tender plants. Freeze: bring potted plants in and drain outdoor hoses. Hard freeze: protect pipes too. <a href='/alerts#frost'>Get an email before the first frost</a>.";
- if(rp)rp.style.display=mode==="power"?"":"none";var tg=fig.querySelector(".rp-tag");if(tg)tg.style.visibility=mode==="power"?"":"hidden";}
+ if(rp)rp.style.display=mode==="power"?"":"none";var tg=fig.querySelector(".rp-tag");if(tg)tg.style.visibility=mode==="power"?"":"hidden";var sm=document.getElementById("rp-sum-map");if(sm)sm.style.visibility=mode==="power"?"":"hidden";}
 bar.addEventListener("click",function(ev){var b=ev.target.closest("button");if(!b||!D)return;
  if(b.dataset.m){if(mode==="power"&&b.dataset.m!=="power"&&rp){var s=document.getElementById("rp-s");if(s&&+s.value<+s.max){s.value=s.max;s.dispatchEvent(new Event("input"));}}
   mode=b.dataset.m;bar.querySelectorAll(".ly-b").forEach(function(x){x.setAttribute("aria-pressed",String(x===b));});}
