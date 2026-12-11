@@ -1,4 +1,6 @@
 # Changelog
+## 0.7.2 - 2026-12-10
+- Potholes: each dot names just the street or intersection (the city and ZIP are trimmed).
 ## 0.7.1 - 2026-12-10
 - Potholes: the first visit fills the empty list right away, so the layer shows without waiting for the hourly run.
 ## 0.7.0 - 2026-12-10

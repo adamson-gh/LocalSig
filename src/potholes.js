@@ -11,12 +11,14 @@ export const MONT = "https://data.montgomerycountymd.gov/resource/s6aq-s5u8.json
 export const BALT_PAGE = "https://data.baltimorecity.gov/", MONT_PAGE = "https://data.montgomerycountymd.gov/d/s6aq-s5u8";
 export const MAX_DAYS = 60;
 const UA = "LocalSignals/1.0 (+https://localsignals.org/about)";
+// "6719 HOLABIRD AVE, Baltimore City, 21222" -> "6719 HOLABIRD AVE": the street or intersection only (owner: intersection info is fine)
+export const street = a => String(a || "").split(",")[0].trim().slice(0, 80);
 const countyOfZip = z => (Object.entries(ZIPS_BY_COUNTY).find(([, zs]) => zs.some(x => x[0] === z)) || [null])[0];
 
 export function readBalt(j, nowMs = Date.now()) {
   return (j && j.features || []).map(f => f.attributes || {}).filter(a => a.ServiceRequestNum && a.CreatedDate && nowMs - a.CreatedDate <= MAX_DAYS * 864e5)
     .map(a => ({ id: "balt:" + a.ServiceRequestNum, src: "baltimore", created: new Date(a.CreatedDate).toISOString(), zip: String(a.ZipCode || "").slice(0, 5) || null,
-      county: "baltimore-city", lat: Number(a.Latitude) || null, lon: Number(a.Longitude) || null, address: String(a.Address || "").replace(/,\s*BC,\s*\d{5}$/i, "").trim().slice(0, 80) }));
+      county: "baltimore-city", lat: Number(a.Latitude) || null, lon: Number(a.Longitude) || null, address: street(a.Address) }));
 }
 export function readMont(rows, nowMs = Date.now()) {
   return (rows || []).filter(r => r.sr_num && r.created && nowMs - Date.parse(r.created + "Z") <= MAX_DAYS * 864e5)
@@ -48,7 +50,7 @@ export async function potholesData(env, nowMs = Date.now()) {
   const dots = [], counts = {};
   for (const r of rows) {
     const p = r.lat && r.lon ? project(r.lon, r.lat) : null;
-    if (p && onMap(p)) dots.push([p[0], p[1], r.address || "", r.created.slice(0, 10)]);
+    if (p && onMap(p)) dots.push([p[0], p[1], street(r.address), r.created.slice(0, 10)]);
     else if (r.county) counts[r.county] = (counts[r.county] || 0) + 1;
   }
   return { dots, counts, total: rows.length };

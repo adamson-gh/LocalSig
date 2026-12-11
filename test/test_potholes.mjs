@@ -19,4 +19,6 @@ const d = await potholesData(env, now);
 assert.equal(d.dots.length, 1, "Baltimore: a dot");
 assert.deepEqual(d.counts, { montgomery: 1 }, "Montgomery: a count");
 assert.equal(d.total, 2);
+import { street } from "../src/potholes.js";
+assert.equal(street("6719 HOLABIRD AVE, Baltimore City, 21222"), "6719 HOLABIRD AVE");
 console.log("test_potholes ok");
