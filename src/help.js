@@ -1,3 +1,4 @@
+import { ART } from "./products.js";
 // (Dec 9, 2026, owner: "forget the selling angle for a minute, how can we use the data to make life better for the individual person?"
 // -> "all of them") Five short guides for the moments people are in: is it just me, your options when outages keep happening (with the
 // free outage record as proof), help with the bill, households that depend on power, and where to go in a long outage. Facts only,
@@ -23,9 +24,12 @@ export const GUIDES = [
 // a box after the steps, never inside them (selling rule 1), sending people to Be ready, where the free ways come first (rule 2)
 // and the calculator finds the right size. Not a paid link itself, so no label. 15px above it: 25% more than the 12px gap before.
 function rightsAd(origin) {
-  return `<div class="card ad" style="margin-top:15px"><p style="margin:0;font-size:17px;font-weight:700">Make the next outage easier</p>
-<p style="margin:4px 0">Two quick taps show how much backup power would keep your phone, fridge or medical device running. The free ways to get through come first.</p>
-<p style="margin:8px 0 0"><a href="${origin}/ready" style="display:inline-block;font-weight:700;background:#fff;color:#1a4480;border:2px solid #1a4480;border-radius:6px;padding:8px 14px;min-height:44px;line-height:24px;text-decoration:none">Plan for the next one</a></p></div>`;
+  // (Dec 11, owner: "the right half ... looks sparse, unbalanced") a drawing, the words and the button side by side on a wide
+  // screen, in a light navy band; stacked on a phone with a full-width button. The drawing is Be ready's own small power station.
+  return `<style>.rb{display:flex;align-items:center;gap:18px;margin:15px 0 12px;padding:16px 18px;background:#eef4fa;border:1px solid #c5d6e8;border-left:4px solid #1a4480;border-radius:8px}.rb svg{width:64px;height:64px;flex:none}.rb .tx{flex:1;min-width:0}.rb .tx b{display:block;font-size:17px;margin-bottom:2px}.rb .tx p{margin:0;color:#3d4551}.rb a{flex:none;display:inline-block;font-weight:700;background:#1a4480;color:#fff;border-radius:6px;padding:10px 16px;min-height:44px;line-height:24px;text-decoration:none;box-sizing:border-box;text-align:center}@media (max-width:600px){.rb{flex-wrap:wrap;gap:12px}.rb svg{width:52px;height:52px}.rb .tx{flex:1 1 60%}.rb a{width:100%}}</style>
+<div class="rb ad"><svg viewBox="0 0 72 72" fill="none" stroke="#1a4480" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ART["jackery-1000-v2"]}</svg>
+<div class="tx"><b>Make the next outage easier</b><p>Two quick taps show how much backup power would keep your phone, fridge or medical device running. The free ways to get through come first.</p></div>
+<a href="${origin}/ready">Plan for the next one</a></div>`;
 }
 const tel = n => `<a href="tel:${n.replace(/[^\d]/g, "")}">${n}</a>`;
 
@@ -45,7 +49,7 @@ ${back}`;
 <p class="sub">Maryland's Public Service Commission sets reliability standards for each power company and handles complaints about them.</p>
 <ol class="steps"><li><b>Start with your power company.</b> Tell them how often and how long you've lost power. Write down the date and who you spoke to. The Commission asks you to give the company a chance first.</li>
 <li><b>Bring proof.</b> Your ZIP code's printable outage record on Local Signals lists each outage - when it started, when it ended, how many were out - from the State's own readings. Find it on your ZIP's page under "printable outage record".</li>
-<li><b>Not resolved? File a complaint with the Commission's Consumer Affairs Division</b> - online, or call ${tel(PSC_CAD.phone)} (toll free ${tel(PSC_CAD.tollFree)}), ${PSC_CAD.hours}.</li>
+<li><b>Not resolved? File a complaint with the Commission's Consumer Affairs Division</b> - online, or call ${tel(PSC_CAD.phone)} (toll free ${tel(PSC_CAD.tollFree)}), ${PSC_CAD.hours}</li>
 </ol>${rightsAd(origin)}
 <p class="src">Sources: ${src("Maryland Public Service Commission - Get help", PSC_CAD.url)} · ${src("Office of People's Counsel - How to file a complaint", "https://opc.maryland.gov/Get-Help/Filing-a-Complaint")}</p>${back}`;
     case "bill": return `<h1>Help with your electric bill</h1>

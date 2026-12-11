@@ -1,4 +1,6 @@
 # Changelog
+## 0.7.26 - 2026-12-11
+- "Too many outages?" page: the Be ready box is a navy band with Be ready's power station drawing, the words, and a solid button side by side (stacked on a phone) (owner). Step 3 no longer ends "p.m..".
 ## 0.7.25 - 2026-12-11
 - "Too many outages?" page: the Be ready box reads "Make the next outage easier", names what backup power keeps running, and its button says "Plan for the next one" (owner).
 ## 0.7.24 - 2026-12-11
