@@ -1,4 +1,6 @@
 # Changelog
+## 0.7.25 - 2026-12-11
+- "Too many outages?" page: the Be ready box reads "Make the next outage easier", names what backup power keeps running, and its button says "Plan for the next one" (owner).
 ## 0.7.24 - 2026-12-11
 - "Too many outages?" page: the box after the steps points to Be ready instead of one product, with a little more space above it (owner).
 ## 0.7.23 - 2026-12-11

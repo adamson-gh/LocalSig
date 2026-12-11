@@ -23,9 +23,9 @@ export const GUIDES = [
 // a box after the steps, never inside them (selling rule 1), sending people to Be ready, where the free ways come first (rule 2)
 // and the calculator finds the right size. Not a paid link itself, so no label. 15px above it: 25% more than the 12px gap before.
 function rightsAd(origin) {
-  return `<div class="card ad" style="margin-top:15px"><p style="margin:0;font-size:13px;font-weight:700;color:#3d4551">For the next outage: be ready</p>
-<p style="margin:4px 0">Free ways through an outage first, then how much backup power would keep what matters running. Two taps - no need to know your home's electricity use.</p>
-<p style="margin:8px 0 0"><a href="${origin}/ready" style="display:inline-block;font-weight:700;background:#fff;color:#1a4480;border:2px solid #1a4480;border-radius:6px;padding:8px 14px;min-height:44px;line-height:24px;text-decoration:none">Be ready</a></p></div>`;
+  return `<div class="card ad" style="margin-top:15px"><p style="margin:0;font-size:17px;font-weight:700">Make the next outage easier</p>
+<p style="margin:4px 0">Two quick taps show how much backup power would keep your phone, fridge or medical device running. The free ways to get through come first.</p>
+<p style="margin:8px 0 0"><a href="${origin}/ready" style="display:inline-block;font-weight:700;background:#fff;color:#1a4480;border:2px solid #1a4480;border-radius:6px;padding:8px 14px;min-height:44px;line-height:24px;text-decoration:none">Plan for the next one</a></p></div>`;
 }
 const tel = n => `<a href="tel:${n.replace(/[^\d]/g, "")}">${n}</a>`;
 

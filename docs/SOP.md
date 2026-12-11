@@ -46,7 +46,7 @@ brand approves deep links (EcoFlow, Jackery), its Amazon links are swapped for b
 - Product links, when there are any, say "Paid link" next to them, and never appear on outage records, rankings or
   in a storm (see the Be ready page). A power bank is never suggested for anything that plugs into the wall (`test_ready.mjs`).
 
-**Too many outages? page (Dec 11, 2026, owner):** three steps, then a box (15px above it) sending people to Be ready, where the free ways come first and the calculator finds the right size. No product or paid link on the page itself (`test_selling.mjs`).
+**Too many outages? page (Dec 11, 2026, owner):** three steps, then a box (15px above it), "Make the next outage easier" / "Plan for the next one", sending people to Be ready, where the free ways come first and the calculator finds the right size. No product or paid link on the page itself (`test_selling.mjs`).
 
 **Affiliate networks (Dec 11, 2026):** CJ (Bluetti, Jackery), Impact (Anker, Home Depot, Lowe's), Awin (EcoFlow). Impact owns-the-site proof is a meta tag plus comment in the page head (`src/worker.js`). Never add a network's tracking or link-rewriting script; links are added by hand on Be ready, under the rules above.
 
