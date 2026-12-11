@@ -8,6 +8,17 @@ Every change to the site updates this page in the same commit. The rules marked 
 
 Local Signals is a calm, plain-spoken neighbor who reads the State's numbers so you don't have to.
 
+
+## Selling rules (Dec 11, 2026, owner: "can you assure me that we aren't crossing a line by selling too closely to the main data?" -> "yes")
+The line: the data serves the reader, never the sale. Every change is checked against these.
+1. The answer comes first and complete: status, what to do, who to call, safety. Never shortened, moved or hidden for an offer; an offer only ever comes after it.
+2. Free help before paid help: wherever backup power comes up, the free steps come first (the Be ready page's "Free ways through an outage first").
+3. No pressure: no "act now", fear, countdowns or urgency in anything that sells.
+4. Always labeled: every paid link says Paid link (and the Amazon associate note where Amazon links are used).
+5. Money never touches the data: ranks, reliability, the news, the summaries and product order on data pages are never shaped by commission.
+6. Not in the worst moments: a page with an outage on (ZIP page at the "some customers" level or more, the Be ready page while the area is out) shows nothing to buy.
+7. Say how the site is paid for: the About page's "How Local Signals is paid for".
+
 - **Plain words.** "Homes and businesses", not "customers"; "about 48 hours - two full days", not "47.75 h".
   Round big numbers and say "about".
 - **Numbers people can picture.** One comparison is better than three figures: "down from 414 the week before".

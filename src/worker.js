@@ -58,7 +58,7 @@ import { ESSENTIALS, PRODUCTS, ASSOCIATE_NOTE, hasAmazon, sponsorIds } from "./p
 import { hm } from "./hours.js";
 import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText, busyBin, restoreFor, rankText, rankShort, EARLY_NOTE } from "./reliability.js";
 
-export const VERSION = "0.7.5";
+export const VERSION = "0.7.6";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "Local Signals answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
@@ -499,7 +499,7 @@ ${d.small ? `<p class="src" style="margin:8px 0 0">Plus ${fmtN(d.small)} small $
 <p style="margin:12px 0 0">${esc(rankText(rel.better_hours_pct, rel.hours, "ZIP codes"))}.</p>
 <div class="rank" role="img" aria-label="${esc(rel.better_hours_pct)}% of Maryland ZIP codes had more outage hours"><i style="width:${Math.max(1, Math.min(100, +rel.better_hours_pct || 0))}%"></i></div><div class="ends"><span>Most outage hours</span><span>Fewest</span></div>
 <p class="src">${d.early ? `${EARLY_NOTE} ` : ""}These are plain counts compared with other ZIP codes, not a score. <a href="${origin}/reliability">Compare with other places</a></p>` : ""}
-<p><b>Be ready:</b> <a href="${origin}/ready?zip=${zip}">how much backup power do you need?</a></p>
+${z.out >= ZIP_FEW ? "" : `<p><b>Be ready:</b> <a href="${origin}/ready?zip=${zip}">how much backup power do you need?</a></p>`}<!-- (Dec 11, selling rules: nothing to buy on a page with an outage on) -->
 ${h && h.readings ? `<h2>Last 30 days</h2><div>${dailyChart(h.daily)}</div>
 ${worst && worst.max ? `<p class="src">Worst day: ${esc(mdDate(worst.d + "T12:00:00Z"))}, ${esc(cust(worst.max))} out at once.</p>` : ""}
 ${recent.length ? `<table><tr><th>Started</th><th>Lasted</th><th style="text-align:right">Most out</th></tr>${recent.map(e => `<tr><td>${esc(mdWhen(e.start).replace(/, \d{4},/, ","))}${ongoing && e.start === ongoing.start ? "" : recLink(`${origin}/evidence/${z.zip}`, e)}</td><td style="white-space:nowrap">${ongoing && e.start === ongoing.start ? "ongoing" : esc(dur(e.hours))}${staleTag(e)}</td><td style="text-align:right">${fmtN(e.peak)}${esc(mostlyTag(e))}</td></tr>`).join("")}</table>${staleNote(recent)}${h.outages > recent.length ? `<p class="src">The ${recent.length} most recent - all ${fmtN(h.outages)} are in the <a href="${origin}/history/${zip}">outage history</a>.</p>` : ""}`
@@ -983,6 +983,7 @@ function aboutPage(origin, snap) {
 <h2>Support</h2>
 <p>Local Signals is independent and free. If it helped you, you can <a href="${SUPPORT_URL}">chip in on Buy Me a Coffee</a> toward hosting and new features. Buy Me a Coffee handles the payment; Local Signals never sees it. Local Signals isn't a charity, so gifts aren't tax-deductible.</p>
 <p>The <a href="${origin}/ready">Be ready</a> page suggests a few power stations, each marked Paid link. ${hasAmazon() ? ASSOCIATE_NOTE + " " : ""}Picks are chosen for fit, never commission, and never shown while your area has an outage.</p>
+<p><b>How Local Signals is paid for.</b> Local Signals is free. It's paid for by clearly labeled links to backup power gear and by readers who chip in. Those never affect the data: outage numbers, reliability ranks, the news and the summaries are the same whether anything earns or not, and the free steps always come before anything to buy.</p>
 <p>The advice is general - follow your utility's and emergency officials' instructions first. In an emergency call 911.</p>
 <p>Privacy: Local Signals counts what was asked - which county, which tool or page, which kind of agent - never who. No IP addresses, no accounts, and a ZIP code is kept only as its first 3 digits. A page view counts once your browser has shown the page for 2 seconds (it sends the page's kind and place, nothing else). Two exceptions, both optional: the <a href="${origin}/access">get access</a> form keeps the email you give it, only to reply to you; <a href="${origin}/alerts">outage alerts</a> keep your phone's notification address and the places you picked, only to send the alerts - "Stop alerts" deletes them.</p>`, snap);
 }

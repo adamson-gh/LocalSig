@@ -1,4 +1,6 @@
 # Changelog
+## 0.7.6 - 2026-12-11
+- Selling rules (owner), written into the SOP. The Be ready page opens with free ways through an outage before any product; a ZIP page with an outage on shows no Be ready link; the About page says how Local Signals is paid for and that it never affects the data.
 ## 0.7.5 - 2026-12-10
 - Potholes off the map (owner): only Baltimore City and Montgomery County publish pothole reports (Prince George's stops in 2022), so the layer would be empty for most visitors. Both feeds are still read every 3 hours for The Local Signal.
 ## 0.7.4 - 2026-12-10

@@ -96,6 +96,13 @@ ${longest ? `<div class="worst"><p>${esc(longest.text)}</p><button type="button"
 <div class="need" aria-live="polite"><div>You'd need about<b id="wh"></b></div><div>That's<b id="sz" style="font-size:18px"></b></div></div>
 <p class="bf" id="bf" aria-live="polite"></p>
 <p class="src" id="rn"></p></div>
+<!-- (Dec 11, owner's selling rules: free help before paid help) -->
+<div class="card"><p><b>Free ways through an outage first</b></p><ul class="steps" style="margin:6px 0 0">
+<li>Report it to your power company, even if neighbors are out.</li>
+<li>Keep the fridge and freezer closed: about 4 hours of cold in a closed fridge, about 48 in a full freezer. Coolers with ice stretch that.</li>
+<li>Charge phones in a car (outside, never in a closed garage) or at a library or community center.</li>
+<li>Too hot or too cold at home? Call 211 for open warming and cooling centers.</li>
+<li>A generator only ever runs outside, far from windows and doors.</li></ul></div>
 ${outNow ? "" : fitsHtml(esc, PRODUCTS, county)}
 ${outNow ? "" : essentialsHtml(esc)}
 ${outNow ? "" : quoteHtml(esc, zip, county)}
