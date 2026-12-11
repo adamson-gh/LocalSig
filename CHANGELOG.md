@@ -1,4 +1,6 @@
 # Changelog
+## 0.7.23 - 2026-12-11
+- "Too many outages?" page: step 4 is gone; a labeled backup-battery pick (Bluetti AC180, brand link) sits after the steps, with the free ways on Be ready first (owner).
 ## 0.7.22 - 2026-12-11
 - "Too many outages?" page: step 4 is now a backup battery for the next outage, with a link to Be ready, in place of the damages note (owner).
 ## 0.7.21 - 2026-12-11

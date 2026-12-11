@@ -12,4 +12,8 @@ assert.ok(about.includes("How Local Signals is paid for") && /never affect the d
 import { readFileSync } from "fs";
 
 for (const f of ["../src/ready.js", "../src/products.js", "../src/quote.js"]) assert.ok(!/act now|don't wait|hurry|limited time|before it's too late/i.test(readFileSync(new URL(f, import.meta.url), "utf-8")), "no pressure words in " + f);
+import { guideBody } from "../src/help.js";
+const r = guideBody("rights", "https://x", esc);
+assert.ok(r.indexOf("</ol>") > 0 && r.indexOf("</ol>") < r.indexOf("Paid link"), "the Too many outages? page: the steps first, the labeled pick after them");
+assert.ok(r.includes('rel="sponsored noopener"') && r.includes("/ready") && !r.includes("Damage or spoiled"), "the pick is marked sponsored and points to the free ways");
 console.log("test_selling ok");

@@ -1,3 +1,4 @@
+import { BACKUPS, PAID_NOTE } from "./products.js";
 // (Dec 9, 2026, owner: "forget the selling angle for a minute, how can we use the data to make life better for the individual person?"
 // -> "all of them") Five short guides for the moments people are in: is it just me, your options when outages keep happening (with the
 // free outage record as proof), help with the bill, households that depend on power, and where to go in a long outage. Facts only,
@@ -19,6 +20,16 @@ export const GUIDES = [
   { slug: "medical", title: "When someone at home depends on power", short: "Medical equipment" },
   { slug: "long-outage", title: "A long outage: where to go", short: "Long outages" },
 ];
+// (Dec 11, owner: "get rid of #4 ... instead put an ad") one labeled pick after the steps, never inside them (selling rule 1): the
+// brand link (CJ) from products.js, so the link lives in one place; the free ways stay first on Be ready (rule 2).
+function rightsAd(origin) {
+  const p = (BACKUPS["jackery-1000-v2"] || []).find(x => x.url && x.via === "cj");
+  if (!p) return "";
+  return `<div class="card ad"><p style="margin:0;font-size:13px;font-weight:700;color:#3d4551">For the next outage: a backup battery</p>
+<p style="margin:4px 0"><b>${p.brand} ${p.name}</b>: ${p.wh.toLocaleString("en-US")} Wh, ${p.w.toLocaleString("en-US")} W. Keeps phones, lights, Wi-Fi and a fridge going for several hours.</p>
+<p style="margin:8px 0 0"><a href="${p.url}" target="_blank" rel="sponsored noopener" data-id="${p.id}" style="display:inline-block;font-weight:700;background:#fff;color:#1a4480;border:2px solid #1a4480;border-radius:6px;padding:8px 14px;min-height:44px;line-height:24px;text-decoration:none">See from ${p.brand}</a> <span style="font-size:12px;color:#565c65">Paid link</span></p>
+<p class="src" style="margin:6px 0 0">Free ways through an outage come first: <a href="${origin}/ready">Be ready</a>. ${PAID_NOTE}</p></div>`;
+}
 const tel = n => `<a href="tel:${n.replace(/[^\d]/g, "")}">${n}</a>`;
 
 export function guideBody(slug, origin, esc, { county = "" } = {}) {
@@ -38,7 +49,7 @@ ${back}`;
 <ol class="steps"><li><b>Start with your power company.</b> Tell them how often and how long you've lost power. Write down the date and who you spoke to. The Commission asks you to give the company a chance first.</li>
 <li><b>Bring proof.</b> Your ZIP code's printable outage record on Local Signals lists each outage - when it started, when it ended, how many were out - from the State's own readings. Find it on your ZIP's page under "printable outage record".</li>
 <li><b>Not resolved? File a complaint with the Commission's Consumer Affairs Division</b> - online, or call ${tel(PSC_CAD.phone)} (toll free ${tel(PSC_CAD.tollFree)}), ${PSC_CAD.hours}.</li>
-<li><b>Get a backup battery for the next one.</b> While you wait for things to improve, a charged power bank or a small power station keeps your phone, lights and Wi-Fi running until the power's back. <a href="${origin}/ready">Be ready</a> shows what's worth having.</li></ol>
+</ol>${rightsAd(origin)}
 <p class="src">Sources: ${src("Maryland Public Service Commission - Get help", PSC_CAD.url)} · ${src("Office of People's Counsel - How to file a complaint", "https://opc.maryland.gov/Get-Help/Filing-a-Complaint")}</p>${back}`;
     case "bill": return `<h1>Help with your electric bill</h1>
 <p class="sub">Maryland's Office of Home Energy Programs helps households with heating and electric bills, and with past-due amounts. It's year-round, it's based on income, and you don't need a shut-off notice to apply.</p>
