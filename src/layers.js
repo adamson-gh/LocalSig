@@ -12,7 +12,7 @@ const mdDay = t => new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_Yor
 
 export async function layersData(env, snap, now = Date.now()) {
   const out = { rel: null, cold: null, alerts: {}, water: {}, potholes: null };
-  try { const ph = await potholesData(env, now); if (ph.total) out.potholes = ph; } catch (e) {}   // (Dec 10) the Potholes layer
+  // (Dec 10, owner: "yes") no Potholes layer - only Baltimore City and Montgomery publish reports; the data is kept for news (nuggets.js)
   try {
     const rows = await allReliability(env, "county");
     if (rows.length) out.rel = { period: periodText(rows[0].days || 0), by: Object.fromEntries(rows.map(r => [r.k, r.hours])) };
@@ -45,7 +45,7 @@ export const frostOf = low => low === null || low === undefined ? null : low <= 
 
 export const layersBar = () => `<div id="ly" hidden role="group" aria-label="Map layers" style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px">
 <button type="button" class="ly-b" data-m="power" aria-pressed="true">Power now</button><button type="button" class="ly-b" data-m="rel" aria-pressed="false">Reliability</button><button type="button" class="ly-b" data-m="cold" aria-pressed="false">Frost tonight</button>
-<span style="width:8px"></span><button type="button" class="ly-t" data-o="alerts" aria-pressed="false">Weather alerts</button><button type="button" class="ly-t" data-o="water" aria-pressed="false">Water breaks</button><button type="button" class="ly-t" data-o="potholes" aria-pressed="false">Potholes</button>
+<span style="width:8px"></span><button type="button" class="ly-t" data-o="alerts" aria-pressed="false">Weather alerts</button><button type="button" class="ly-t" data-o="water" aria-pressed="false">Water breaks</button>
 </div><style>#ly button{font:inherit;font-size:13px;padding:5px 10px;border-radius:999px;border:1px solid #a9aeb1;background:#fff;color:#1b1b1b;cursor:pointer}
 #ly button[aria-pressed=true]{background:#1a4480;border-color:#1a4480;color:#fff}#ly .ly-t[aria-pressed=true]{background:#fff;color:#1a4480;border:2px solid #1a4480;font-weight:600}</style>`;
 
@@ -89,7 +89,7 @@ bar.addEventListener("click",function(ev){var b=ev.target.closest("button");if(!
 fetch("/api/layers").then(function(r){return r.ok?r.json():null;}).then(function(d){if(!d)return;D=d;
  if(!d.rel)bar.querySelector('[data-m=rel]').remove();if(!d.cold)bar.querySelector('[data-m=cold]').remove();
  if(!Object.keys(d.water).length)bar.querySelector('[data-o=water]').remove();
- var phb=bar.querySelector('[data-o=potholes]');if(!d.potholes)phb.remove();   // (Dec 10, owner) no count on the button
+
  var a=Object.keys(d.alerts).length,ab=bar.querySelector('[data-o=alerts]');if(!a)ab.remove();else ab.textContent="Weather alerts ("+a+")";
  bar.hidden=false;bar.style.display="flex";}).catch(function(){});
 })();</script>`;

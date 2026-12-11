@@ -58,7 +58,7 @@ import { ESSENTIALS, PRODUCTS, ASSOCIATE_NOTE, hasAmazon, sponsorIds } from "./p
 import { hm } from "./hours.js";
 import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText, busyBin, restoreFor, rankText, rankShort, EARLY_NOTE } from "./reliability.js";
 
-export const VERSION = "0.7.4";
+export const VERSION = "0.7.5";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "Local Signals answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
@@ -1240,8 +1240,6 @@ ${EPISODE_JS}`, null, { desc: eps.length ? `Local Signals Weekly, ${md(eps[0].da
     if (path === "/api/layers") {   // (Dec 10) the home map's layers: reliability, tonight's low, weather alerts, water breaks - kept 10 minutes
       if (!env || !env.DB) return json({ error: "no archive" }, 503);
       const s = await snapFn();
-      // (Dec 10, owner: "i am not seeing the new layer") an empty potholes table is filled right away, not at the next hourly run
-      try { if (!(await env.DB.prepare("SELECT 1 x FROM potholes LIMIT 1").first())) await collectPotholes(env, { fetcher: fetcher || fetch, appToken: env.SOCRATA_TOKEN || "" }); } catch (e) {}
       const d = await cachedJson(ctx, `${origin}/__layers/${new Date().toISOString().slice(0, 15)}`, async () => { try { return await layersData(env, s); } catch (e) { return null; } }, 600);
       if (!d) return json({ error: "The layers couldn't be read right now." }, 503);
       return new Response(JSON.stringify(d), { headers: { "content-type": "application/json", "cache-control": "public, max-age=600" } });

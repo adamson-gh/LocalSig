@@ -194,7 +194,7 @@ unknown, how long outages like this usually last here.
   Maryland day per key (potholes_open, water_breaks_open), written hourly and when the news is built. Add a nugget: a key in recordDay,
   a candidate in candidates() with a score, a test in test/test_nuggets.mjs.
 
-- **Potholes layer.** src/potholes.js, table potholes (migrations_2026-12-10_potholes.sql), every 3 hours (UTC hour % 3 == 2) or when empty.
+- **Potholes (news only since Dec 10, owner: "yes" - no map layer: only Baltimore City and Montgomery publish reports; Prince George's 311 data stops in July 2022).** src/potholes.js, table potholes (migrations_2026-12-10_potholes.sql), every 3 hours (UTC hour % 3 == 2) or when empty.
   Baltimore City: Open Baltimore's ArcGIS 311 layer, SRType 'TRM-Potholes', SRStatus 'Open' (duplicates excluded) - address and location,
   drawn as dots with src/geo.js (the map's own Lambert projection, checked against d3). Montgomery: dataMontgomery s6aq-s5u8 (open MC311,
   sub-area 'Pothole Repair') - ZIP only, drawn as a count on the county. Reports older than 60 days are left out (some stay "in progress"

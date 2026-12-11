@@ -1,4 +1,6 @@
 # Changelog
+## 0.7.5 - 2026-12-10
+- Potholes off the map (owner): only Baltimore City and Montgomery County publish pothole reports (Prince George's stops in 2022), so the layer would be empty for most visitors. Both feeds are still read every 3 hours for The Local Signal.
 ## 0.7.4 - 2026-12-10
 - Potholes button: no count on it (owner).
 ## 0.7.3 - 2026-12-10
