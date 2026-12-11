@@ -6,11 +6,13 @@
 import { COUNTIES } from "./counties.js";
 import { forCounty } from "./signals.js";
 import { allReliability, periodText } from "./reliability.js";
+import { potholesData } from "./potholes.js";
 
 const mdDay = t => new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(t));
 
 export async function layersData(env, snap, now = Date.now()) {
-  const out = { rel: null, cold: null, alerts: {}, water: {} };
+  const out = { rel: null, cold: null, alerts: {}, water: {}, potholes: null };
+  try { const ph = await potholesData(env, now); if (ph.total) out.potholes = ph; } catch (e) {}   // (Dec 10) the Potholes layer
   try {
     const rows = await allReliability(env, "county");
     if (rows.length) out.rel = { period: periodText(rows[0].days || 0), by: Object.fromEntries(rows.map(r => [r.k, r.hours])) };
@@ -43,7 +45,7 @@ export const frostOf = low => low === null || low === undefined ? null : low <= 
 
 export const layersBar = () => `<div id="ly" hidden role="group" aria-label="Map layers" style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px">
 <button type="button" class="ly-b" data-m="power" aria-pressed="true">Power now</button><button type="button" class="ly-b" data-m="rel" aria-pressed="false">Reliability</button><button type="button" class="ly-b" data-m="cold" aria-pressed="false">Frost tonight</button>
-<span style="width:8px"></span><button type="button" class="ly-t" data-o="alerts" aria-pressed="false">Weather alerts</button><button type="button" class="ly-t" data-o="water" aria-pressed="false">Water breaks</button>
+<span style="width:8px"></span><button type="button" class="ly-t" data-o="alerts" aria-pressed="false">Weather alerts</button><button type="button" class="ly-t" data-o="water" aria-pressed="false">Water breaks</button><button type="button" class="ly-t" data-o="potholes" aria-pressed="false">Potholes</button>
 </div><style>#ly button{font:inherit;font-size:13px;padding:5px 10px;border-radius:999px;border:1px solid #a9aeb1;background:#fff;color:#1b1b1b;cursor:pointer}
 #ly button[aria-pressed=true]{background:#1a4480;border-color:#1a4480;color:#fff}#ly .ly-t[aria-pressed=true]{background:#fff;color:#1a4480;border:2px solid #1a4480;font-weight:600}</style>`;
 
@@ -51,7 +53,7 @@ export const layersScript = powerKey => `<script>(function(){
 var bar=document.getElementById("ly");if(!bar||!window.fetch)return;var fig=bar.nextElementSibling;while(fig&&fig.tagName!=="FIGURE")fig=fig.nextElementSibling;if(!fig)return;
 var svg=fig.querySelector("svg"),cap=fig.querySelector("figcaption"),note=fig.parentNode.querySelector(".ly-note"),rp=document.getElementById("rp");
 var paths={};fig.querySelectorAll("path[data-slug]").forEach(function(p){paths[p.getAttribute("data-slug")]=p;if(!p.getAttribute("data-live"))p.setAttribute("data-live",p.getAttribute("fill"));p.setAttribute("data-ttl",(p.querySelector("title")||{}).textContent||"");});
-var REL=${JSON.stringify(REL_STEPS)},COLD=${JSON.stringify(COLD_STEPS)},PK=cap.innerHTML,PN=note?note.textContent:"",D=null,mode="power",on={alerts:false,water:false};
+var REL=${JSON.stringify(REL_STEPS)},COLD=${JSON.stringify(COLD_STEPS)},PK=cap.innerHTML,PN=note?note.textContent:"",D=null,mode="power",on={alerts:false,water:false,potholes:false};
 var NAMES=${JSON.stringify(Object.fromEntries(COUNTIES.map(c => [c.slug, c.name])))},GRAY="#c9ccd0";
 function step(S,v){if(v===null||v===undefined)return GRAY;for(var i=0;i<S.length;i++)if(v<S[i][0])return S[i][1];return S[S.length-1][1];}
 function key(S,extra){return S.map(function(x){return '<span style="display:inline-flex;align-items:center;gap:5px"><i style="width:14px;height:14px;border-radius:2px;background:'+x[1]+';border:1px solid #c6cace"></i>'+x[2]+'</span>';}).join("")+(extra||"");}
@@ -68,8 +70,15 @@ function paint(){for(var k in paths){var p=paths[k];
  if(on.water)for(var w in D.water){var q=paths[w];if(!q)continue;var bb=q.getBBox(),t=D.water[w].breaks+D.water[w].leaks;if(!t)continue;
   var g=document.createElementNS("http://www.w3.org/2000/svg","g");g.setAttribute("class","ly-w");g.setAttribute("pointer-events","none");
   var cx=bb.x+bb.width/2,cy=bb.y+bb.height/2;g.innerHTML='<circle cx="'+cx+'" cy="'+cy+'" r="20" fill="#fff" stroke="#005ea2" stroke-width="2.5"/><text x="'+cx+'" y="'+cy+'" text-anchor="middle" dominant-baseline="central" font-size="18" font-weight="700" fill="#005ea2">'+t+'</text>';svg.appendChild(g);}
+ svg.querySelectorAll(".ly-p").forEach(function(x){x.remove();});
+ if(on.potholes&&D.potholes){var pg=document.createElementNS("http://www.w3.org/2000/svg","g");pg.setAttribute("class","ly-p");var h="";
+  D.potholes.dots.forEach(function(d){h+='<circle cx="'+d[0]+'" cy="'+d[1]+'" r="4.5" fill="#1b1b1b" stroke="#fff" stroke-width="1.5"><title>Pothole reported '+d[3]+(d[2]?' - '+d[2].replace(/[<&]/g,""):"")+'</title></circle>';});
+  for(var pk in D.potholes.counts){var pq=paths[pk];if(!pq)continue;var pb=pq.getBBox(),px=pb.x+pb.width/2-24,py=pb.y+pb.height/2+14;
+   h+='<g pointer-events="none"><rect x="'+px+'" y="'+py+'" width="30" height="24" rx="4" fill="#3d4551"/><text x="'+(px+15)+'" y="'+(py+12)+'" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="700" fill="#fff">'+D.potholes.counts[pk]+'</text></g>';}
+  pg.innerHTML=h;svg.appendChild(pg);}
  var ex="";if(on.alerts)ex+='<span style="display:inline-flex;align-items:center;gap:5px"><i style="width:14px;height:14px;border:3px solid #b50909;border-radius:2px"></i>warning</span><span style="display:inline-flex;align-items:center;gap:5px"><i style="width:14px;height:14px;border:3px solid #c05600;border-radius:2px"></i>watch</span><span style="display:inline-flex;align-items:center;gap:5px"><i style="width:14px;height:14px;border:3px solid #565c65;border-radius:2px"></i>advisory</span>';
  if(on.water)ex+='<span style="display:inline-flex;align-items:center;gap:5px"><i style="width:14px;height:14px;border:2px solid #005ea2;border-radius:50%;background:#fff"></i>number of open water main breaks and leaks (WSSC)</span>';
+ if(on.potholes&&D.potholes)ex+='<span style="display:inline-flex;align-items:center;gap:5px"><i style="width:10px;height:10px;border-radius:50%;background:#1b1b1b;border:2px solid #fff;box-shadow:0 0 0 1px #1b1b1b"></i>open pothole report (Baltimore City)</span><span style="display:inline-flex;align-items:center;gap:5px"><i style="width:16px;height:12px;border-radius:3px;background:#3d4551"></i>open pothole reports by county (no street given)</span>';
  cap.innerHTML=(mode==="power"?PK:mode==="rel"?key(REL,NOD):key(COLD,NOD))+ex;
  if(note)note.innerHTML=mode==="power"?PN:mode==="rel"?"Hours each county spent in notable outages (1% of customers or 1,000 out), "+(D.rel?D.rel.period:"")+", from Local Signals' archive. Tap a county for its full report.":"Frost risk tonight, from the National Weather Service's forecast low. Frost possible: cover tender plants. Freeze: bring potted plants in and drain outdoor hoses. Hard freeze: protect pipes too. <a href='/alerts#frost'>Get an email before the first frost</a>.";
  if(rp)rp.style.display=mode==="power"?"":"none";var tg=fig.querySelector(".rp-tag");if(tg)tg.style.visibility=mode==="power"?"":"hidden";}   // (Dec 10, owner: "the card could stay on all layers")
@@ -80,6 +89,7 @@ bar.addEventListener("click",function(ev){var b=ev.target.closest("button");if(!
 fetch("/api/layers").then(function(r){return r.ok?r.json():null;}).then(function(d){if(!d)return;D=d;
  if(!d.rel)bar.querySelector('[data-m=rel]').remove();if(!d.cold)bar.querySelector('[data-m=cold]').remove();
  if(!Object.keys(d.water).length)bar.querySelector('[data-o=water]').remove();
+ var phb=bar.querySelector('[data-o=potholes]');if(!d.potholes)phb.remove();else phb.textContent="Potholes ("+d.potholes.total+")";
  var a=Object.keys(d.alerts).length,ab=bar.querySelector('[data-o=alerts]');if(!a)ab.remove();else ab.textContent="Weather alerts ("+a+")";
  bar.hidden=false;bar.style.display="flex";}).catch(function(){});
 })();</script>`;

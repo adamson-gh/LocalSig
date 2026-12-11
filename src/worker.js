@@ -19,6 +19,7 @@ import { MD_PATHS, MAP_W, MAP_H } from "./mdmap.js";
 import { replayData, replayBar } from "./replay.js";
 import { layersData, layersBar, layersScript } from "./layers.js";
 import { frostSignup, frostConfirm, frostStop, frostCheck, frostLine } from "./frost.js";
+import { collectPotholes } from "./potholes.js";
 import { ZIPS_BY_COUNTY } from "./zipcounty.js";
 import { TOWNS, townBySlug, townOfZip, townsInCounty } from "./towns.js";
 import { newsData, newsHtml } from "./news.js";
@@ -56,7 +57,7 @@ import { ESSENTIALS, PRODUCTS, ASSOCIATE_NOTE, hasAmazon, sponsorIds } from "./p
 import { hm } from "./hours.js";
 import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText, busyBin, restoreFor, rankText, rankShort, EARLY_NOTE } from "./reliability.js";
 
-export const VERSION = "0.6.17";
+export const VERSION = "0.7.0";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "Local Signals answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
@@ -1023,6 +1024,11 @@ const handler = {
     // (Dec 4, owner: "Yes") once a day after the 10 UTC pull: outage events and each place's reliability numbers (src/reliability.js)
     else {
       if (env && env.DB) ctx.waitUntil(purgeQuotes(env).catch(() => 0));
+      // (Dec 10, owner: "start potholes layer") open pothole reports every 3 hours (src/potholes.js)
+      if (env && env.DB)
+        ctx.waitUntil((async () => (new Date(event && event.scheduledTime || Date.now()).getUTCHours() % 3 === 2 || !(await env.DB.prepare("SELECT 1 x FROM potholes LIMIT 1").first()))
+          ? collectPotholes(env, { fetcher: fetcher || fetch, appToken: env.SOCRATA_TOKEN || "" }) : null)().catch(e => env.DB.prepare("INSERT INTO collector_runs (ts, name, status, detail) VALUES (?, 'potholes', 'error', ?)")
+          .bind(new Date().toISOString().slice(0, 19) + "Z", String(e && e.message || e).slice(0, 200)).run().catch(() => null)));
       // (Dec 10, owner: "yes on the subscription") frost heads-up emails, at 3 PM Maryland time (src/frost.js)
       if (env && env.DB) ctx.waitUntil(frostCheck(env).catch(e => env.DB.prepare("INSERT INTO collector_runs (ts, name, status, detail) VALUES (?, 'frost', 'error', ?)")
         .bind(new Date().toISOString().slice(0, 19) + "Z", String(e && e.message || e).slice(0, 200)).run().catch(() => null)));

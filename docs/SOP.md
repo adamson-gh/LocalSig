@@ -187,6 +187,13 @@ unknown, how long outages like this usually last here.
   (searchBar in worker.js; home passes the hint "20874 or Germantown"). The home page leads with the map. It uses /api/where like the home box and shows
   the not-found line in place. It is not sticky on purpose: on a phone it would cover the page.
 
+- **Potholes layer.** src/potholes.js, table potholes (migrations_2026-12-10_potholes.sql), every 3 hours (UTC hour % 3 == 2) or when empty.
+  Baltimore City: Open Baltimore's ArcGIS 311 layer, SRType 'TRM-Potholes', SRStatus 'Open' (duplicates excluded) - address and location,
+  drawn as dots with src/geo.js (the map's own Lambert projection, checked against d3). Montgomery: dataMontgomery s6aq-s5u8 (open MC311,
+  sub-area 'Pothole Repair') - ZIP only, drawn as a count on the county. Reports older than 60 days are left out (some stay "in progress"
+  for years). A report gone from the open list is marked open = 0 (closed_seen). Errors: collector_runs 'potholes'. Later (owner's
+  idea): a pre-drive briefing that narrates a route with the potholes on it - needs routing and works only where reports have locations.
+
 - **Frost heads-up emails.** src/frost.js, table frost_subs (migrations_2026-12-10_frost_subs.sql). Sign-up on /alerts#frost
   (confirm link, stop link that deletes the row; the cap is shared with the outage emails). The hourly run sends at 3 PM Maryland time:
   a county is due when tonight's newest forecast low is 36°F or below and each of the 7+ nights before had a recorded low of 37°F or
