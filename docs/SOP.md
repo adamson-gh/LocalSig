@@ -191,8 +191,9 @@ unknown, how long outages like this usually last here.
   Baltimore City: Open Baltimore's ArcGIS 311 layer, SRType 'TRM-Potholes', SRStatus 'Open' (duplicates excluded) - address and location,
   drawn as dots with src/geo.js (the map's own Lambert projection, checked against d3). Montgomery: dataMontgomery s6aq-s5u8 (open MC311,
   sub-area 'Pothole Repair') - ZIP only, drawn as a count on the county. Reports older than 60 days are left out (some stay "in progress"
-  for years). A report gone from the open list is marked open = 0 (closed_seen). Errors: collector_runs 'potholes'. Later (owner's
-  idea): a pre-drive briefing that narrates a route with the potholes on it - needs routing and works only where reports have locations.
+  for years). A report gone from the open list is marked open = 0 (closed_seen). Errors: collector_runs 'potholes'. An empty table is filled
+  on the first /api/layers call too. Owner (Dec 10): no drive briefing - the intersection or address on each report is enough. Pothole,
+  frost, water and outage numbers are "nuggets" for the auto-written news (The Local Signal).
 
 - **Frost heads-up emails.** src/frost.js, table frost_subs (migrations_2026-12-10_frost_subs.sql). Sign-up on /alerts#frost
   (confirm link, stop link that deletes the row; the cap is shared with the outage emails). The hourly run sends at 3 PM Maryland time:

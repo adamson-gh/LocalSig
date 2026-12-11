@@ -1,4 +1,6 @@
 # Changelog
+## 0.7.1 - 2026-12-10
+- Potholes: the first visit fills the empty list right away, so the layer shows without waiting for the hourly run.
 ## 0.7.0 - 2026-12-10
 - Home map: a Potholes layer (owner). Open pothole reports from Baltimore City's 311 (a dot at each, with its address and day) and Montgomery County's MC311 (a count on the county - that feed gives only the ZIP code). Reports older than 60 days are left out. Read every 3 hours (src/potholes.js); the map projection for dots is src/geo.js.
 ## 0.6.17 - 2026-12-10
