@@ -1,4 +1,6 @@
 # Changelog
+## 0.6.13 - 2026-12-10
+- Water breaks key: an empty circle, "number of open water main breaks and leaks" - the sample 3 read like a count (owner). The counts on the map are centered in their circles.
 ## 0.6.12 - 2026-12-10
 - Home map: the landing replay plays for everyone, reduced-motion settings included (owner's desktop showed only LIVE). Only the colours change; any tap stops it.
 ## 0.6.11 - 2026-12-10
