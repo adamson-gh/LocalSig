@@ -1,4 +1,7 @@
 # Changelog
+## 0.6.7 - 2026-12-10
+- Frost heads-up by email (owner): sign up on the alerts page (#frost) for ZIP codes or counties; one email the afternoon before the first frost of fall or a late spring frost (36°F or colder after 7+ frost-free nights), with what to cover or bring in, and a stop link. Not every winter night.
+- County and ZIP pages say tonight's frost level ("Freeze tonight (low 30°F)") next to the weather alerts, so the map's Frost layer and the pages agree; the Frost layer's note links to the sign-up.
 ## 0.6.6 - 2026-12-10
 - Map: "Cold tonight" is now "Frost tonight" (owner): hard freeze (28°F or below), freeze (29 to 32°F), frost possible (33 to 36°F), no frost - with what to do for plants, hoses and pipes.
 ## 0.6.5 - 2026-12-10

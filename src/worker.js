@@ -18,6 +18,7 @@ import { PUBLIC_SANS_WOFF2 } from "./font.js";
 import { MD_PATHS, MAP_W, MAP_H } from "./mdmap.js";
 import { replayData, replayBar } from "./replay.js";
 import { layersData, layersBar, layersScript } from "./layers.js";
+import { frostSignup, frostConfirm, frostStop, frostCheck, frostLine } from "./frost.js";
 import { ZIPS_BY_COUNTY } from "./zipcounty.js";
 import { TOWNS, townBySlug, townOfZip, townsInCounty } from "./towns.js";
 import { newsData, newsHtml } from "./news.js";
@@ -55,7 +56,7 @@ import { ESSENTIALS, PRODUCTS, ASSOCIATE_NOTE, hasAmazon, sponsorIds } from "./p
 import { hm } from "./hours.js";
 import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText, busyBin, restoreFor, rankText, rankShort, EARLY_NOTE } from "./reliability.js";
 
-export const VERSION = "0.6.6";
+export const VERSION = "0.6.7";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS = "Local Signals answers what is going on right now in a Maryland county or ZIP code: power outages (State of Maryland data, " +
   "refreshed by the utilities every 15 minutes), National Weather Service alerts, WSSC Water notices (Montgomery and Prince George's) and " +
@@ -435,11 +436,12 @@ ${shareButton(`${where}: ${line}`, `${origin}/town/${town.slug}`)}
 ${total >= ZIP_FEW ? `<h2>What to do</h2>${outBlock()}` : `<details class="card"><summary><b>If your power goes out</b></summary>${outBlock(null)}</details>`}`,
     snap, { desc: `${where}: ${line} ${evergreen(where, slugs)}`, url: `${origin}/town/${town.slug}` });
 }
-function countyPage(origin, r, snap, river = null) {
+function countyPage(origin, r, snap, river = null, low = null) {
   return page(origin, `${r.county.name}, MD power outages now - Local Signals`, `<h1>${esc(r.county.name)}</h1><p class="sub">${lvl(r.status === "all clear" ? "ok" : r.status === "act now" ? "major" : r.status === "can't tell" ? "unknown" : "notable")} ${esc(r.answer)}</p>
 ${shareButton(`${r.county.name}: ${r.answer}`, `${origin}/county/${r.county.slug}`)}
 ${r.signals.map(s => `<div class="card">${lvl(s.level)}<b>${esc({ power: "Power", weather: "Weather", water: "Water", grid: "Grid" }[s.kind])}</b>: ${esc(s.text)}
 ${s.what_to_do ? `<p class="todo"><b>What to do:</b> ${esc(s.what_to_do)}</p>` : ""}${s.kind === "power" && (s.level === "notable" || s.level === "major") ? outBlock() : ""}<div class="src">Source: <a href="${esc(s.link)}" rel="noopener">${esc(s.source)}</a></div></div>`).join("")}
+${frostLine(low) ? `<div class="card"><b>Tonight</b>: ${esc(frostLine(low))} - the National Weather Service's forecast low. <a href="${origin}/alerts#frost">Frost heads-up by email</a></div>` : ""}
 ${r.signals.some(s => s.kind === "power" && (s.level === "notable" || s.level === "major")) ? "" : `<details class="card"><summary><b>If your power goes out</b></summary>${outBlock(null)}</details>`}
 ${riverCard(river, esc)}
 ${historyBox(origin, r.county)}
@@ -478,7 +480,7 @@ ${x.help && x.help.cold ? coldCard(x.help.cold) : ""}${few && (ongoing || (x.hel
 ${z.out >= ZIP_FEW ? `<p style="font-size:15px"><b>Out at your place?</b> Report it to your power company - the numbers are below.</p>` : ""}${alertLine(origin, [z.zip], z.out >= ZIP_FEW, c ? c.slug : "")}</div></section>${shareButton(shareText, `${origin}/zip/${z.zip}`)}
 ${z.out > 0 ? `<h2>What to do</h2>${z.what_to_do ? `<p><b>If you still have power:</b> ${esc(z.what_to_do.replace(/^If you still have power: /i, ""))}</p>` : ""}${outBlock()}`
   : `<details class="card"><summary><b>If your power goes out</b></summary>${outBlock(null)}</details>`}
-<div class="rows">${row("Weather alerts", sig.find(s0 => s0.kind === "weather"), "None")}${row("Water (WSSC)", water, "None")}${row("Grid (PJM)", sig.find(s0 => s0.kind === "grid"), "Normal")}</div>
+<div class="rows">${row("Weather alerts", sig.find(s0 => s0.kind === "weather"), "None")}${frostLine(x.low) ? `<div><span>Tonight</span><span style="text-align:right">${esc(frostLine(x.low))}</span></div>` : ""}${row("Water (WSSC)", water, "None")}${row("Grid (PJM)", sig.find(s0 => s0.kind === "grid"), "Normal")}</div>
 ${riverCard(x.river, esc)}
 ${(() => { const recentOut = !!(h && h.recent && h.recent[0] && Date.now() - Date.parse(h.recent[0].end) < 864e5);
   return surveyCard(z.out > 0 || recentOut ? "helped" : "why", houseAd(origin, z.zip, { out: z.out > 0, recentOutage: recentOut, esc }), { zip: z.zip, esc }); })()}
@@ -910,8 +912,15 @@ ${emailOn(env) ? `<h2>Or by email</h2><div class="card"><form id="em-form"><labe
 <script>(function(){var f=document.getElementById("em-form"),m=document.getElementById("em-msg");f.addEventListener("submit",function(e){e.preventDefault();m.textContent="Saving...";
 fetch("/alerts/email",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({email:document.getElementById("em-addr").value,places:document.getElementById("em-places").value,website:document.getElementById("em-web").value})})
 .then(function(r){return r.json()}).then(function(j){m.textContent=j.error||(j.confirmed?"You're already signed up - the places are updated.":"Check your email and tap the link to confirm.")}).catch(function(){m.textContent="Not saved - please try again."})})})()</script>` : ""}
+${emailOn(env) ? `<h2 id="frost">Frost heads-up, for gardens</h2><div class="card"><form id="fr-form"><label style="flex:1 1 220px">Your email <input id="fr-addr" type="email" autocomplete="email" required style="width:100%"></label>
+<label style="flex:1 1 220px">ZIP codes or counties <input id="fr-places" required style="width:100%" placeholder="e.g. 20874, Montgomery"></label><input id="fr-web" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true"><button>Email me before frost</button></form>
+<p id="fr-msg" class="src" style="margin-top:8px" role="status"></p></div>
+<p class="src">One email the afternoon before the first frost of fall, and before any late spring frost (a night of 36°F or colder after a week or more without one) - not every cold winter night. Each says how cold and what to cover or bring in.</p>
+<script>(function(){var f=document.getElementById("fr-form"),m=document.getElementById("fr-msg");f.addEventListener("submit",function(e){e.preventDefault();m.textContent="Saving...";
+fetch("/alerts/frost",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({email:document.getElementById("fr-addr").value,places:document.getElementById("fr-places").value,website:document.getElementById("fr-web").value})})
+.then(function(r){return r.json()}).then(function(j){m.textContent=j.error||(j.confirmed?"You're already signed up - the places are updated.":"Check your email and tap the link to confirm.")}).catch(function(){m.textContent="Not saved - please try again."})})})()</script>` : ""}
 <script>(function(){var q=new URLSearchParams(location.search),z=(q.get("places")||q.get("zip")||"").split(",").filter(function(x){return /^2[01]\d{3}$/.test(x)}).slice(0,5).join(", ");if(!z)return;
-["al-places","em-places"].forEach(function(id){var i=document.getElementById(id);if(i&&!i.value)i.value=z})})()</script>`;
+["al-places","em-places","fr-places"].forEach(function(id){var i=document.getElementById(id);if(i&&!i.value)i.value=z})})()</script>`;
   const r = page(origin, "Outage alerts - Local Signals", body, null);
   return new Response(r.body, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
 }
@@ -1009,6 +1018,9 @@ const handler = {
     // (Dec 4, owner: "Yes") once a day after the 10 UTC pull: outage events and each place's reliability numbers (src/reliability.js)
     else {
       if (env && env.DB) ctx.waitUntil(purgeQuotes(env).catch(() => 0));
+      // (Dec 10, owner: "yes on the subscription") frost heads-up emails, at 3 PM Maryland time (src/frost.js)
+      if (env && env.DB) ctx.waitUntil(frostCheck(env).catch(e => env.DB.prepare("INSERT INTO collector_runs (ts, name, status, detail) VALUES (?, 'frost', 'error', ?)")
+        .bind(new Date().toISOString().slice(0, 19) + "Z", String(e && e.message || e).slice(0, 200)).run().catch(() => null)));
       // (Dec 9, owner: "yes yes") Maryland's monthly electricity price from EIA, once a day at 11 UTC (src/prices.js)
       if (env && env.DB && env.EIA_KEY)   // ...and the first hour after the key is set, while the table is still empty
         ctx.waitUntil((async () => (new Date(event && event.scheduledTime || Date.now()).getUTCHours() === 11 || !(await env.DB.prepare("SELECT 1 x FROM energy_price LIMIT 1").first()))
@@ -1155,6 +1167,22 @@ ${EPISODE_JS}`, null, { desc: eps.length ? `Local Signals Weekly, ${md(eps[0].da
       const r = await emailSignup(env, b, origin).catch(() => ({ error: "Not saved - please try again." }));
       log({ kind: "page", tool: "alerts", status: r.error ? "email-refused" : "email-signup" });
       return noStore(json(r.error ? { error: r.error } : r, r.error ? 400 : 200));
+    }
+    if (path === "/alerts/frost" && request.method === "POST") {   // (Dec 10) frost heads-up sign-up
+      let b = {};
+      try { b = JSON.parse((await request.text()).slice(0, 2000)); } catch (e) {}
+      const r = await frostSignup(env, b, origin).catch(() => ({ error: "Not saved - please try again." }));
+      log({ kind: "page", tool: "alerts", status: r.error ? "frost-refused" : "frost-signup" });
+      return noStore(json(r.error ? { error: r.error } : r, r.error ? 400 : 200));
+    }
+    if (path === "/alerts/frost/confirm") {
+      const ps = await frostConfirm(env, url.searchParams.get("t")).catch(() => null);
+      return noStore(page(origin, "Frost heads-up - Local Signals", ps ? `<h1>You're set</h1><p class="sub">You'll get an email the afternoon before the first frost of fall, and before any late spring frost, in ${esc(ps.map(p => p.label).join(", "))}. Every email has a link to stop them.</p><p><a href="${origin}/">Back to the map</a></p>`
+        : `<h1>That link didn't work</h1><p class="sub">It may have been used already, or the sign-up was removed. <a href="${origin}/alerts#frost">Sign up again</a></p>`, null));
+    }
+    if (path === "/alerts/frost/stop") {
+      await frostStop(env, url.searchParams.get("t")).catch(() => false);
+      return noStore(page(origin, "Frost emails stopped - Local Signals", `<h1>Frost emails stopped</h1><p class="sub">Your address and the places you picked are deleted. <a href="${origin}/alerts#frost">Sign up again any time</a>.</p>`, null));
     }
     if (path === "/alerts/email/confirm") {
       const ps = await emailConfirm(env, url.searchParams.get("t"), await snapFn()).catch(() => null);
@@ -1427,7 +1455,8 @@ ${EPISODE_JS}`, null, { desc: eps.length ? `Local Signals Weekly, ${md(eps[0].da
         try { return await outageHelp(env, r, pl.county, s, Date.now(), more.hist); } catch (e) { return null; } }) : null;
       const restore = help ? help.restore : null;
       const river = pl.county && pl.county.wssc && env && env.DB ? await cachedJson(ctx, `${origin}/__river`, async () => { try { return await riverStatus(env); } catch (e) { return null; } }) : null;
-      return zipPage(origin, r, s, { county: pl.county, place: pl.place, cr: pl.county ? forCounty(pl.county.slug, s) : null, ...more, river, restore, help });
+      const low = pl.county && env && env.DB ? await cachedJson(ctx, `${origin}/__low/${pl.county.slug}`, async () => ({ v: await tonightLow(env, pl.county.slug) }), 900).then(x => x && Number.isFinite(x.v) ? x.v : null).catch(() => null) : null;   // (Dec 10) tonight's frost level
+      return zipPage(origin, r, s, { county: pl.county, place: pl.place, cr: pl.county ? forCounty(pl.county.slug, s) : null, ...more, river, restore, help, low });
     }
     // (Dec 5, the D1 read limit) crawlers stay off the pages that read the most: records, the API, MCP
     if (path === "/robots.txt") return new Response("User-agent: *\nDisallow: /evidence\nDisallow: /data/files/\nDisallow: /widget/\nDisallow: /weekly/\nDisallow: /api/\nDisallow: /mcp\nDisallow: /reliability/rebuild\nDisallow: /access/list\nDisallow: /owner/\nDisallow: /health/report\nSitemap: " + SITE + "/sitemap.xml\n",
@@ -1448,7 +1477,8 @@ ${EPISODE_JS}`, null, { desc: eps.length ? `Local Signals Weekly, ${md(eps[0].da
     if (m) {
       const s = await snapFn(), r = forCounty(findCounty(m[1]) || m[1], s);
       log({ kind: "page", tool: "county", county: r ? r.county.slug : m[1], status: r ? r.status : "unknown" });
-      if (r) return countyPage(origin, r, s, WATER_COUNTIES.includes(r.county.slug) && env && env.DB ? await cachedJson(ctx, `${origin}/__river`, async () => { try { return await riverStatus(env); } catch (e) { return null; } }) : null);
+      if (r) return countyPage(origin, r, s, WATER_COUNTIES.includes(r.county.slug) && env && env.DB ? await cachedJson(ctx, `${origin}/__river`, async () => { try { return await riverStatus(env); } catch (e) { return null; } }) : null,
+        env && env.DB ? await cachedJson(ctx, `${origin}/__low/${r.county.slug}`, async () => ({ v: await tonightLow(env, r.county.slug) }), 900).then(x => x && Number.isFinite(x.v) ? x.v : null).catch(() => null) : null);
     }
     return page(origin, "Not found - Local Signals", `<h1>Not found</h1><p><a href="${origin}/">Maryland counties</a></p>`, null);
   },

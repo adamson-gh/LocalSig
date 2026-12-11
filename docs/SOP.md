@@ -187,6 +187,13 @@ unknown, how long outages like this usually last here.
   (searchBar in worker.js; home passes the hint "20874 or Germantown"). The home page leads with the map. It uses /api/where like the home box and shows
   the not-found line in place. It is not sticky on purpose: on a phone it would cover the page.
 
+- **Frost heads-up emails.** src/frost.js, table frost_subs (migrations_2026-12-10_frost_subs.sql). Sign-up on /alerts#frost
+  (confirm link, stop link that deletes the row; the cap is shared with the outage emails). The hourly run sends at 3 PM Maryland time:
+  a county is due when tonight's newest forecast low is 36°F or below and each of the 7+ nights before had a recorded low of 37°F or
+  above (a missing night ends the run, so a new archive never fires). One email per sign-up per day (last_sent). County and ZIP pages
+  show tonight's frost level (frostLine) because NWS frost/freeze advisories stop after the growing season - "Weather alerts: none" and
+  "Freeze tonight" are both true.
+
 - **Map layers.** Above the home map (layers.js; /api/layers cached 10 minutes). Shadings, one at a time: Power now (live share,
   blue; the replay slider shows only here), Reliability (orange: reliability table's county hours in notable outages, the period in
   words), Frost tonight (purple, owner Dec 10: frost risk from forecast_day's newest low for today's Maryland day - hard freeze <=28, freeze 29-32, frost possible 33-36, no frost). Overlays on any shading: Weather alerts (county
