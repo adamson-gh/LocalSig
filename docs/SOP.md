@@ -46,6 +46,8 @@ brand approves deep links (EcoFlow, Jackery), its Amazon links are swapped for b
 - Product links, when there are any, say "Paid link" next to them, and never appear on outage records, rankings or
   in a storm (see the Be ready page). A power bank is never suggested for anything that plugs into the wall (`test_ready.mjs`).
 
+**Affiliate networks (Dec 11, 2026):** CJ (Bluetti, Jackery), Impact (Anker, Home Depot, Lowe's), Awin (EcoFlow). Impact owns-the-site proof is a meta tag plus comment in the page head (`src/worker.js`). Never add a network's tracking or link-rewriting script; links are added by hand on Be ready, under the rules above.
+
 ## 2. The weekly episode (Local Signals Weekly)
 
 About 90 seconds, published Sunday evening or Monday morning.

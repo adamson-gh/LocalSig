@@ -1,4 +1,6 @@
 # Changelog
+## 0.7.21 - 2026-12-11
+- Site ownership tag for the Impact affiliate network in the page head (owner). Not Impact's tracking script - the site loads no outside trackers.
 ## 0.7.20 - 2026-12-11
 - CI installs Pillow for the weekly video's test (the GitHub run failed without it).
 ## 0.7.19 - 2026-12-11
