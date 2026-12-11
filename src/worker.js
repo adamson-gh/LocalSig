@@ -1456,8 +1456,9 @@ ${EPISODE_JS}`, null, { desc: eps.length ? `Local Signals Weekly, ${md(eps[0].da
       const lg = zr && env && env.DB ? await env.DB.prepare("SELECT start, hours, big_hours FROM outage_event WHERE kind = 'zip' AND k = ? AND peak >= ? AND COALESCE(flat, 0) < 96 ORDER BY hours DESC LIMIT 1").bind(zr, ZIP_FEW).first().catch(() => null) : null;
       const rc = zr ? ((placeOf(zr) || {}).county || {}).slug || "" : "";
       log({ kind: "page", tool: "ready", zip: zr || undefined, county: rc || undefined });   // (Dec 9) by county, for the sponsor pitch
-      const outNow = zr ? ((forZip(zr, await snapFn()) || {}).out || 0) >= ZIP_FEW : false;   // (Dec 8) no product picks while this ZIP is out
-      return page(origin, "Be ready: backup power - Local Signals", `<style>${READY_CSS}${QUOTE_CSS}</style>` + readyBody({ origin, county: rc, zip: zr, place: zr ? placeOf(zr).place : "", typical: rel && rel.outages ? rel.typical : 0, esc, outNow, longest: longestLine(lg, t => new Date(t).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/New_York" })) }), null,
+      const outNow = zr ? ((forZip(zr, await snapFn()) || {}).out || 0) >= ZIP_FEW : false;
+      const rlow = rc && env && env.DB ? await cachedJson(ctx, `${origin}/__low/${rc}`, async () => ({ v: await tonightLow(env, rc) }), 900).then(x => x && Number.isFinite(x.v) ? x.v : null).catch(() => null) : null;   // (Dec 11) for the free ways   // (Dec 8) no product picks while this ZIP is out
+      return page(origin, "Be ready: backup power - Local Signals", `<style>${READY_CSS}${QUOTE_CSS}</style>` + readyBody({ origin, county: rc, countyName: zr ? (((placeOf(zr) || {}).county || {}).name || "") : "", low: rlow, zip: zr, place: zr ? placeOf(zr).place : "", typical: rel && rel.outages ? rel.typical : 0, esc, outNow, longest: longestLine(lg, t => new Date(t).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/New_York" })) }), null,
         { desc: "How much battery would keep your fridge, phones and Wi-Fi running through a power outage? Two taps.", url: `${origin}/ready${zr ? "?zip=" + zr : ""}` });
     }
     if (path === "/sitemap.xml") {   // (Dec 7) for search engines on the new address: the pages people search for - every county and ZIP code

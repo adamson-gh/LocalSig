@@ -46,6 +46,8 @@ brand approves deep links (EcoFlow, Jackery), its Amazon links are swapped for b
 - Product links, when there are any, say "Paid link" next to them, and never appear on outage records, rankings or
   in a storm (see the Be ready page). A power bank is never suggested for anything that plugs into the wall (`test_ready.mjs`).
 
+**Free ways (Dec 11, 2026, owner: "yes"):** the Be ready free box is personal when there's a ZIP (`src/free_ways.js`): the county's power companies and outage lines (Office of People's Counsel list; re-check yearly), the fridge line set against the ZIP's typical outage, tonight's low with the county's warming line, pipes on a hard-freeze night (28°F or colder), the medical guide. It always comes before any paid pick.
+
 **ZIP page during an outage (Dec 11, 2026, owner):** "Out at your home, but not here?" shows only when nothing is out in that ZIP or town. "How long it may last" is one sentence ("based on previous outages of this kind, the data suggests it will be over within X of starting") plus "A guide from past outages, not a promise." The counts behind it stay in the agents' text and the API.
 
 **Too many outages? page (Dec 11, 2026, owner):** three steps, then a box (15px above it), "Make the next outage easier" / "Plan for the next one" (a light navy band: drawing, words, solid button in a row; stacked on a phone), sending people to Be ready, where the free ways come first and the calculator finds the right size. No product or paid link on the page itself (`test_selling.mjs`).

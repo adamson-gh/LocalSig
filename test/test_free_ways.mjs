@@ -1,0 +1,21 @@
+// (Dec 11, owner: "yes") the free ways, made personal from what the site knows; plain without a ZIP.
+import assert from "node:assert/strict";
+import { freeWaysHtml, POWER_BY_COUNTY } from "../src/free_ways.js";
+import { COUNTIES } from "../src/counties.js";
+const esc = s => String(s);
+const g = freeWaysHtml({ origin: "https://x", esc });
+assert.ok(/The company is on your bill/.test(g) && /about 48 in a full freezer/.test(g) && !/Tonight's low/.test(g), "no ZIP: the plain versions");
+const short = freeWaysHtml({ origin: "https://x", esc, where: "ZIP 20874", county: "montgomery", countyName: "Montgomery County", typical: 1.5, low: 24 });
+assert.ok(/Pepco: <a href="tel:18777372662">/.test(short) && /yours is on your bill/.test(short), "the county's power companies, tappable");
+assert.ok(/Outages here have typically lasted about 1 hour 30 min/.test(short) && /likely fine/.test(short), "short outages here: the closed fridge is enough");
+assert.ok(/Tonight's low in Montgomery County: 24°F/.test(short) && /240-907-2688/.test(short), "tonight's low and the county's own warming line");
+assert.ok(/Hard freeze tonight: protect the pipes/.test(short), "a hard freeze: the pipes line");
+const long = freeWaysHtml({ origin: "https://x", esc, where: "ZIP 21613", county: "dorchester", countyName: "Dorchester County", typical: 6, low: 40 });
+assert.ok(/longer than a closed fridge stays cold/.test(long) && /cooler with ice/.test(long) && !/protect the pipes/.test(long), "long outages here: when to move food; no pipes line above freezing");
+assert.ok(/Delmarva Power: <a href="tel:18008988045">/.test(long) && /Choptank Electric/.test(long) && /Call 211/.test(long), "Eastern Shore companies; 211 where there's no county line");
+assert.ok(/1-800-898-8042/.test(freeWaysHtml({ origin: "https://x", esc, where: "ZIP 21921", county: "cecil" })), "Delmarva's Cecil and Harford line");
+const warm = freeWaysHtml({ origin: "https://x", esc, county: "charles", low: 70, now: Date.parse("2026-07-01T12:00:00Z") });
+assert.ok(/Too hot or too cold at home/.test(warm) && !/Stay warm safely/.test(warm), "summer: the plain hot-or-cold line");
+for (const c of COUNTIES) assert.ok(POWER_BY_COUNTY[c.slug] && POWER_BY_COUNTY[c.slug].length, "every county has its power companies: " + c.slug);
+assert.ok(g.indexOf("/help/medical") > 0, "the medical guide is one tap away");
+console.log("test_free_ways ok");

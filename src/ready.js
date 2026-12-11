@@ -1,3 +1,4 @@
+import { freeWaysHtml } from "./free_ways.js";
 import { PRODUCTS, ASSOCIATE_NOTE, PAID_NOTE, storeWords, hasAmazon, ART, SPONSORS, ESSENTIALS, ESS_ART } from "./products.js";
 import { hm } from "./hours.js";
 import { quoteHtml } from "./quote.js";
@@ -83,7 +84,7 @@ ${p.what ? `<p class="kind">${esc(p.what)}</p>` : ""}<p class="pn"><b>${esc(p.na
 ${p.url ? `<p class="pl"><a class="go" href="${esc(p.url)}" target="_blank" rel="sponsored noopener" data-id="${esc(p.id)}">See ${esc(storeWords(p))}</a> <span class="paid">Paid link</span></p>` : ""}${p.extra && p.extra.url ? `<p class="pl"><a class="go" href="${esc(p.extra.url)}" target="_blank" rel="sponsored noopener" data-id="${esc(p.extra.id)}">${esc(p.extra.label)}</a> <span class="paid">Paid link</span></p>` : ""}</div></div>`).join("")}</div>
 ${items.some(p => (p.url || (p.extra && p.extra.url))) ? `<p class="src">${esc(PAID_NOTE)}${items.some(p => p.store === "Amazon" && (p.url || (p.extra && p.extra.url))) ? " " + esc(ASSOCIATE_NOTE) : ""}</p>` : ""}</section>`;
 }
-export function readyBody({ origin, zip, place, typical, esc, longest, outNow = 0, county = "" }) {
+export function readyBody({ origin, zip, place, typical, esc, longest, outNow = 0, county = "", countyName = "", low = null }) {
   const ls = lengths(typical), first = ls[0].h;
   const where = zip ? `ZIP ${esc(zip)}${place ? " (" + esc(place) + ")" : ""}` : "";
   return `<h1>Be ready: backup power</h1>
@@ -97,12 +98,7 @@ ${longest ? `<div class="worst"><p>${esc(longest.text)}</p><button type="button"
 <p class="bf" id="bf" aria-live="polite"></p>
 <p class="src" id="rn"></p></div>
 <!-- (Dec 11, owner's selling rules: free help before paid help) -->
-<div class="card"><p><b>Free ways through an outage first</b></p><ul class="steps" style="margin:6px 0 0">
-<li>Report it to your power company, even if neighbors are out.</li>
-<li>Keep the fridge and freezer closed: about 4 hours of cold in a closed fridge, about 48 in a full freezer. Coolers with ice stretch that.</li>
-<li>Charge phones in a car (outside, never in a closed garage) or at a library or community center.</li>
-<li>Too hot or too cold at home? Call 211 for open warming and cooling centers.</li>
-<li>A generator only ever runs outside, far from windows and doors.</li></ul></div>
+${freeWaysHtml({ origin, esc, where, county, countyName, typical, low })}
 ${fitsHtml(esc, PRODUCTS, county)}
 ${essentialsHtml(esc)}
 ${quoteHtml(esc, zip, county)}

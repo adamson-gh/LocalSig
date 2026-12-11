@@ -8,7 +8,7 @@ const PSC_CAD = { phone: "410-767-8028", tollFree: "1-800-492-0474", hours: "wee
 const DHS_ENERGY = { phone: "1-800-332-6347", apply: "https://MarylandBenefits.gov", url: "https://dhs.maryland.gov/office-of-home-energy-programs/" };
 const WARMING_LIST = "https://health.maryland.gov/preparedness/Pages/Warming-Center-Contact-List-2026.aspx";
 // counties' own lines for warming centers and shelter, from the Maryland Department of Health's list (WARMING_LIST); others: the list
-const COUNTY_LINES = {
+export const COUNTY_LINES = {
   montgomery: "Call 311. Daytime warming centers: 240-907-2688. Emergency shelter: 240-777-4000.",
   "prince-georges": "Warming centers: 301-883-7879. Overnight shelter hotline: 1-888-731-0999.",
   frederick: "Shelters and warming centers: 301-600-1029 (press 9).",
