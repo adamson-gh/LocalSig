@@ -154,3 +154,4 @@ CREATE TABLE IF NOT EXISTS potholes (
 CREATE INDEX IF NOT EXISTS potholes_open ON potholes (open, created);
 -- (Dec 10, 2026, owner: "yes") one value per Maryland day per key, for The Local Signal's "since we started counting" and "usual" (src/nuggets.js)
 CREATE TABLE IF NOT EXISTS nugget_day (day TEXT NOT NULL, key TEXT NOT NULL, value REAL NOT NULL, PRIMARY KEY (day, key));
+CREATE TABLE IF NOT EXISTS site_errors (day TEXT NOT NULL, kind TEXT NOT NULL, place TEXT NOT NULL, name TEXT NOT NULL, msg TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 1, last TEXT, PRIMARY KEY (day, kind, place, name, msg));

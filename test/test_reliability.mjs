@@ -1,5 +1,6 @@
 // (Dec 4, owner: "Yes") reliability: outages and hours with an outage, the typical (median) length, a rank against the other places,
 // no grades, "early" until 6 months - made-up readings in an in-memory SQLite standing in for D1. node test/test_reliability.mjs
+import { BROWSER_JS } from "../src/errors.js";   // (Dec 11) the error script also uses sendBeacon - left out of this count
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { rank, storeEvents, buildReliability, describe, daily, slugOfArea, hrsText } from "../src/reliability.js";
@@ -190,7 +191,7 @@ check("nothing about the visitor is stored: no address, no tag", !JSON.stringify
 { sql.prepare("DELETE FROM calls").run();
   const pv = { headers: { "user-agent": "Mozilla/5.0 (iPhone) Safari", "cf-connecting-ip": "198.51.100.21" } };
   const html = await (await get("/county/montgomery", pv)).text();
-  check("seen: the page has the script once, before </body>, saying the page's kind and place", (html.match(/sendBeacon/g) || []).length === 1 && /sendBeacon[\s\S]*<\/script><\/body>/.test(html) && /\\"t\\":\\"county\\",\\"c\\":\\"montgomery\\"/.test(html));
+  check("seen: the page has the script once, before </body>, saying the page's kind and place", (html.replace(BROWSER_JS, "").match(/sendBeacon/g) || []).length === 1 && /sendBeacon[\s\S]*<\/script><\/body>/.test(html) && /\\"t\\":\\"county\\",\\"c\\":\\"montgomery\\"/.test(html));
   const post = (body, h = {}) => get("/api/seen", { method: "POST", body, headers: { ...pv.headers, ...h } });
   check("seen: answers 204", (await post('{"t":"county","c":"montgomery"}', { origin: "https://ls.test" })).status === 204);
   await post('{"t":"county","c":"montgomery"}', { origin: "https://elsewhere.example" });

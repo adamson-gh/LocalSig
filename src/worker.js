@@ -29,6 +29,7 @@ import { FILES as DATA_FILES, fileRows, toCsv, toJson, catalogBody, datasetBody,
 import { isOn as emailOn, emailSignup, emailConfirm, emailStop, emailCheck } from "./email_alerts.js";
 import { GUIDES, guideBody, helpHub } from "./help.js";
 import { health } from "./health.js";
+import { quiet, flush, crash, browser as browserError, BROWSER_JS } from "./errors.js";   // (Dec 11, owner: "yes proceed") errors we can see
 import { updateForecast } from "./forecast.js";
 // (Dec 6, Glama build: "Cannot find package 'qrcode-generator'") loaded only when a printable record is made - the stdio
 // server (bin/localsig-stdio.mjs, run straight from git without installing) never needs it
@@ -181,7 +182,7 @@ async function withHelp(out, env, snap) {
   const d = out && !out.error && out.data;
   if (!d || !(d.out > 0) || !env || !env.DB) return out;
   let h = null;
-  try { h = await outageHelp(env, d, placeOf(d.zip).county, snap); } catch (e) { return out; }
+  try { h = await outageHelp(env, d, placeOf(d.zip).county, snap); } catch (e) { quiet("outage_help", e); return out; }
   if (!h) return out;
   let extra = "";
   if (h.restore) { const e = h.restore, p = e.over8;
@@ -220,7 +221,7 @@ async function withWater(name, args, out, env) {
                  (w.typical_break_repair_hours != null ? `; a typical main break took ${hrs(w.typical_break_repair_hours)} from report to repair.` : ".");
       }
     }
-  } catch (e) { return out; }
+  } catch (e) { quiet("water_extra", e); return out; }
   return { ...out, text: out.text + extra, data: d };
 }
 async function mcp(request, snapFn, env, ctx) {
@@ -311,10 +312,12 @@ function searchBar(origin, hint) {
   return `<form class="hs noprint" role="search" action="${origin}/zip" method="get"><input name="zip" aria-label="ZIP code, town or county" placeholder="${hint || "ZIP, town or county"}" autocomplete="postal-code" required><button>Check</button><p class="hs-err" role="status" aria-live="polite" hidden></p></form>
 <script>(function(){var f=document.querySelector("form.hs"),e=f&&f.querySelector(".hs-err");if(!f||!window.fetch)return;f.addEventListener("submit",function(ev){ev.preventDefault();e.hidden=true;fetch("/api/where?q="+encodeURIComponent(f.zip.value)).then(function(r){return r.json()}).then(function(j){if(j.url){location.href=j.url}else{e.textContent=j.error;e.hidden=false;f.zip.focus()}}).catch(function(){f.submit()})})})()</script>`;
 }
+const CRASH_PAGE = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Something went wrong - Local Signals</title></head>
+<body style="font:17px/1.5 system-ui,sans-serif;max-width:560px;margin:40px auto;padding:0 16px"><h1>Something went wrong</h1><p>This page hit an error. It has been noted. Try again in a minute, or go to the <a href="/">Maryland map</a>.</p></body></html>`;
 function page(origin, title, body, snap, meta = {}) {
   // (Dec 6, owner: "yes") link previews in messages and posts: the page's own status, not one line for every page
   const desc = meta.desc || "Power outages, weather alerts, water notices, and grid alerts for any Maryland ZIP code or county – and what to do about each.", ogt = meta.title || title.replace(/ - Local Signals.*$/, "");
-  return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8">${BROWSER_JS}<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <title>${esc(title)}</title><link rel="manifest" href="${origin}/manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#1a4480"><meta name="description" content="${esc(desc)}"><meta property="og:site_name" content="Local Signals"><meta property="og:type" content="website"><meta property="og:title" content="${esc(ogt)}"><meta property="og:description" content="${esc(desc)}">${meta.url ? `<meta property="og:url" content="${esc(meta.url)}">` : ""}<meta property="og:image" content="${origin}/apple-touch-icon.png"><meta name="twitter:card" content="summary"><style>${CSS}</style></head><body>
 <header><div class="in"><a class="mark" href="${origin}/">${GLYPH}<span>Local Signals</span></a><nav><a href="${origin}/">Maryland</a><a href="${origin}/alerts">Alerts</a><a href="${origin}/evidence">Records</a><a href="${origin}/about">About</a><a href="${origin}/agents">For agents</a></nav>${searchBar(origin, meta.hint)}</div></header>
 <main class="in">${BACK_BTN}${origin === "https://" + OLD_HOST ? MOVED_NOTE : ""}${snap && snap.outages && snap.outages.stale_at ? `<p class="stale" role="status" style="background:#fef0c8;border-radius:8px;padding:10px 14px">The state's live outage feed isn't answering right now. Outage numbers here are from its last reading, ${esc(when(snap.outages.stale_at))}.</p>` : ""}${dashes(body)}</main><footer><div class="in">
@@ -570,7 +573,7 @@ Tell us what you'd use it for and we'll let you know.
 <button>Request access</button></form>
 <p class="src">Your email is used only to reply about access - never shared or published.</p></div>`;
 // (Dec 6, owner: "yes") WSSC water main breaks and leaks next to power (src/water.js) - Montgomery and Prince George's only
-const waterFor = async (env, where) => { try { return await waterHistory(env, where); } catch (e) { return null; } };
+const waterFor = async (env, where) => { try { return await waterHistory(env, where); } catch (e) { quiet("water_history", e); return null; } };
 const wsscPlace = (zipCounty, slug) => WATER_COUNTIES.includes(slug || zipCounty || "");
 // (Dec 6, owner: "yes" to: "when an outage is under way, the ZIP and county history pages show 'Right now: 387 customers out (3.4%)'
 // from the live reading, so a current outage never looks missing") the page body stays cached an hour; this line is filled in fresh
@@ -842,7 +845,7 @@ const EV_CSS = `<style>.ev th{width:44%;font-weight:600}.fp{font-family:ui-monos
 // (Dec 6, owner: "yes" to the printing check) on paper: a QR code back to the live record, so anyone holding it can check it
 export function qrSvg(url) {
   if (!QR) return "";   // the library isn't there (a run without installing): no QR code, the record still works
-  try { const q = QR(0, "M"); q.addData(url); q.make(); return q.createSvgTag({ cellSize: 2, margin: 2, scalable: true, title: "Link to this record online" }); } catch (e) { return ""; }
+  try { const q = QR(0, "M"); q.addData(url); q.make(); return q.createSvgTag({ cellSize: 2, margin: 2, scalable: true, title: "Link to this record online" }); } catch (e) { quiet("qr_code", e); return ""; }
 }
 // (Dec 6, owner's phone screenshot) "Dec 4, 2026, 11:31 AM" on every row squeezed the table - the year only when it isn't this year
 const thisYear = ts => { const s = mdWhen(ts), y = String(new Date().getFullYear()); return s.includes(", " + y + ",") ? s.replace(", " + y + ",", ",") : s; };
@@ -1055,9 +1058,18 @@ const handler = {
     }
   },
   async fetch(request, env, ctx, fetcher) {
-    const meta = {};
-    const res = await withCanonical(await handler.route(request, env, ctx, fetcher, meta), request);
-    return meta.page ? withSeen(res, meta.page) : res;
+    // (Dec 11, owner: "yes proceed") a page that crashes is counted (page and error only) and the visitor gets a plain page, not Cloudflare's
+    try {
+      const meta = {};
+      const res = await withCanonical(await handler.route(request, env, ctx, fetcher, meta), request);
+      return meta.page ? withSeen(res, meta.page) : res;
+    } catch (e) {
+      const p = (() => { try { return new URL(request.url).pathname; } catch (x) { return "/"; } })();
+      if (env && env.DB && ctx && ctx.waitUntil) ctx.waitUntil(crash(env, p, e));
+      return new Response(CRASH_PAGE, { status: 500, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
+    } finally {
+      if (env && env.DB && ctx && ctx.waitUntil) ctx.waitUntil(flush(env));
+    }
   },
   async route(request, env, ctx, fetcher, meta) {
     const go = moved(request); if (go) return go;   // (Dec 7) localsignals.org is the one address
@@ -1068,6 +1080,7 @@ const handler = {
     const snapFn = async () => (snap = snap || (fetcher ? await fetchAll(fetcher, { timeoutMs: 6000 }) :
       await cachedJson(ctx, `${origin}/__snap`, () => fetchAll(fetch, { lastGood: lastGoodStore(origin, ctx), fallback: archiveFallback(env), appToken: env && env.SOCRATA_TOKEN || "" }),
         v => v.outages && (v.outages.error || v.outages.stale_at) ? 10 : 60)));
+    if (path === "/e" && request.method === "POST") return browserError(request, env);   // (Dec 11) browser script errors - errors.js
     if (path === "/mcp") return mcp(request, snapFn, env, ctx);
     if (path === "/stats") return stats(request, env, json);
     if (path === "/health/report") {   // (Dec 9, owner: "how do we keep it auto maintained?") the owner's health report - same key as /stats

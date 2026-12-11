@@ -1,0 +1,1 @@
+CREATE TABLE IF NOT EXISTS site_errors (day TEXT NOT NULL, kind TEXT NOT NULL, place TEXT NOT NULL, name TEXT NOT NULL, msg TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 1, last TEXT, PRIMARY KEY (day, kind, place, name, msg));

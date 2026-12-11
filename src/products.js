@@ -31,6 +31,21 @@ export const PRODUCTS = [
 // (Dec 10, owner: "do an overview if we are selecting the right products for the visitors" -> rule said back -> "Yes go!") the
 // things a Maryland outage actually calls for beyond a battery: staying warm without the heat pump, a basement sump pump in a storm,
 // light, and news. Shown as small cards under the tiles; a card gets its button when its paid link is added (url), never before.
+// (Dec 11, owner: "we should avoid amazon when possible") brand links (CJ) before Amazon, in every tile's order.
+// (Dec 11, owner: "yes" to rotating by stock) each tile's backups, in order, for when its pick is out of stock. Not shown yet: the
+// daily stock check (CJ product catalog, a CJ_TOKEN secret) comes next; full specs are checked against the maker's page when it's built.
+// The link is the owner's CJ deep link to the AC180 alone (no solar kit or charger). Bluetti's page: "AC180 ships from 12.24" (Dec 11).
+export const BACKUPS = {
+  "jackery-1000-v2": [
+    { id: "bluetti-ac180", brand: "Bluetti", name: "AC180", wh: 1152, w: 1800, surge: 2700, url: "https://www.jdoqocy.com/click-101953763-15736238?sid=AC180&url=https%3A%2F%2Fwww.bluettipower.com%2Fproducts%2Fac180", via: "cj" },
+    { id: "anker-c1000-gen2", brand: "Anker", name: "SOLIX C1000 Gen 2", url: "", via: "amazon" },   // link to come
+  ],
+  // (Dec 11) Bluetti's AC200L is discontinued; the owner's Amazon link, its listing title: "2042Wh, 2200W AC Output"
+  "ecoflow-d3max": [
+    { id: "jackery-2000-v2", brand: "Jackery", name: "Explorer 2000 v2", wh: 2042, w: 2200, url: "https://link.amazon/B0hfmxmYI", via: "amazon" },
+  ],
+};
+
 export const ESSENTIALS = [
   { id: "heated-blanket", name: "Sunbeam Royal Luxe heated blanket", what: "Heated blanket (queen)", store: "Amazon", url: "https://link.amazon/B08LY1Vvl",
     why: "Warmth without the heat pump: a heated blanket draws about 50-150 W, so a small power station keeps a bed warm for a night. Check its manual allows a power station. No battery? A foil emergency blanket under your comforter holds in body heat.",

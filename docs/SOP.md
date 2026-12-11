@@ -19,6 +19,10 @@ The line: the data serves the reader, never the sale. Every change is checked ag
 6. During an outage, status and safety come first on the page; the Be ready link and its picks stay available after them (owner, Dec 11: "people are mostly safe, are still getting the help, plus can start their research").
 7. Say how the site is paid for: the About page's "How Local Signals is paid for".
 
+Links (Dec 11, owner: "we should avoid amazon when possible"): a brand's own link through CJ comes first; Amazon only where no brand link
+exists or the brand's pick is out of stock. The daily stock check (to come, once the CJ token is in) will order each tile's picks the same way (CJ picks, then Amazon). When a
+brand approves deep links (EcoFlow, Jackery), its Amazon links are swapped for brand links.
+
 - **Plain words.** "Homes and businesses", not "customers"; "about 48 hours - two full days", not "47.75 h".
   Round big numbers and say "about".
 - **Numbers people can picture.** One comparison is better than three figures: "down from 414 the week before".
@@ -270,3 +274,13 @@ unknown, how long outages like this usually last here.
 | Links open outside the app | App installed from an old address | Reinstall from localsignals.org |
 | Alerts arrive twice | Old and new app both subscribed | Tap Stop alerts in the old one |
 | A queue file keeps failing | A test or a check | Say "check" to Claude |
+
+**Errors we watch (Dec 11, owner: "yes proceed").** Three kinds are counted in the `site_errors` table (src/errors.js), one row per
+day + kind + page + error, with a count. Only the page, the error's name and its message are kept (links, emails and ZIP codes masked,
+200 characters at most) - never an IP or anything about the visitor.
+- **Page crash:** a page that throws. The visitor gets a plain "Something went wrong" page instead of Cloudflare's.
+- **Browser script error:** a script on the page that fails in the visitor's browser (the Dec 10 dead layer buttons were one). A small
+  script first in every page's head reports it to `/e`; at most 5 per page view, and 500 a day for everyone together.
+- **Part left off a page:** a quiet fallback (outage help, water history, the water line, QR codes) - the page still works without it.
+`/health/report` flags each kind whenever it happened in the last day, with the top few. Morty's nightly check passes that on, and the
+morning readout says it. Nothing is sent to anyone else.

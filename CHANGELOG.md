@@ -1,4 +1,7 @@
 # Changelog
+## 0.7.8 - 2026-12-11
+- Errors we can see (owner): page crashes, browser script errors and parts left off a page are counted (page and error only, no visitor details) and flagged in the owner's health report. A crashing page shows a plain error page instead of Cloudflare's.
+- Picks: a brand's own link comes before Amazon (owner); each tile's backups listed for the stock check to come.
 ## 0.7.7 - 2026-12-11
 - Be ready stays available during outages (owner): the ZIP page's link and the page's picks show while the area is out, after the status and the free steps.
 ## 0.7.6 - 2026-12-11

@@ -83,7 +83,9 @@ await callE("/api/zip?zip=21201"); await callE("/county/montgomery");
 await callE("/mcp", { method: "POST", body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "get_signals", arguments: { county: "Montgomery" } } }) });
 await new Promise(r => setTimeout(r, 20));
 const flat = JSON.stringify(rows);
-check("log: three asks recorded, the agent named", rows.length === 3 && rows.every(r => r.v[3] === "Claude-User"), rows.map(r => r.v));
+// (Dec 11) a part this made-up database can't answer is counted as a quiet fallback (errors.js) - not an ask
+const asks = rows.filter(r => !/site_errors/.test(r.sql));
+check("log: three asks recorded, the agent named", asks.length === 3 && asks.every(r => r.v[3] === "Claude-User"), asks.map(r => r.v));
 check("log: never the IP; a ZIP only as its first 3 digits", !flat.includes("203.0.113.9") && !flat.includes("21201") && (rows.find(r => r.v[1] === "api") || { v: [] }).v[6] === "212", rows.map(r => r.v));   // (Dec 8) page/API rows are written after the burst check, so order varies
 { const m = (rows.find(r => r.v[1] === "mcp_call") || { v: [] }).v; check("log: the county and status of an answer", m[4] === "get_signals" && m[5] === "montgomery" && m[7] === "heads up", m); }
 check("stats: not without the key", (await callE("/stats")).status === 403 && (await callE("/stats", { headers: { authorization: "Bearer wrong" } })).status === 403);
