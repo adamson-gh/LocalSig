@@ -340,7 +340,7 @@ const lvl = l => `<span class="lvl ${esc(l)}">${esc({ ok: "normal", notable: "no
 // notable (1%) and major (5%) levels are the two darkest steps; gray = the State's numbers couldn't be read. Each county links to its page.
 const SHADES = [[0.1, "#dce6f3", "under 0.1%"], [0.5, "#b4cae7", "0.1 to 0.5%"], [1, "#82a6d6", "0.5 to 1%"], [5, "#4f7fbf", "1 to 5%"], [Infinity, "#1a4480", "5% or more"]];
 const shadeOf = p => p === null || p === undefined ? "#c9ccd0" : SHADES.find(x => p < x[0])[1];
-function mdMap(origin, rows, replay = false) {
+function mdMap(origin, rows, replay = false, banner = "") {
   const by = Object.fromEntries(rows.map(r => [r.slug, r]));
   const shapes = Object.entries(MD_PATHS).map(([slug, d]) => { const r = by[slug] || { name: slug, percent: null, out: null };
     const label = `${r.name}: ${r.percent === null ? "can't read the numbers" : r.percent + "% without power (" + Number(r.out).toLocaleString("en-US") + ")"}`;
@@ -353,8 +353,8 @@ function mdMap(origin, rows, replay = false) {
   // summary sits in the empty lower-left of the map (Virginia / West Virginia) on wide screens; on a phone it's a card under the slider
   const sumBox = replay ? `<div id="rp-sum-map" class="rp-summ" hidden></div>` : "";
   return `${replay ? layersBar() : ""}<style>.rp-summ{background:#fff;border-left:4px solid #1a4480;border-radius:4px;padding:8px 10px;font-size:14px;line-height:1.35;color:#1b1b1b;box-shadow:0 1px 3px rgba(0,0,0,.12)}
-#rp-sum-map{position:absolute;left:0;top:40%;width:38%}@media (max-width:640px){#rp-sum-map{display:none!important}}@media (min-width:641px){#rp-sum{display:none!important}}</style>
-<figure style="margin:8px 0 4px;background:#f3f4f5;border-radius:6px;padding:10px;position:relative">${tag}<div style="position:relative"><svg viewBox="0 0 ${MAP_W} ${MAP_H}" width="100%" style="display:block;height:auto" role="group" aria-label="Map of Maryland counties shaded by the share of customers without power">${shapes}</svg>${sumBox}</div>
+#rp-sum-map{position:absolute;left:0;top:40%;width:38%}.map-banner{margin:-10px -10px 10px;padding:9px 14px;background:#1a4480;color:#fff;border-radius:6px 6px 0 0;font-size:18px;line-height:1.2;font-weight:800;letter-spacing:.08em}@media (max-width:640px){.map-banner{font-size:15px;padding:8px 12px}}@media (max-width:640px){#rp-sum-map{display:none!important}}@media (min-width:641px){#rp-sum{display:none!important}}</style>
+<figure style="margin:8px 0 4px;background:#f3f4f5;border-radius:6px;padding:10px;position:relative">${banner ? `<h1 class="map-banner">${esc(banner)}</h1>` : ""}<div style="position:relative">${tag}<svg viewBox="0 0 ${MAP_W} ${MAP_H}" width="100%" style="display:block;height:auto" role="group" aria-label="Map of Maryland counties shaded by the share of customers without power">${shapes}</svg>${sumBox}</div>
 <figcaption style="display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--soft);margin-top:8px">${key}</figcaption></figure>
 ${replay ? replayBar(SHADES, "#c9ccd0") : ""}
 <p class="src ly-note">Share of each county's customers without power. Tap a county for its full report.</p>${replay ? layersScript() : ""}`;
@@ -373,9 +373,9 @@ function homePage(origin, snap, news = null) {
   const g = forCounty(COUNTIES[0].slug, snap), grid = g ? g.signals.find(x => x.kind === "grid") : null;
   // (Nov 27, owner: title "Local Outage Guidance"; the subtitle ends with when it was checked)
   // (Dec 4, owner: "Pick A") the ZIP box first - most people come about one place - then the counties
-  return page(origin, "Local Outage Guidance - Local Signals (Maryland)", `<h1>MARYLAND POWER OUTAGE MAP</h1>
+  return page(origin, "Local Outage Guidance - Local Signals (Maryland)", `<!-- (Dec 11, owner: "adjust the size of heading and turn it into a banner along the top of the map") the heading is the map's banner -->
 <!-- (Dec 9, owner: "yes") the map is the centre of the home page: right under the heading; the search is the menu box on every page -->
-${mdMap(origin, rows, true)}
+${mdMap(origin, rows, true, "MARYLAND POWER OUTAGE MAP")}
 <p class="src">For your ZIP code: what's happening now, how reliable power has been, the last 30 days, a printable outage record, and alerts.</p>
 ${grid ? `<p class="src"><b>Grid (PJM, the whole region):</b> ${esc(grid.text.replace(/ - outages here are local.*$/, "."))}</p>` : ""}
 <table><tr><th>County</th><th>Without power</th><th>Weather &amp; water alerts</th></tr>${rows.map(r => `<tr><td><a href="${origin}/county/${r.slug}">${esc(r.name)}</a></td><td class="num">${r.percent === null ? "?" : esc(r.percent) + "% (" + esc(Number(r.out).toLocaleString("en-US")) + ")"} ${lvl(r.level)}</td><td>${alerts(r.slug)}</td></tr>`).join("")}</table>

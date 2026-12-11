@@ -16,6 +16,6 @@ const fake = async u => (u.includes("opendata") ? new Response("[]") : new Respo
 const zp = await (await W.fetch(new Request("https://ls.test/zip/20850"), env, { waitUntil: () => {} }, fake)).text();
 check("the ZIP page says it shows the latest 3 of all 5, with a link", /The 3 most recent [-\u2013] all 5 are in the <a href="[^"]*\/history\/20850">outage history<\/a>/.test(zp), zp.slice(zp.indexOf("<table>"), zp.indexOf("<table>") + 600));
 const home = await (await W.fetch(new Request("https://ls.test/"), env, { waitUntil: () => {} }, fake)).text();
-check("home: the heading (Dec 11, owner: MARYLAND POWER OUTAGE MAP, no subheading)", /<h1>MARYLAND POWER OUTAGE MAP<\/h1>/.test(home) && !/Maryland only: power outages/.test(home), home.slice(0, 400));
+check("home: the heading (Dec 11, owner: MARYLAND POWER OUTAGE MAP, no subheading)", /<h1 class="map-banner">MARYLAND POWER OUTAGE MAP<\/h1>/.test(home) && !/Maryland only: power outages/.test(home), home.slice(0, 400));
 console.log(`${pass}/${pass + fail} pass`);
 if (fail) { console.log("RECENT NOTE TESTS FAILED"); process.exit(1); }

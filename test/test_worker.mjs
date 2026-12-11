@@ -19,7 +19,7 @@ const call = (path, init) => W.fetch(new Request("https://localsig.test" + path,
 const rpc = async (method, params, id = 1) => (await (await call("/mcp", { method: "POST", body: JSON.stringify({ jsonrpc: "2.0", id, method, params }) })).json());
 
 const home = await (await call("/")).text();
-check("home: title, ZIP box, no checked-time line (Dec 10, owner), all 24 areas, Montgomery first (highest share out)", /<h1>MARYLAND POWER OUTAGE MAP<\/h1>/.test(home) && /<title>Local Outage Guidance/.test(home) && !/Public data, checked/.test(home) && /name="zip"/.test(home) &&
+check("home: title, ZIP box, no checked-time line (Dec 10, owner), all 24 areas, Montgomery first (highest share out)", /<h1 class="map-banner">MARYLAND POWER OUTAGE MAP<\/h1>/.test(home) && /<title>Local Outage Guidance/.test(home) && !/Public data, checked/.test(home) && /name="zip"/.test(home) &&
       (home.match(/href="https:\/\/localsig\.test\/county\//g) || []).length >= 24 && home.split("<table>")[1].indexOf("Montgomery County") < home.split("<table>")[1].indexOf("Allegany County"));
 // (Dec 5, owner: "Build county map") the map: all 24 shapes, each a link with its number, a legend, shaded by the share out
 const mapSvg = (home.split("<svg viewBox=\"0 0 720")[1] || "").split("</svg>")[0];
@@ -36,7 +36,7 @@ check("a quiet county still has the power-out advice, folded away", /<details cl
 check("pages write times one way, Maryland time, no UTC or raw stamps", /[Cc]hecked \w{3} \w{3} \d{1,2}, \d{1,2}:\d\d [AP]M \(Maryland time\)/.test(mc) && !/UTC|\d{4}-\d\d-\d\dT/.test(mc.replace(/href="[^"]*"/g, "")), mc.match(/checked[^·]*/));
 // (Nov 28) agents that only read pages answer from the home page: Maryland only, each county's weather/water alerts, the grid line
 // (Dec 11, owner) the heading says Maryland now; "Maryland only" stays in the page description
-check("home: says Maryland, lists a county's weather alert in the table, the grid once", /<h1>MARYLAND POWER OUTAGE MAP/.test(home) && /any Maryland ZIP code/.test(home) && /Montgomery[\s\S]{0,400}Wind Advisory/.test(home) && /<b>Grid \(PJM/.test(home), home.slice(0, 600));
+check("home: says Maryland, lists a county's weather alert in the table, the grid once", /class="map-banner">MARYLAND POWER OUTAGE MAP/.test(home) && /any Maryland ZIP code/.test(home) && /Montgomery[\s\S]{0,400}Wind Advisory/.test(home) && /<b>Grid \(PJM/.test(home), home.slice(0, 600));
 check("canonical: the clean localsignals.org address, no query (Dec 10)", /<link rel="canonical" href="https:\/\/localsignals\.org\/">/.test(home) && /<link rel="canonical" href="https:\/\/localsignals\.org\/ready">/.test(await (await call("/ready?zip=20850&ref=x")).text()));
 const ag = await call("/agents");
 const agt = await ag.text();
