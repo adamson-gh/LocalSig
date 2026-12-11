@@ -60,6 +60,14 @@ About 90 seconds, published Sunday evening or Monday morning.
 3. **One good thing (about 15 seconds):** a reassuring number from the archive ("9 in 10 outages here were back
    within 3 hours"), thanks to the crews who worked overnight, or a neighbor helping a neighbor.
 
+**Captioned episodes (Dec 11, owner: "i'd like to use my own footage. otherwise proceed").** No presenter or voice: news-style
+captions over our own data visuals (number cards, the frost or outage map), the owner's own phone clips for the "one thing to
+do" steps, and a soft pad made in code (`video/pad.py` - no license). Written for the ear even on screen: one idea per line,
+20 words or fewer, present tense, the source on every data screen. `video/build.py` draws the scenes from the week's numbers,
+`video/clips.py` cuts the owner's clips in full screen with the lower third (people's faces and personal photos framed out),
+1920x1080 30 fps, joined with -c copy. The owner reviews every episode, uploads it, then Morty `weekly published <link>`.
+First one: Dec 11, 2026 (https://youtu.be/-ImMaEfvw_0).
+
 **Storm week:** a shorter episode (about 45 seconds) the evening before - what to do tonight, what's known and
 unknown, how long outages like this usually last here.
 

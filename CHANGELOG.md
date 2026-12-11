@@ -1,4 +1,6 @@
 # Changelog
+## 0.7.18 - 2026-12-11
+- Local Signals Weekly as a captioned video, no presenter: the scene and clip scripts are in `video/` (owner). First episode published Dec 11.
 ## 0.7.17 - 2026-12-11
 - Agent A/B tests (owner): the nightly fresh-agent test runs its browsing questions a second time from a variant home page (`/?ab=b`, never linked). First experiment: does a "Maryland only" line under the map help agents say the site covers Maryland only, against the live page (Maryland only in the description and the map banner)?
 ## 0.7.16 - 2026-12-11
