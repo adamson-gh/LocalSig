@@ -7,6 +7,7 @@ import { ZIPS_BY_COUNTY } from "./zipcounty.js";
 import { allReliability, periodText, EARLY_NOTE } from "./reliability.js";
 import { hm } from "./hours.js";
 import { priceRows, priceTrend, priceLine } from "./prices.js";
+import { lead } from "./nuggets.js";
 
 // The civic line: public record only, dated. Change it when the Commission decides something new (docs/SOP.md).
 export const CIVIC = {
@@ -38,8 +39,16 @@ export function newsItem(zips, counties, home = "montgomery", price = null) {
   if (pl) lines.push(pl);
   return { headline: "Where Maryland's power stayed out longest", lines, zip: z.k, early: (z.days || 0) < 60, civic: CIVIC };
 }
-export async function newsData(env) {
-  return newsItem(await allReliability(env, "zip"), await allReliability(env, "county"), "montgomery", priceTrend(await priceRows(env)));
+export async function newsData(env, now = Date.now()) {
+  const n = newsItem(await allReliability(env, "zip"), await allReliability(env, "county"), "montgomery", priceTrend(await priceRows(env)));
+  let L = null;
+  try { L = await lead(env, now); } catch (e) {}
+  return withLead(n, L);
+}
+/** (Dec 10, owner: "yes") the day's most notable item leads; the outage story follows in brief. Pure; exported for tests. */
+export function withLead(n, L) {
+  if (!L) return n;
+  return { ...(n || { zip: null, early: false }), headline: L.headline, lines: [L.line], also: n ? n.lines.slice(0, 2) : [], civic: CIVIC, lead: L };
 }
 
 // (Dec 9, owner: "not digging the main page now that we added that article... the differences in style") the site's own type and
@@ -57,7 +66,8 @@ export function newsHtml(origin, n, esc, { full = false, today = mdToday() } = {
   return `<style>${NEWS_CSS}</style><article class="news"><div class="kick"><span>The Local Signal</span><span>${esc(day(today))}</span></div>
 <h2>${esc(n.headline)}</h2>
 <p><span class="dl">MARYLAND —</span> ${n.lines.map(esc).join(" ")}</p>
+${n.also && n.also.length ? `<p><b>Also:</b> ${n.also.map(esc).join(" ")}</p>` : ""}
 <p>${esc(n.civic.text)}</p>
-${full ? `<p class="src">${n.early ? esc(EARLY_NOTE) + " " : ""}Outage numbers: the State of Maryland's outage readings, every 15 minutes, kept by Local Signals and updated daily. ${n.zip ? `<a href="${origin}/zip/${esc(n.zip)}">ZIP ${esc(n.zip)}</a> · ` : ""}<a href="${origin}/reliability">every county and ZIP</a>${n.lines.some(l => /kilowatt-hour/.test(l)) ? ` · <a href="${origin}/prices">electricity prices by month</a>` : ""}. <a href="${origin}/help/bill">Help with your electric bill</a>. Civic line as of ${esc(day(n.civic.asOf))}: ${n.civic.sources.map(([t, u]) => `<a href="${esc(u)}" rel="noopener">${esc(t)}</a>`).join(" · ")}.</p>`
+${full ? `<p class="src">${n.lead ? `Lead item: <a href="${esc(n.lead.source[1])}" rel="noopener">${esc(n.lead.source[0])}</a>. ` : ""}${n.early ? esc(EARLY_NOTE) + " " : ""}Outage numbers: the State of Maryland's outage readings, every 15 minutes, kept by Local Signals and updated daily. ${n.zip ? `<a href="${origin}/zip/${esc(n.zip)}">ZIP ${esc(n.zip)}</a> · ` : ""}<a href="${origin}/reliability">every county and ZIP</a>${[...n.lines, ...(n.also || [])].some(l => /kilowatt-hour/.test(l)) ? ` · <a href="${origin}/prices">electricity prices by month</a>` : ""}. <a href="${origin}/help/bill">Help with your electric bill</a>. Civic line as of ${esc(day(n.civic.asOf))}: ${n.civic.sources.map(([t, u]) => `<a href="${esc(u)}" rel="noopener">${esc(t)}</a>`).join(" · ")}.</p>`
   : `<p class="src"><a href="${origin}/news">Sources and the full numbers</a></p>`}</article>`;
 }

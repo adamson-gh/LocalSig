@@ -26,17 +26,17 @@ export const STEPS = {
 export const frostLine = low => Number.isFinite(low) ? `${frostOf(low)[0].toUpperCase() + frostOf(low).slice(1)} (low ${low}°F)` : "";   // shown after "Tonight"
 
 /** Counties where tonight is a frost night after 7+ frost-free nights: {slug: {low, level, free}}. rows: [{county, day, low_f}] newest per day. */
-export function dueFromRows(rows, today) {
+export function dueFromRows(rows, today, at = FROST_AT) {   // at: 36 for frost, 32 for the first freeze (nuggets.js)
   const by = {};
   for (const r of rows) (by[r.county] = by[r.county] || {})[r.day] = r.low_f;
   const out = {};
   for (const [slug, days] of Object.entries(by)) {
     const low = days[today];
-    if (!Number.isFinite(low) || low > FROST_AT) continue;
+    if (!Number.isFinite(low) || low > at) continue;
     let free = 0;
     for (let i = 1; i <= 30; i++) {
       const d = mdDay(Date.parse(today + "T12:00:00Z") - i * 864e5), v = days[d];
-      if (!Number.isFinite(v) || v <= FROST_AT) break;
+      if (!Number.isFinite(v) || v <= at) break;
       free++;
     }
     if (free >= FREE_NIGHTS) out[slug] = { low, level: frostOf(low), free };
@@ -44,11 +44,11 @@ export function dueFromRows(rows, today) {
   return out;
 }
 
-export async function frostDue(env, now = Date.now()) {
+export async function frostDue(env, now = Date.now(), at = FROST_AT) {
   const today = mdDay(now), since = mdDay(now - 31 * 864e5);
   const rows = (await env.DB.prepare("SELECT county, day, low_f FROM forecast_day f WHERE day >= ? AND day <= ? AND low_f IS NOT NULL AND issued = (SELECT MAX(issued) FROM forecast_day g WHERE g.county = f.county AND g.day = f.day AND g.low_f IS NOT NULL)")
     .bind(since, today).all()).results || [];
-  return dueFromRows(rows, today);
+  return dueFromRows(rows, today, at);
 }
 
 export function readFrostSignup(b) {

@@ -1,0 +1,22 @@
+// (Dec 10) The Local Signal's lead: firsts, records, big changes - from the numbers; a quiet day keeps the outage story.
+import assert from "node:assert/strict";
+import { candidates, compare } from "../src/nuggets.js";
+import { withLead } from "../src/news.js";
+assert.deepEqual(compare(5, [1, 2, 3]), { days: 3 }, "no record before a week of history");
+assert.equal(compare(40, [30, 31, 29, 33, 35, 28, 30]).record, true);
+assert.equal(compare(30, [30, 31, 29, 33, 35, 28, 30]).record, false);
+const fz = candidates({ freeze: { garrett: { low: 27, free: 12 }, allegany: { low: 29, free: 9 } }, frost: { garrett: { low: 27, free: 20 } } });
+assert.equal(fz[0].headline, "The season's first freeze comes tonight");
+assert.ok(/Garrett County and Allegany County|Allegany County and Garrett County/.test(fz[0].line) && /27°F/.test(fz[0].line), fz[0].line);
+assert.equal(fz.length, 1, "a freeze county isn't also a frost item");
+const ph = candidates({ potholes: { today: 71, past: [40, 44, 52, 50, 61, 58, 60], balt: 45 } });
+assert.ok(ph[0].line.startsWith("71 pothole reports are open") && /7 days ago/.test(ph[0].line) && /45 of them in Baltimore City/.test(ph[0].line), ph[0].line);
+const wb = candidates({ breaks: { today: 9, past: [3, 4, 3, 2, 4, 3, 4] } });
+assert.ok(wb[0].headline === "Twice the usual water main breaks" && /usual 3/.test(wb[0].line), wb[0].line);
+assert.equal(candidates({ breaks: { today: 3, past: [1, 1, 1, 1, 1, 1, 1] } }).length, 0, "too few to be news");
+assert.equal(candidates({}).length, 0, "a quiet day");
+const story = { headline: "Where Maryland's power stayed out longest", lines: ["A.", "B.", "C."], zip: "21215", civic: {} };
+assert.equal(withLead(story, null), story, "quiet day: the outage story as before");
+const w = withLead(story, ph[0]);
+assert.ok(w.headline === ph[0].headline && w.lines.length === 1 && w.also.join(" ") === "A. B.", "the lead first, the outage story in brief");
+console.log("test_nuggets ok");

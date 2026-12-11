@@ -187,6 +187,13 @@ unknown, how long outages like this usually last here.
   (searchBar in worker.js; home passes the hint "20874 or Germantown"). The home page leads with the map. It uses /api/where like the home box and shows
   the not-found line in place. It is not sticky on purpose: on a phone it would cover the page.
 
+- **The Local Signal's lead** (Dec 10, owner: "yes"; src/nuggets.js). Candidates, best first: first freeze (tonight <=32°F after 7+
+  nights above, frost.js dueFromRows at 32) 90 · first frost (<=36 after 7+ above) 80 · open pothole reports above every earlier day
+  (7+ days of nugget_day history, 10+ open) 70 · open water main breaks at least twice the usual (median of earlier days, 4+) 60. The
+  winner leads with its source on /news; the outage story follows as "Also:"; none = the outage story alone. nugget_day: one value per
+  Maryland day per key (potholes_open, water_breaks_open), written hourly and when the news is built. Add a nugget: a key in recordDay,
+  a candidate in candidates() with a score, a test in test/test_nuggets.mjs.
+
 - **Potholes layer.** src/potholes.js, table potholes (migrations_2026-12-10_potholes.sql), every 3 hours (UTC hour % 3 == 2) or when empty.
   Baltimore City: Open Baltimore's ArcGIS 311 layer, SRType 'TRM-Potholes', SRStatus 'Open' (duplicates excluded) - address and location,
   drawn as dots with src/geo.js (the map's own Lambert projection, checked against d3). Montgomery: dataMontgomery s6aq-s5u8 (open MC311,
