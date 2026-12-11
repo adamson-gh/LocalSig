@@ -170,14 +170,14 @@ check("stats: page views per hour and how many places each page kind covered (pe
 // (Dec 8, owner: "#2") the HOA cards: views per card and taps through, by ZIP
 sql.prepare("DELETE FROM calls").run();
 const vis = { headers: { "user-agent": "Mozilla/5.0 (iPhone) Safari", "cf-connecting-ip": "198.51.100.7" } };
-await view("/widget/20871", vis); await view("/widget/20871", vis); await view("/widget/20876", vis); await get("/widget/20876", vis); await get("/zip/20871?ref=card-20871", vis);   // the 4th widget: fetched, never shown
+await view("/widget/20812", vis); await view("/widget/20812", vis); await view("/widget/20874", vis); await get("/widget/20874", vis); await get("/zip/20812?ref=card-20812", vis);   // the 4th widget: fetched, never shown
 await new Promise(r => setTimeout(r, 50));
 const sc = await (await get("/stats?days=7", { headers: { authorization: "Bearer made-up-key" } })).json();
-await view("/ready?zip=20871", vis); await view("/ready?zip=21701", vis); await view("/ready?zip=20876", vis); await get("/ready?zip=20871", vis);   // the last: fetched, never shown
+await view("/ready?zip=20812", vis); await view("/ready?zip=21701", vis); await view("/ready?zip=20874", vis); await get("/ready?zip=20812", vis);   // the last: fetched, never shown
 await new Promise(r => setTimeout(r, 50));
 const sr = await (await get("/stats?days=7", { headers: { authorization: "Bearer made-up-key" } })).json();
 check("stats: Be ready views by county (Dec 9, the sponsor pitch)", JSON.stringify(sr.ready_by_county) === '[{"county":"montgomery","n":2},{"county":"frederick","n":1}]', sr.ready_by_county);
-check("stats: each card's views and taps through, by ZIP", JSON.stringify(sc.cards) === '[{"zip":"20871","n":2},{"zip":"20876","n":1}]' && JSON.stringify(sc.card_taps) === '[{"zip":"20871","n":1}]', [sc.cards, sc.card_taps]);
+check("stats: each card's views and taps through, by ZIP", JSON.stringify(sc.cards) === '[{"zip":"20812","n":2},{"zip":"20874","n":1}]' && JSON.stringify(sc.card_taps) === '[{"zip":"20812","n":1}]', [sc.cards, sc.card_taps]);
 // (Dec 8, owner: "Yes") a visitor going faster than a person: after 30 views in 10 minutes the rest are logged as automatic
 sql.prepare("DELETE FROM calls").run();
 const fast = { headers: { "user-agent": "Mozilla/5.0 (X11) Chrome", "cf-connecting-ip": "203.0.113.9" } };
@@ -211,18 +211,18 @@ check("nothing about the visitor is stored: no address, no tag", !JSON.stringify
   check("API: only the person's assistant counts as real; browser-labeled, blank and checkers don't", sa.real_questions === 1 && sa.probe_calls === 2, [sa.real_questions, sa.probe_calls]); }
 // (Dec 9, owner: "Yes") quote requests: stored with the county, counted in stats, removable by their link, gone after 90 days
 { const post = b => get("/quote", { method: "POST", body: JSON.stringify(b), headers: { "content-type": "application/json" } });
-  const r1 = await (await post({ name: "Made Up", contact: "made@up.test", method: "email", consent: true, zip: "20871", cover: "whole", when: "month" })).json();
-  const r0 = await post({ name: "Made Up", contact: "made@up.test", method: "email", zip: "20871" });
+  const r1 = await (await post({ name: "Made Up", contact: "made@example.com", method: "email", consent: true, zip: "20812", cover: "whole", when: "month" })).json();
+  const r0 = await post({ name: "Made Up", contact: "made@example.com", method: "email", zip: "20812" });
   const row = sql.prepare("SELECT county, zip, contact, method, token_hash, details FROM quote_requests").all();
-  check("a request with consent is kept with its county; one without is refused", r1.ok && /^[0-9a-f]{32}$/.test(r1.token) && r0.status === 400 && row.length === 1 && row[0].county === "montgomery" && row[0].contact === "made@up.test" && row[0].token_hash !== r1.token && row[0].details === '{"cover":"whole","when":"month"}', [r1, r0.status, row]);
+  check("a request with consent is kept with its county; one without is refused", r1.ok && /^[0-9a-f]{32}$/.test(r1.token) && r0.status === 400 && row.length === 1 && row[0].county === "montgomery" && row[0].contact === "made@example.com" && row[0].token_hash !== r1.token && row[0].details === '{"cover":"whole","when":"month"}', [r1, r0.status, row]);
   const sq = await (await get("/stats?days=7", { headers: { authorization: "Bearer made-up-key" } })).json();
   check("stats count them by county, nothing personal", JSON.stringify(sq.quotes_by_county) === '[{"county":"montgomery","n":1}]' && !JSON.stringify(sq).includes("made@up"), sq.quotes_by_county);
   check("the list is the owner's only", (await get("/quote/list")).status === 403 && (await (await get("/quote/list", { headers: { authorization: "Bearer made-up-key" } })).json()).quotes.length === 1);
   const rm = await get("/quote/remove/" + r1.token, { method: "POST" });
   check("the removal link deletes it, and the page isn't cached", /Your request is removed/.test(await rm.text()) && rm.headers.get("cache-control") === "no-store" && sql.prepare("SELECT count(*) n FROM quote_requests").get().n === 0);
   const { purgeQuotes } = await import("../src/quote.js");
-  sql.prepare("INSERT INTO quote_requests (ts, county, zip, name, contact, method, token_hash) VALUES (?, 'montgomery', '20871', 'Old', '3015550100', 'call', 'x')").run(new Date(Date.now() - 91 * 864e5).toISOString());
-  sql.prepare("INSERT INTO quote_requests (ts, county, zip, name, contact, method, token_hash) VALUES (?, 'montgomery', '20871', 'New', '3015550101', 'call', 'y')").run(new Date().toISOString());
+  sql.prepare("INSERT INTO quote_requests (ts, county, zip, name, contact, method, token_hash) VALUES (?, 'montgomery', '20812', 'Old', '3015550100', 'call', 'x')").run(new Date(Date.now() - 91 * 864e5).toISOString());
+  sql.prepare("INSERT INTO quote_requests (ts, county, zip, name, contact, method, token_hash) VALUES (?, 'montgomery', '20812', 'New', '3015550101', 'call', 'y')").run(new Date().toISOString());
   check("after 90 days a request is deleted", await purgeQuotes(env) === 1 && sql.prepare("SELECT name FROM quote_requests").all().map(r => r.name).join() === "New"); }
 check("robots.txt keeps the owner link out of search", /Disallow: \/owner\//.test(await (await get("/robots.txt")).text()));
 console.log(`${pass}/${pass + fail} pass`);

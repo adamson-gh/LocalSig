@@ -41,7 +41,7 @@ const h = await outageHelp(env, { zip: "21201", out: 310 }, { slug: "baltimore-c
 check("outage help: since, food clock, restore from 20+ matches", h && h.since && h.food && h.food.fridge_hours_left > 1.5 && h.food.fridge_hours_left <= 2.25 && h.restore && h.restore.n === 25 && h.restore.typical === 4, h);
 const month = new Date(NOW).getUTCMonth();
 check("cold card data in cold season, with the recorded low", [10, 11, 0, 1, 2].includes(month) ? h.cold && h.cold.tonight_low_f === 24 : true, h.cold);
-// (Dec 7, owner's 20871 page) a few out for hours, then most of the ZIP: count from when it reached the significant line
+// (Dec 7, owner's 20812 page) a few out for hours, then most of the ZIP: count from when it reached the significant line
 for (let i = 0; i <= 16; i++) { const t = iso(q0 - i * 9e5); sql.prepare("INSERT INTO outage_zip (ts_utc, zip, outages) VALUES (?, '21202', ?)").run(t, i <= 4 ? 88 : 1); }
 { const g = await outageHelp(env, { zip: "21202", out: 88 }, { slug: "baltimore-city", name: "Baltimore City" }, snap, NOW);
   check("a few out first, then 88: counts from when it reached 25+ (1 hour ago), not from the first home", g && g.since === iso(q0 - 4 * 9e5) && g.food && g.food.fridge_hours_left >= 2.75, g && [g.since, g.food]); }

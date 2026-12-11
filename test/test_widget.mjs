@@ -16,20 +16,20 @@ const q = await (await get("/widget/20850")).text();
 check("quiet: 'Power is ON', green, and no 'ZIP' anywhere", /class="s on"/.test(q) && /Power is ON<small>No reported outages nearby/.test(q) && !/\bZIP\b/.test(q.replace(/<script[\s\S]*?<\/script>/g, "")), q.slice(-1200));
 check("not a Maryland ZIP: 404", (await get("/widget/90210")).status === 404);
 const pl = { place: "Clarksburg", county: { slug: "montgomery", name: "Montgomery County" } }, rel = { days: 26, outages: 1, hours: 1.75, peak: 88, typical: 2 };
-const card = (o, ctx = {}, look = {}) => widgetHtml("https://x.test", { zip: "20871", out: o }, pl, rel, look, { checked: "2026-12-09T04:05", ...ctx });
+const card = (o, ctx = {}, look = {}) => widgetHtml("https://x.test", { zip: "20812", out: o }, pl, rel, look, { checked: "2026-12-09T04:05", ...ctx });
 check("title names the town", /Power in Clarksburg<\/a>/.test(card(0)));
 check("a few out: amber, the count, 'Out at your home? Report it' with the county's utilities to tap",
   /class="s few"/.test(card(6)) && /6 customers right now/.test(card(6)) && /Out at your home\? Report it: <a href="tel:18777372662">Pepco<\/a> · <a href="tel:18885444877">Potomac Edison<\/a> · <a href="tel:18777782222">BGE<\/a>/.test(card(6)), card(6));
 check("out: 'Report it' with tap to call", /<div class="rep">Report it: <a href="tel:/.test(card(310)) && /\(tap to call\)/.test(card(310)));
 check("quiet day: report tucked into the small print, opened on tap", /<details class="qr"><summary>Out at your home\? Report it<\/summary>/.test(card(0)) && !/<div class="rep">/.test(card(0)));
 check("quiet day: tapping Report it shows the numbers in its place - nothing floats over the card (Dec 9, owner)", /\.qr\[open\] summary\{display:none\}/.test(card(0)) && !/position:absolute/.test(card(0)));
-check("a county without a clear utility list: 'Report it' opens the place's page", /Report it: <a href="https:\/\/x.test\/zip\/20871\?ref=card-20871" target="_blank" rel="noopener">your utility's number<\/a>/.test(widgetHtml("https://x.test", { zip: "20871", out: 310 }, { place: "X", county: { slug: "garrett" } }, rel, {}, {})));
+check("a county without a clear utility list: 'Report it' opens the place's page", /Report it: <a href="https:\/\/x.test\/zip\/20812\?ref=card-20812" target="_blank" rel="noopener">your utility's number<\/a>/.test(widgetHtml("https://x.test", { zip: "20812", out: 310 }, { place: "X", county: { slug: "garrett" } }, rel, {}, {})));
 check("tips: out -> fridge; out and freezing -> stay warm safely; storm -> charge; freezing -> hold heat; quiet -> plan for the typical outage",
   /food stays cold about 4 hours/.test(cardTip({ out: 310 })) && /Low of 20°F tonight\.<\/b> Close off unused rooms.*never run a grill or generator indoors/.test(cardTip({ out: 310 }, { low: 20 }))
   && /<b>Winter Storm Warning\.<\/b> Charge phones/.test(cardTip({ out: 0 }, { storm: "Winter Storm Warning" })) && /Low of 18°F tonight\.<\/b> If the power goes out/.test(cardTip({ out: 0 }, { low: 18 }))
   && /Outages here have lasted about 2 hours\. <a href="r"/.test(cardTip({ out: 0 }, { typical: 2 }, "r")) && /Be ready for the next outage/.test(cardTip({ out: 0 }, {}, "r")));
-check("small print: the record without the ZIP, and when it was checked", /Recent weeks: 1 outage, up to 88 customers · <span class="nw">4:05 AM<\/span>/.test(card(0)) && /Last 3 months/.test(widgetHtml("https://x.test", { zip: "20871", out: 0 }, pl, { ...rel, days: 95 }, {}, {})));
-check("no record yet: just the time", /Checked 4:05 AM/.test(widgetHtml("https://x.test", { zip: "20871", out: 0 }, pl, null, {}, { checked: "2026-12-09T04:05" })));
+check("small print: the record without the ZIP, and when it was checked", /Recent weeks: 1 outage, up to 88 customers · <span class="nw">4:05 AM<\/span>/.test(card(0)) && /Last 3 months/.test(widgetHtml("https://x.test", { zip: "20812", out: 0 }, pl, { ...rel, days: 95 }, {}, {})));
+check("no record yet: just the time", /Checked 4:05 AM/.test(widgetHtml("https://x.test", { zip: "20812", out: 0 }, pl, null, {}, { checked: "2026-12-09T04:05" })));
 check("standalone: padded, not edge to edge", /self===top/.test(card(0)) && /\.top body\{padding:16px/.test(card(0)));
 const L = widgetLook(new URLSearchParams("title=Power in Milestone&accent=1d3445&border=000000&bw=2&radius=16&align=center&font=condensed&icon=1"));
 check("look: title, colors, border, center, font, icon", L.title === "Power in Milestone" && L.accent === "#1d3445" && L.border === "#000000" && L.bw === 2 && L.radius === 16 && L.align === "center" && L.font === "condensed" && L.icon, JSON.stringify(L));

@@ -13,7 +13,7 @@ function fakeDB() {
     async first() { let n = 0; for (const r of rows.values()) if (r.day === a[0] && r.kind === "browser") n += r.n; return { n }; },
     async all() { const out = [...rows.values()].filter(r => r.day >= a[0]).sort((x, y) => y.n - x.n); return { results: out }; } }; return st; } };
 }
-check("messages lose links, emails and ZIP codes, and are cut to 200", E.clean("at https://x.y/z?q=1 for a@b.com in 20874 " + "x".repeat(300)).startsWith("at <link> for <email> in <zip>") && E.clean("y".repeat(500)).length === 200);
+check("messages lose links, emails and ZIP codes, and are cut to 200", E.clean("at https://x.y/z?q=1 for a@example.com in 20874 " + "x".repeat(300)).startsWith("at <link> for <email> in <zip>") && E.clean("y".repeat(500)).length === 200);
 check("a ZIP in a page address becomes <zip>", E.pathOf("/zip/20874?x=1") === "/zip/<zip>");
 const db = fakeDB(), env = { DB: db };
 E.quiet("water_history", new TypeError("bad thing at 20874")); E.quiet("water_history", new TypeError("bad thing at 20874"));

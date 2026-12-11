@@ -15,11 +15,11 @@ sql.prepare("INSERT INTO outage_time (ts_utc, ts_src, set_id, status) VALUES (?,
 sql.prepare("INSERT INTO outage_time (ts_utc, ts_src, set_id, status) VALUES (?, ?, NULL, 'ok')").run("2026-12-08T17:45:00Z", "2026-12-08T12:45");
 sql.prepare("INSERT INTO outage_county (ts_utc, area, outages, customers) VALUES (?, 'Montgomery', 120, 400000)").run("2026-12-08T18:45:00Z");
 sql.prepare("INSERT INTO outage_county (ts_utc, area, outages, customers) VALUES (?, 'Montgomery', 999, 400000)").run("2026-12-08T17:45:00Z");
-sql.prepare("INSERT INTO outage_zip (ts_utc, zip, outages) VALUES (?, '20871', 88)").run("2026-12-08T18:45:00Z");
+sql.prepare("INSERT INTO outage_zip (ts_utc, zip, outages) VALUES (?, '20812', 88)").run("2026-12-08T18:45:00Z");
 const down = async () => { throw Object.assign(new Error("down"), { name: "TypeError" }); };
 const s = await fetchAll(down, { timeoutMs: 200, fallback: archiveFallback(env, now) });
 check("the feed down: counties come from the latest stored reading, marked with its time", s.outages.v && s.outages.v.montgomery && s.outages.v.montgomery.out === 120 && s.outages.v.montgomery.percent === 0.03 && s.outages.stale_at === "2026-12-08T13:45", s.outages);
-check("ZIPs too, at Maryland time", s.zips.v && s.zips.v["20871"] && s.zips.v["20871"].out === 88 && s.zips.v["20871"].as_of === "2026-12-08T13:45", s.zips);
+check("ZIPs too, at Maryland time", s.zips.v && s.zips.v["20812"] && s.zips.v["20812"].out === 88 && s.zips.v["20812"].as_of === "2026-12-08T13:45", s.zips);
 check("sources with no stored copy still say they failed", !!s.weather.error && !!s.grid.error);
 const old = await fetchAll(down, { timeoutMs: 200, fallback: archiveFallback(env, now + 7 * 3600e3) });
 check("a stored reading over 6 hours old isn't passed off as current", !!old.outages.error && !old.outages.v, old.outages);

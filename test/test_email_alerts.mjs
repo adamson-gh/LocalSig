@@ -10,11 +10,11 @@ const sql = new DatabaseSync(":memory:"); sql.exec(readFileSync(new URL("../sche
 const DB = { prepare: s => { const st = sql.prepare(s); let a = []; const o = { bind: (...x) => { a = x; return o; }, all: async () => ({ results: st.all(...a) }), first: async () => st.get(...a) || null, run: async () => st.run(...a) }; return o; } };
 const env = { DB, RESEND_KEY: "made-up" }, sent = [];
 const sender = async (e, to, subject, text, unsub) => { sent.push({ to, subject, text, unsub }); return 200; };
-const snap = n => ({ zips: { v: { "20874": { out: n, name: "Germantown" } } }, outages: { v: {} } });
-check("sign-up: address lower-cased, places read, junk refused", readEmailSignup({ email: " Me@Example.COM", places: "20874; Montgomery" }).email === "me@example.com"
-  && readEmailSignup({ email: "nope", places: "20874" }).error && readEmailSignup({ email: "a@b.co", places: "Fairfax" }).error && readEmailSignup({ email: "a@b.co", places: "20874", website: "x" }).error);
-check("off without the key", (await emailSignup({ DB }, { email: "a@b.co", places: "20874" }, "https://ls.test")).error);
-const r = await emailSignup(env, { email: "me@example.com", places: "20874" }, "https://ls.test", { sender });
+const snap = n => ({ zips: { v: { "21014": { out: n, name: "Bel Air" } } }, outages: { v: {} } });
+check("sign-up: address lower-cased, places read, junk refused", readEmailSignup({ email: " Me@Example.COM", places: "21014; Montgomery" }).email === "me@example.com"
+  && readEmailSignup({ email: "nope", places: "21014" }).error && readEmailSignup({ email: "a@example.com", places: "Fairfax" }).error && readEmailSignup({ email: "a@example.com", places: "21014", website: "x" }).error);
+check("off without the key", (await emailSignup({ DB }, { email: "a@example.com", places: "21014" }, "https://ls.test")).error);
+const r = await emailSignup(env, { email: "me@example.com", places: "21014" }, "https://ls.test", { sender });
 const row = sql.prepare("SELECT * FROM email_subs").get();
 check("sign-up saved unconfirmed; one email asks to confirm, with the link", r.confirm && row.confirmed === 0 && sent.length === 1 && sent[0].subject === "Confirm your Local Signals outage alerts" && sent[0].text.includes("/alerts/email/confirm?t=" + row.token));
 await emailCheck(env, snap(300), { sender, nowMs: Date.now() });
@@ -24,33 +24,33 @@ await emailConfirm(env, row.token, snap(0));
 check("confirmed", sql.prepare("SELECT confirmed FROM email_subs").get().confirmed === 1);
 const t0 = Date.now();
 await emailCheck(env, snap(300), { sender, nowMs: t0 });
-check("power out -> one email, with details and the stop link (also in the List-Unsubscribe header)", sent.length === 2 && /^Power out - ZIP 20874/.test(sent[1].subject) && sent[1].text.includes("/alerts/email/stop?t=" + row.token) && sent[1].unsub.endsWith(row.token));
+check("power out -> one email, with details and the stop link (also in the List-Unsubscribe header)", sent.length === 2 && /^Power out - ZIP 21014/.test(sent[1].subject) && sent[1].text.includes("/alerts/email/stop?t=" + row.token) && sent[1].unsub.endsWith(row.token));
 await emailCheck(env, snap(300), { sender, nowMs: t0 + 2 * 36e5 });
 check("still out after an hour: not emailed", sent.length === 2);
 await emailCheck(env, snap(0), { sender, nowMs: t0 + 3 * 36e5 });
-check("power back -> one email", sent.length === 3 && /^Power back - ZIP 20874/.test(sent[2].subject));
-const again = await emailSignup(env, { email: "ME@example.com", places: "20874, 20876" }, "https://ls.test", { sender });
+check("power back -> one email", sent.length === 3 && /^Power back - ZIP 21014/.test(sent[2].subject));
+const again = await emailSignup(env, { email: "ME@example.com", places: "21014, 21015" }, "https://ls.test", { sender });
 check("signing up again: places updated, no new confirm email", again.confirmed && sent.length === 3 && JSON.parse(sql.prepare("SELECT places FROM email_subs").get().places).length === 2);
 await emailStop(env, row.token);
 check("unsubscribe deletes the address", sql.prepare("SELECT count(*) n FROM email_subs").get().n === 0);
-const bad = await emailSignup(env, { email: "x@example.com", places: "20874" }, "https://ls.test", { sender: async () => 403 });
+const bad = await emailSignup(env, { email: "x@example.com", places: "21014" }, "https://ls.test", { sender: async () => 403 });
 check("confirm email refused (e.g. domain not verified yet): says so, keeps nothing, notes it", bad.error && /couldn't send/.test(bad.error) && sql.prepare("SELECT count(*) n FROM email_subs").get().n === 0
   && sql.prepare("SELECT detail FROM collector_runs WHERE name = 'email' ORDER BY ts DESC").get().detail === "confirm email not sent: 403");
 check("there is a cap (the free plan's daily limit)", MAX_EMAIL_SUBS > 0 && MAX_EMAIL_SUBS <= 100);
 // the pages
-const get = (p, e, init) => W.fetch(new Request("https://ls.test" + p, init), e, { waitUntil: () => {} }, async u => new Response(u.includes("arcgis") ? JSON.stringify({ features: [{ attributes: { ZIPCODE1: "20874", ZIPName: "Germantown", outages: 300, dt_stamp: Date.now() } }] }) : "[]"));
+const get = (p, e, init) => W.fetch(new Request("https://ls.test" + p, init), e, { waitUntil: () => {} }, async u => new Response(u.includes("arcgis") ? JSON.stringify({ features: [{ attributes: { ZIPCODE1: "21014", ZIPName: "Bel Air", outages: 300, dt_stamp: Date.now() } }] }) : "[]"));
 const al = await (await get("/alerts", { DB, RESEND_KEY: "k", VAPID_JWK: null })).text();
 check("alerts page: the email form when switched on (Dec 10, owner: the confirm/stop/kept sentence removed)", /Or by email/.test(al) && /id="em-form"/.test(al) && !/Only the address and the places are kept/.test(al));
 check("alerts page: no email form without the key", !/Or by email/.test(await (await get("/alerts", { DB })).text()));
 check("alerts page: fills in the places it was sent with", /q\.get\("places"\)\|\|q\.get\("zip"\)/.test(al));
-const zp = await (await get("/zip/20874", {})).text();
-check("ZIP page out: the alert line in the status box, bold", /href="https:\/\/ls.test\/alerts\?places=20874" style="font-weight:800">Get an alert when it(&#39;|')s back/.test(zp) || /alerts\?places=20874" style="font-weight:800">Get an alert when it's back/.test(zp), zp.slice(zp.indexOf('class="status"'), zp.indexOf('class="status"') + 900));
-const tw = await (await get("/town/germantown", {})).text();
-check("town page: the alert line with the town's ZIPs", /alerts\?places=20874,20876"/.test(tw));
+const zp = await (await get("/zip/21014", {})).text();
+check("ZIP page out: the alert line in the status box, bold", /href="https:\/\/ls.test\/alerts\?places=21014" style="font-weight:800">Get an alert when it(&#39;|')s back/.test(zp) || /alerts\?places=21014" style="font-weight:800">Get an alert when it's back/.test(zp), zp.slice(zp.indexOf('class="status"'), zp.indexOf('class="status"') + 900));
+const tw = await (await get("/town/bel-air", {})).text();
+check("town page: the alert line with the town's ZIPs", /alerts\?places=21014,21015"/.test(tw));
 const cf = await (await get("/alerts/email/stop?t=" + "a".repeat(32), { DB })).text();
 check("stop page says it's deleted", /Your address and the places you picked are deleted/.test(cf));
 { const { stepsFor } = await import("../src/email_alerts.js");
-  const o = stepsFor("Power out - 20874 Germantown", "https://x.test"), b = stepsFor("Power back - 20874 Germantown", "https://x.test"), m = stepsFor("Mostly back - 20874", "https://x.test");
+  const o = stepsFor("Power out - 21014 Bel Air", "https://x.test"), b = stepsFor("Power back - 21014 Bel Air", "https://x.test"), m = stepsFor("Mostly back - 21014", "https://x.test");
   check("emails carry steps: report it, fridge closed, generator outside; back: the food rule and 'report again'", /power company/.test(o) && /about 4 hours/.test(o) && /outside only/.test(o) && /40\u00b0F for more than 2 hours/.test(b) && /x\.test\/help\/just-me/.test(b) && m === b && stepsFor("Still out after an hour - x", "") === ""); }
 console.log(`${pass}/${pass + fail} pass`);
 if (fail) { console.log("EMAIL ALERT TESTS FAILED"); process.exit(1); }

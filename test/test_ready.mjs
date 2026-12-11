@@ -32,7 +32,7 @@ check("About links to it", /href="https:\/\/localsig\.test\/ready">how much back
   check("a short longest outage isn't shown", longestLine({ start: "x", hours: 4, big_hours: 4 }, d) === null && longestLine(null, d) === null);
   check("plan lengths: the next option up", planFor(9) === 12 && planFor(12) === 12 && planFor(30) === 48 && planFor(100) === 48);
   const esc = x => String(x);
-  const body = readyBody({ origin: "https://x.test", zip: "20871", place: "Clarksburg", typical: 2, esc, longest: L });
+  const body = readyBody({ origin: "https://x.test", zip: "20812", place: "Clarksburg", typical: 2, esc, longest: L });
   check("the page shows the line and a Plan for that button tied to a length option", /class="worst"/.test(body) && /id="plan" data-plan="48"/.test(body) && /data-h="48"/.test(body));
   check("what to look for: Wh, 500 W, LiFePO4, solar", /What to look for/.test(body) && /500 W or more/.test(body) && /LiFePO4/.test(body) && /solar input/.test(body));
   check("typical reads in words, no decimals", /typically lasted about 2 hours\./.test(body), body.slice(0, 600));
@@ -63,8 +63,8 @@ check("About links to it", /href="https:\/\/localsig\.test\/ready">how much back
   check("vendor links ready: the button names the store, Amazon's statement only while an Amazon link shows", storeWords({ store: "EcoFlow" }) === "from EcoFlow" && storeWords({ store: "Amazon" }) === "on Amazon" && /data-see="See on Amazon"/.test(f) && f.includes(PAID_NOTE)
     && !fitsHtml(esc, PRODUCTS.map(p => p.url ? { ...p, store: "EcoFlow" } : p)).includes(ASSOCIATE_NOTE) && /data-order="Order from EcoFlow"/.test(fitsHtml(esc, PRODUCTS.map(p => p.url ? { ...p, store: "EcoFlow" } : p))));
   check("spec lines by kind", specLine(PRODUCTS.find(p => p.kind === "bank")).includes("no wall outlet") && specLine({ kind: "home" }) === "");
-  const on = readyBody({ origin: "o", zip: "20871", place: "", typical: 2, esc, longest: null, outNow: false });
-  const off = readyBody({ origin: "o", zip: "20871", place: "", typical: 2, esc, longest: null, outNow: true });
+  const on = readyBody({ origin: "o", zip: "20812", place: "", typical: 2, esc, longest: null, outNow: false });
+  const off = readyBody({ origin: "o", zip: "20812", place: "", typical: 2, esc, longest: null, outNow: true });
   check("a Best fit line up by the answer points down to the pick", /<p class="bf" id="bf"/.test(on) && /'Best fit: '/.test(on) && /j\.href='#fits'/.test(on));
   check("the size word follows the best fit (a fridge needs a medium station even when the Wh fits a small one)", /var b=fits\(w,wh,ac,m\);if\(b&&b\.dataset\.kind!=='gas'\)/.test(on));
   check("tiles stay while this ZIP has an outage (owner, Dec 11)", /id="fits"/.test(on) && /id="fits"/.test(off));
@@ -82,15 +82,15 @@ check("About links to it", /href="https:\/\/localsig\.test\/ready">how much back
   delete SPONSORS.frederick; }
 // (Dec 9, owner: "Yes") whole-home quote requests: consent box, 90 days, removable, never during an outage
 { const { readQuote } = await import("../src/quote.js");
-  const ok = readQuote({ name: " Pat  Q ", contact: "(301) 555-0100", method: "text", consent: true, zip: "20871" });
-  check("a good request: name tidied, phone kept as 10 digits", ok.name === "Pat Q" && ok.contact === "3015550100" && ok.method === "text" && ok.zip === "20871", JSON.stringify(ok));
-  check("no consent box -> refused", /check the box/.test(readQuote({ name: "P", contact: "p@x.com", method: "email", zip: "20871" }).error || ""));
-  check("email picked needs an email; call or text needs a phone", /email address/.test(readQuote({ name: "P", contact: "3015550100", method: "email", consent: true, zip: "20871" }).error || "") && /phone number/.test(readQuote({ name: "P", contact: "p@x.com", method: "call", consent: true, zip: "20871" }).error || ""));
-  check("contractor details: only from the short lists, all optional", JSON.stringify(readQuote({ name: "P", contact: "p@x.com", method: "email", consent: true, zip: "20871", cover: "whole", own: "own", fuel: "pipeline" }).details) === '{"cover":"whole","own":"own"}');
+  const ok = readQuote({ name: " Pat  Q ", contact: "(301) 555-0100", method: "text", consent: true, zip: "20812" });
+  check("a good request: name tidied, phone kept as 10 digits", ok.name === "Pat Q" && ok.contact === "3015550100" && ok.method === "text" && ok.zip === "20812", JSON.stringify(ok));
+  check("no consent box -> refused", /check the box/.test(readQuote({ name: "P", contact: "p@example.com", method: "email", zip: "20812" }).error || ""));
+  check("email picked needs an email; call or text needs a phone", /email address/.test(readQuote({ name: "P", contact: "3015550100", method: "email", consent: true, zip: "20812" }).error || "") && /phone number/.test(readQuote({ name: "P", contact: "p@example.com", method: "call", consent: true, zip: "20812" }).error || ""));
+  check("contractor details: only from the short lists, all optional", JSON.stringify(readQuote({ name: "P", contact: "p@example.com", method: "email", consent: true, zip: "20812", cover: "whole", own: "own", fuel: "pipeline" }).details) === '{"cover":"whole","own":"own"}');
   check("a bot's hidden field: thanked, nothing kept", readQuote({ website: "x", name: "P" }).spam === true);
   const esc = x => String(x);
-  const pg = readyBody({ origin: "o", zip: "20871", place: "", typical: 2, esc, longest: null, county: "montgomery" });
+  const pg = readyBody({ origin: "o", zip: "20812", place: "", typical: 2, esc, longest: null, county: "montgomery" });
   check("the form: consent box naming one installer and the email first, 90 days, Get a quote on the whole-home tile", /id="quote"/.test(pg) && /Share my request with one licensed installer serving my county/.test(pg) && /tell me the installer's name first/.test(pg) && /Kept 90 days, then deleted/.test(pg) && /href="#quote">Get a quote<\/a><span class="paid">Free, no obligation<\/span>/.test(pg) && /a licensed professional serving your county will be in touch/.test(pg) && !/keep this link/.test(pg) && (pg.match(/<select name=/g) || []).length === 5 && !/medical|health/i.test(pg.split('id="quote"')[1].split("</section>")[0]));
-  check("the quote form stays while this ZIP is out (owner, Dec 11)", /id="quote"/.test(readyBody({ origin: "o", zip: "20871", place: "", typical: 2, esc, longest: null, outNow: true }))); }
+  check("the quote form stays while this ZIP is out (owner, Dec 11)", /id="quote"/.test(readyBody({ origin: "o", zip: "20812", place: "", typical: 2, esc, longest: null, outNow: true }))); }
 console.log(fail ? `${fail} failed, ${pass} passed` : `all ${pass} passed`);
 if (fail) process.exit(1);

@@ -9,15 +9,15 @@ const due = dueFromRows(rows, day(0));
 assert.deepEqual(Object.keys(due), ["montgomery"], "first frost after 10 frost-free nights; Garrett had frost 3 nights ago; Worcester has no record of the nights before");
 assert.equal(due.montgomery.level, "freeze");
 assert.ok(due.montgomery.free >= FREE_NIGHTS);
-const s = readFrostSignup({ email: "Gardener@Mail.Example", places: "20874, Garrett" });
-assert.equal(s.email, "gardener@mail.example");
+const s = readFrostSignup({ email: "Gardener@Example.com", places: "20874, Garrett" });
+assert.equal(s.email, "gardener@example.com");
 assert.deepEqual(s.places.map(p => p.county), ["montgomery", "garrett"], "a ZIP is read to its county");
-assert.ok(readFrostSignup({ email: "x@y.co", places: "Ohio" }).error, "Maryland only");
+assert.ok(readFrostSignup({ email: "x@example.com", places: "Ohio" }).error, "Maryland only");
 const sent = [], updates = [];
 const env = { RESEND_KEY: "k", DB: { prepare(sql) { const st = { bind(...a) { st.a = a; return st; }, async all() {
   if (/FROM forecast_day/.test(sql)) return { results: rows };
-  if (/FROM frost_subs/.test(sql)) return { results: [{ id: "1", email: "g@mail.example", token: "t".repeat(32), places: JSON.stringify(s.places), last_sent: null },
-                                                      { id: "2", email: "h@mail.example", token: "u".repeat(32), places: JSON.stringify([{ kind: "county", key: "garrett", label: "Garrett County", county: "garrett" }]), last_sent: null }] };
+  if (/FROM frost_subs/.test(sql)) return { results: [{ id: "1", email: "g@example.com", token: "t".repeat(32), places: JSON.stringify(s.places), last_sent: null },
+                                                      { id: "2", email: "h@example.com", token: "u".repeat(32), places: JSON.stringify([{ kind: "county", key: "garrett", label: "Garrett County", county: "garrett" }]), last_sent: null }] };
   return { results: [] }; }, async run() { updates.push([sql, st.a]); return {}; }, async first() { return null; } }; return st; } } };
 const r = await frostCheck(env, { force: true, nowMs: Date.parse(day(0) + "T19:00:00Z"), sender: async (e, to, subj, body) => { sent.push({ to, subj, body }); return 200; } });
 assert.equal(r.sent, 1, "only the sign-up with a frost place gets an email");
