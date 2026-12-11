@@ -23,7 +23,7 @@ export const STEPS = {
 };
 
 /** A county or ZIP page line: tonight's frost level and low ('' without a low). */
-export const frostLine = low => Number.isFinite(low) ? `${frostOf(low)[0].toUpperCase() + frostOf(low).slice(1)} tonight (low ${low}°F)` : "";
+export const frostLine = low => Number.isFinite(low) ? `${frostOf(low)[0].toUpperCase() + frostOf(low).slice(1)} (low ${low}°F)` : "";   // shown after "Tonight"
 
 /** Counties where tonight is a frost night after 7+ frost-free nights: {slug: {low, level, free}}. rows: [{county, day, low_f}] newest per day. */
 export function dueFromRows(rows, today) {

@@ -1,4 +1,6 @@
 # Changelog
+## 0.6.8 - 2026-12-10
+- County and ZIP pages: "Tonight: Freeze (low 31°F)" (the word tonight was said twice).
 ## 0.6.7 - 2026-12-10
 - Frost heads-up by email (owner): sign up on the alerts page (#frost) for ZIP codes or counties; one email the afternoon before the first frost of fall or a late spring frost (36°F or colder after 7+ frost-free nights), with what to cover or bring in, and a stop link. Not every winter night.
 - County and ZIP pages say tonight's frost level ("Freeze tonight (low 30°F)") next to the weather alerts, so the map's Frost layer and the pages agree; the Frost layer's note links to the sign-up.

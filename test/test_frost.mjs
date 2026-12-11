@@ -26,6 +26,6 @@ assert.ok(/bring potted plants inside/i.test(sent[0].body) && /Stop these emails
 assert.ok(updates.some(([q]) => /last_sent/.test(q)), "once a day");
 const off = await frostCheck(env, { nowMs: Date.parse(day(0) + "T14:00:00Z") });
 assert.equal(off.sent, 0, "only at 3 PM Maryland time");
-assert.equal(frostLine(30), "Freeze tonight (low 30°F)");
+assert.equal(frostLine(30), "Freeze (low 30°F)");
 assert.equal(frostLine(null), "");
 console.log("test_frost ok");
