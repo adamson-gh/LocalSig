@@ -1,4 +1,6 @@
 # Changelog
+## 0.6.11 - 2026-12-10
+- Home map: visitors with reduced motion on also see the LIVE tag on landing (the replay doesn't play for them).
 ## 0.6.10 - 2026-12-10
 - Home map (owner): on landing, the replay plays the last 24 hours in about 20 seconds, then the tag on the map says LIVE (green). Tapping the slider or a layer button stops it; reduced-motion visitors land on live.
 - Home subtitle: removed "Public data, checked ..." (owner).
