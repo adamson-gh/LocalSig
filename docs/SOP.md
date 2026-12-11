@@ -202,6 +202,7 @@ unknown, how long outages like this usually last here.
   missing has no button; without the script the map is Power now. Test: test/test_layers.mjs.
 
 - **Replay on landing** (Dec 10, owner): the home map plays the last 24 hours in about 20 seconds, then shows a green LIVE tag. It plays even with reduced motion on (only colours change); tapping the slider or a layer button stops it.
+- **The 24-hour summary** (Dec 10, owner; replay.js summarize): shown under the slider at Live. Quiet (every county under 0.1% at its peak) = "minimal levels"; normal = small, scattered; busy/major = a county reached the notable (1% or 1,000) / major (5%) level - its peak count and time, how many other counties, and what's still out. Then tonight's frost by county count. Never a percentage (owner: levels are more understandable).
 - **24-hour map replay.** Under the home map (replay.js; /api/replay = outage_county for the last 24 hours, county percents in
   COUNTIES order, readings missing most counties left out, cached 5 minutes). Right end of the slider = Live. Dragging shows the REPLAY tag
   with the time (Maryland clock) on the map; 2.5 s after letting go it plays forward to now (about 2.5 s; with reduced motion it jumps)

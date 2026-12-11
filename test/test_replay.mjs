@@ -21,3 +21,16 @@ assert.ok(h.includes("REPLAY") && h.includes('class="rp-tag" hidden'), "the REPL
 assert.ok(h.includes('data-slug="montgomery"'), "counties can be repainted");
 assert.ok(h.includes('<div id="rp" hidden'), "nothing shows until the readings load");
 console.log("test_replay ok");
+// (Dec 10) the summary after the replay: words, never percentages
+import { summarize } from "../src/replay.js";
+const quiet = areas.flatMap(a => [{ ts_utc: "2026-12-10T12:00:00Z", area: a, outages: 3, customers: 400000 }]);
+assert.equal(summarize(quiet, {}), "A quiet day: outages stayed at minimal levels across Maryland.");
+const smallRows = areas.map(a => ({ ts_utc: "2026-12-10T12:00:00Z", area: a, outages: a === "Calvert" ? 800 : 0, customers: 400000 }));
+assert.ok(summarize(smallRows, {}).startsWith("A normal day"), summarize(smallRows, {}));
+const busy = [...areas.map(a => ({ ts_utc: "2026-12-10T10:00:00Z", area: a, outages: a === "Montgomery" ? 12400 : 0, customers: 400000 })),
+              ...areas.map(a => ({ ts_utc: "2026-12-10T12:00:00Z", area: a, outages: a === "Montgomery" ? 1500 : 0, customers: 400000 }))];
+const sb = summarize(busy, { montgomery: 30, garrett: 25, worcester: 40 });
+assert.ok(sb.startsWith("A busy day in Montgomery County: up to 12,400 customers out"), sb);
+assert.ok(sb.includes("Still out now: 1,500 in Montgomery County.") && sb.includes("Hard freeze tonight in 1 county, a freeze in 1 more."), sb);
+assert.ok(!/%/.test(sb), "no percentages");
+console.log("test_replay summary ok");

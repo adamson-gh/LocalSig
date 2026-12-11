@@ -21,10 +21,54 @@ export function replaySteps(rows) {
   return { slugs: ORDER, steps };
 }
 
+const NAME = Object.fromEntries(COUNTIES.map(c => [c.slug, c.name]));
+const fmt = n => Number(n).toLocaleString("en-US");
+const mdDay = t => new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(t));
+const mdTime = t => new Date(t).toLocaleString("en-US", { timeZone: "America/New_York", weekday: "short", hour: "numeric", minute: "2-digit" });
+
+/** (Dec 10, owner: "after the replay caption the past 24 hours ... quiet, busy" -> "replace percentages ... with minimal or normal levels")
+ * One or two sentences from the numbers: the last 24 hours in words (the site's levels: notable = 1% of a county or 1,000 out, major = 5%),
+ * what's still out now, and tonight's frost. rows: outage_county; lows: {slug: tonight's low °F}. Never a percentage. */
+export function summarize(rows, lows = {}) {
+  const peak = {}, last = {};
+  let lastTs = "";
+  for (const r of rows || []) {
+    const slug = slugOfArea(r.area);
+    if (!slug || !r.customers) continue;
+    const p = r.outages * 100 / r.customers;
+    if (!peak[slug] || r.outages > peak[slug].n) peak[slug] = { n: r.outages, p, t: r.ts_utc };
+    if (r.ts_utc >= lastTs) lastTs = r.ts_utc;
+  }
+  for (const r of rows || []) if (r.ts_utc === lastTs) { const s = slugOfArea(r.area); if (s && r.customers) last[s] = { n: r.outages, p: r.outages * 100 / r.customers }; }
+  if (!Object.keys(peak).length) return "";
+  const big = Object.entries(peak).filter(([, v]) => v.p >= 1 || v.n >= 1000).sort((a, b) => b[1].n - a[1].n);
+  const out = [];
+  if (!big.length) {
+    const most = Math.max(...Object.values(peak).map(v => v.p));
+    out.push(most < 0.1 ? "A quiet day: outages stayed at minimal levels across Maryland." : "A normal day: only small, scattered outages across Maryland.");
+  } else {
+    const [s, v] = big[0], major = v.p >= 5;
+    out.push(`${major ? "A major outage" : "A busy day"} in ${NAME[s]}: up to ${fmt(v.n)} customers out (${mdTime(v.t)})${big.length > 1 ? `, and notable outages in ${big.length - 1} more ${big.length === 2 ? "county" : "counties"}` : ""}.`);
+    const now = Object.entries(last).filter(([, x]) => x.p >= 1 || x.n >= 1000).sort((a, b) => b[1].n - a[1].n);
+    out.push(now.length ? `Still out now: ${now.slice(0, 2).map(([k, x]) => `${fmt(x.n)} in ${NAME[k]}`).join(", ")}.` : "Power is back to normal levels now.");
+  }
+  const lv = Object.values(lows).filter(Number.isFinite);
+  const hard = lv.filter(x => x <= 28).length, frz = lv.filter(x => x <= 32).length, frost = lv.filter(x => x <= 36).length;
+  if (hard) out.push(`Hard freeze tonight in ${hard} ${hard === 1 ? "county" : "counties"}${frz > hard ? `, a freeze in ${frz - hard} more` : ""}.`);
+  else if (frz) out.push(`Freeze tonight in ${frz} ${frz === 1 ? "county" : "counties"}.`);
+  else if (frost) out.push(`Frost possible tonight in ${frost} ${frost === 1 ? "county" : "counties"}.`);
+  return out.join(" ");
+}
+
 export async function replayData(env, now = new Date()) {
   const since = new Date(now.getTime() - REPLAY_HOURS * 3600e3).toISOString();
   const rows = (await env.DB.prepare("SELECT ts_utc, area, outages, customers FROM outage_county WHERE ts_utc >= ? ORDER BY ts_utc").bind(since).all()).results || [];
-  return { hours: REPLAY_HOURS, ...replaySteps(rows) };
+  const lows = {};
+  try {
+    for (const r of (await env.DB.prepare("SELECT county, low_f FROM forecast_day f WHERE day = ? AND low_f IS NOT NULL AND issued = (SELECT MAX(issued) FROM forecast_day g WHERE g.county = f.county AND g.day = f.day AND g.low_f IS NOT NULL)").bind(mdDay(now)).all()).results || [])
+      lows[r.county] = r.low_f;
+  } catch (e) {}
+  return { hours: REPLAY_HOURS, ...replaySteps(rows), summary: summarize(rows, lows) };
 }
 
 // The slider under the map, and the script that repaints the counties. Without the script (or with no readings) nothing shows.
@@ -32,6 +76,7 @@ export async function replayData(env, now = new Date()) {
 export const replayBar = (shades, gray) => `<div id="rp" hidden style="margin:2px 0 6px">
 <label for="rp-s" style="display:flex;justify-content:space-between;font-size:13px;color:var(--soft)"><span>24 hours ago</span><span id="rp-l"><b>Live</b> – drag left to replay the last 24 hours</span></label>
 <input id="rp-s" type="range" min="0" max="0" step="1" value="0" style="width:100%;accent-color:#1a4480" aria-describedby="rp-l">
+<p id="rp-sum" class="src" role="status" style="margin:6px 0 0;color:var(--ink,#1b1b1b);font-size:15px" hidden></p>
 </div>
 <script>(function(){
 var SH=${JSON.stringify(shades.map(x => [x[0] === Infinity ? 1e9 : x[0], x[1]]))},G=${JSON.stringify(gray)};
@@ -41,11 +86,12 @@ var paths={};fig.querySelectorAll("path[data-slug]").forEach(function(p){paths[p
 var D=null,timer=null,anim=null,still=matchMedia("(prefers-reduced-motion: reduce)").matches;
 function shade(v){if(v===null||v===undefined)return G;for(var i=0;i<SH.length;i++)if(v<SH[i][0])return SH[i][1];return SH[SH.length-1][1];}
 function when(t){return new Date(t).toLocaleString("en-US",{timeZone:"America/New_York",weekday:"short",hour:"numeric",minute:"2-digit"});}
-function live(){s.value=s.max;for(var k in paths)paths[k].setAttribute("fill",paths[k].getAttribute("data-live"));
+var sum=document.getElementById("rp-sum");
+function live(){s.value=s.max;if(D&&D.summary&&sum){sum.textContent=D.summary;sum.hidden=false;}for(var k in paths)paths[k].setAttribute("fill",paths[k].getAttribute("data-live"));
   if(D){tag.hidden=false;tag.style.background="#00703c";tag.querySelector("b").textContent="LIVE";tag.querySelector("span").textContent="now";}else tag.hidden=true;
   lab.innerHTML="<b>Live</b> – drag left to replay the last 24 hours";s.setAttribute("aria-valuetext","Live");}
 function show(i){var st=D.steps[i];if(!st){live();return;}D.slugs.forEach(function(k,j){if(paths[k])paths[k].setAttribute("fill",shade(st.p[j]));});
-  var w=when(st.t);tag.hidden=false;tag.style.background="#1a4480";tag.querySelector("b").textContent="REPLAY";tag.querySelector("span").textContent=w;lab.innerHTML="<b>Replay</b> – "+w;s.setAttribute("aria-valuetext","Replay, "+w);}
+  if(sum)sum.hidden=true;var w=when(st.t);tag.hidden=false;tag.style.background="#1a4480";tag.querySelector("b").textContent="REPLAY";tag.querySelector("span").textContent=w;lab.innerHTML="<b>Replay</b> – "+w;s.setAttribute("aria-valuetext","Replay, "+w);}
 function stop(){clearTimeout(timer);clearInterval(anim);timer=anim=null;}
 function back(){stop();timer=setTimeout(function(){if(still){live();return;}
   anim=setInterval(function(){var v=+s.value+1;if(v>=+s.max){stop();live();return;}s.value=v;show(v);},Math.max(25,2500/Math.max(1,s.max-s.value)));},2500);}

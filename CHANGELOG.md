@@ -1,4 +1,6 @@
 # Changelog
+## 0.6.14 - 2026-12-10
+- Home map: after the replay, a line sums up the last 24 hours and tonight in words, written from the numbers (owner) - "A quiet day: outages stayed at minimal levels across Maryland. Freeze tonight in 9 counties." A busy day names the county, how many were out at the peak and what's still out. No percentages.
 ## 0.6.13 - 2026-12-10
 - Water breaks key: an empty circle, "number of open water main breaks and leaks" - the sample 3 read like a count (owner). The counts on the map are centered in their circles.
 ## 0.6.12 - 2026-12-10
