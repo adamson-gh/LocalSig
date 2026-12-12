@@ -1,4 +1,6 @@
 # Changelog
+## 0.10.2 - 2026-12-12
+- Daily Short: the YouTube description reads as the owner tidied it for the first upload - plain sentences, the freeze said once, the longest outage by county.
 ## 0.10.1 - 2026-12-12
 - Daily Short: the tip follows the opener (a hard freeze leads -> pipes, not storm prep for gusts at the beach), and a few hundred out reads "Power is on for nearly all of Maryland" with the count kept small - from the first real Short.
 ## 0.10.0 - 2026-12-12

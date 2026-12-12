@@ -106,14 +106,29 @@ def plan(d):
 
 
 def title_and_description(d, sc=None):
+    """(Dec 12, the first upload: the owner tidied Morty's wording) plain sentences, no repeated tonight line, lower-case after a dash."""
     sc = sc or plan(d)
     hook = sc[0]
     title = "%s · Maryland power, %s #Shorts" % (hook["big"], hook["day"])
-    lines = [hook["big"] + (" - " + hook["sub"] if hook["sub"] else "") + "."]
+    hk = hook["sub"].replace(" - ", " in ", 1) if hook["sub"] and hook["sub"][0].isdigit() and " - " in hook["sub"] else hook["sub"]
+    if hk and hook["big"] in ("Hard freeze tonight", "Freezing tonight") and hk[0].isdigit():
+        hk = hk.replace(" in ", " - ", 1)
+        lines = ["%s in %s." % (hook["big"], hk)]
+    else:
+        lines = [hook["big"] + (" - " + hk if hk else "") + "."]
     for x in sc[1:]:
-        if x["kind"] in ("now", "day"):
-            lines.append("%s %s%s.%s" % (x["big"], x["line"], (" - " + x["sub"]) if x.get("sub") else "", (" " + x["longest"] + ".") if x.get("longest") else ""))
-        elif x["kind"] == "tonight":
+        if x["kind"] == "now":
+            lines.append("%s %s%s." % (x["big"], x["line"], (" - " + x["sub"][:1].lower() + x["sub"][1:]) if x.get("sub") else ""))
+        elif x["kind"] == "day":
+            if x["line"] == "the longest outage":
+                lines.append("Longest outage: %s, in %s." % (x["big"], x["sub"].split(", ")[-1] if x.get("sub") else "Maryland"))
+            else:
+                ln = "%s %s in the last day%s." % (x["big"], x["line"], (", " + x["sub"][:1].lower() + x["sub"][1:]) if x.get("sub") else "")
+                if x.get("longest"):
+                    hrs_, where = x["longest"].replace("Longest: ", "").split(" - ", 1) if " - " in x["longest"] else (x["longest"], "")
+                    ln += " Longest: %s%s." % (hrs_, (", in " + where.split(", ")[-1]) if where else "")
+                lines.append(ln)
+        elif x["kind"] == "tonight" and hook["big"] not in ("Hard freeze tonight", "Freezing tonight"):
             lines.append("%s - %s." % (x["line"], x["sub"]))
         elif x["kind"] == "tip_title":
             lines.append("One thing to do: %s." % x["title"].lower())
