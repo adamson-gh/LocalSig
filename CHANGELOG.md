@@ -1,4 +1,6 @@
 # Changelog
+## 0.16.1 - 2026-12-12
+- "Out at your home?" guide (`/help/just-me`), owner: "yes". The ZIP page now passes its ZIP; the report step lists that county's power companies with tap-to-call numbers; a new step "Does this keep happening?" links Too many outages? for that ZIP; the steps get room (numbered, bold lead line, space between - the Too many outages? page too); and a Be ready box after the free steps: "Keep your phone, Wi-Fi and fridge running next time".
 ## 0.16.0 - 2026-12-12
 - ZIP pages: a link-preview picture (owner: "yes ready"). Texting or posting a ZIP page's link shows the card - streak, record, last 30 days and the rank - at `/og/zip/NNNNN.png` (1200x630). Drawn as SVG (`src/zipsvg.js`), made into a PNG with resvg as WebAssembly (`src/ogpng.js`, loaded only by that route), Public Sans TTFs in `fonts/`. Kept 30 minutes; the page links it with a `?v=` that changes every 30 minutes. If it can't be made, the plain app icon is used.
 - ZIP pages: the "Other ZIP codes" tiles are gone when the card shows - its next-door bars link the same 4 ZIP codes. The "Check another ZIP code" box stays.
