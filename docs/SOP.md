@@ -54,6 +54,8 @@ brand approves deep links (EcoFlow, Jackery), its Amazon links are swapped for b
 
 **Alerts page (Dec 12, 2026, owner):** benefit first, a sample of what arrives (keep it in the real wording from src/alerts.js), who it's for, one place box with [Phone notification] [Email]. A browser that can't do phone alerts gets plain words and email. Frost is a closed section at the bottom ("For gardeners"); /alerts#frost opens it.
 
+**ZIP link-preview picture (Dec 12, 2026, owner):** `/og/zip/NNNNN.png` - `src/zipsvg.js` draws it (text placed by hand: the renderer doesn't wrap, so keep lines short), `src/ogpng.js` makes the PNG (resvg-wasm, about 1 MB of the Worker; fonts via the `**/*.ttf` Data rule in wrangler.toml). Check a change by opening the PNG URL; Messages caches previews per URL, hence the 30-minute `?v=`.
+
 **ZIP streak and report card (Dec 12, 2026, owner):** `src/zipcard.js`. Streak = days since the last significant (25+) outage that isn't a stale report; record = the longest gap since the archive's first reading, so it grows with the archive. During an outage of 25+ the streak shows 0 and the card moves below What to do. Neighbor bars use `nearPick` - the same 4 ZIPs as the tiles. Data rides in the ZIP page's 15-minute cache (`__zip_more`).
 
 **Email sign-ups (Dec 12, 2026, owner: best practices):** one answer for everyone ("Check your email..." - never "already signed up"); a confirmed address's change waits for the link in its own email; every alert email says why, lists the places, links to change and stop; stop is a button page plus the RFC 8058 one-click POST. Alert emails never carry a product pick (that would make them commercial mail).

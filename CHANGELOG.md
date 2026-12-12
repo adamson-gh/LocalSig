@@ -1,4 +1,7 @@
 # Changelog
+## 0.16.0 - 2026-12-12
+- ZIP pages: a link-preview picture (owner: "yes ready"). Texting or posting a ZIP page's link shows the card - streak, record, last 30 days and the rank - at `/og/zip/NNNNN.png` (1200x630). Drawn as SVG (`src/zipsvg.js`), made into a PNG with resvg as WebAssembly (`src/ogpng.js`, loaded only by that route), Public Sans TTFs in `fonts/`. Kept 30 minutes; the page links it with a `?v=` that changes every 30 minutes. If it can't be made, the plain app icon is used.
+- ZIP pages: the "Other ZIP codes" tiles are gone when the card shows - its next-door bars link the same 4 ZIP codes. The "Check another ZIP code" box stays.
 ## 0.15.0 - 2026-12-12
 - ZIP pages: a streak and report card (owner: "yes" to the mockup), in `src/zipcard.js`. The streak is the whole days since this ZIP's last significant outage, with the record (the longest quiet stretch since the archive began), a bar toward it, and the last 30 days as squares. The report card ("How 20874 stacks up") has the rank sentence and scale, the three counts, outage hours for this ZIP and its 4 neighbors (the same ZIPs as the tiles; each row links), and Share / Too many outages? / Compare buttons. With power on it sits right under the status (its Share button replaces the plain one); during an outage it moves down to where the reliability numbers were. It replaces the old "How reliable is power here?" block.
 ## 0.14.0 - 2026-12-12

@@ -86,6 +86,7 @@ check("llms.txt mentions reliability", (await (await get("/llms.txt")).text()).i
 const zh = await (await get("/zip/21201")).text();
 check("ZIP hub: status banner, county link, reliability, last 30 days, proof and alerts links", zh.includes('class="status"') && zh.includes("/county/baltimore-city") && zh.includes("How 21201 stacks up") && zh.includes('class="zc-big"') && zh.includes("Record here") && !zh.includes("How reliable is power here?") &&
   zh.includes(">EARLY<") && zh.includes("Last 30 days") && zh.includes('href="https://ls.test/evidence/21201"') && zh.includes('href="https://ls.test/alerts"') && zh.includes("/history/21201"), zh.slice(0, 300));
+check("ZIP hub: link-preview picture and no duplicate tiles (Dec 12)", /og:image" content="https:\/\/ls.test\/og\/zip\/21201.png\?v=\d+"/.test(zh) && zh.includes("summary_large_image") && !zh.includes("Other ZIP codes in") && zh.includes("Check another ZIP code"));
 check("ZIP hub: /zip?zip= and /zip/ give the same page", (await (await get("/zip?zip=21201")).text()).includes("How 21201 stacks up"));   // (Dec 12) the report card replaced the old heading
 const zr = await get("/zip?zip=montgomery", { redirect: "manual" });
 check("a county typed in the ZIP box goes to the county page", zr.status === 302 && /\/county\/montgomery$/.test(zr.headers.get("location")), zr.headers.get("location"));

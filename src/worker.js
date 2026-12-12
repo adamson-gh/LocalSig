@@ -59,7 +59,8 @@ import { readyBody, READY_CSS, longestLine } from "./ready.js";
 import { ESSENTIALS, PRODUCTS, ASSOCIATE_NOTE, hasAmazon, sponsorIds } from "./products.js";
 import { hm } from "./hours.js";
 import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText, busyBin, restoreFor, rankText, rankShort, EARLY_NOTE, SIGNIFICANT } from "./reliability.js";
-import { zipCardData, cardHtml, streakOf } from "./zipcard.js";   // (Dec 12, owner: "yes") streak + report card on ZIP pages
+import { zipCardData, cardHtml, streakOf } from "./zipcard.js";
+import { zipCardSvg } from "./zipsvg.js";   // (Dec 12) the card as a link-preview picture   // (Dec 12, owner: "yes") streak + report card on ZIP pages
 
 export const VERSION = "0.7.7";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
@@ -320,7 +321,7 @@ function page(origin, title, body, snap, meta = {}) {
   // (Dec 6, owner: "yes") link previews in messages and posts: the page's own status, not one line for every page
   const desc = meta.desc || "Power outages, weather alerts, water notices, and grid alerts for any Maryland ZIP code or county – and what to do about each.", ogt = meta.title || title.replace(/ - Local Signals.*$/, "");
   return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="impact-site-verification" value="41c51b1c-8e54-49ec-8da0-a7804bf295c2"><!-- Impact-Site-Verification: 41c51b1c-8e54-49ec-8da0-a7804bf295c2 -->${BROWSER_JS}<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<title>${esc(title)}</title><link rel="manifest" href="${origin}/manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#1a4480"><meta name="description" content="${esc(desc)}"><meta property="og:site_name" content="Local Signals"><meta property="og:type" content="website"><meta property="og:title" content="${esc(ogt)}"><meta property="og:description" content="${esc(desc)}">${meta.url ? `<meta property="og:url" content="${esc(meta.url)}">` : ""}<meta property="og:image" content="${origin}/apple-touch-icon.png"><meta name="twitter:card" content="summary"><style>${CSS}</style></head><body>
+<title>${esc(title)}</title><link rel="manifest" href="${origin}/manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#1a4480"><meta name="description" content="${esc(desc)}"><meta property="og:site_name" content="Local Signals"><meta property="og:type" content="website"><meta property="og:title" content="${esc(ogt)}"><meta property="og:description" content="${esc(desc)}">${meta.url ? `<meta property="og:url" content="${esc(meta.url)}">` : ""}${meta.image ? `<meta property="og:image" content="${esc(meta.image)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">` : `<meta property="og:image" content="${origin}/apple-touch-icon.png">`}<meta name="twitter:card" content="summary"><style>${CSS}</style></head><body>
 <header><div class="in"><a class="mark" href="${origin}/">${GLYPH}<span>Local Signals</span></a><nav><a href="${origin}/">Maryland</a><a href="${origin}/alerts">Alerts</a><a href="${origin}/evidence">Records</a><a href="${origin}/about">About</a><a href="${origin}/agents">For agents</a></nav>${searchBar(origin, meta.hint)}</div></header>
 <main class="in">${BACK_BTN}${origin === "https://" + OLD_HOST ? MOVED_NOTE : ""}${snap && snap.outages && snap.outages.stale_at ? `<p class="stale" role="status" style="background:#fef0c8;border-radius:8px;padding:10px 14px">The state's live outage feed isn't answering right now. Outage numbers here are from its last reading, ${esc(when(snap.outages.stale_at))}.</p>` : ""}${dashes(body)}</main><footer><div class="in">
 <!-- (Dec 9, owner: "The bottom of this page just all blends together") the links in three groups people can scan, then the small print -->
@@ -381,9 +382,10 @@ function nearPick(z, county) {
   const list = (ZIPS_BY_COUNTY[county.slug] || []).filter(x => x[0] !== z.zip);
   return list.map(x => [x, Math.abs(Number(x[0]) - Number(z.zip))]).sort((a, b) => a[1] - b[1]).slice(0, 4).map(a => a[0]).sort((a, b) => a[0].localeCompare(b[0]));
 }
-function nearbyZips(origin, z, snap, county) {
+function nearbyZips(origin, z, snap, county, cardShown = false) {   // (Dec 12, owner: "yes") the card's next-door bars replace the tiles; the box stays
   if (!county) return "";
   const pick = nearPick(z, county);
+  if (cardShown) return zipBox(origin, "Check another ZIP code", "ZIP, town or county", "box-zip");
   if (!pick.length) return "";
   const st = n => { const r = snap && !snap.zips.error ? forZip(n, snap) : null; const o = r ? r.out || 0 : null;
     return o === null ? "" : o === 0 ? `<small style="color:#00733f">power on</small>` : o < ZIP_FEW ? `<small style="color:#8a5300">a few out</small>` : `<small style="color:#b50909">${fmtN(o)} out</small>`; };
@@ -542,7 +544,7 @@ ${z.out > 0 ? `<h2>What to do</h2>${z.what_to_do ? `<p><b>If you still have powe
   : `<details class="card"><summary><b>If your power goes out</b></summary>${outBlock(null)}</details>`}
 <div class="rows">${row("Weather alerts", sig.find(s0 => s0.kind === "weather"), "None")}${frostLine(x.low) ? `<div><span>${nightOf(mdDay(Date.now()))}</span><span style="text-align:right">${esc(frostLine(x.low))}</span></div>` : ""}${row("Water (WSSC)", water, "None")}${row("Grid (PJM)", sig.find(s0 => s0.kind === "grid"), "Normal")}</div>
 ${riverCard(x.river, esc)}
-${nearbyZips(origin, z, snap, c)}
+${nearbyZips(origin, z, snap, c, !!card)}
 ${(() => { const recentOut = !!(h && h.recent && h.recent[0] && Date.now() - Date.parse(h.recent[0].end) < 864e5);
   return surveyCard(z.out > 0 || recentOut ? "helped" : "why", houseAd(origin, z.zip, { out: z.out > 0, recentOutage: recentOut, esc }), { zip: z.zip, esc }); })()}
 ${card && z.out > 0 ? card : ""}${d && !card ? `<h2>How reliable is power here?</h2>
@@ -562,7 +564,7 @@ ${recent.length ? `<table><tr><th>Started</th><th>Lasted</th><th style="text-ali
 <h2 style="margin-bottom:0">More for ${zip}</h2>
 <a class="act" rel="nofollow" href="${origin}/evidence/${zip}">${SVGI.doc}<span><b>Need proof of an outage?</b><small>A printable record for a claim or complaint</small></span></a>
 <a class="act" href="${origin}/alerts">${SVGI.bell}<span><b>Get an alert when it goes out</b><small>On your phone, for up to 5 places</small></span></a>
-<p class="src">Source: <a href="${esc(z.link)}" rel="noopener">${esc(z.source)}</a>. Counts are by ZIP code, not any one address.</p>`, snap, { desc: `${shareText} ${evergreen(place ? `${place}, MD ${z.zip}` : `ZIP ${z.zip}`, c ? [c.slug] : [])}`, url: `${origin}/zip/${z.zip}` });
+<p class="src">Source: <a href="${esc(z.link)}" rel="noopener">${esc(z.source)}</a>. Counts are by ZIP code, not any one address.</p>`, snap, { desc: `${shareText} ${evergreen(place ? `${place}, MD ${z.zip}` : `ZIP ${z.zip}`, c ? [c.slug] : [])}`, url: `${origin}/zip/${z.zip}`, image: card ? `${origin}/og/zip/${z.zip}.png?v=${Math.floor(Date.now() / 18e5)}` : null });
 }
 async function cachedJson(ctx, key, make, maxAge = 900) {   // (Dec 4) the slow parts of the ZIP page (history, reliability) are kept 15 minutes at the edge
   const c = typeof caches !== "undefined" && caches.default;
@@ -1618,6 +1620,27 @@ ${EPISODE_JS}`, null, { desc: eps.length ? `Local Signals Weekly, ${md(eps[0].da
     // (Dec 6, owner: "localsig need an icon on its browser tab")
     if (path === "/favicon.svg") return new Response(FAVICON_SVG, { headers: { "content-type": "image/svg+xml", "cache-control": "public, max-age=604800" } });
     if (path === "/favicon.ico") return new Response(FAVICON_ICO, { headers: { "content-type": "image/x-icon", "cache-control": "public, max-age=604800" } });
+    // (Dec 12, owner: "yes ready") the ZIP card as a picture for link previews - drawn from the same numbers as the page,
+    // kept 30 minutes at the edge. The page links it with ?v= that changes every 30 minutes, so previews don't go stale.
+    { const om = /^\/og\/zip\/(\d{5})\.png$/.exec(path);
+      if (om) {
+        const c0 = typeof caches !== "undefined" && caches.default, key = `${origin}/og/zip/${om[1]}.png?v=${url.searchParams.get("v") || ""}`;
+        if (c0) { const hit = await c0.match(key); if (hit) return hit; }
+        const s = await snapFn(), r = forZip(om[1], s);
+        if (!r || !env || !env.DB) return new Response("Not found", { status: 404 });
+        const pl = placeOf(r.zip);
+        const more = await cachedJson(ctx, `${origin}/__zip_more/${r.zip}`, async () => ({ hist: await zipHistory(env, r.zip, 30), rel: await reliabilityOf(env, "zip", r.zip),
+          card: await zipCardData(env, r.zip, nearPick(r, pl.county).map(x => x[0])).catch(() => null) }));
+        const stk = more.card && more.card.began ? streakOf(more.card.evs, more.card.began, Date.now(), r.out >= SIGNIFICANT) : null;
+        const svg = zipCardSvg({ zip: r.zip, place: r.name || pl.place || "", stk, pct: more.rel ? Number(more.rel.better_hours_pct) : null,
+          hasRank: !!(more.rel && Number(more.rel.hours) > 0), out: r.out || 0, when: `Checked ${when(s.fetched)}` });
+        try {
+          const { svgToPng } = await import("./ogpng.js");
+          const res = new Response(await svgToPng(svg), { headers: { "content-type": "image/png", "cache-control": "public, max-age=1800" } });
+          if (c0) ctx.waitUntil(c0.put(key, res.clone()));
+          return res;
+        } catch (e) { return Response.redirect(`${origin}/apple-touch-icon.png`, 302); }   // the plain icon if the picture can't be made
+      } }
     if (path === "/apple-touch-icon.png" || path === "/apple-touch-icon-precomposed.png") return new Response(APPLE_TOUCH, { headers: { "content-type": "image/png", "cache-control": "public, max-age=604800" } });
     if (path === "/font/public-sans-v1.woff2") return new Response(Uint8Array.from(atob(PUBLIC_SANS_WOFF2), ch => ch.charCodeAt(0)),
       { headers: { "content-type": "font/woff2", "cache-control": "public, max-age=31536000, immutable", "access-control-allow-origin": "*" } });
