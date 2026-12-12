@@ -17,6 +17,12 @@ check("medical: honest that certification doesn't mean faster restoration", /doe
 check("long outage: the county's own lines when the county is known", /Your county:<\/b> Call 311/.test(await txt("/help/long-outage?county=montgomery")) && !/Your county:/.test(await txt("/help/long-outage")));
 const on = await txt("/zip/20874", 0), out = await txt("/zip/20874", 400);
 check("ZIP page, power on: 'is it just me?' in the status box", /href="https:\/\/ls.test\/help\/just-me">Out at your home, but not here\? Is it just me\?/.test(on));
+import { guideBody as _gb } from "../src/help.js";
+{ const r = _gb("rights", "https://ls.test", s => String(s), { county: "charles", zip: "20601", place: "Waldorf", rel: { outages: 7, days: 120, hours: 18.5, better_outages_pct: 30 } });
+  check("Too many outages? with a ZIP: its own numbers, said impartially (owner, Dec 11)", /ZIP 20601 \(Waldorf\):<\/b> 7 outages in the last 4 months/.test(r) && /More outages than most Maryland ZIP codes: only 30% had more/.test(r));
+  check("... the county's power company to call, its own record, Be ready for that ZIP", /SMECO: <a[^>]*href="tel:18777476326"/.test(r) && /href="https:\/\/ls.test\/evidence\/20601">The printable outage record for ZIP 20601/.test(r) && /\/ready\?zip=20601"/.test(r));
+  const g = _gb("rights", "https://ls.test", s => String(s));
+  check("... without a ZIP: the plain steps, no numbers card", !/outages in the last/.test(g) && /printable outage record/.test(g) && /\/ready"/.test(g)); }
 import { alertLine as _al } from "../src/worker.js";
 check("a small outage in the ZIP: no 'Out at your home, but not here?' (owner, Dec 11)", !/just-me/.test(_al("https://ls.test", ["20874"], false, "", true)) && /just-me/.test(_al("https://ls.test", ["20874"], false, "", false)));
 check("ZIP page, power out: where to go if it runs long (with the county) and medical equipment", /help\/long-outage\?county=montgomery">If it runs long: where to go/.test(out) && /help\/medical">medical equipment/.test(out));

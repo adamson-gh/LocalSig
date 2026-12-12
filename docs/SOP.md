@@ -48,11 +48,13 @@ brand approves deep links (EcoFlow, Jackery), its Amazon links are swapped for b
 
 **Place names (Dec 11, 2026, owner):** ZIP 20874 is Germantown (the Census list said Darnestown). Fix a name people don't use in `src/zipcounty.js`, with a comment.
 
+**Weekly episode links (Dec 11, 2026, owner: "yes add them"):** footer "Weekly episode" on every page; home and county pages show "This week in Maryland outages" for 8 days after the newest episode's date, below the outage status.
+
 **Free ways (Dec 11, 2026, owner: "yes"):** the Be ready free box is personal when there's a ZIP (`src/free_ways.js`): the county's power companies and outage lines (Office of People's Counsel list; re-check yearly), the fridge line set against the ZIP's typical outage, tonight's low with the county's warming line, pipes on a hard-freeze night (28°F or colder), the medical guide. It always comes before any paid pick.
 
 **ZIP page during an outage (Dec 11, 2026, owner):** "Out at your home, but not here?" shows only when nothing is out in that ZIP or town. "How long it may last" is one sentence ("based on previous outages of this kind, the data suggests it will be over within X of starting") plus "A guide from past outages, not a promise." The counts behind it stay in the agents' text and the API.
 
-**Too many outages? page (Dec 11, 2026, owner):** three steps, then a box (15px above it), "Make the next outage easier" / "Plan for the next one" (a light navy band: drawing, words, solid button in a row; stacked on a phone), sending people to Be ready, where the free ways come first and the calculator finds the right size. No product or paid link on the page itself (`test_selling.mjs`).
+**Too many outages? page (Dec 11, 2026, owner):** three steps, then a box (15px above it), "Make the next outage easier" / "Plan for the next one" (a light navy band: drawing, words, solid button in a row; stacked on a phone), sending people to Be ready, where the free ways come first and the calculator finds the right size. No product or paid link on the page itself (`test_selling.mjs`). From a ZIP page (`/help/rights?zip=`), it leads with that ZIP's outages and hours (rankText - impartial), lists the county's power companies, links its printable record directly, and the box opens `/ready?zip=`.
 
 **Affiliate networks (Dec 11, 2026):** CJ (Bluetti, Jackery), Impact (Anker, Home Depot, Lowe's), Awin (EcoFlow). Impact owns-the-site proof is a meta tag plus comment in the page head (`src/worker.js`). Never add a network's tracking or link-rewriting script; links are added by hand on Be ready, under the rules above.
 

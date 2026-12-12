@@ -1,4 +1,7 @@
 # Changelog
+## 0.8.3 - 2026-12-11
+- "Too many outages?" from a ZIP page is about that ZIP (owner): its outage count and hours, compared plainly with other ZIP codes; the county's power companies to call; a direct link to its printable record; "online" links to the Commission; the Be ready box opens Be ready for that ZIP.
+- The weekly episode is linked (owner): "Weekly episode" in every page's footer, and a "This week in Maryland outages" line on the home and county pages while the newest episode is this week's.
 ## 0.8.2 - 2026-12-11
 - ZIP 20874 is called Germantown, as most people know it, not Darnestown (owner).
 ## 0.8.1 - 2026-12-11

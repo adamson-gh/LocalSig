@@ -1,4 +1,6 @@
 import { ART } from "./products.js";
+import { POWER_BY_COUNTY, lineOf } from "./free_ways.js";
+import { periodText, rankText, hrsText, EARLY_NOTE } from "./reliability.js";
 // (Dec 9, 2026, owner: "forget the selling angle for a minute, how can we use the data to make life better for the individual person?"
 // -> "all of them") Five short guides for the moments people are in: is it just me, your options when outages keep happening (with the
 // free outage record as proof), help with the bill, households that depend on power, and where to go in a long outage. Facts only,
@@ -23,17 +25,17 @@ export const GUIDES = [
 // (Dec 11, owner: "get rid of #4 ... instead put an ad", then "changing the ad from the bluetti to the overall be prepared page")
 // a box after the steps, never inside them (selling rule 1), sending people to Be ready, where the free ways come first (rule 2)
 // and the calculator finds the right size. Not a paid link itself, so no label. 15px above it: 25% more than the 12px gap before.
-function rightsAd(origin) {
+function rightsAd(origin, zip = "") {
   // (Dec 11, owner: "the right half ... looks sparse, unbalanced") a drawing, the words and the button side by side on a wide
   // screen, in a light navy band; stacked on a phone with a full-width button. The drawing is Be ready's own small power station.
   return `<style>.rb{display:flex;align-items:center;gap:18px;margin:15px 0 12px;padding:16px 18px;background:#eef4fa;border:1px solid #c5d6e8;border-left:4px solid #1a4480;border-radius:8px}.rb svg{width:64px;height:64px;flex:none}.rb .tx{flex:1;min-width:0}.rb .tx b{display:block;font-size:17px;margin-bottom:2px}.rb .tx p{margin:0;color:#3d4551}.rb a{flex:none;display:inline-block;font-weight:700;background:#1a4480;color:#fff;border-radius:6px;padding:10px 16px;min-height:44px;line-height:24px;text-decoration:none;box-sizing:border-box;text-align:center}@media (max-width:600px){.rb{flex-wrap:wrap;gap:12px}.rb svg{width:52px;height:52px}.rb .tx{flex:1 1 60%}.rb a{width:100%}}</style>
 <div class="rb ad"><svg viewBox="0 0 72 72" fill="none" stroke="#1a4480" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ART["jackery-1000-v2"]}</svg>
 <div class="tx"><b>Make the next outage easier</b><p>Two quick taps show how much backup power would keep your phone, fridge or medical device running. The free ways to get through come first.</p></div>
-<a href="${origin}/ready">Plan for the next one</a></div>`;
+<a href="${origin}/ready${zip ? "?zip=" + zip : ""}">Plan for the next one</a></div>`;
 }
 const tel = n => `<a href="tel:${n.replace(/[^\d]/g, "")}">${n}</a>`;
 
-export function guideBody(slug, origin, esc, { county = "" } = {}) {
+export function guideBody(slug, origin, esc, { county = "", zip = "", place = "", rel = null } = {}) {
   const src = (t, u) => `<a href="${u}" rel="noopener">${esc(t)}</a>`;
   const back = `<p class="src">Checked ${CHECKED}. <a href="${origin}/help">All guides</a> · <a href="${origin}/">Check your ZIP code</a></p>`;
   switch (slug) {
@@ -45,13 +47,20 @@ export function guideBody(slug, origin, esc, { county = "" } = {}) {
 <li><b>Lights blinked but came back?</b> That's usually the company's equipment clearing a brief fault (a branch, an animal) and switching back on. One blink is normal; if it keeps happening, tell your power company.</li>
 <li><b>See a wire down?</b> Stay far away and keep others away - treat it as live - and call your power company or 911.</li></ol>
 ${back}`;
-    case "rights": return `<h1>Outages keep happening: your options</h1>
+    case "rights": {
+      // (Dec 11, owner: "apply the same standard to the outages keep happening options") with ?zip=: the ZIP's own numbers up top,
+      // the county's power companies to call, a direct link to its printable record, and Be ready for that ZIP
+      const where = zip ? `ZIP ${esc(zip)}${place ? " (" + esc(place) + ")" : ""}` : "";
+      const n = rel ? Number(rel.outages) || 0 : 0;
+      const mine = where && rel ? `<div class="card"><b>${where}:</b> ${n ? `${n} outage${n === 1 ? "" : "s"} ${esc(periodText(Number(rel.days) || 0))}, about ${esc(hrsText(Number(rel.hours) || 0))} without power in all. ` : ""}${esc(rankText(rel.better_outages_pct, n, "ZIP codes", "outages"))}.${Number(rel.days) < 60 ? " " + EARLY_NOTE : ""}</div>` : "";
+      const cos = (POWER_BY_COUNTY[county] || []).map(c => `${esc(c)}: <a style="white-space:nowrap" href="tel:${lineOf(c, county).replace(/[^\d]/g, "")}">${lineOf(c, county)}</a>`);
+      return `<h1>Outages keep happening: your options</h1>
 <p class="sub">Maryland's Public Service Commission sets reliability standards for each power company and handles complaints about them.</p>
-<ol class="steps"><li><b>Start with your power company.</b> Tell them how often and how long you've lost power. Write down the date and who you spoke to. The Commission asks you to give the company a chance first.</li>
-<li><b>Bring proof.</b> Your ZIP code's printable outage record on Local Signals lists each outage - when it started, when it ended, how many were out - from the State's own readings. Find it on your ZIP's page under "printable outage record".</li>
-<li><b>Not resolved? File a complaint with the Commission's Consumer Affairs Division</b> - online, or call ${tel(PSC_CAD.phone)} (toll free ${tel(PSC_CAD.tollFree)}), ${PSC_CAD.hours}</li>
-</ol>${rightsAd(origin)}
+${mine}<ol class="steps"><li><b>Start with your power company.</b> Tell them how often and how long you've lost power. Write down the date and who you spoke to. The Commission asks you to give the company a chance first.${cos.length ? ` ${cos.join(" · ")}${cos.length > 1 ? " - yours is on your bill." : ""}` : ""}</li>
+<li><b>Bring proof.</b> ${zip ? `<a href="${origin}/evidence/${esc(zip)}">The printable outage record for ${where}</a>` : `Your ZIP code's printable outage record on Local Signals`} lists each outage - when it started, when it ended, how many were out - from the State's own readings.${zip ? "" : ` Find it on your ZIP's page under "printable outage record".`}</li>
+<li><b>Not resolved? File a complaint with the Commission's Consumer Affairs Division</b> - <a href="${PSC_CAD.url}" rel="noopener">online</a>, or call ${tel(PSC_CAD.phone)} (toll free ${tel(PSC_CAD.tollFree)}), ${PSC_CAD.hours}</li></ol>${rightsAd(origin, zip)}
 <p class="src">Sources: ${src("Maryland Public Service Commission - Get help", PSC_CAD.url)} · ${src("Office of People's Counsel - How to file a complaint", "https://opc.maryland.gov/Get-Help/Filing-a-Complaint")}</p>${back}`;
+    }
     case "bill": return `<h1>Help with your electric bill</h1>
 <p class="sub">Maryland's Office of Home Energy Programs helps households with heating and electric bills, and with past-due amounts. It's year-round, it's based on income, and you don't need a shut-off notice to apply.</p>
 <ul class="steps"><li><b>Apply</b> at ${src("MarylandBenefits.gov", DHS_ENERGY.apply)} or call the Maryland Department of Human Services at ${tel(DHS_ENERGY.phone)}.</li>

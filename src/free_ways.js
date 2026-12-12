@@ -25,7 +25,7 @@ export const POWER_SRC = "https://opc.maryland.gov/Consumer-Learning/Electricity
 // signals.js UTILITIES
 const LINES = { "BGE": "1-877-778-2222", "Pepco": "1-877-737-2662", "Potomac Edison": "1-888-544-4877", "SMECO": "1-877-747-6326",
   "Choptank Electric": "1-800-410-4790", "Delmarva Power": "1-800-898-8045" };
-const lineOf = (name, county) => name === "Delmarva Power" && (county === "cecil" || county === "harford") ? "1-800-898-8042" : LINES[name];
+export const lineOf = (name, county) => name === "Delmarva Power" && (county === "cecil" || county === "harford") ? "1-800-898-8042" : LINES[name];
 
 /** The card. county: a slug; countyName: "Montgomery County"; typical: hours outages there usually last (0 if unknown); low: tonight's °F or null. */
 export function freeWaysHtml({ origin, esc, where = "", county = "", countyName = "", typical = 0, low = null, now = Date.now() }) {

@@ -322,7 +322,7 @@ function page(origin, title, body, snap, meta = {}) {
 <header><div class="in"><a class="mark" href="${origin}/">${GLYPH}<span>Local Signals</span></a><nav><a href="${origin}/">Maryland</a><a href="${origin}/alerts">Alerts</a><a href="${origin}/evidence">Records</a><a href="${origin}/about">About</a><a href="${origin}/agents">For agents</a></nav>${searchBar(origin, meta.hint)}</div></header>
 <main class="in">${BACK_BTN}${origin === "https://" + OLD_HOST ? MOVED_NOTE : ""}${snap && snap.outages && snap.outages.stale_at ? `<p class="stale" role="status" style="background:#fef0c8;border-radius:8px;padding:10px 14px">The state's live outage feed isn't answering right now. Outage numbers here are from its last reading, ${esc(when(snap.outages.stale_at))}.</p>` : ""}${dashes(body)}</main><footer><div class="in">
 <!-- (Dec 9, owner: "The bottom of this page just all blends together") the links in three groups people can scan, then the small print -->
-<nav class="fcols" aria-label="More from Local Signals"><div><b>For you</b><a href="${origin}/alerts">Outage alerts</a><a href="${origin}/help">Help</a><a href="${origin}/ready">Be ready for outages</a></div>
+<nav class="fcols" aria-label="More from Local Signals"><div><b>For you</b><a href="${origin}/alerts">Outage alerts</a><a href="${origin}/help">Help</a><a href="${origin}/ready">Be ready for outages</a><a href="${origin}/weekly">Weekly episode</a></div>
 <div><b>The data</b><a href="${origin}/reliability">Reliability by county</a><a href="${origin}/evidence">Outage records</a><a href="${origin}/prices">Electricity prices</a><a href="${origin}/data">Free data</a><a href="${origin}/news">The Local Signal</a></div>
 <div><b>Share it</b><a href="${origin}/embed">Put it on your site</a><a href="${origin}/agents">For developers and AI agents</a><a href="${origin}/about">About the data</a><a href="${SUPPORT_URL}">Support Local Signals</a></div></nav>
 <div class="fsrc"><p>${snap ? "Checked " + esc(when(snap.fetched)) + " (Maryland time). " : ""}Outage counts come from the utilities through the State of Maryland, every 15 minutes; Local Signals keeps every reading. ${esc(SRC.outages.credit)}. Weather: National Weather Service.</p><p>Public data only. Nothing about you is kept, unless you sign up for access or alerts, or ask for a quote.</p><p>For programs: <a href="${origin}/api/signals?county=montgomery">/api/signals?county=montgomery</a> · <a href="${origin}/api/zip?zip=21201">/api/zip?zip=21201</a> · MCP <code>${origin}/mcp</code></p><p>Local Signals ${VERSION} · independent and free</p></div></div></footer></body></html>`,
@@ -360,7 +360,10 @@ ${replay ? replayBar(SHADES, "#c9ccd0") : ""}
 <p class="src ly-note"></p>${replay ? layersScript() : ""}`;
 }
 const short = (t, n) => t.length <= n ? t : t.slice(0, n).replace(/\s+\S*$/, "") + "…";   // cut at a word
-function homePage(origin, snap, news = null, ab = "") {
+// (Dec 11, owner: "yes add them") the newest weekly episode, linked from the home and county pages while it's this week's (8 days)
+const epLine = (origin, ep, now = Date.now()) => ep && ep.day && (now - Date.parse(ep.day + "T12:00:00Z")) / 864e5 <= 8
+  ? `<p class="src" style="font-size:15px"><a href="${origin}/weekly#w${ep.day}" style="font-weight:700">\u25B6 This week in Maryland outages: the one-minute episode</a></p>` : "";
+function homePage(origin, snap, news = null, ab = "", ep = null) {
   const rows = statewide(snap).sort((a, b) => (b.percent ?? -1) - (a.percent ?? -1));
   // (Nov 28: in the fresh-agent test, agents that only read pages answered weather, water and grid questions from this page alone -
   // it showed power only) each county's other alerts in one short column, the grid once above the table, and "Maryland only" said
@@ -377,7 +380,7 @@ function homePage(origin, snap, news = null, ab = "") {
 <!-- (Dec 9, owner: "yes") the map is the centre of the home page: right under the heading; the search is the menu box on every page -->
 ${mdMap(origin, rows, true, "MARYLAND POWER OUTAGE MAP")}${ab === "b" ? `<p class="src">Maryland only - other states aren't covered.</p>` : ""}
 <p class="src">For your ZIP code: what's happening now, how reliable power has been, the last 30 days, a printable outage record, and alerts.</p>
-${grid ? `<p class="src"><b>Grid (PJM, the whole region):</b> ${esc(grid.text.replace(/ - outages here are local.*$/, "."))}</p>` : ""}
+${epLine(origin, ep)}${grid ? `<p class="src"><b>Grid (PJM, the whole region):</b> ${esc(grid.text.replace(/ - outages here are local.*$/, "."))}</p>` : ""}
 <table><tr><th>County</th><th>Without power</th><th>Weather &amp; water alerts</th></tr>${rows.map(r => `<tr><td><a href="${origin}/county/${r.slug}">${esc(r.name)}</a></td><td class="num">${r.percent === null ? "?" : esc(r.percent) + "% (" + esc(Number(r.out).toLocaleString("en-US")) + ")"} ${lvl(r.level)}</td><td>${alerts(r.slug)}</td></tr>`).join("")}</table>
 ${newsHtml(origin, news, esc)}
 `, snap, { hint: "20874 or Germantown" });
@@ -446,9 +449,9 @@ ${shareButton(`${where}: ${line}`, `${origin}/town/${town.slug}`)}
 ${total >= ZIP_FEW ? `<h2>What to do</h2>${outBlock()}` : `<details class="card"><summary><b>If your power goes out</b></summary>${outBlock(null)}</details>`}`,
     snap, { desc: `${where}: ${line} ${evergreen(where, slugs)}`, url: `${origin}/town/${town.slug}` });
 }
-function countyPage(origin, r, snap, river = null, low = null) {
+function countyPage(origin, r, snap, river = null, low = null, ep = null) {
   return page(origin, `${r.county.name}, MD power outages now - Local Signals`, `<h1>${esc(r.county.name)}</h1><p class="sub">${lvl(r.status === "all clear" ? "ok" : r.status === "act now" ? "major" : r.status === "can't tell" ? "unknown" : "notable")} ${esc(r.answer)}</p>
-${shareButton(`${r.county.name}: ${r.answer}`, `${origin}/county/${r.county.slug}`)}
+${shareButton(`${r.county.name}: ${r.answer}`, `${origin}/county/${r.county.slug}`)}${epLine(origin, ep)}
 ${r.signals.map(s => `<div class="card">${lvl(s.level)}<b>${esc({ power: "Power", weather: "Weather", water: "Water", grid: "Grid" }[s.kind])}</b>: ${esc(s.text)}
 ${s.what_to_do ? `<p class="todo"><b>What to do:</b> ${esc(s.what_to_do)}</p>` : ""}${s.kind === "power" && (s.level === "notable" || s.level === "major") ? outBlock() : ""}<div class="src">Source: <a href="${esc(s.link)}" rel="noopener">${esc(s.source)}</a></div></div>`).join("")}
 ${frostLine(low) ? `<div class="card"><b>${nightOf(mdDay(Date.now()))[0].toUpperCase() + nightOf(mdDay(Date.now())).slice(1)}</b>: ${esc(frostLine(low))} - the National Weather Service's forecast low. <a href="${origin}/alerts#frost">Frost heads-up by email</a></div>` : ""}
@@ -506,7 +509,7 @@ ${(() => { const recentOut = !!(h && h.recent && h.recent[0] && Date.now() - Dat
 ${d ? `<h2>How reliable is power here?</h2>
 <p class="src" style="margin:0 0 10px">${d.early ? `<span class="early">EARLY</span> Recent weeks` : `Over the last ${fmtN(rel.days)} days, per year`}</p>
 <div class="stats num"><div><b>${fmtN(d.outages)}</b><span>significant ${d.outages === 1 ? "outage" : "outages"}</span></div><div><b>${esc(dur(d.hours))}</b><span>with an outage</span></div><div><b>${rel.outages ? esc(dur(d.typical)) : "-"}</b><span>typical length</span></div></div>
-<p style="margin:10px 0"><a href="${origin}/help/rights" style="display:inline-block;font-weight:700;background:#fff;color:#1a4480;border:2px solid #1a4480;border-radius:6px;padding:8px 14px;min-height:44px;line-height:24px;text-decoration:none">Too many outages?</a></p>
+<p style="margin:10px 0"><a href="${origin}/help/rights?zip=${z.zip}" style="display:inline-block;font-weight:700;background:#fff;color:#1a4480;border:2px solid #1a4480;border-radius:6px;padding:8px 14px;min-height:44px;line-height:24px;text-decoration:none">Too many outages?</a></p>
 ${"" /* (Dec 11, owner) the small-outage count is left off the ZIP page - it said more than people need here */}
 <p style="margin:12px 0 0">${esc(rankText(rel.better_hours_pct, rel.hours, "ZIP codes"))}.</p>
 <div class="rank" role="img" aria-label="${esc(rel.better_hours_pct)}% of Maryland ZIP codes had more outage hours"><i style="width:${Math.max(1, Math.min(100, +rel.better_hours_pct || 0))}%"></i></div><div class="ends"><span>Most outage hours</span><span>Fewest</span></div>
@@ -1090,6 +1093,7 @@ const handler = {
     const snapFn = async () => (snap = snap || (fetcher ? await fetchAll(fetcher, { timeoutMs: 6000 }) :
       await cachedJson(ctx, `${origin}/__snap`, () => fetchAll(fetch, { lastGood: lastGoodStore(origin, ctx), fallback: archiveFallback(env), appToken: env && env.SOCRATA_TOKEN || "" }),
         v => v.outages && (v.outages.error || v.outages.stale_at) ? 10 : 60)));
+    const latestEp = async () => env && env.DB ? cachedJson(ctx, `${origin}/__ep`, async () => ({ v: (await episodes(env, 1))[0] || null }), 900).then(x => x && x.v ? { day: x.v.day } : null).catch(() => null) : null;   // (Dec 11) for epLine
     if (path === "/e" && request.method === "POST") return browserError(request, env);   // (Dec 11) browser script errors - errors.js
     if (path === "/mcp") return mcp(request, snapFn, env, ctx);
     if (path === "/stats") return stats(request, env, json);
@@ -1391,7 +1395,7 @@ ${EPISODE_JS}`, null, { desc: eps.length ? `Local Signals Weekly, ${md(eps[0].da
     }
     // (Dec 9, owner: "a 10 or 20 second micro article") The Local Signal, from the outage archive - kept at the edge for an hour
     const newsFn = async () => env && env.DB ? await cachedJson(ctx, `${origin}/__news`, async () => { try { return await newsData(env); } catch (e) { return null; } }, 3600) : null;
-    if (path === "/") { log({ kind: "page", tool: "home" }); return homePage(origin, await snapFn(), await newsFn(), url.searchParams.get("ab") === "b" ? "b" : ""); }   // (Dec 11) ?ab=b: the agent test's variant
+    if (path === "/") { log({ kind: "page", tool: "home" }); return homePage(origin, await snapFn(), await newsFn(), url.searchParams.get("ab") === "b" ? "b" : "", await latestEp()); }   // (Dec 11) ?ab=b: the agent test's variant
     // (Dec 9, owner: "Yes") free data: the page, and each CSV built once a day and kept at the edge (src/data.js)
     // (Dec 10, owner: "yes") the free data as a catalog and a page per dataset; one cached copy of each file's rows a day feeds
     // the page, its preview and both downloads (the database's daily read limit)
@@ -1415,8 +1419,11 @@ ${EPISODE_JS}`, null, { desc: eps.length ? `Local Signals Weekly, ${md(eps[0].da
     if (path === "/help") { log({ kind: "page", tool: "help" }); return page(origin, "Help - Local Signals", helpHub(origin, esc), null, { desc: "Short guides: is it just me, your options when outages keep happening, help with the bill, medical equipment, and where to go in a long outage." }); }
     const hm2 = /^\/help\/([a-z-]+)$/.exec(path), gd = hm2 && GUIDES.find(g => g.slug === hm2[1]);
     if (gd) { log({ kind: "page", tool: "help", status: gd.slug });
-      const cty = findCounty(url.searchParams.get("county") || "");
-      return page(origin, `${gd.title} - Local Signals`, guideBody(gd.slug, origin, esc, { county: cty ? cty.slug : "" }), null, { desc: gd.title + " - a short guide from Local Signals, Maryland." }); }
+      // (Dec 11, owner: "apply the same standard to the outages keep happening options") ?zip= from the ZIP page: its own record and numbers
+      const gz = /^\d{5}$/.test(url.searchParams.get("zip") || "") ? url.searchParams.get("zip") : "", gp = gz ? placeOf(gz) : null;
+      const cty = gp && gp.county ? gp.county : findCounty(url.searchParams.get("county") || "");
+      const grel = gp && gp.county && gd.slug === "rights" ? await cachedJson(ctx, `${origin}/__rel/${gz}`, async () => ({ v: await reliabilityOf(env, "zip", gz) }), 900).then(x => x && x.v).catch(() => null) : null;
+      return page(origin, `${gd.title} - Local Signals`, guideBody(gd.slug, origin, esc, { county: cty ? cty.slug : "", zip: gp && gp.county ? gz : "", place: gp ? gp.place : "", rel: grel }), null, { desc: gd.title + " - a short guide from Local Signals, Maryland." }); }
     if (path === "/prices") { log({ kind: "page", tool: "prices" });
       return page(origin, "Maryland electricity prices by month - Local Signals", pricesBody(origin, await priceRows(env), esc), null, { desc: "Maryland's average residential electricity price by month, against the U.S. average, from the U.S. Energy Information Administration." }); }
     if (path === "/news") { log({ kind: "page", tool: "news" }); const n = await newsFn();
@@ -1517,7 +1524,7 @@ ${EPISODE_JS}`, null, { desc: eps.length ? `Local Signals Weekly, ${md(eps[0].da
       const s = await snapFn(), r = forCounty(findCounty(m[1]) || m[1], s);
       log({ kind: "page", tool: "county", county: r ? r.county.slug : m[1], status: r ? r.status : "unknown" });
       if (r) return countyPage(origin, r, s, WATER_COUNTIES.includes(r.county.slug) && env && env.DB ? await cachedJson(ctx, `${origin}/__river`, async () => { try { return await riverStatus(env); } catch (e) { return null; } }) : null,
-        env && env.DB ? await cachedJson(ctx, `${origin}/__low/${r.county.slug}`, async () => ({ v: await tonightLow(env, r.county.slug) }), 900).then(x => x && Number.isFinite(x.v) ? x.v : null).catch(() => null) : null);
+        env && env.DB ? await cachedJson(ctx, `${origin}/__low/${r.county.slug}`, async () => ({ v: await tonightLow(env, r.county.slug) }), 900).then(x => x && Number.isFinite(x.v) ? x.v : null).catch(() => null) : null, await latestEp());
     }
     return page(origin, "Not found - Local Signals", `<h1>Not found</h1><p><a href="${origin}/">Maryland counties</a></p>`, null);
   },
