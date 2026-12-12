@@ -17,6 +17,7 @@ check("310 out: the orange banner; the steps card starts open (Dec 12)", /Power 
 // (Dec 12, owner: "yes" to the mockup) one "Here's what you can do" card in place of the fold and the generic What to do list
 check("1 out: the steps card starts closed", /<details class="wd">/.test(one) && !/<details class="wd" open>/.test(one));
 check("steps: Montgomery's three power companies to tap, not all seven", /<small>Pepco<\/small><b>1-877-737-2662<\/b>/.test(many) && /<small>Potomac Edison<\/small>/.test(many) && /<small>BGE<\/small>/.test(many) && !/SMECO|Choptank|Easton Utilities/.test(many.slice(many.indexOf('class="wd"'), many.indexOf("</details>", many.indexOf('class="wd"')))));
+check("status: no 'as of' time on the page during an outage (Dec 12)", !/customers? without power in ZIP 20850 \(Rockville\) as of/.test(one + many) && /without power in ZIP 20850 \(Rockville\)\./.test(many));
 check("steps: no generic What to do list during an outage", !/<h2>What to do<\/h2>/.test(many));
 check("steps: Share these steps, with the steps as the text", /Share these steps<\/button>/.test(many) && /data-text="Power(&#39;|')s out in ZIP 20850[^"]*If it(&#39;|')s your home, here(&#39;|')s what you can do:[^"]*1\. Report it: Pepco/.test(many));
 const banner = (title, red = true) => `<div class="alert-item alert-8252${red ? " color-red" : ""}"><div><div><a href="/news/x"><div class="message-banner__title">${title} <div class="time">1764200000</div></div></a></div></div></div>\n`;

@@ -1,4 +1,6 @@
 # Changelog
+## 0.17.1 - 2026-12-12
+- ZIP page status during an outage: the "as of" time is gone (owner: confusing next to "Out since"). The page says "4 customers without power in ZIP 20878 (Gaithersburg). Out since about 3:15 PM."; the "checked" time stays under the heading. Agents and the API keep the as-of time.
 ## 0.17.0 - 2026-12-12
 - ZIP pages during an outage: one "Power out at your home? Here's what you can do" card (owner: "yes" to the mockup), `src/home_steps.js`, in place of the "If it's your home" fold and the generic "What to do" list. Steps: report it (that county's power companies only, two-line tap-to-call buttons, their outage maps), the food clock as clock times (fridge until 7:15 PM, full freezer Mon 3:15 PM), stay warm tonight (only when the low is 40°F or under; carbon monoxide first), little things that help, and "Also near you" (weather, WSSC, the water-main note, grid - only what's active). "Share these steps" shares the live line plus the steps to anyone; on a laptop it copies. Closed under 25 out, open at 25+. A red top stripe and dark navy header.
 ## 0.16.1 - 2026-12-12
