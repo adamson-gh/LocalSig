@@ -46,6 +46,8 @@ brand approves deep links (EcoFlow, Jackery), its Amazon links are swapped for b
 - Product links, when there are any, say "Paid link" next to them, and never appear on outage records, rankings or
   in a storm (see the Be ready page). A power bank is never suggested for anything that plugs into the wall (`test_ready.mjs`).
 
+**Place names (Dec 11, 2026, owner):** ZIP 20874 is Germantown (the Census list said Darnestown). Fix a name people don't use in `src/zipcounty.js`, with a comment.
+
 **Free ways (Dec 11, 2026, owner: "yes"):** the Be ready free box is personal when there's a ZIP (`src/free_ways.js`): the county's power companies and outage lines (Office of People's Counsel list; re-check yearly), the fridge line set against the ZIP's typical outage, tonight's low with the county's warming line, pipes on a hard-freeze night (28°F or colder), the medical guide. It always comes before any paid pick.
 
 **ZIP page during an outage (Dec 11, 2026, owner):** "Out at your home, but not here?" shows only when nothing is out in that ZIP or town. "How long it may last" is one sentence ("based on previous outages of this kind, the data suggests it will be over within X of starting") plus "A guide from past outages, not a promise." The counts behind it stay in the agents' text and the API.

@@ -1,4 +1,6 @@
 # Changelog
+## 0.8.2 - 2026-12-11
+- ZIP 20874 is called Germantown, as most people know it, not Darnestown (owner).
 ## 0.8.1 - 2026-12-11
 - Free ways: a power company's phone number no longer breaks across two lines on a phone.
 ## 0.8.0 - 2026-12-11
