@@ -78,14 +78,14 @@ export function shortHtml(s, now = Date.now()) {
   const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const day = /^\d{4}-\d\d-\d\d$/.test(s.day || "") ? `${MON[+s.day.slice(5, 7) - 1]} ${+s.day.slice(8, 10)}` : "";
   const v = String(s.video_id).replace(/[^A-Za-z0-9_-]/g, "");
-  return `<style>.sc{display:flex;align-items:center;gap:16px;margin:0 0 14px;padding:12px 16px;background:#fff;border:1px solid #c5d6e8;border-left:4px solid #1a4480;border-radius:8px}
+  return `<style>.sc{display:flex;align-items:center;gap:16px;margin:0 0 14px;padding:12px 16px;background:var(--bg);border:1px solid var(--tintline);border-left:4px solid var(--link);border-radius:8px}
 .sc .t{flex:none;width:42px;height:74px;border-radius:6px;background:linear-gradient(#0f274d,#1a4480);display:flex;align-items:center;justify-content:center;position:relative}
 .sc .t i{width:0;height:0;border-left:13px solid #fff;border-top:8px solid transparent;border-bottom:8px solid transparent;margin-left:3px}
-.sc .t b{position:absolute;bottom:4px;font-size:10px;color:#e5a000;font-weight:800}.sc .x{flex:1;min-width:0}.sc .x b{display:block;font-size:16px}.sc .x span{color:#3d4551;font-size:15px}
+.sc .t b{position:absolute;bottom:4px;font-size:10px;color:#e5a000;font-weight:800}.sc .x{flex:1;min-width:0}.sc .x b{display:block;font-size:16px}.sc .x span{color:var(--soft);font-size:15px}
 .sc button{flex:none;font:inherit;font-weight:700;background:#1a4480;color:#fff;border:0;border-radius:6px;padding:10px 18px;min-height:44px;cursor:pointer}
 .sm{position:fixed;inset:0;z-index:50;background:rgba(10,20,40,.82);display:flex;align-items:center;justify-content:center;padding:16px}
 .sm .w{position:relative;height:min(82vh,720px);aspect-ratio:9/16;max-width:92vw}.sm iframe{width:100%;height:100%;border:0;border-radius:10px;background:#000}
-.sm .c{position:absolute;top:-14px;right:-14px;width:40px;height:40px;border-radius:50%;border:0;background:#fff;color:#1b1b1b;font-size:22px;line-height:40px;cursor:pointer;font-weight:700}
+.sm .c{position:absolute;top:-14px;right:-14px;width:40px;height:40px;border-radius:50%;border:0;background:var(--bg);color:var(--ink);font-size:22px;line-height:40px;cursor:pointer;font-weight:700}
 @media (max-width:640px){.sc{gap:12px;padding:10px 12px}.sc .x b{font-size:15px}.sc button{padding:10px 14px}.sm .c{top:8px;right:8px}}</style>
 <div class="sc"><div class="t" aria-hidden="true"><i></i><b>30s</b></div><div class="x"><b>Maryland's power today, in 30 seconds</b><span>${esc(head)}${day ? " · " + day : ""}</span></div><button type="button" id="sc-go" data-v="${v}" aria-haspopup="dialog">Watch</button></div>
 <script>(function(){var g=document.getElementById("sc-go");if(!g)return;var last;function close(){var m=document.getElementById("sm");if(m)m.remove();document.removeEventListener("keydown",key);if(last)last.focus()}

@@ -54,6 +54,8 @@ brand approves deep links (EcoFlow, Jackery), its Amazon links are swapped for b
 
 **Alerts page (Dec 12, 2026, owner):** benefit first, a sample of what arrives (keep it in the real wording from src/alerts.js), who it's for, one place box with [Phone notification] [Email]. A browser that can't do phone alerts gets plain words and email. Frost is a closed section at the bottom ("For gardeners"); /alerts#frost opens it.
 
+**Dark mode (Dec 12, 2026, owner):** write page colors as the variables (`var(--bg)`, `--ink`, `--mute`, `--soft`, `--line`, `--link`, `--band`, `--okbg`/`--warnbg`/`--badbg`, `--tint`), not hex - a hex white or near-black shows as a bright box or invisible text in dark. Navy button fills (#1a4480/#162e51) with white text are fine in both. Check a new page with Dark picked in the footer.
+
 **Outage steps card (Dec 12, 2026, owner):** `src/home_steps.js` - shown on a ZIP page whenever anyone is out; `open` at 25+ (SIGNIFICANT). Companies from `POWER_BY_COUNTY` + `lineOf`, maps from `UTILITIES`. Food times from the same `since` as before (outage_help). Share text = the page's live line + the steps; Local Signals never sends it - the reader's phone does. The river card moves into "Also near you" during an outage.
 
 **"Out at your home?" guide (Dec 12, 2026, owner):** `/help/just-me?zip=` - same standard as Too many outages?: the ZIP's power companies, a path to Too many outages? for repeat outages, Be ready box after the steps (`rightsAd` takes its own title/text). Roomy steps: `<ol class="steps roomy">`.

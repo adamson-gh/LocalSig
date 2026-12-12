@@ -71,7 +71,7 @@ fetch("/quote",{method:"POST",headers:{"content-type":"application/json"},body:J
     : `<p><a href="/">Find your ZIP code first</a> so the request reaches a professional serving your county.</p>`}</section>`;
 }
 export const QUOTE_CSS = `#quote h2{margin:0 0 4px}#quote>.src{margin:0 0 10px}#quote .qg{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}#quote .w2{grid-column:1/-1}
-#quote label{display:block;margin:0;font-size:14px}#quote input[name=name],#quote input[name=contact],#quote select{display:block;width:100%;max-width:none;font:inherit;padding:6px 8px;border:1px solid #888;border-radius:6px;min-height:44px;box-sizing:border-box;background:#fff;margin-top:2px}
+#quote label{display:block;margin:0;font-size:14px}#quote input[name=name],#quote input[name=contact],#quote select{display:block;width:100%;max-width:none;font:inherit;padding:6px 8px;border:1px solid #888;border-radius:6px;min-height:44px;box-sizing:border-box;background:var(--bg);margin-top:2px}
 #quote .qm{border:0;padding:0;margin:0}#quote .qm legend{padding:0;font-size:14px}#quote .qm label{display:inline-flex;align-items:center;gap:6px;margin:0 14px 0 0;min-height:40px}#quote .qm input{width:20px;height:20px;min-height:0;margin:0;flex:none}
 #quote .qc{display:flex;gap:8px;align-items:flex-start;margin:12px 0 10px;font-size:14px}#quote .qc input{margin-top:3px;width:20px;height:20px;flex:none}#quote .qk{margin:8px 0 0}
 #quote button{font:inherit;font-weight:700;background:#1a4480;color:#fff;border:0;border-radius:6px;padding:10px 18px;min-height:44px;cursor:pointer}`;

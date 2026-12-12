@@ -1,4 +1,6 @@
 # Changelog
+## 0.18.0 - 2026-12-12
+- Dark mode (owner: "can we make the site also have a dark setting?"). The page colors are CSS variables; dark swaps them (`DARK_VARS` in worker.js). Auto follows the phone or computer's own setting; Light / Dark / Auto buttons in the footer keep a choice in this browser (localStorage "theme"), applied before the page paints. Inline light colors in pages moved to the variables. The link-preview picture, emails and the embeddable card keep their own looks.
 ## 0.17.1 - 2026-12-12
 - ZIP page status during an outage: the "as of" time is gone (owner: confusing next to "Out since"). The page says "4 customers without power in ZIP 20878 (Gaithersburg). Out since about 3:15 PM."; the "checked" time stays under the heading. Agents and the API keep the as-of time.
 ## 0.17.0 - 2026-12-12
