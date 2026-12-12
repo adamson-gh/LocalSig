@@ -1,0 +1,31 @@
+"""(Dec 12) The daily Short: what each screen says, in order of what matters today. Made-up days; nothing is drawn. python test/test_daily_short.py"""
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "video"))
+import daily_short as D
+ok = bad = 0
+def check(name, cond, got=None):
+    global ok, bad
+    ok += bool(cond); bad += not cond
+    print(("PASS " if cond else "FAIL ") + name + ("" if cond else "  got: %r" % (got,)))
+tip = {"id": "drip", "title": "Keep pipes from freezing", "steps": ["Let a faucet on an outside wall drip.", "Open the cabinet doors under the sink."], "film": []}
+base = {"day": "2026-12-12", "big": 21, "avg_day": 27, "now": {"out": 340, "top": {"name": "Garrett County", "out": 120}},
+        "longest": {"hours": 6.5, "county": "baltimore-city", "place": "Raspeburg"}, "tonight": {"lows": {"garrett": 22}, "hard_freeze": 1, "freeze": 0, "coldest_low": 22, "coldest_name": "Garrett County"},
+        "ahead": {"gust": 20}, "warnings": [], "tip": tip}
+kinds = lambda sc: [x["kind"] for x in sc]
+sc = D.plan(dict(base, headline={"kind": "out_now", "out": 4200, "county": "Montgomery County"}))
+check("power out now opens, and the 'right now' screen isn't repeated", sc[0]["big"] == "4,200 without power right now" and sc[0]["sub"] == "Most in Montgomery County" and "now" not in kinds(sc), sc)
+sc = D.plan(dict(base, headline={"kind": "hard_freeze", "counties": 1, "low": 22, "county": "Garrett County"}))
+check("hard freeze opens: county and low", sc[0]["big"] == "Hard freeze tonight" and "Garrett near 22°F" in sc[0]["sub"] and "1 county" in sc[0]["sub"], sc[0])
+check("then right now, the last 24 hours against a usual day, tonight's map, the tip, the site", kinds(sc) == ["hook", "now", "day", "tonight", "tip_title", "step", "step", "end"], kinds(sc))
+dy = [x for x in sc if x["kind"] == "day"][0]
+check("the day: count, compared, and the longest with its place", dy["big"] == "21" and "Fewer than a usual day (about 27)" in dy["sub"] and dy["longest"] == "Longest: 6.5 hours - Raspeburg, Baltimore City", dy)
+sc = D.plan(dict(base, headline={"kind": "recap"}))
+check("a quiet day opens with the count; the next screen is the longest, not the count again", sc[0]["big"] == "21 power outages in the last day" and [x for x in sc if x["kind"] == "day"][0]["big"] == "6.5 hours", sc)
+sc = D.plan(dict(base, now={"out": 8, "top": None}, headline={"kind": "recap"}))
+check("almost nothing out: 'Power is on', small outages said plainly", [x for x in sc if x["kind"] == "now"][0]["big"] == "Power is on", sc)
+t, desc = D.title_and_description(dict(base, headline={"kind": "hard_freeze", "counties": 1, "low": 22, "county": "Garrett County"}))
+check("title: the headline, the day, #Shorts, under 100 characters", t.startswith("Hard freeze tonight") and "Sat Dec 12" in t and "#Shorts" in t and len(t) <= 100, t)
+check("description: the screens in words and the counted link", "?ref=daily" in desc and "One thing to do: keep pipes from freezing." in desc, desc)
+check("no alert threshold anywhere", "25" not in " ".join(str(x) for x in D.plan(dict(base, headline={"kind": "recap"}))))
+print("%d passed, %d failed" % (ok, bad)); sys.exit(1 if bad else 0)

@@ -116,6 +116,16 @@ unknown, how long outages like this usually last here.
 
 **Shots match steps (Dec 12, 2026, owner):** in `src/weekly.js` DEMOS, `film[i]` is the shot for spoken step i+1 (clip 1 = step 1). Never more shots than steps and no "Optional" shots, or a clip gets the wrong caption (`test_demos_match.mjs`). A long title shrinks to fit the screen.
 
+## 2b. The daily Short (Dec 12, 2026, owner: "make it relevant and important to the watchers")
+A vertical video of about 30 seconds each morning, made by Morty from `/daily/data` (`src/daily.js`, `video/daily_short.py`).
+- **It opens with what matters most today**, in this order: power out right now (1,000+ statewide or 1% of a county), a storm warning,
+  a hard freeze tonight, gusts of 40 mph or more, freezing in 3+ counties - otherwise the last day's count against a usual day.
+- Then: right now, the last 24 hours (compared with the 7 days before, and the longest outage), tonight's map, one thing to do, the site.
+- **The tip fits the day:** wind or a storm -> get ready; hard freeze -> pipes; thousands out -> is the food safe; otherwise it rotates daily.
+- **Clips:** the owner's clips for a tip live in `Accessible Folder/tips/<tip id>/1 ..., 2 ...` (ids: shutoff, drip, co, fridge, garage,
+  breaker, gfci, charge, sump, drain). Without them the steps are text cards. Same rules as the weekly: shots match steps.
+- The link is `?ref=daily` so visits from the Shorts are counted. Never the alert threshold; same impartial wording.
+
 ## 3. Keeping the site up
 
 - **How changes go out.** Claude writes the change and its tests, then a file in Morty's `queue` folder that calls

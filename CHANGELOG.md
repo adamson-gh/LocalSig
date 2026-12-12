@@ -1,4 +1,6 @@
 # Changelog
+## 0.10.0 - 2026-12-12
+- Daily Short (owner: "keep weekly. add auto daily short. make it relevant and important to the watchers"): `/daily/data` (owner key) gives the day's numbers - power out right now, the last 24 hours against a usual day, tonight's lows, wind, storm warnings - with the most important thing first and a tip that fits the weather. `video/daily_short.py` makes a ~30-second vertical video from it, with the owner's clips for the tip when he has them. `src/daily.js`, tests `test_daily.mjs`, `test_daily_short.py`.
 ## 0.9.3 - 2026-12-12
 - Weekly video: each "one thing to do" now has one shot per spoken step, in order, so a clip's caption matches what it shows (owner: "weren't labeled correctly"). The outlet steps say "press the Reset button" then "a lamp or charger works again"; the fridge, carbon monoxide and shut-off shots line up too; no "Optional" shots.
 - Weekly video: a long "one thing to do" title shrinks to fit instead of running off the screen.

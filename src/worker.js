@@ -37,6 +37,7 @@ let QR = null;
 export async function loadQr() { if (!QR) { try { QR = (await import("qrcode-generator")).default; } catch (e) { QR = false; } } return QR; }
 import { surveyCard, houseAd, saveAnswer } from "./survey.js";
 import { weeklyData, weeklyScript, stormWarnings } from "./weekly.js";
+import { dailyData } from "./daily.js";
 import { publish as publishEpisode, episodes, episodeHtml, EPISODE_CSS, EPISODE_JS } from "./episodes.js";
 import { outageHelp, COLD_SOURCES, tonightLow, FRIDGE_H } from "./outage_help.js";
 import { readQuote, saveQuote, removeQuote, purgeQuotes, quoteHtml, QUOTE_CSS } from "./quote.js";
@@ -1169,6 +1170,13 @@ const handler = {
 <p class="sub">Maryland's week in power outages, water main breaks and the weather ahead, in about a minute - from Local Signals' own archive of the State's readings. Every episode has its transcript.</p>
 ${eps.length ? eps.map(e => episodeHtml(e, { esc, share: sh })).join("") : `<div class="card"><b>The first episode is coming soon.</b> Meanwhile, check your ZIP code on the <a href="${origin}/">home page</a>.</div>`}
 ${EPISODE_JS}`, null, { desc: eps.length ? `Local Signals Weekly, ${md(eps[0].day)}: Maryland's power, water and weather in about a minute.` : "Local Signals Weekly: Maryland's power, water and weather in about a minute.", url: `${origin}/weekly` });
+    }
+    if (path === "/daily/data") {   // (Dec 12, owner: "add auto daily short") the numbers for the daily vertical video - same key as /stats
+      const key = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+      if (!env.STATS_KEY || key !== env.STATS_KEY) return json({ error: "not allowed" }, 403);
+      if (!env.DB) return json({ error: "no database bound" }, 500);
+      let snap = null; try { snap = await snapFn(); } catch (e) {}
+      return json(await dailyData(env, Date.now(), { snapRows: snap ? statewide(snap) : [], weather: snap && snap.weather && snap.weather.v || [], fetcher: ctx && ctx.fetcher }));
     }
     if (path === "/weekly/script") {   // (Dec 6, owner: "Yes") "Local Signals Weekly": the 60-second script from the week's numbers - same key as /stats
       const key = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
