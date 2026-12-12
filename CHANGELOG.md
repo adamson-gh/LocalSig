@@ -1,4 +1,6 @@
 # Changelog
+## 0.8.1 - 2026-12-11
+- Free ways: a power company's phone number no longer breaks across two lines on a phone.
 ## 0.8.0 - 2026-12-11
 - Be ready: "Free ways through an outage first" is made from what the site knows about the ZIP (owner) - the county's power companies with their outage lines, the fridge advice set against how long outages there usually last, tonight's low and the county's own warming-center line, a pipes line on hard-freeze nights, and the medical guide one tap away. Plain versions without a ZIP. `src/free_ways.js`, `test/test_free_ways.mjs`.
 ## 0.7.27 - 2026-12-11

@@ -33,7 +33,7 @@ export function freeWaysHtml({ origin, esc, where = "", county = "", countyName 
   // 1. report it - the companies that serve this county, with their outage lines
   const cos = POWER_BY_COUNTY[county] || [];
   li.push(cos.length
-    ? `<b>Report it, even if neighbors are out.</b> ${cos.map(n => `${esc(n)}: <a href="tel:${lineOf(n, county).replace(/[^\d]/g, "")}">${lineOf(n, county)}</a>`).join(" · ")}${cos.length > 1 ? " - yours is on your bill" : ""}.`
+    ? `<b>Report it, even if neighbors are out.</b> ${cos.map(n => `${esc(n)}: <a style="white-space:nowrap" href="tel:${lineOf(n, county).replace(/[^\d]/g, "")}">${lineOf(n, county)}</a>`).join(" · ")}${cos.length > 1 ? " - yours is on your bill" : ""}.`
     : `<b>Report it to your power company, even if neighbors are out.</b> The company is on your bill.`);
   // 2. food - set against how long outages here usually last
   const t = Number(typical);
