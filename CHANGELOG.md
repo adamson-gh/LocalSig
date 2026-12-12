@@ -1,4 +1,7 @@
 # Changelog
+## 0.11.3 - 2026-12-12
+- Daily Short: a bar along the bottom fills left to right as it plays, so viewers see how much is left - drawn into the video, so it shows on YouTube or anywhere else (owner).
+- Home map: Garrett, Allegany and Cecil names sit a little higher (owner).
 ## 0.11.2 - 2026-12-12
 - Home: today's Short is a slim card under the ZIP box - a small tile, "Maryland's power today, in 30 seconds", the day's headline and Watch - and Watch opens it centered over the page at its tall shape (owner: the tall box "looks unprepared"). Esc, the X or the backdrop closes it; nothing loads from YouTube before Watch.
 ## 0.11.1 - 2026-12-12

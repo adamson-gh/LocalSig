@@ -33,4 +33,8 @@ nw = [x for x in sc if x["kind"] == "now"][0]
 check("a few dozen out: power on for nearly everyone, the count kept small (Dec 12)", nw["big"] == "Power is on" and "93 out" in nw["sub"], nw)
 t2, d2 = D.title_and_description(dict(base, headline={"kind": "hard_freeze", "counties": 2, "low": 26, "county": "Garrett County"}))
 check("description reads as sentences: the freeze once, the longest by county (Dec 12, the owner's tidy)", "Hard freeze tonight in 2 counties - Garrett near 26°F." in d2 and d2.count("Garrett near") == 1 and "Longest: 6.5 hours, in Baltimore City." in d2, d2)
+from PIL import Image
+im = D.bar(Image.new("RGB", (D.W, D.H), (0, 0, 0)), 0.5)
+check("the progress bar: amber up to the time played, the track after it, along the bottom (owner, Dec 12)",
+      im.getpixel((D.W // 2 - 5, D.H - 3)) == D.AMBER and im.getpixel((D.W // 2 + 5, D.H - 3)) != D.AMBER and im.getpixel((10, D.H - D.BAR_H - 3)) == (0, 0, 0))
 print("%d passed, %d failed" % (ok, bad)); sys.exit(1 if bad else 0)

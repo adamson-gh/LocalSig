@@ -276,7 +276,17 @@ def scene_fn(sc, day):
     raise ValueError(k)
 
 
-def render_drawn(fn, dur, out):
+BAR_H = 12   # (Dec 12, owner) a bar along the bottom that fills left to right as the Short plays - how much is left at a glance
+
+
+def bar(im, frac):
+    d = ImageDraw.Draw(im)
+    d.rectangle([0, H - BAR_H, W, H], fill=(52, 78, 120))
+    d.rectangle([0, H - BAR_H, int(W * max(0.0, min(1.0, frac))), H], fill=AMBER)
+    return im
+
+
+def render_drawn(fn, dur, out, off=0.0, total=0.0):
     n, tmp = int(round(dur * FPS)), str(out) + ".tmp.mp4"
     p = subprocess.Popen([V.ffmpeg(), "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "%dx%d" % (W, H), "-r", str(FPS), "-i", "-"]
                          + ENC + [tmp], stdin=subprocess.PIPE)
@@ -285,14 +295,17 @@ def render_drawn(fn, dur, out):
         t = i / FPS
         a = min(1.0, t / 0.3, (dur - t) / 0.3)
         im = fn(t)
-        p.stdin.write((im if a >= 1 else Image.blend(blank, im, max(0.0, a))).tobytes())
+        im = im if a >= 1 else Image.blend(blank, im, max(0.0, a))
+        if total:
+            bar(im, (off + t) / total)
+        p.stdin.write(im.tobytes())
     p.stdin.close()
     if p.wait() != 0:
         raise RuntimeError("ffmpeg failed on " + str(out))
     os.replace(tmp, out)
 
 
-def render_clip(clip, sc, day, out, dur=3.6):
+def render_clip(clip, sc, day, out, dur=3.6, off=0.0, total=0.0):
     """His clip filling the phone screen (a sideways clip sits on a blurred fill), the step as a big caption."""
     ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     g = Image.new("L", (1, 760)); g.putdata([int(200 * (y / 759) ** 1.4) for y in range(760)])
@@ -318,8 +331,13 @@ def render_clip(clip, sc, day, out, dur=3.6):
     else:
         v = ("[0:v]fps=30,split[a][b];[a]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=40:2,eq=brightness=-0.15[bg];"
              "[b]scale=1080:-2[fg];[bg][fg]overlay=0:(H-h)/2-180[v0]")
-    v += (";[1:v]format=rgba[ov];[v0][ov]overlay=0:0:shortest=1,format=yuv420p,"
-          "fade=in:st=0:d=0.25:color=0x14325f,fade=out:st=%.2f:d=0.25:color=0x14325f[v]" % (dur - 0.25))
+    v += (";[1:v]format=rgba[ov];[v0][ov]overlay=0:0:shortest=1,"
+          "fade=in:st=0:d=0.25:color=0x14325f,fade=out:st=%.2f:d=0.25:color=0x14325f[vf]" % (dur - 0.25))
+    if total:   # the progress bar: a dark track, and amber sliding in from the left with the time
+        v += (";color=c=0x344e78:s=%dx%d:r=%d[tr];color=c=0xe5a000:s=%dx%d:r=%d[am];[vf][tr]overlay=0:H-%d:shortest=1[v1];"
+              "[v1][am]overlay=x='-W+W*(%.3f+t)/%.3f':y=H-%d:shortest=1,format=yuv420p[v]" % (W, BAR_H, FPS, W, BAR_H, FPS, BAR_H, off, total, BAR_H))
+    else:
+        v += ";[vf]format=yuv420p[v]"
     tmp = str(out) + ".tmp.mp4"
     subprocess.run([V.ffmpeg(), "-y", "-loglevel", "error", "-ss", "%.2f" % ss, "-t", "%.2f" % dur, "-i", str(clip), "-loop", "1", "-t", "%.2f" % dur, "-i", ovp,
                     "-filter_complex", v, "-map", "[v]", "-an"] + ENC + [tmp], check=True)
@@ -345,16 +363,20 @@ def make(d, out, tips_folder=None, log=print):
     clips = tip_clips(tips_folder, steps[0]["tip"] if steps else None, len(steps))
     work = Path(tempfile.mkdtemp(prefix="lsdaily_"))
     files = []
+    # every scene's length first, so the bar knows the whole video's length and where each scene starts
+    durs = [3.6 if (x["kind"] == "step" and clips[x["i"]] is not None) else scene_fn(x, day)[1] for x in sc]
+    total, off = sum(durs), 0.0
     for i, x in enumerate(sc):
         f = work / ("%02d.mp4" % i)
         if x["kind"] == "step" and clips[x["i"]] is not None:
-            render_clip(clips[x["i"]], x, day, f)
+            render_clip(clips[x["i"]], x, day, f, off=off, total=total)
             log("  scene %d: step %d - your clip %s" % (i + 1, x["i"] + 1, clips[x["i"]].name))
         else:
             fn, dur = scene_fn(x, day)
-            render_drawn(fn, dur, f)
+            render_drawn(fn, dur, f, off=off, total=total)
             log("  scene %d: %s" % (i + 1, x["kind"]))
         files.append(f)
+        off += durs[i]
     lst = work / "list.txt"
     lst.write_text("".join("file '%s'\n" % str(f).replace("\\", "/") for f in files), encoding="utf-8")
     vid = work / "video.mp4"

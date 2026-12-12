@@ -125,6 +125,7 @@ A vertical video of about 30 seconds each morning, made by Morty from `/daily/da
 - **Right now** under 500 out reads "Power is on for nearly all of Maryland", with the count kept small.
 - **Clips:** the owner's clips for a tip live in `Accessible Folder/tips/<tip id>/1 ..., 2 ...` (ids: shutoff, drip, co, fridge, garage,
   breaker, gfci, charge, sump, drain). Without them the steps are text cards. Same rules as the weekly: shots match steps.
+- An amber bar along the bottom fills as it plays (how much is left), drawn into the video itself.
 - The link is `?ref=daily` so visits from the Shorts are counted. Never the alert threshold; same impartial wording.
 
 **On the site (Dec 12):** Morty's `daily published <link>` puts today's Short under the home page's ZIP box for 36 hours as a slim card (headline + Watch); Watch opens it centered over the page (nothing from YouTube before). The home map names every county (`COUNTY_LABELS` in worker.js - nudge a name there if it sits badly).

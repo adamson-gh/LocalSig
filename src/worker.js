@@ -343,9 +343,9 @@ const SHADES = [[0.1, "#dce6f3", "under 0.1%"], [0.5, "#b4cae7", "0.1 to 0.5%"],
 const shadeOf = p => p === null || p === undefined ? "#c9ccd0" : SHADES.find(x => p < x[0])[1];
 // (Dec 12, owner: "label the counties on the home page map") each county's name at the centre of its largest piece (worked out from
 // MD_PATHS once), nudged where the centre falls on water or a neighbour; a white halo keeps it readable on any shade. Not clickable.
-const COUNTY_LABELS = { garrett: ["Garrett", 46, 80], allegany: ["Allegany", 134, 31], washington: ["Washington", 268, 30], frederick: ["Frederick", 335, 62],
+const COUNTY_LABELS = { garrett: ["Garrett", 46, 64], allegany: ["Allegany", 134, 25], washington: ["Washington", 268, 30], frederick: ["Frederick", 335, 62],
   carroll: ["Carroll", 397, 44], "baltimore-county": ["Baltimore Co.", 452, 58], "baltimore-city": ["Balt. City", 461, 96, 8], harford: ["Harford", 505, 40],
-  cecil: ["Cecil", 567, 40], howard: ["Howard", 410, 107], montgomery: ["Montgomery", 365, 131], "prince-georges": ["Prince George's", 425, 196],
+  cecil: ["Cecil", 567, 33], howard: ["Howard", 410, 107], montgomery: ["Montgomery", 365, 131], "prince-georges": ["Prince George's", 425, 196],
   "anne-arundel": ["Anne Arundel", 466, 150], charles: ["Charles", 398, 258], calvert: ["Calvert", 474, 245, 8.5], "st-marys": ["St. Mary's", 466, 300],
   kent: ["Kent", 552, 106], "queen-annes": ["Queen Anne's", 557, 142], talbot: ["Talbot", 540, 202], caroline: ["Caroline", 587, 180],
   dorchester: ["Dorchester", 560, 262], wicomico: ["Wicomico", 622, 282], somerset: ["Somerset", 603, 336], worcester: ["Worcester", 672, 318] };
