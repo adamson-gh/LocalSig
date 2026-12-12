@@ -30,7 +30,7 @@ function rightsAd(origin, zip = "") {
   // screen, in a light navy band; stacked on a phone with a full-width button. The drawing is Be ready's own small power station.
   return `<style>.rb{display:flex;align-items:center;gap:18px;margin:15px 0 12px;padding:16px 18px;background:#eef4fa;border:1px solid #c5d6e8;border-left:4px solid #1a4480;border-radius:8px}.rb svg{width:64px;height:64px;flex:none}.rb .tx{flex:1;min-width:0}.rb .tx b{display:block;font-size:17px;margin-bottom:2px}.rb .tx p{margin:0;color:#3d4551}.rb a{flex:none;display:inline-block;font-weight:700;background:#1a4480;color:#fff;border-radius:6px;padding:10px 16px;min-height:44px;line-height:24px;text-decoration:none;box-sizing:border-box;text-align:center}@media (max-width:600px){.rb{flex-wrap:wrap;gap:12px}.rb svg{width:52px;height:52px}.rb .tx{flex:1 1 60%}.rb a{width:100%}}</style>
 <div class="rb ad"><svg viewBox="0 0 72 72" fill="none" stroke="#1a4480" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ART["jackery-1000-v2"]}</svg>
-<div class="tx"><b>Make the next outage easier</b><p>Two quick taps show how much backup power would keep your phone, fridge or medical device running. The free ways to get through come first.</p></div>
+<div class="tx"><b>Make the next outage easier</b><p>Two quick taps show how much backup power would keep your phone, fridge or medical device running.</p></div>
 <a href="${origin}/ready${zip ? "?zip=" + zip : ""}">Plan for the next one</a></div>`;
 }
 const tel = n => `<a href="tel:${n.replace(/[^\d]/g, "")}">${n}</a>`;
