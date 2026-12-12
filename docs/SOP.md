@@ -114,6 +114,8 @@ unknown, how long outages like this usually last here.
 - Say the name and address the way viewers will type them: "Local Signals, at local signals dot org".
 - Stop recording before the chat afterward.
 
+**Shots match steps (Dec 12, 2026, owner):** in `src/weekly.js` DEMOS, `film[i]` is the shot for spoken step i+1 (clip 1 = step 1). Never more shots than steps and no "Optional" shots, or a clip gets the wrong caption (`test_demos_match.mjs`). A long title shrinks to fit the screen.
+
 ## 3. Keeping the site up
 
 - **How changes go out.** Claude writes the change and its tests, then a file in Morty's `queue` folder that calls

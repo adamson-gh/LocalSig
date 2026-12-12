@@ -1,4 +1,7 @@
 # Changelog
+## 0.9.3 - 2026-12-12
+- Weekly video: each "one thing to do" now has one shot per spoken step, in order, so a clip's caption matches what it shows (owner: "weren't labeled correctly"). The outlet steps say "press the Reset button" then "a lamp or charger works again"; the fridge, carbon monoxide and shut-off shots line up too; no "Optional" shots.
+- Weekly video: a long "one thing to do" title shrinks to fit instead of running off the screen.
 ## 0.9.2 - 2026-12-12
 - Owner stats: "searches" counts which box a ZIP search came from - the header, the big box under the map, or a ZIP page's (owner). Visitors see nothing new.
 ## 0.9.1 - 2026-12-11

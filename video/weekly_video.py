@@ -256,7 +256,9 @@ def scene_fn(sc, dates):
         def f(t):
             im = BG.copy(); d = chrome(im, dates)
             text_in(d, (96, 380), "ONE THING TO DO", font("Inter-ExtraBold.otf", 40), AMBER, t, 0.1)
-            text_in(d, (96, 440), sc["title"], font("InterDisplay-Black.otf", 120), INK, t, 0.25)
+            # (Dec 12, owner's video: "Reset an outlet that stopped wo" ran off the screen) the largest size that fits the width
+            sz = next((z for z in (120, 104, 90, 78, 66) if d.textlength(sc["title"], font=font("InterDisplay-Black.otf", z)) <= W - 192), 66)
+            text_in(d, (96, 440), sc["title"], font("InterDisplay-Black.otf", sz), INK, t, 0.25)
             return im
         return f, 2.6
     if k == "step":   # a text card - used when there's no clip for this step
