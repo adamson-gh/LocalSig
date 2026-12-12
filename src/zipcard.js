@@ -68,7 +68,7 @@ ${near}
 .zc-tiles b{display:block;font-size:26px;font-weight:800}.zc-tiles span{font-size:14px;color:var(--soft)}.zc-near{display:flex;flex-direction:column;gap:4px}.zc-h3{margin:0 0 4px;font-size:15px;font-weight:700}
 .zc-r{display:flex;align-items:center;gap:10px;min-height:36px;color:var(--ink);text-decoration:none}a.zc-r:hover .zc-l{text-decoration:underline}.zc-l{width:150px;flex:none;font-size:14px}.zc-t{flex:1;height:12px;border-radius:6px;background:var(--band);overflow:hidden}
 .zc-t b{display:block;height:100%;border-radius:6px}.zc-v{width:64px;flex:none;text-align:right;font-size:14px;color:var(--soft);white-space:nowrap}.zc-btns{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.zc-b2{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border:2px solid var(--accent);border-radius:6px;font-weight:700;text-decoration:none;box-sizing:border-box}
+.zc-b2{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border:2px solid var(--link);border-radius:6px;font-weight:700;text-decoration:none;box-sizing:border-box}
 .zc-btns>*{flex:1 1 200px}.zc-btns .share{width:100%}@media(max-width:480px){.zc-l{width:116px;font-size:13px}.zc-v{width:56px;font-size:13px}.zc-r{gap:8px}}</style>
 <div class="zc"><section class="zc-box"><div class="zc-top"><div>${head}</div>${s.record && !s.outNow ? `<div class="zc-rec"><span>Record here</span><b>${esc(plural(s.record, "day"))}</b></div>` : ""}</div>
 ${goal ? `<div><div class="zc-bar"><i style="width:${pct}%"></i></div><p class="zc-sub" style="font-size:14px">${goal}</p></div>` : ""}
