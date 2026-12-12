@@ -60,7 +60,8 @@ import { ESSENTIALS, PRODUCTS, ASSOCIATE_NOTE, hasAmazon, sponsorIds } from "./p
 import { hm } from "./hours.js";
 import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText, busyBin, restoreFor, rankText, rankShort, EARLY_NOTE, SIGNIFICANT } from "./reliability.js";
 import { zipCardData, cardHtml, streakOf } from "./zipcard.js";
-import { zipCardSvg } from "./zipsvg.js";   // (Dec 12) the card as a link-preview picture   // (Dec 12, owner: "yes") streak + report card on ZIP pages
+import { zipCardSvg } from "./zipsvg.js";
+import { homeStepsHtml, shareTextOf, companiesOf, foodTimes2 } from "./home_steps.js";   // (Dec 12) "Here's what you can do" during an outage   // (Dec 12) the card as a link-preview picture   // (Dec 12, owner: "yes") streak + report card on ZIP pages
 
 export const VERSION = "0.7.7";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
@@ -530,6 +531,21 @@ function zipPage(origin, z, snap, x = {}) {
   const cardShare = z.out > 0 || !stk ? shareText : `${where}: ${stk.days} ${stk.days === 1 ? "day" : "days"} without a power outage.${rel ? " " + rankText(rel.better_hours_pct, rel.hours, "ZIP codes") + "." : ""}`;
   const shareBtn = shareButton(cardShare, `${origin}/zip/${z.zip}`).replace(/^<p class="noprint" style="margin:10px 0">/, '<span class="noprint">').replace(/>Share<\/button><\/p>$/, `>Share ${zip}'s card</button></span>`);
   const card = cardHtml({ origin, esc, zip: z.zip, names, card: x.card, rel, outNow, share: shareBtn });
+  // (Dec 12, owner: "yes" to the mockup) during an outage: one "Here's what you can do" card - closed under 25 out, open at 25+
+  let homeCard = "";
+  if (z.out > 0) {
+    const since = (x.help && x.help.since) || (ongoing && ongoing.start) || null, low = Number.isFinite(x.low) ? x.low : x.help && x.help.cold ? x.help.cold.tonight_low_f : null;
+    const bad = s0 => s0 && s0.level !== "ok" && s0.level !== "unknown";
+    const near = [];
+    { const w0 = sig.find(s0 => s0.kind === "weather"); if (bad(w0)) near.push({ title: short(w0.text, 110) }); }
+    if (bad(water)) near.push({ title: short(water.text.replace(/^WSSC Water: /, "WSSC: "), 110) });
+    if (x.river && x.river.warning) near.push({ title: "Water main breaks likely to rise", text: "this week (WSSC). Know where your home's main shut-off valve is." });
+    { const g0 = sig.find(s0 => s0.kind === "grid"); if (bad(g0)) near.push({ title: short(g0.text, 110) }); }
+    const cslug = c ? c.slug : "";
+    const steps = shareTextOf({ zip: z.zip, cos: companiesOf(cslug), food: since ? foodTimes2(since) : null, low, lead: shareText });
+    const shareSteps = shareButton(steps, `${origin}/zip/${z.zip}`).replace(/^<p class="noprint" style="margin:10px 0">/, "").replace(/>Share<\/button><\/p>$/, ">Share these steps</button>");
+    homeCard = homeStepsHtml({ origin, esc, zip: z.zip, county: cslug, since, low, near, open: z.out >= SIGNIFICANT, share: shareSteps, checked: when(snap.fetched).replace(/^\w{3} \w{3} \d{1,2}, /, "") });
+  }
   return page(origin, `${place ? place + ", MD " : "ZIP "}${z.zip} power outage now - Local Signals`, `<h1>${zip}${place ? " · " + esc(place) : ""}</h1>
 <p class="sub">${c ? `<a href="${origin}/county/${c.slug}">${esc(c.name)}</a> · ` : ""}${town ? `<a href="${origin}/town/${town.slug}">All of ${esc(town.name)}</a> · ` : ""}checked ${esc(when(snap.fetched))}</p>
 <section class="status" style="border-color:${st[0]}"><div class="bar" style="background:${st[0]}">${st[1]}${st[2]}</div><div class="body">
@@ -537,13 +553,10 @@ ${z.out > 0 ? `<p class="big num">${fmtN(z.out)} <span style="font-size:16px;fon
 <p${z.out > 0 ? ' style="font-size:14px;color:var(--soft)"' : ""}>${esc(z.answer)}${ongoing ? (x.help && x.help.since && x.help.since !== ongoing.start ? ` Most of it out since about ${esc(mdWhen(x.help.since).replace(/^\w{3} \d{1,2}, \d{4}, /, ""))}; a few since ${esc(mdWhen(ongoing.start).replace(/^\w{3} \d{1,2}, \d{4}, /, ""))}.` : ` Out since about ${esc(mdWhen(ongoing.start).replace(/^\w{3} \d{1,2}, \d{4}, /, ""))}.`) : ""}</p>
 ${few ? `<p style="font-size:15px">Probably one home or one street, not the whole area. If it's yours, report it to your power company.</p>` : ""}
 ${z.out > 0 && x.restore ? `<p style="font-size:15px">${restoreLine(x.restore, x.county)}</p>` : ""}
-${few && (ongoing || (x.help && x.help.cold)) ? `<details class="card"><summary><b>If it's your home</b></summary>` : ""}${ongoing ? foodClock((x.help && x.help.since) || ongoing.start) : ""}
-${x.help && x.help.cold ? coldCard(x.help.cold) : ""}${few && (ongoing || (x.help && x.help.cold)) ? `</details>` : ""}
-${z.out >= ZIP_FEW ? `<p style="font-size:15px"><b>Out at your place?</b> Report it to your power company - the numbers are below.</p>` : ""}${alertLine(origin, [z.zip], z.out >= ZIP_FEW, c ? c.slug : "", z.out > 0)}${x.email ? zipEmailBox(z.zip) : ""}</div></section>${card && z.out === 0 ? card : shareButton(shareText, `${origin}/zip/${z.zip}`)}
-${z.out > 0 ? `<h2>What to do</h2>${z.what_to_do ? `<p><b>If you still have power:</b> ${esc(z.what_to_do.replace(/^If you still have power: /i, ""))}</p>` : ""}${outBlock()}`
-  : `<details class="card"><summary><b>If your power goes out</b></summary>${outBlock(null)}</details>`}
+${alertLine(origin, [z.zip], z.out >= ZIP_FEW, c ? c.slug : "", z.out > 0)}${x.email ? zipEmailBox(z.zip) : ""}</div></section>${z.out > 0 ? homeCard : card || shareButton(shareText, `${origin}/zip/${z.zip}`)}
+${z.out > 0 ? "" : `<details class="card"><summary><b>If your power goes out</b></summary>${outBlock(null)}</details>`}
 <div class="rows">${row("Weather alerts", sig.find(s0 => s0.kind === "weather"), "None")}${frostLine(x.low) ? `<div><span>${nightOf(mdDay(Date.now()))}</span><span style="text-align:right">${esc(frostLine(x.low))}</span></div>` : ""}${row("Water (WSSC)", water, "None")}${row("Grid (PJM)", sig.find(s0 => s0.kind === "grid"), "Normal")}</div>
-${riverCard(x.river, esc)}
+${z.out > 0 ? "" : riverCard(x.river, esc)}
 ${nearbyZips(origin, z, snap, c, !!card)}
 ${(() => { const recentOut = !!(h && h.recent && h.recent[0] && Date.now() - Date.parse(h.recent[0].end) < 864e5);
   return surveyCard(z.out > 0 || recentOut ? "helped" : "why", houseAd(origin, z.zip, { out: z.out > 0, recentOutage: recentOut, esc }), { zip: z.zip, esc }); })()}

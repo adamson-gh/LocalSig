@@ -1,4 +1,6 @@
 # Changelog
+## 0.17.0 - 2026-12-12
+- ZIP pages during an outage: one "Power out at your home? Here's what you can do" card (owner: "yes" to the mockup), `src/home_steps.js`, in place of the "If it's your home" fold and the generic "What to do" list. Steps: report it (that county's power companies only, two-line tap-to-call buttons, their outage maps), the food clock as clock times (fridge until 7:15 PM, full freezer Mon 3:15 PM), stay warm tonight (only when the low is 40°F or under; carbon monoxide first), little things that help, and "Also near you" (weather, WSSC, the water-main note, grid - only what's active). "Share these steps" shares the live line plus the steps to anyone; on a laptop it copies. Closed under 25 out, open at 25+. A red top stripe and dark navy header.
 ## 0.16.1 - 2026-12-12
 - "Out at your home?" guide (`/help/just-me`), owner: "yes". The ZIP page now passes its ZIP; the report step lists that county's power companies with tap-to-call numbers; a new step "Does this keep happening?" links Too many outages? for that ZIP; the steps get room (numbered, bold lead line, space between - the Too many outages? page too); and a Be ready box after the free steps: "Keep your phone, Wi-Fi and fridge running next time".
 ## 0.16.0 - 2026-12-12
