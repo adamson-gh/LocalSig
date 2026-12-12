@@ -1,4 +1,6 @@
 # Changelog
+## 0.9.2 - 2026-12-12
+- Owner stats: "searches" counts which box a ZIP search came from - the header, the big box under the map, or a ZIP page's (owner). Visitors see nothing new.
 ## 0.9.1 - 2026-12-11
 - ZIP page: four other ZIP codes, not six - a few, so the search still matters (owner). When nothing is out there, the help link reads just "Out at your home?" (owner).
 ## 0.9.0 - 2026-12-11

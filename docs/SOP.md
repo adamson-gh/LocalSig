@@ -48,7 +48,7 @@ brand approves deep links (EcoFlow, Jackery), its Amazon links are swapped for b
 
 **Place names (Dec 11, 2026, owner):** ZIP 20874 is Germantown (the Census list said Darnestown). Fix a name people don't use in `src/zipcounty.js`, with a comment.
 
-**Finding and exploring ZIPs (Dec 11, 2026, owner, from his wife's first visit):** the home page has a big ZIP box under the map (people look below the map, not up at the header). Each ZIP page lists four other ZIPs in its county ("a few is fine" - the search should still matter) (closest by number - not true distance) with their status now (power on / a few out / N out - never the alert threshold), then a "Check another ZIP code" box. Both sit below the outage status and help.
+**Finding and exploring ZIPs (Dec 11, 2026, owner, from his wife's first visit):** the home page has a big ZIP box under the map (people look below the map, not up at the header). Each ZIP page lists four other ZIPs in its county ("a few is fine" - the search should still matter) (closest by number - not true distance) with their status now (power on / a few out / N out - never the alert threshold), then a "Check another ZIP code" box. Both sit below the outage status and help. Each box sends `from=` (header, box-home, box-zip); the owner stats' `searches` counts them (Dec 12) - read it a few days on to see if the home box fixed the drop-off from the map.
 
 **Weekly episode links (Dec 11, 2026, owner: "yes add them"):** footer "Weekly episode" on every page; home and county pages show "This week in Maryland outages" for 8 days after the newest episode's date, below the outage status.
 

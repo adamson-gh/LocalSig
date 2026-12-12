@@ -309,7 +309,7 @@ export function dashes(html) {
 const noStore = r => { r.headers.set("cache-control", "no-store"); return r; };   // (Dec 9) personal pages are never cached
 // (Dec 9, owner: "yes", twice) the same small search box under the menu on every page, home included (its hint shows a town works too), so another ZIP is one step away; it scrolls away normally
 function searchBar(origin, hint) {
-  return `<form class="hs noprint" role="search" action="${origin}/zip" method="get"><input name="zip" aria-label="ZIP code, town or county" placeholder="${hint || "ZIP, town or county"}" autocomplete="postal-code" required><button>Check</button><p class="hs-err" role="status" aria-live="polite" hidden></p></form>
+  return `<form class="hs noprint" role="search" action="${origin}/zip" method="get"><input type="hidden" name="from" value="header"><input name="zip" aria-label="ZIP code, town or county" placeholder="${hint || "ZIP, town or county"}" autocomplete="postal-code" required><button>Check</button><p class="hs-err" role="status" aria-live="polite" hidden></p></form>
 <script>(function(){var f=document.querySelector("form.hs"),e=f&&f.querySelector(".hs-err");if(!f||!window.fetch)return;f.addEventListener("submit",function(ev){ev.preventDefault();e.hidden=true;fetch("/api/where?q="+encodeURIComponent(f.zip.value)).then(function(r){return r.json()}).then(function(j){if(j.url){location.href=j.url}else{e.textContent=j.error;e.hidden=false;f.zip.focus()}}).catch(function(){f.submit()})})})()</script>`;
 }
 const CRASH_PAGE = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Something went wrong - Local Signals</title></head>
@@ -363,7 +363,7 @@ const short = (t, n) => t.length <= n ? t : t.slice(0, n).replace(/\s+\S*$/, "")
 // (Dec 11, owner, after watching his wife try the site on a laptop: she played with the map layers, never saw the ZIP search in the
 // header, then had fun checking ZIP after ZIP once shown it - "go with 1 and 2") a big ZIP box under the map, and on each ZIP page the
 // county's other ZIP codes with their status right now (4 - "a few is fine", so the search still matters), plus a box to check another
-const zipBox = (origin, label, ph = "e.g. 20874") => `<form class="zb noprint" role="search" action="${origin}/zip" method="get" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0;padding:14px 16px;background:#eef4fa;border:1px solid #c5d6e8;border-radius:8px"><label for="zb-in" style="flex:1 1 100%;font-weight:700;font-size:17px">${label}</label><input id="zb-in" name="zip" inputmode="numeric" autocomplete="postal-code" required placeholder="${ph}" aria-label="ZIP code, town or county" style="flex:1 1 180px;font:inherit;font-size:18px;padding:10px 12px;border:2px solid #1a4480;border-radius:6px;min-height:48px;box-sizing:border-box"><button style="font:inherit;font-weight:700;font-size:17px;background:#1a4480;color:#fff;border:0;border-radius:6px;padding:10px 20px;min-height:48px;cursor:pointer">Check</button></form>`;
+const zipBox = (origin, label, ph = "e.g. 20874", from = "box") => `<form class="zb noprint" role="search" action="${origin}/zip" method="get" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0;padding:14px 16px;background:#eef4fa;border:1px solid #c5d6e8;border-radius:8px"><input type="hidden" name="from" value="${from}"><label for="zb-in" style="flex:1 1 100%;font-weight:700;font-size:17px">${label}</label><input id="zb-in" name="zip" inputmode="numeric" autocomplete="postal-code" required placeholder="${ph}" aria-label="ZIP code, town or county" style="flex:1 1 180px;font:inherit;font-size:18px;padding:10px 12px;border:2px solid #1a4480;border-radius:6px;min-height:48px;box-sizing:border-box"><button style="font:inherit;font-weight:700;font-size:17px;background:#1a4480;color:#fff;border:0;border-radius:6px;padding:10px 20px;min-height:48px;cursor:pointer">Check</button></form>`;
 function nearbyZips(origin, z, snap, county) {
   if (!county) return "";
   const list = (ZIPS_BY_COUNTY[county.slug] || []).filter(x => x[0] !== z.zip);
@@ -372,7 +372,7 @@ function nearbyZips(origin, z, snap, county) {
   const st = n => { const r = snap && !snap.zips.error ? forZip(n, snap) : null; const o = r ? r.out || 0 : null;
     return o === null ? "" : o === 0 ? `<small style="color:#00733f">power on</small>` : o < ZIP_FEW ? `<small style="color:#8a5300">a few out</small>` : `<small style="color:#b50909">${fmtN(o)} out</small>`; };
   return `<h2>Other ZIP codes in ${esc(county.name)}</h2><div class="nz" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:8px 0">${pick.map(([n, t]) => `<a href="${origin}/zip/${n}" style="display:flex;flex-direction:column;gap:2px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:#fff;text-decoration:none;color:inherit;min-height:44px"><b style="color:#1a4480">${n}</b><span style="font-size:14px">${esc(t || "")}</span>${st(n)}</a>`).join("")}</div>
-${zipBox(origin, "Check another ZIP code", "ZIP, town or county")}`;
+${zipBox(origin, "Check another ZIP code", "ZIP, town or county", "box-zip")}`;
 }
 // (Dec 11, owner: "yes add them") the newest weekly episode, linked from the home and county pages while it's this week's (8 days)
 const epLine = (origin, ep, now = Date.now()) => ep && ep.day && (now - Date.parse(ep.day + "T12:00:00Z")) / 864e5 <= 8
@@ -393,7 +393,7 @@ function homePage(origin, snap, news = null, ab = "", ep = null) {
   return page(origin, "Local Outage Guidance - Local Signals (Maryland)", `<!-- (Dec 11, owner: "adjust the size of heading and turn it into a banner along the top of the map") the heading is the map's banner -->
 <!-- (Dec 9, owner: "yes") the map is the centre of the home page: right under the heading; the search is the menu box on every page -->
 ${mdMap(origin, rows, true, "MARYLAND POWER OUTAGE MAP")}${ab === "b" ? `<p class="src">Maryland only - other states aren't covered.</p>` : ""}
-${zipBox(origin, "Your ZIP code: power now, how reliable it's been, alerts")}
+${zipBox(origin, "Your ZIP code: power now, how reliable it's been, alerts", "e.g. 20874", "box-home")}
 ${epLine(origin, ep)}${grid ? `<p class="src"><b>Grid (PJM, the whole region):</b> ${esc(grid.text.replace(/ - outages here are local.*$/, "."))}</p>` : ""}
 <table><tr><th>County</th><th>Without power</th><th>Weather &amp; water alerts</th></tr>${rows.map(r => `<tr><td><a href="${origin}/county/${r.slug}">${esc(r.name)}</a></td><td class="num">${r.percent === null ? "?" : esc(r.percent) + "% (" + esc(Number(r.out).toLocaleString("en-US")) + ")"} ${lvl(r.level)}</td><td>${alerts(r.slug)}</td></tr>`).join("")}</table>
 ${newsHtml(origin, news, esc)}
@@ -1505,6 +1505,9 @@ ${EPISODE_JS}`, null, { desc: eps.length ? `Local Signals Weekly, ${md(eps[0].da
     }
     if (path === "/zip" || /^\/zip\/\d{5}$/.test(path)) {   // (Dec 4) /zip/21201 too; a county typed in the box goes to its page
       const q = (path.length > 4 ? path.slice(5) : url.searchParams.get("zip") || "").trim();
+      // (Dec 12, owner: "yes") which box a search came from - the header, the big box under the map, or a ZIP page's - to see if the
+      // home-page box fixed the drop-off from the map to a ZIP page
+      { const fr = (url.searchParams.get("from") || "").replace(/[^a-z-]/g, "").slice(0, 12); if (fr && path === "/zip") log({ kind: "search", tool: fr }); }
       if (!/^\d{5}$/.test(q) && whereTo(q)) return Response.redirect(origin + whereTo(q), 302);   // a county, town or place
       const s = await snapFn(), r = forZip(q, s);
       log({ kind: "page", tool: "zip", zip: q, status: r ? (r.out ? "outages" : "none") : "unknown" });
