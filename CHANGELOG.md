@@ -1,4 +1,7 @@
 # Changelog
+## 0.9.0 - 2026-12-11
+- Home: a big "Your ZIP code" box right under the map (owner: his wife, trying the site blind on a laptop, played with the map and never saw the search in the header).
+- ZIP page: "Other ZIP codes in" the county - six nearby by number, each with its status right now - and a "Check another ZIP code" box (owner: checking ZIP after ZIP was the fun part).
 ## 0.8.4 - 2026-12-11
 - "Too many outages?" box: "The free ways to get through come first." is gone (owner); Be ready itself still opens with them.
 ## 0.8.3 - 2026-12-11

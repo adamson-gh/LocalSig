@@ -360,6 +360,20 @@ ${replay ? replayBar(SHADES, "#c9ccd0") : ""}
 <p class="src ly-note"></p>${replay ? layersScript() : ""}`;
 }
 const short = (t, n) => t.length <= n ? t : t.slice(0, n).replace(/\s+\S*$/, "") + "…";   // cut at a word
+// (Dec 11, owner, after watching his wife try the site on a laptop: she played with the map layers, never saw the ZIP search in the
+// header, then had fun checking ZIP after ZIP once shown it - "go with 1 and 2") a big ZIP box under the map, and on each ZIP page the
+// county's other ZIP codes with their status right now, plus a box to check another
+const zipBox = (origin, label, ph = "e.g. 20874") => `<form class="zb noprint" role="search" action="${origin}/zip" method="get" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0;padding:14px 16px;background:#eef4fa;border:1px solid #c5d6e8;border-radius:8px"><label for="zb-in" style="flex:1 1 100%;font-weight:700;font-size:17px">${label}</label><input id="zb-in" name="zip" inputmode="numeric" autocomplete="postal-code" required placeholder="${ph}" aria-label="ZIP code, town or county" style="flex:1 1 180px;font:inherit;font-size:18px;padding:10px 12px;border:2px solid #1a4480;border-radius:6px;min-height:48px;box-sizing:border-box"><button style="font:inherit;font-weight:700;font-size:17px;background:#1a4480;color:#fff;border:0;border-radius:6px;padding:10px 20px;min-height:48px;cursor:pointer">Check</button></form>`;
+function nearbyZips(origin, z, snap, county) {
+  if (!county) return "";
+  const list = (ZIPS_BY_COUNTY[county.slug] || []).filter(x => x[0] !== z.zip);
+  const pick = list.map(x => [x, Math.abs(Number(x[0]) - Number(z.zip))]).sort((a, b) => a[1] - b[1]).slice(0, 6).map(a => a[0]).sort((a, b) => a[0].localeCompare(b[0]));
+  if (!pick.length) return "";
+  const st = n => { const r = snap && !snap.zips.error ? forZip(n, snap) : null; const o = r ? r.out || 0 : null;
+    return o === null ? "" : o === 0 ? `<small style="color:#00733f">power on</small>` : o < ZIP_FEW ? `<small style="color:#8a5300">a few out</small>` : `<small style="color:#b50909">${fmtN(o)} out</small>`; };
+  return `<h2>Other ZIP codes in ${esc(county.name)}</h2><div class="nz" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:8px 0">${pick.map(([n, t]) => `<a href="${origin}/zip/${n}" style="display:flex;flex-direction:column;gap:2px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:#fff;text-decoration:none;color:inherit;min-height:44px"><b style="color:#1a4480">${n}</b><span style="font-size:14px">${esc(t || "")}</span>${st(n)}</a>`).join("")}</div>
+${zipBox(origin, "Check another ZIP code", "ZIP, town or county")}`;
+}
 // (Dec 11, owner: "yes add them") the newest weekly episode, linked from the home and county pages while it's this week's (8 days)
 const epLine = (origin, ep, now = Date.now()) => ep && ep.day && (now - Date.parse(ep.day + "T12:00:00Z")) / 864e5 <= 8
   ? `<p class="src" style="font-size:15px"><a href="${origin}/weekly#w${ep.day}" style="font-weight:700">\u25B6 This week in Maryland outages: the one-minute episode</a></p>` : "";
@@ -379,7 +393,7 @@ function homePage(origin, snap, news = null, ab = "", ep = null) {
   return page(origin, "Local Outage Guidance - Local Signals (Maryland)", `<!-- (Dec 11, owner: "adjust the size of heading and turn it into a banner along the top of the map") the heading is the map's banner -->
 <!-- (Dec 9, owner: "yes") the map is the centre of the home page: right under the heading; the search is the menu box on every page -->
 ${mdMap(origin, rows, true, "MARYLAND POWER OUTAGE MAP")}${ab === "b" ? `<p class="src">Maryland only - other states aren't covered.</p>` : ""}
-<p class="src">For your ZIP code: what's happening now, how reliable power has been, the last 30 days, a printable outage record, and alerts.</p>
+${zipBox(origin, "Your ZIP code: power now, how reliable it's been, alerts")}
 ${epLine(origin, ep)}${grid ? `<p class="src"><b>Grid (PJM, the whole region):</b> ${esc(grid.text.replace(/ - outages here are local.*$/, "."))}</p>` : ""}
 <table><tr><th>County</th><th>Without power</th><th>Weather &amp; water alerts</th></tr>${rows.map(r => `<tr><td><a href="${origin}/county/${r.slug}">${esc(r.name)}</a></td><td class="num">${r.percent === null ? "?" : esc(r.percent) + "% (" + esc(Number(r.out).toLocaleString("en-US")) + ")"} ${lvl(r.level)}</td><td>${alerts(r.slug)}</td></tr>`).join("")}</table>
 ${newsHtml(origin, news, esc)}
@@ -504,6 +518,7 @@ ${z.out > 0 ? `<h2>What to do</h2>${z.what_to_do ? `<p><b>If you still have powe
   : `<details class="card"><summary><b>If your power goes out</b></summary>${outBlock(null)}</details>`}
 <div class="rows">${row("Weather alerts", sig.find(s0 => s0.kind === "weather"), "None")}${frostLine(x.low) ? `<div><span>${nightOf(mdDay(Date.now()))}</span><span style="text-align:right">${esc(frostLine(x.low))}</span></div>` : ""}${row("Water (WSSC)", water, "None")}${row("Grid (PJM)", sig.find(s0 => s0.kind === "grid"), "Normal")}</div>
 ${riverCard(x.river, esc)}
+${nearbyZips(origin, z, snap, c)}
 ${(() => { const recentOut = !!(h && h.recent && h.recent[0] && Date.now() - Date.parse(h.recent[0].end) < 864e5);
   return surveyCard(z.out > 0 || recentOut ? "helped" : "why", houseAd(origin, z.zip, { out: z.out > 0, recentOutage: recentOut, esc }), { zip: z.zip, esc }); })()}
 ${d ? `<h2>How reliable is power here?</h2>

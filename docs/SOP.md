@@ -48,6 +48,8 @@ brand approves deep links (EcoFlow, Jackery), its Amazon links are swapped for b
 
 **Place names (Dec 11, 2026, owner):** ZIP 20874 is Germantown (the Census list said Darnestown). Fix a name people don't use in `src/zipcounty.js`, with a comment.
 
+**Finding and exploring ZIPs (Dec 11, 2026, owner, from his wife's first visit):** the home page has a big ZIP box under the map (people look below the map, not up at the header). Each ZIP page lists six other ZIPs in its county (closest by number - not true distance) with their status now (power on / a few out / N out - never the alert threshold), then a "Check another ZIP code" box. Both sit below the outage status and help.
+
 **Weekly episode links (Dec 11, 2026, owner: "yes add them"):** footer "Weekly episode" on every page; home and county pages show "This week in Maryland outages" for 8 days after the newest episode's date, below the outage status.
 
 **Free ways (Dec 11, 2026, owner: "yes"):** the Be ready free box is personal when there's a ZIP (`src/free_ways.js`): the county's power companies and outage lines (Office of People's Counsel list; re-check yearly), the fridge line set against the ZIP's typical outage, tonight's low with the county's warming line, pipes on a hard-freeze night (28°F or colder), the medical guide. It always comes before any paid pick.
