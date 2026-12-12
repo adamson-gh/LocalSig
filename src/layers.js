@@ -50,7 +50,7 @@ export const frostOf = low => low === null || low === undefined ? null : low <= 
 export const layersBar = () => `<div id="ly" hidden role="group" aria-label="Map layers" style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px">
 <button type="button" class="ly-b" data-m="power" aria-pressed="true">Power now</button><button type="button" class="ly-b" data-m="rel" aria-pressed="false">Reliability</button><button type="button" class="ly-b" data-m="cold" aria-pressed="false">Frost tonight</button>
 <span style="width:8px"></span><button type="button" class="ly-t" data-o="alerts" aria-pressed="false">Weather alerts</button><button type="button" class="ly-t" data-o="water" aria-pressed="false">Water breaks</button>
-</div><style>#ly button{font:inherit;font-weight:700;background:#fff;color:#1a4480;border:2px solid #1a4480;border-radius:6px;padding:8px 14px;min-height:44px;cursor:pointer}
+</div><style>#ly button{font:inherit;font-weight:700;background:var(--bg,#fff);color:var(--link,#1a4480);border:2px solid var(--link,#1a4480);border-radius:6px;padding:8px 14px;min-height:44px;cursor:pointer}
 #ly button[aria-pressed=true]{background:#1a4480;border-color:#1a4480;color:#fff}</style>`;   // (Dec 11, owner) the same buttons as the power needs calculator
 
 export const layersScript = powerKey => `<script>(function(){
