@@ -1,4 +1,7 @@
 # Changelog
+## 0.14.0 - 2026-12-12
+- Email sign-ups follow the usual best practices (owner): the page always answers "Check your email" - it never shows whether an address is already signed up; an address already confirmed gets an email asking to confirm the change, and nothing changes until it's tapped (`/alerts/email/change`); after confirming, a page lists the places with change and stop links; every alert email says why it came, lists the places, and links to change them (`/alerts/email/manage`). The stop link opens a page with a Stop button (mail scanners open links); a POST - the button or Gmail's one-click - stops at once. The frost heads-up works the same way.
+- Home map: Worcester's name moved left; county names stay on top when Weather alerts is on; the button no longer shows a count (owner).
 ## 0.13.0 - 2026-12-12
 - Alerts page redesigned (owner: his wife found it "too simple" and didn't know what it was for): the benefit first ("Know when the power goes out at home, even when you're not there"), a sample of the alerts in their real wording, who it's for, then one ZIP-or-county box with a choice of phone notification or email. A browser that can't do phone alerts says so plainly and switches to email (the raw service-worker error is gone). The frost heads-up moves to the bottom, for gardeners.
 ## 0.12.1 - 2026-12-12

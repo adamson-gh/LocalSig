@@ -30,32 +30,64 @@ export async function send(env, to, subject, text, unsub) {
   return r.status;
 }
 
-/** A sign-up: saved unconfirmed (or the places updated), and one email asking to confirm. */
+/** A sign-up -> always the same answer, {ok, confirm} or a form error, so the page never shows whether an address is signed up.
+ * (Dec 12, owner: "look up best practices for subscription emails" -> "yes") a new address gets the confirm email; an address already
+ * confirmed gets an email asking to confirm the change - nothing changes until they tap it (anyone could type their address). */
+export const CHANGE_RX = /^[a-z0-9-]{1,40}(?:,[a-z0-9-]{1,40}){0,9}$/;
+export const placesParam = places => places.map(p => p.key).join(",");
 export async function emailSignup(env, b, origin, { sender = send } = {}) {
   if (!isOn(env)) return { error: "Email alerts aren't switched on yet." };
   const r = readEmailSignup(b);
   if (r.error) return r;
+  const same = { ok: true, confirm: true };
   const had = await env.DB.prepare("SELECT id, token, confirmed, places FROM email_subs WHERE email = ?").bind(r.email).first();
-  // (Dec 11) from a ZIP page's box (add: true) the ZIP joins the places already picked instead of replacing them
-  if (had && b && b.add) { try { const old = JSON.parse(had.places || "[]"); r.places = [...old, ...r.places.filter(p => !old.some(o => o.key === p.key && o.kind === p.kind))]; } catch (e) { /* unreadable old list: keep the new one */ } }
+  const labels = ps => ps.map(p => p.label).join(", ");
+  if (had && had.confirmed) {
+    let old = []; try { old = JSON.parse(had.places || "[]"); } catch (e) {}
+    const add = !!(b && b.add), next = add ? [...old, ...r.places.filter(p => !old.some(o => o.key === p.key && o.kind === p.kind))] : r.places;
+    if (next.length > MAX_PLACES) return same;   // too many to add: nothing to confirm, and the page still says the same
+    const link = `${origin}/alerts/email/change?t=${had.token}&p=${encodeURIComponent(placesParam(next))}`;
+    await sender(env, r.email, "Confirm a change to your Local Signals alerts",
+      `Someone (we hope you) asked to ${add ? "add " + labels(r.places.filter(p => !old.some(o => o.key === p.key && o.kind === p.kind))) + " to" : "change"} your outage alerts.\n\n` +
+      `Now: ${labels(old) || "none"}\nAfter the change: ${labels(next)}\n\nYes, make the change: ${link}\n\nIf it wasn't you, ignore this email - nothing changes.\n\n` +
+      `See or change your places: ${origin}/alerts/email/manage?t=${had.token}\nStop these emails: ${origin}/alerts/email/stop?t=${had.token}\n\nLocal Signals - ${origin}`, null).catch(() => 0);
+    return same;
+  }
   if (!had) {
     const n = (await env.DB.prepare("SELECT count(*) n FROM email_subs").first()) || {};
-    if ((n.n || 0) >= MAX_EMAIL_SUBS) return { error: "Email alerts are full right now - phone alerts above still work." };
+    if ((n.n || 0) >= MAX_EMAIL_SUBS) return { error: "Email alerts are full right now - phone alerts still work." };
   }
   const token = had ? had.token : rand();
   if (had) await env.DB.prepare("UPDATE email_subs SET places = ? WHERE id = ?").bind(JSON.stringify(r.places), had.id).run();
   else await env.DB.prepare("INSERT INTO email_subs (id, email, places, state, token, confirmed, created) VALUES (?, ?, ?, '{}', ?, 0, ?)")
     .bind(rand(), r.email, JSON.stringify(r.places), token, new Date().toISOString()).run();
-  if (had && had.confirmed) return { ok: true, confirmed: true, places: r.places };
   const link = `${origin}/alerts/email/confirm?t=${token}`;
   const code = await sender(env, r.email, "Confirm your Local Signals outage alerts",
-    `Someone (we hope you) asked for an email when the power goes out - and when it's back - in: ${r.places.map(p => p.label).join(", ")}.\n\nConfirm: ${link}\n\nIf it wasn't you, ignore this email and nothing more will be sent.\n\nLocal Signals - ${origin}`, null).catch(() => 0);
+    `Someone (we hope you) asked for an email when the power goes out - and when it's back - in: ${labels(r.places)}.\n\nConfirm: ${link}\n\nIf it wasn't you, ignore this email and nothing more will be sent.\n\nLocal Signals - ${origin}`, null).catch(() => 0);
   if (!(code >= 200 && code < 300)) {   // not sent: say so, don't keep a sign-up nobody can confirm, note why for the owner
     if (!had) await env.DB.prepare("DELETE FROM email_subs WHERE token = ?").bind(token).run();
     await env.DB.prepare("INSERT INTO collector_runs (ts, name, status, detail) VALUES (?, 'email', 'error', ?)").bind(new Date().toISOString().slice(0, 19) + "Z", "confirm email not sent: " + code).run().catch(() => null);
-    return { error: "We couldn't send the confirmation email right now - please try again later." };
+    return { error: "We couldn't send the email right now - please try again later." };
   }
-  return { ok: true, confirm: true, places: r.places };
+  return same;
+}
+
+/** The change link from that email: the places in the link become the subscriber's places. */
+export async function emailChange(env, token, p) {
+  if (!env || !env.DB || !/^[0-9a-f]{32}$/.test(String(token || "")) || !CHANGE_RX.test(String(p || ""))) return null;
+  const s = await env.DB.prepare("SELECT id FROM email_subs WHERE token = ? AND confirmed = 1").bind(token).first();
+  if (!s) return null;
+  const places = [], seen = new Set();
+  for (const k of String(p).split(",")) { const x = place(k); if (x && !seen.has(x.kind + x.key)) { seen.add(x.kind + x.key); places.push(x); } }
+  if (!places.length || places.length > MAX_PLACES) return null;
+  await env.DB.prepare("UPDATE email_subs SET places = ? WHERE id = ?").bind(JSON.stringify(places), s.id).run();
+  return places;
+}
+/** The manage page's places (the token is the key - it only arrives in the subscriber's own emails). */
+export async function emailMine(env, token) {
+  if (!env || !env.DB || !/^[0-9a-f]{32}$/.test(String(token || ""))) return null;
+  const s = await env.DB.prepare("SELECT places FROM email_subs WHERE token = ? AND confirmed = 1").bind(token).first();
+  try { return s ? JSON.parse(s.places || "[]") : null; } catch (e) { return null; }
 }
 
 /** The confirm link: what's already out is the starting point, not news. */
@@ -102,7 +134,9 @@ export async function emailCheck(env, snap, { origin = "https://localsignals.org
       if (r.message && !/^Still out/.test(r.message.title)) {
         const unsub = `${origin}/alerts/email/stop?t=${s.token}`;
         try {
-          const code = await sender(env, s.email, r.message.title, `${r.message.body}${stepsFor(r.message.title, origin) ? "\n\n" + stepsFor(r.message.title, origin) : ""}\n\nDetails: ${r.message.url}\n\nStop these emails: ${unsub}\n\nLocal Signals`, unsub);
+          // (Dec 12) why they got it, their places, change and stop - and never a product pick in an alert
+          const code = await sender(env, s.email, r.message.title, `${r.message.body}${stepsFor(r.message.title, origin) ? "\n\n" + stepsFor(r.message.title, origin) : ""}\n\nDetails: ${r.message.url}\n\n` +
+            `You get this because you asked Local Signals for outage emails for: ${places.map(x => x.label).join(", ")}.\nChange your places: ${origin}/alerts/email/manage?t=${s.token}\nStop these emails: ${unsub}\n\nLocal Signals`, unsub);
           if (code >= 200 && code < 300) out.sent++; else out.failed++;
         } catch (e) { out.failed++; }
       }

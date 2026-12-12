@@ -70,6 +70,7 @@ function paint(){for(var k in paths){var p=paths[k];
  var a=on.alerts&&D.alerts[k];p.setAttribute("stroke",a?(a.level==="warning"?"#b50909":a.level==="watch"?"#c05600":"#565c65"):"#fff");p.setAttribute("stroke-width",a?3:1.2);
  if(a){var e=p.querySelector("title");if(e)e.textContent+=" · Weather "+a.level+": "+a.text;}}
  if(on.alerts){var n=0;for(var j in paths)if(D.alerts[j]){svg.appendChild(paths[j].parentNode);n++;}}
+ var cl=svg.querySelector(".cl");if(cl)svg.appendChild(cl);   // (Dec 12, owner: a county name vanished under the weather-alert outline) names stay on top
  var old=svg.querySelectorAll(".ly-w");old.forEach(function(x){x.remove();});
  if(on.water)for(var w in D.water){var q=paths[w];if(!q)continue;var bb=q.getBBox(),t=D.water[w].breaks+D.water[w].leaks;if(!t)continue;
   var g=document.createElementNS("http://www.w3.org/2000/svg","g");g.setAttribute("class","ly-w");g.setAttribute("pointer-events","none");
@@ -94,6 +95,6 @@ fetch("/api/layers").then(function(r){return r.ok?r.json():null;}).then(function
  if(!d.rel)bar.querySelector('[data-m=rel]').remove();if(!d.cold)bar.querySelector('[data-m=cold]').remove();else if(d.cold.short)bar.querySelector('[data-m=cold]').textContent='Frost '+d.cold.short;
  if(!Object.keys(d.water).length)bar.querySelector('[data-o=water]').remove();
 
- var a=Object.keys(d.alerts).length,ab=bar.querySelector('[data-o=alerts]');if(!a)ab.remove();else ab.textContent="Weather alerts ("+a+")";
+ var a=Object.keys(d.alerts).length,ab=bar.querySelector('[data-o=alerts]');if(!a)ab.remove();   // (Dec 12, owner) no count on the button - turning it on shows them
  bar.hidden=false;bar.style.display="flex";}).catch(function(){});
 })();</script>`;

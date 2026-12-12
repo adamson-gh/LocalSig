@@ -74,10 +74,16 @@ export async function frostSignup(env, b, origin, { sender = sendEmail } = {}) {
     const a = (await env.DB.prepare("SELECT count(*) n FROM email_subs").first()) || {}, f = (await env.DB.prepare("SELECT count(*) n FROM frost_subs").first()) || {};
     if ((a.n || 0) + (f.n || 0) >= MAX_EMAIL_SUBS) return { error: "Email alerts are full right now - please try again later." };
   }
+  // (Dec 12, owner: subscription best practices) an address already confirmed: the same page answer, and an email to confirm the change
+  if (had && had.confirmed) {
+    await sender(env, r.email, "Confirm a change to your Local Signals frost heads-up",
+      `Someone (we hope you) asked to change your frost heads-up to: ${r.places.map(p => p.label).join(", ")}.\n\nYes, make the change: ${origin}/alerts/frost/change?t=${had.token}&p=${encodeURIComponent(r.places.map(p => p.key).join(","))}\n\nIf it wasn't you, ignore this email - nothing changes.\n\nStop frost emails: ${origin}/alerts/frost/stop?t=${had.token}\n\nLocal Signals - ${origin}`,
+      `${origin}/alerts/frost/stop?t=${had.token}`).catch(() => 0);
+    return { ok: true, confirm: true };
+  }
   const token = had ? had.token : rand();
   if (had) await env.DB.prepare("UPDATE frost_subs SET places = ? WHERE id = ?").bind(JSON.stringify(r.places), had.id).run();
   else await env.DB.prepare("INSERT INTO frost_subs (id, email, places, token, confirmed, created) VALUES (?, ?, ?, ?, 0, ?)").bind(rand(), r.email, JSON.stringify(r.places), token, new Date().toISOString()).run();
-  if (had && had.confirmed) return { ok: true, confirmed: true, places: r.places };
   const code = await sender(env, r.email, "Confirm your Local Signals frost heads-up",
     `Someone (we hope you) asked for an email before the first frost of fall and any late spring frost in: ${r.places.map(p => p.label).join(", ")}.\n\nConfirm: ${origin}/alerts/frost/confirm?t=${token}\n\nIf it wasn't you, ignore this email and nothing more will be sent.\n\nLocal Signals - ${origin}`,
     `${origin}/alerts/frost/stop?t=${token}`);
@@ -85,7 +91,18 @@ export async function frostSignup(env, b, origin, { sender = sendEmail } = {}) {
     if (!had) await env.DB.prepare("DELETE FROM frost_subs WHERE token = ?").bind(token).run();
     return { error: "We couldn't send the confirmation email right now - please try again later." };
   }
-  return { ok: true, confirm: true, places: r.places };
+  return { ok: true, confirm: true };
+}
+
+/** The change link from that email. */
+export async function frostChange(env, token, p) {
+  if (!env || !env.DB || !/^[0-9a-f]{32}$/.test(String(token || "")) || !/^[a-z0-9-]{1,40}(?:,[a-z0-9-]{1,40}){0,9}$/.test(String(p || ""))) return null;
+  const r = readFrostSignup({ email: "x@example.com", places: String(p) });
+  if (r.error) return null;
+  const s = await env.DB.prepare("SELECT id FROM frost_subs WHERE token = ? AND confirmed = 1").bind(token).first();
+  if (!s) return null;
+  await env.DB.prepare("UPDATE frost_subs SET places = ? WHERE id = ?").bind(JSON.stringify(r.places), s.id).run();
+  return r.places;
 }
 
 export async function frostConfirm(env, token) {

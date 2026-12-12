@@ -24,13 +24,22 @@ await emailConfirm(env, row.token, snap(0));
 check("confirmed", sql.prepare("SELECT confirmed FROM email_subs").get().confirmed === 1);
 const t0 = Date.now();
 await emailCheck(env, snap(300), { sender, nowMs: t0 });
+check("alert emails say why, list the places, and link to change them (Dec 12)", /because you asked Local Signals/.test(sent[1].text) && sent[1].text.includes("/alerts/email/manage?t=" + row.token));
 check("power out -> one email, with details and the stop link (also in the List-Unsubscribe header)", sent.length === 2 && /^Power out - ZIP 21014/.test(sent[1].subject) && sent[1].text.includes("/alerts/email/stop?t=" + row.token) && sent[1].unsub.endsWith(row.token));
 await emailCheck(env, snap(300), { sender, nowMs: t0 + 2 * 36e5 });
 check("still out after an hour: not emailed", sent.length === 2);
 await emailCheck(env, snap(0), { sender, nowMs: t0 + 3 * 36e5 });
 check("power back -> one email", sent.length === 3 && /^Power back - ZIP 21014/.test(sent[2].subject));
 const again = await emailSignup(env, { email: "ME@example.com", places: "21014, 21015" }, "https://ls.test", { sender });
-check("signing up again: places updated, no new confirm email", again.confirmed && sent.length === 3 && JSON.parse(sql.prepare("SELECT places FROM email_subs").get().places).length === 2);
+check("signing up again (Dec 12): the page's answer is the same as for a new address, nothing changes yet, an email asks to confirm the change",
+      again.ok && again.confirm && !again.confirmed && sent.length === 4 && /Confirm a change/.test(sent[3].subject) && sent[3].text.includes("/alerts/email/change?t=" + row.token + "&p=21014%2C21015") &&
+      JSON.parse(sql.prepare("SELECT places FROM email_subs").get().places).length === 1);
+{ const { emailChange } = await import("../src/email_alerts.js");
+  check("the change link from that email makes the change; a wrong link does nothing", (await emailChange(env, "0".repeat(32), "21014,21015")) === null && (await emailChange(env, row.token, "21014,21015")).length === 2 &&
+        JSON.parse(sql.prepare("SELECT places FROM email_subs").get().places).length === 2); }
+const fresh = await emailSignup(env, { email: "new@example.com", places: "21014" }, "https://ls.test", { sender });
+check("a new address gets the same page answer", fresh.ok && fresh.confirm && JSON.stringify(Object.keys(fresh).sort()) === JSON.stringify(Object.keys(again).sort()));
+sql.prepare("DELETE FROM email_subs WHERE email = ?").run("new@example.com");
 await emailStop(env, row.token);
 check("unsubscribe deletes the address", sql.prepare("SELECT count(*) n FROM email_subs").get().n === 0);
 const bad = await emailSignup(env, { email: "x@example.com", places: "21014" }, "https://ls.test", { sender: async () => 403 });
@@ -57,11 +66,13 @@ await emailSignup(env, { email: "adder@example.com", places: "21014" }, "https:/
 sql.prepare("UPDATE email_subs SET confirmed = 1 WHERE email = ?").run("adder@example.com");
 const add = await emailSignup(env, { email: "adder@example.com", places: "21015", add: true }, "https://ls.test", { sender });
 const kept = JSON.parse(sql.prepare("SELECT places FROM email_subs WHERE email = ?").get("adder@example.com").places).map(p => p.key).sort().join();
-check("from a ZIP page the ZIP joins the places already picked", add.confirmed && kept === "21014,21015", kept);
+check("from a ZIP page: nothing changes until the email's link; the link adds the ZIP to the places already picked", add.confirm && kept === "21014" && /21014%2C21015/.test(sent[sent.length - 1].text), kept);
 const tw = await (await get("/town/bel-air", {})).text();
 check("town page: the alert line with the town's ZIPs", /alerts\?places=21014,21015"/.test(tw));
-const cf = await (await get("/alerts/email/stop?t=" + "a".repeat(32), { DB })).text();
-check("stop page says it's deleted", /Your address and the places you picked are deleted/.test(cf));
+const cf0 = await (await get("/alerts/email/stop?t=" + "a".repeat(32), { DB })).text();
+check("stop link opened: a Stop button, nothing deleted yet (mail scanners open links)", /<form method="post"[^>]*alerts\/email\/stop/.test(cf0) && !/are deleted\./.test(cf0));
+const cf = await (await get("/alerts/email/stop?t=" + "a".repeat(32), { DB }, { method: "POST", body: "List-Unsubscribe=One-Click" })).text();
+check("stop by POST (the button, or Gmail's one-click): deleted", /Your address and the places you picked are deleted/.test(cf));
 { const { stepsFor } = await import("../src/email_alerts.js");
   const o = stepsFor("Power out - 21014 Bel Air", "https://x.test"), b = stepsFor("Power back - 21014 Bel Air", "https://x.test"), m = stepsFor("Mostly back - 21014", "https://x.test");
   check("emails carry steps: report it, fridge closed, generator outside; back: the food rule and 'report again'", /power company/.test(o) && /about 4 hours/.test(o) && /outside only/.test(o) && /40\u00b0F for more than 2 hours/.test(b) && /x\.test\/help\/just-me/.test(b) && m === b && stepsFor("Still out after an hour - x", "") === ""); }

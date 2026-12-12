@@ -11,14 +11,14 @@ import { logCall, agentOf, stats, ownerToken, isOwner, OWNER_UA, SELF_UA, BURST_
 import { collect, status as archiveStatus } from "./archive.js";
 import { publicKey } from "./push.js";
 import { ZIP_MIN as ZIP_FEW } from "./alerts.js";
-import { subscribe as alertSubscribe, unsubscribe as alertStop, mine as alertMine, check as alertCheck, MANIFEST, ICON, SW, PAGE_JS, MAX_PLACES } from "./alerts.js";
+import { subscribe as alertSubscribe, unsubscribe as alertStop, mine as alertMine, check as alertCheck, MANIFEST, ICON, SW, PAGE_JS, MAX_PLACES, place as alertPlace } from "./alerts.js";
 import { zipHistory, countyHistory, countyZips, cached, isZip, mdWhen, mdDay, readSignup, saveSignup, isStale, mostlyTag } from "./history.js";
 import { parseRange, zipRecord, countyRecord, MAX_DAYS } from "./evidence.js";
 import { PUBLIC_SANS_WOFF2 } from "./font.js";
 import { MD_PATHS, MAP_W, MAP_H } from "./mdmap.js";
 import { replayData, replayBar } from "./replay.js";
 import { layersData, layersBar, layersScript, nightOf } from "./layers.js";
-import { frostSignup, frostConfirm, frostStop, frostCheck, frostLine } from "./frost.js";
+import { frostSignup, frostConfirm, frostStop, frostCheck, frostLine, frostChange } from "./frost.js";
 import { collectPotholes } from "./potholes.js";
 import { recordDay } from "./nuggets.js";
 import { ZIPS_BY_COUNTY } from "./zipcounty.js";
@@ -26,7 +26,7 @@ import { TOWNS, townBySlug, townOfZip, townsInCounty } from "./towns.js";
 import { newsData, newsHtml } from "./news.js";
 import { collectPrices, priceRows, pricesBody } from "./prices.js";
 import { FILES as DATA_FILES, fileRows, toCsv, toJson, catalogBody, datasetBody, bySlug, slugOf, statsOf } from "./data.js";
-import { isOn as emailOn, emailSignup, emailConfirm, emailStop, emailCheck } from "./email_alerts.js";
+import { isOn as emailOn, emailSignup, emailConfirm, emailStop, emailCheck, emailChange, emailMine, placesParam } from "./email_alerts.js";
 import { GUIDES, guideBody, helpHub } from "./help.js";
 import { health } from "./health.js";
 import { quiet, flush, crash, browser as browserError, BROWSER_JS } from "./errors.js";   // (Dec 11, owner: "yes proceed") errors we can see
@@ -348,7 +348,7 @@ const COUNTY_LABELS = { garrett: ["Garrett", 46, 64], allegany: ["Allegany", 134
   cecil: ["Cecil", 567, 33], howard: ["Howard", 410, 107], montgomery: ["Montgomery", 365, 131], "prince-georges": ["Prince George's", 425, 196],
   "anne-arundel": ["Anne Arundel", 466, 150], charles: ["Charles", 398, 258], calvert: ["Calvert", 474, 245, 8.5], "st-marys": ["St. Mary's", 466, 300],
   kent: ["Kent", 552, 106], "queen-annes": ["Queen Anne's", 557, 142], talbot: ["Talbot", 540, 202], caroline: ["Caroline", 587, 180],
-  dorchester: ["Dorchester", 560, 262], wicomico: ["Wicomico", 622, 282], somerset: ["Somerset", 603, 336], worcester: ["Worcester", 672, 318] };
+  dorchester: ["Dorchester", 560, 262], wicomico: ["Wicomico", 622, 282], somerset: ["Somerset", 603, 336], worcester: ["Worcester", 660, 318] };
 const countyLabels = () => `<g class="cl" aria-hidden="true" pointer-events="none" text-anchor="middle" font-weight="700" fill="#1b1b1b" stroke="#fff" stroke-width="2.6" stroke-linejoin="round" paint-order="stroke">${Object.values(COUNTY_LABELS).map(([n, x, y, z]) => `<text x="${x}" y="${y + 3}"${z ? ` style="font-size:${z}px"` : ""}>${esc(n)}</text>`).join("")}</g>`;
 function mdMap(origin, rows, replay = false, banner = "") {
   const by = Object.fromEntries(rows.map(r => [r.slug, r]));
@@ -494,7 +494,7 @@ function zipEmailBox(zip) {
 <p id="em-z-msg" class="src" style="margin:6px 0 0" role="status">One email when the power goes out here, one when it's back. Your address is used only for that.</p>
 <script>(function(){var f=document.getElementById("em-z"),m=document.getElementById("em-z-msg");if(!f||!window.fetch)return;f.addEventListener("submit",function(e){e.preventDefault();m.textContent="Saving...";
 fetch("/alerts/email",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({add:true,email:document.getElementById("em-z-addr").value,places:f.dataset.zip,website:document.getElementById("em-z-web").value})})
-.then(function(r){return r.json()}).then(function(j){m.textContent=j.error||(j.confirmed?"You're already signed up - this ZIP is added.":"Check your email and tap the link to confirm.")}).catch(function(){m.textContent="Not saved - please try again."})})})()</script>`;
+.then(function(r){return r.json()}).then(function(j){m.textContent=j.error||"Check your email - we sent you a link to tap. Not there in a minute? Look in spam."}).catch(function(){m.textContent="Not saved - please try again."})})})()</script>`;
 }
 function zipPage(origin, z, snap, x = {}) {
   const zip = esc(z.zip), c = x.county, place = z.name || x.place || "", h = x.hist, rel = x.rel;
@@ -976,7 +976,7 @@ function pick(w){if(P){P.setAttribute("aria-pressed",w==="phone");pp.style.displ
 window.alUseEmail=function(why){if(!E)return;pick("email");var m=document.getElementById("em-msg");if(m&&why)m.textContent=why};if(P)P.addEventListener("click",function(){pick("phone")});if(E)E.addEventListener("click",function(){pick("email")});
 var f=document.getElementById("em-form");if(f){var m=document.getElementById("em-msg");f.addEventListener("submit",function(e){e.preventDefault();var pl=document.getElementById("al-places").value;if(!pl.trim()){m.textContent="Type a ZIP code or a county first.";return}m.textContent="Saving...";
 fetch("/alerts/email",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({email:document.getElementById("em-addr").value,places:pl,website:document.getElementById("em-web").value})})
-.then(function(r){return r.json()}).then(function(j){m.textContent=j.error||(j.confirmed?"You're already signed up - the places are updated.":"Check your email and tap the link to confirm.")}).catch(function(){m.textContent="Not saved - please try again."})})}})()</script>
+.then(function(r){return r.json()}).then(function(j){m.textContent=j.error||"Check your email - we sent you a link to tap. Not there in a minute? Look in spam."}).catch(function(){m.textContent="Not saved - please try again."})})}})()</script>
 ${on ? `<script>${PAGE_JS(origin, publicKey(env.VAPID_JWK))}</script>` : ""}` : `<div class="card">Alerts aren't switched on yet - check back soon.</div>`}
 ${em ? `<details class="card" id="frost" style="margin-top:22px"><summary><b>For gardeners: a frost heads-up</b></summary><p>One email the afternoon before the first frost of fall, and before any late spring frost (a night of 36°F or colder after a week or more without one) - not every cold winter night. Each says how cold and what to cover or bring in.</p>
 <form id="fr-form"><label style="flex:1 1 220px">Your email <input id="fr-addr" type="email" autocomplete="email" required style="width:100%"></label>
@@ -984,7 +984,7 @@ ${em ? `<details class="card" id="frost" style="margin-top:22px"><summary><b>For
 <p id="fr-msg" class="src" style="margin-top:8px" role="status"></p></details>
 <script>(function(){if(location.hash==="#frost")document.getElementById("frost").open=true;var f=document.getElementById("fr-form"),m=document.getElementById("fr-msg");f.addEventListener("submit",function(e){e.preventDefault();m.textContent="Saving...";
 fetch("/alerts/frost",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({email:document.getElementById("fr-addr").value,places:document.getElementById("fr-places").value,website:document.getElementById("fr-web").value})})
-.then(function(r){return r.json()}).then(function(j){m.textContent=j.error||(j.confirmed?"You're already signed up - the places are updated.":"Check your email and tap the link to confirm.")}).catch(function(){m.textContent="Not saved - please try again."})})})()</script>` : ""}
+.then(function(r){return r.json()}).then(function(j){m.textContent=j.error||"Check your email - we sent you a link to tap. Not there in a minute? Look in spam."}).catch(function(){m.textContent="Not saved - please try again."})})})()</script>` : ""}
 <script>(function(){var q=new URLSearchParams(location.search),z=(q.get("places")||q.get("zip")||"").split(",").filter(function(x){return /^2[01]\d{3}$/.test(x)}).slice(0,5).join(", ");if(!z)return;
 ["al-places","fr-places"].forEach(function(id){var i=document.getElementById(id);if(i&&!i.value)i.value=z})})()</script>`;
   const r = page(origin, "Outage alerts - Local Signals", body, null);
@@ -1281,18 +1281,49 @@ ${EPISODE_JS}`, null, { desc: eps.length ? `Local Signals Weekly, ${md(eps[0].da
       return noStore(page(origin, "Frost heads-up - Local Signals", ps ? `<h1>You're set</h1><p class="sub">You'll get an email the afternoon before the first frost of fall, and before any late spring frost, in ${esc(ps.map(p => p.label).join(", "))}. Every email has a link to stop them.</p><p><a href="${origin}/">Back to the map</a></p>`
         : `<h1>That link didn't work</h1><p class="sub">It may have been used already, or the sign-up was removed. <a href="${origin}/alerts#frost">Sign up again</a></p>`, null));
     }
+    if (path === "/alerts/frost/change") {
+      const ps = await frostChange(env, url.searchParams.get("t"), url.searchParams.get("p")).catch(() => null);
+      return noStore(page(origin, "Frost heads-up - Local Signals", ps ? `<h1>Changed</h1><p class="sub">Your frost heads-up is now for <b>${esc(ps.map(p => p.label).join(", "))}</b>.</p>` : `<h1>That link didn't work</h1><p class="sub">It may be old, or the heads-up was stopped. <a href="${origin}/alerts#frost">Sign up again</a></p>`, null));
+    }
     if (path === "/alerts/frost/stop") {
       await frostStop(env, url.searchParams.get("t")).catch(() => false);
       return noStore(page(origin, "Frost emails stopped - Local Signals", `<h1>Frost emails stopped</h1><p class="sub">Your address and the places you picked are deleted. <a href="${origin}/alerts#frost">Sign up again any time</a>.</p>`, null));
     }
+    // (Dec 12, owner: best practices -> "yes") after confirming: the places and how to change or stop; a change asked on the form only
+    // happens from the subscriber's own email; stopping: a page with a Stop button (mail scanners open links), and the one-click POST
+    // that Gmail and Yahoo send (RFC 8058) acts at once
+    const tok = url.searchParams.get("t") || "";
+    const mineLinks = t => `<p><a href="${origin}/alerts/email/manage?t=${esc(t)}">Change your places</a> · <a href="${origin}/alerts/email/stop?t=${esc(t)}">Stop email alerts</a></p>`;
     if (path === "/alerts/email/confirm") {
-      const ps = await emailConfirm(env, url.searchParams.get("t"), await snapFn()).catch(() => null);
-      return noStore(page(origin, "Email alerts - Local Signals", ps ? `<h1>You're set</h1><p class="sub">You'll get an email when the power goes out in ${esc(ps.map(p => p.label).join(", "))}, and one when it's back. Every email has a link to stop them.</p><p><a href="${origin}/">Local Signals home</a></p>`
+      const ps = await emailConfirm(env, tok, await snapFn()).catch(() => null);
+      return noStore(page(origin, "Email alerts - Local Signals", ps ? `<h1>You're set</h1><p class="sub">You'll get an email when the power goes out - and one when it's back - in:</p><ul class="steps">${ps.map(p => `<li><b>${esc(p.label)}</b></li>`).join("")}</ul><p>Each email says what to do and has these links too.</p>${mineLinks(tok)}<p><a href="${origin}/">Local Signals home</a></p>`
         : `<h1>That link didn't work</h1><p class="sub">It may have been used already, or the sign-up was removed. <a href="${origin}/alerts">Sign up again</a></p>`, null));
     }
+    if (path === "/alerts/email/change") {
+      const ps = await emailChange(env, tok, url.searchParams.get("p")).catch(() => null);
+      return noStore(page(origin, "Email alerts - Local Signals", ps ? `<h1>Changed</h1><p class="sub">Your outage emails are now for:</p><ul class="steps">${ps.map(p => `<li><b>${esc(p.label)}</b></li>`).join("")}</ul>${mineLinks(tok)}`
+        : `<h1>That link didn't work</h1><p class="sub">It may be old, or the alerts were stopped. <a href="${origin}/alerts">Sign up again</a></p>`, null));
+    }
+    if (path === "/alerts/email/manage") {
+      if (request.method === "POST") {
+        let pl = ""; try { pl = String((await request.formData()).get("places") || ""); } catch (e) {}
+        const keys = pl.split(/[,;]+/).map(x => x.trim()).filter(Boolean).map(x => (alertPlace(x) || {}).key).filter(Boolean).join(",");
+        const ps = keys ? await emailChange(env, tok, keys).catch(() => null) : null;
+        return noStore(page(origin, "Email alerts - Local Signals", ps ? `<h1>Saved</h1><p class="sub">Your outage emails are now for: <b>${esc(ps.map(p => p.label).join(", "))}</b>.</p>${mineLinks(tok)}`
+          : `<h1>Not saved</h1><p class="sub">Use Maryland ZIP codes or counties, up to 5. <a href="${origin}/alerts/email/manage?t=${esc(tok)}">Try again</a></p>`, null));
+      }
+      const ps = await emailMine(env, tok).catch(() => null);
+      return noStore(page(origin, "Your email alerts - Local Signals", ps ? `<h1>Your email alerts</h1><p class="sub">You get an email when the power goes out, and when it's back, in: <b>${esc(ps.map(p => p.label).join(", "))}</b>.</p>
+<div class="card"><form method="post" action="${origin}/alerts/email/manage?t=${esc(tok)}"><label style="flex:1 1 240px">ZIP codes or counties (up to 5) <input name="places" value="${esc(ps.map(p => p.key).join(", "))}" style="width:100%"></label><button>Save</button></form></div>
+<p><a href="${origin}/alerts/email/stop?t=${esc(tok)}">Stop email alerts</a></p>` : `<h1>That link didn't work</h1><p class="sub">The alerts may have been stopped. <a href="${origin}/alerts">Sign up again</a></p>`, null));
+    }
     if (path === "/alerts/email/stop") {
-      await emailStop(env, url.searchParams.get("t")).catch(() => false);
-      return noStore(page(origin, "Email alerts stopped - Local Signals", `<h1>Email alerts stopped</h1><p class="sub">Your address and the places you picked are deleted. <a href="${origin}/alerts">Sign up again any time</a>.</p>`, null));
+      if (request.method === "POST") {
+        await emailStop(env, tok).catch(() => false);
+        return noStore(page(origin, "Email alerts stopped - Local Signals", `<h1>Email alerts stopped</h1><p class="sub">Your address and the places you picked are deleted. <a href="${origin}/alerts">Sign up again any time</a>.</p>`, null));
+      }
+      return noStore(page(origin, "Stop email alerts - Local Signals", `<h1>Stop email alerts?</h1><p class="sub">Your address and the places you picked will be deleted.</p>
+<form method="post" action="${origin}/alerts/email/stop?t=${esc(tok)}"><button style="font:inherit;font-weight:700;background:#b50909;color:#fff;border:0;border-radius:6px;padding:10px 20px;min-height:48px;cursor:pointer">Stop email alerts</button></form><p><a href="${origin}/">Keep them</a></p>`, null));
     }
     if (path === "/alerts/subscribe" || path === "/alerts/stop" || path === "/alerts/mine") {
       if (request.method !== "POST") return json({ error: "POST only" }, 405);
