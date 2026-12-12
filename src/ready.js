@@ -1,4 +1,4 @@
-import { freeWaysHtml } from "./free_ways.js";
+import { POWER_BY_COUNTY, lineOf } from "./free_ways.js";   // (Dec 12) the free answers name the county's power companies
 import { PRODUCTS, ASSOCIATE_NOTE, PAID_NOTE, storeWords, hasAmazon, ART, SPONSORS, ESSENTIALS, ESS_ART } from "./products.js";
 import { hm } from "./hours.js";
 import { quoteHtml } from "./quote.js";
@@ -31,7 +31,7 @@ export function lengths(typical) {
   return out;
 }
 export const READY_CSS = `#fits .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin:12px 0}#fits .tile{border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--bg);display:flex;flex-direction:column;gap:2px;font-size:14px;line-height:1.3}#fits .tile p{margin:1px 0}#fits .tile.best{border:2px solid var(--link);box-shadow:0 0 0 3px #d9e8f6}#fits .art{width:64px;height:64px;flex:none}#fits .sh{display:none}#fits .kind{font-weight:700;font-size:13px;color:var(--soft)}#fits .top{display:flex;align-items:flex-start;justify-content:space-between;gap:4px}#fits .badge{display:none;background:#1a4480;color:#fff;font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px}#fits .tile.best .badge{display:inline-block}#fits .ps{color:var(--soft);font-size:13px}#fits .pr{font-weight:600}#fits .pr:empty{display:none}#fits .safe{font-size:13px;color:var(--bad,#8b0a03);font-weight:600}#fits .go{display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;padding:6px 8px;border-radius:6px;border:2px solid var(--link);color:var(--link);text-decoration:none;min-height:44px;box-sizing:border-box;text-align:center}#fits .tile.best .go{background:#1a4480;color:#fff}#fits .sp{display:inline-block;font-size:11px;font-weight:700;color:var(--mute);border:1px solid #a9aeb1;border-radius:4px;padding:0 5px}#fits .go2{display:block;text-align:center;font-size:13px;margin-top:6px;color:var(--link)}#fits .tile .pl{margin-top:auto;padding-top:6px}#fits .paid{display:block;font-size:11px;color:var(--mute);text-align:center;margin-top:2px}@media (max-width:600px){#fits .tiles{grid-template-columns:1fr 1fr;gap:8px}#fits .ps,#fits .pw{display:none}#fits .sh{display:block}#fits .art{width:52px;height:52px}#fits .tile{padding:8px;font-size:13px}#fits .kind{font-size:12px}}.bf{margin:8px 0 0;font-weight:600}.bf:empty{display:none}.worst{background:var(--warnbg);color:var(--ink);border-radius:8px;padding:12px 14px;margin:20px 0 24px}.worst p{margin:0 0 6px}.worst button{font:inherit;font-weight:700;background:none;border:0;padding:4px 0;color:var(--link);text-decoration:underline;cursor:pointer;min-height:44px}.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}.chips button{font:inherit;font-weight:700;background:var(--bg);color:var(--link);border:2px solid var(--link);border-radius:6px;padding:8px 14px;min-height:44px;cursor:pointer}
-.chips button[aria-pressed=true]{background:var(--brand,#1a4480);border-color:var(--brand,#1a4480);color:#fff}.need{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 6px}.need div{background:var(--band);border-radius:8px;padding:12px}.need b{display:block;font-size:24px}#ess .ess{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px;margin:12px 0}#ess .ec{display:flex;gap:10px;border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--bg);font-size:14px;line-height:1.35}#ess .ec p{margin:1px 0}#ess .art{width:52px;height:52px;flex:none}#ess .kind{font-weight:700;font-size:13px;color:var(--soft)}#ess .pw{color:var(--soft)}#ess .go{font-weight:700;color:var(--link)}#ess .paid{font-size:11px;color:var(--mute)}`;
+.chips button[aria-pressed=true]{background:var(--brand,#1a4480);border-color:var(--brand,#1a4480);color:#fff}.need{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 6px}.need div{background:var(--band);border-radius:8px;padding:12px}.need b{display:block;font-size:24px}#ess .ess{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px;margin:12px 0}#ess .ec{display:flex;gap:10px;border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--bg);font-size:14px;line-height:1.35}#ess .ec p{margin:1px 0}#ess .art{width:52px;height:52px;flex:none}#ess .kind{font-weight:700;font-size:13px;color:var(--soft)}#ess .pw{color:var(--soft)}#ess .go{font-weight:700;color:var(--link)}#ess .paid{font-size:11px;color:var(--mute)}p.now{margin:0 0 12px}p.now a{display:block;padding:10px 12px;border-radius:8px;background:var(--badbg);color:var(--bad);font-weight:700;text-decoration:none}.fr{border:2px solid var(--link);border-radius:12px;overflow:hidden;margin:14px 0}.fr[hidden]{display:none}.fr-h{background:#1a4480;color:#fff;padding:12px 16px}.fr-h p{margin:0;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.9}.fr-h h2{margin:2px 0 0;font-size:21px;color:#fff}.fr-l{padding:14px;display:flex;flex-direction:column;gap:10px}.fr-i{border:1px solid var(--line);border-radius:10px;padding:12px 14px}.fr-i p{margin:6px 0 0;font-size:15px}.fr-t{display:flex;justify-content:space-between;align-items:center;gap:8px}.fr-t b{font-size:17px}.fr-t span{flex:none;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:3px 8px;border-radius:4px}.fr-free{background:var(--okbg);color:var(--ok)}.fr-opt{background:var(--warnbg);color:var(--warn)}.fr-need{background:var(--tint);color:var(--link)}.fr-x{font-size:14px!important;color:var(--soft)}.fr-c{min-height:36px;padding:0 10px;background:transparent;border:2px solid var(--link);color:var(--link);border-radius:6px;font-size:14px;margin-right:6px}.fr-c:hover{background:var(--tint)}#fits .tile.tap,#ess .ec.tap{position:relative;cursor:pointer;transition:border-color .1s,box-shadow .1s}#fits .tile.tap:hover,#ess .ec.tap:hover{border-color:var(--link);box-shadow:0 2px 8px rgba(0,0,0,.12)}#fits .tile.tap .go.main::after,#ess .ec.tap .go.main::after{content:"";position:absolute;inset:0;border-radius:8px}#ess .ec.tap .xtra,#ess .ec.tap a:not(.main){position:relative;z-index:1}`;
 // (Dec 8, owner: "Let's do it") the ZIP's longest outage: a typical 2 hours makes backup power look unneeded. Said honestly - most
 // homes are back when the neighborhood is (big_hours), the last ones can wait much longer (hours) - and "Plan for that" picks a length.
 export function planFor(hours) {
@@ -61,7 +61,7 @@ export function fitsHtml(esc, products = PRODUCTS, county = "") {
   // (Dec 10, owner) the "Specs from the maker, checked ..." line is off the page; each product keeps its checked date in products.js
   return `<section id="fits"><h2>Ways to keep power on</h2>
 <p class="src">One pick for each kind of backup, chosen for fit, not commission. The best fit for your answers above is marked.</p>
-<div class="tiles">${products.map(p => `<div class="tile" data-kind="${p.kind}" data-wh="${p.wh || 0}" data-w="${p.w || 0}"${p.tankH ? ` data-tank="${p.tankH}"` : ""}>
+<div class="tiles">${products.map(p => `<div class="tile${p.url && p.kind !== "home" ? " tap" : ""}" data-kind="${p.kind}" data-wh="${p.wh || 0}" data-w="${p.w || 0}"${p.tankH ? ` data-tank="${p.tankH}"` : ""}>
 <div class="top"><svg class="art" viewBox="0 0 72 72" fill="none" stroke="#1a4480" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ART[p.id] || ""}</svg><span class="badge">Best fit</span></div>
 <p class="kind">${esc(p.label)}</p>${p.name ? `
 <p class="pn"><b>${esc(p.name).replace(/ (\S{1,3})$/, "\u00a0$1")}</b></p>
@@ -71,7 +71,7 @@ export function fitsHtml(esc, products = PRODUCTS, county = "") {
 <p class="pw">${esc(p.why)}${/\.$/.test(p.why) ? "" : "."}${p.kind === "gas" ? " It's 120 V: no central air or heat pump." : ""}</p>
 ${p.kind === "home" ? `<p class="pl"><a class="go" href="#quote">Get a quote</a><span class="paid">Free, no obligation</span></p>` : ""}${p.kind === "home" && sp ? `<p class="spn"><span class="sp">Sponsored</span> <b>${esc(sp.name)}</b></p><p class="ps">${esc(sp.line)}</p>
 <p class="pl"><a class="go" href="tel:${esc(String(sp.phone).replace(/[^\d]/g, ""))}" rel="sponsored" data-id="sponsor-${esc(county)}-call">Call ${esc(sp.phone)}</a><a class="go2" href="${esc(sp.url)}" target="_blank" rel="sponsored noopener" data-id="sponsor-${esc(county)}-site">Visit their site</a></p>` : ""}
-${p.url ? `<p class="pl"><a class="go" href="${esc(p.url)}" target="_blank" rel="sponsored noopener" data-id="${esc(p.id)}" data-see="See ${esc(storeWords(p))}" data-order="Order ${esc(storeWords(p))}">See ${esc(storeWords(p))}</a><span class="paid">Paid link</span></p>` : ""}</div>`).join("")}</div>
+${p.url ? `<p class="pl"><a class="go main" href="${esc(p.url)}" target="_blank" rel="sponsored noopener" data-id="${esc(p.id)}" data-see="See ${esc(storeWords(p))}" data-order="Order ${esc(storeWords(p))}">See ${esc(storeWords(p))}</a><span class="paid">Paid link</span></p>` : ""}</div>`).join("")}</div>
 <p class="src">${esc(PAID_NOTE)}${hasAmazon(products) ? " " + esc(ASSOCIATE_NOTE) : ""}</p></section>`;
 }
 // (Dec 10, owner: "Yes go!") what else a Maryland outage calls for: warmth, the sump pump, light, news. Small cards, the same line
@@ -79,26 +79,31 @@ ${p.url ? `<p class="pl"><a class="go" href="${esc(p.url)}" target="_blank" rel=
 export function essentialsHtml(esc, items = ESSENTIALS) {
   if (!items.length) return "";
   return `<section id="ess"><h2>Also worth having</h2>
-<div class="ess">${items.map(p => `<div class="ec"><svg class="art" viewBox="0 0 72 72" fill="none" stroke="#1a4480" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ESS_ART[p.id] || ""}</svg><div>
+<div class="ess">${items.map(p => `<div class="ec${p.url ? " tap" : ""}"><svg class="art" viewBox="0 0 72 72" fill="none" stroke="#1a4480" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ESS_ART[p.id] || ""}</svg><div>
 ${p.what ? `<p class="kind">${esc(p.what)}</p>` : ""}<p class="pn"><b>${esc(p.name)}</b></p><p class="pw">${esc(p.why)}</p>
-${p.url ? `<p class="pl"><a class="go" href="${esc(p.url)}" target="_blank" rel="sponsored noopener" data-id="${esc(p.id)}">See ${esc(storeWords(p))}</a> <span class="paid">Paid link</span></p>` : ""}${p.extra && p.extra.url ? `<p class="pl"><a class="go" href="${esc(p.extra.url)}" target="_blank" rel="sponsored noopener" data-id="${esc(p.extra.id)}">${esc(p.extra.label)}</a> <span class="paid">Paid link</span></p>` : ""}</div></div>`).join("")}</div>
+${p.url ? `<p class="pl"><a class="go main" href="${esc(p.url)}" target="_blank" rel="sponsored noopener" data-id="${esc(p.id)}">See ${esc(storeWords(p))}</a> <span class="paid">Paid link</span></p>` : ""}${p.extra && p.extra.url ? `<p class="pl"><a class="go xtra" href="${esc(p.extra.url)}" target="_blank" rel="sponsored noopener" data-id="${esc(p.extra.id)}">${esc(p.extra.label)}</a> <span class="paid">Paid link</span></p>` : ""}</div></div>`).join("")}</div>
 ${items.some(p => (p.url || (p.extra && p.extra.url))) ? `<p class="src">${esc(PAID_NOTE)}${items.some(p => p.store === "Amazon" && (p.url || (p.extra && p.extra.url))) ? " " + esc(ASSOCIATE_NOTE) : ""}</p>` : ""}</section>`;
 }
 export function readyBody({ origin, zip, place, typical, esc, longest, outNow = 0, county = "", countyName = "", low = null }) {
   const ls = lengths(typical), first = ls[0].h;
   const where = zip ? `ZIP ${esc(zip)}${place ? " (" + esc(place) + ")" : ""}` : "";
+  const cos = (POWER_BY_COUNTY[county] || []).map(c => `${esc(c)} <a style="white-space:nowrap" href="tel:${lineOf(c, county).replace(/[^\d]/g, "")}">${lineOf(c, county)}</a>`).join(" · ");
+  const typ = Number(typical) > 0 ? hm(Number(typical), { long: false }) : "";
   return `<h1>Be ready: backup power</h1>
-<p class="sub">How much battery would keep what matters running through an outage? Two taps - no need to know your home's electricity use.</p>
+${zip ? `<p class="now"><a href="${origin}/zip/${esc(zip)}">Power out right now? Here's what to do</a></p>` : `<p class="now"><a href="${origin}/help/just-me">Power out right now? Here's what to do</a></p>`}
+<p class="sub">How much battery would keep what matters running - and what you won't need to buy. Two taps, no need to know your home's electricity use.</p>
 <div class="card"><p><b>1. How long?</b>${zip && Number(typical) > 0 ? ` Outages in ${where} have typically lasted about ${esc(hm(Number(typical), { long: true }))}.` : ""}</p>
 ${longest ? `<div class="worst"><p>${esc(longest.text)}</p><button type="button" id="plan" data-plan="${longest.plan}">Plan for that</button></div>` : ""}
 <div class="chips" id="hrs">${ls.map(o => `<button type="button" data-h="${o.h}" aria-pressed="${o.h === first}">${esc(o.label)}</button>`).join("")}</div>
 <p style="margin-top:16px"><b>2. What do you want to keep running?</b></p>
-<div class="chips" id="dev">${DEVICES.map(d => `<button type="button" data-w="${d.w}"${d.ac ? ' data-ac="1"' : ""}${d.motor ? ' data-m="1"' : ""}${d.note ? ` data-note="${esc(d.note)}"` : ""} aria-pressed="${!!d.on}">${esc(d.name)}</button>`).join("")}</div>
+<div class="chips" id="dev">${DEVICES.map(d => `<button type="button" data-id="${d.id}" data-w="${d.w}"${d.ac ? ' data-ac="1"' : ""}${d.motor ? ' data-m="1"' : ""}${d.note ? ` data-note="${esc(d.note)}"` : ""} aria-pressed="${!!d.on}">${esc(d.name)}</button>`).join("")}</div>
+</div>
+<!-- (Dec 12, owner: "the free tips seem disconnected" -> selling rule 2, the free answer first, inside the assessment) -->
+<section class="fr" id="free" aria-live="polite"><div class="fr-h"><p>Your answer</p><h2>3. What's covered for free first</h2></div><div class="fr-l" id="fl"></div></section>
+<div class="card left"><p><b>4. What's left to power</b></p>
 <div class="need" aria-live="polite"><div>You'd need about<b id="wh"></b></div><div>That's<b id="sz" style="font-size:18px"></b></div></div>
 <p class="bf" id="bf" aria-live="polite"></p>
 <p class="src" id="rn"></p></div>
-<!-- (Dec 11, owner's selling rules: free help before paid help) -->
-${freeWaysHtml({ origin, esc, where, county, countyName, typical, low })}
 ${fitsHtml(esc, PRODUCTS, county)}
 ${essentialsHtml(esc)}
 ${quoteHtml(esc, zip, county)}
@@ -112,6 +117,26 @@ ${quoteHtml(esc, zip, county)}
 <li>Never run a generator or grill indoors or in a garage - carbon monoxide kills. Use a battery-powered CO alarm.</li></ul>
 ${zip ? `<p><a href="${origin}/zip/${esc(zip)}">Back to ${where}</a></p>` : ""}
 <script>(function(){var H=${first};function on(b){return b.getAttribute('aria-pressed')==='true'}
+var TYP=${JSON.stringify(typ)},LOW=${Number.isFinite(low) ? low : "null"},COS=${JSON.stringify(cos)},MED=${JSON.stringify(origin + "/help/medical")},CNT={};
+function L(x){return x>=24?(x/24)+(x>=48?' days':' day'):x+' hours'}
+function verdict(id,H,nt){switch(id){
+case'phones':return['free','Your car charges them - outside, never in a closed garage - or a library or community center. A $15-20 power bank covers a day.'];
+case'fridge':return H<=4?['free','A closed fridge stays cold about 4 hours - that covers '+L(H)+'. Keep it shut.']:H<24?['opt',(TYP?'Outages here typically last about '+TYP+'. ':'')+'A closed fridge stays cold about 4 hours. After that, move milk, meat and leftovers to a cooler with ice. A full freezer holds about 48 hours.']:['need','For '+L(H)+', ice runs out - count the fridge. Keep it shut either way.'];
+case'freezer':return H<48?['free','A full freezer holds about 48 hours'+(H>24?' (a half-full one about 24)':'')+' if you keep it shut - that covers '+L(H)+'.']:['need','Past 48 hours even a full freezer thaws - count it.'];
+case'wifi':return['need',H<=6?'Small and steady, about 12 W. Your phone\'s hotspot is a free backup for a short outage.':'Small and steady, about 12 W, so it adds little.'];
+case'lights':return['opt','Flashlights or a battery lantern do this without a power station.'];
+case'laptop':return['opt','Its own battery runs a few hours, and a USB-C car charger tops it up.'];
+case'tv':return['opt','Your phone has the news, and a crank radio needs no power at all.'];
+case'cpap':return['need','Tell your power company someone at home relies on it - free.'+(COS?' '+COS+'.':'')+' It still needs power overnight. <a href="'+MED+'">What to do</a>'];
+case'blanket':return['need',(LOW!==null?'Tonight\'s low: '+LOW+'\u00b0F. ':'')+'No battery runs a furnace or heat pump for long - a heated blanket is the efficient way. Too cold? Dial <a href="tel:211">211</a> for a warming center, free.'];
+case'sump':return['need',nt||''];}return['need','']}
+var CHIP={free:'Free option',opt:'Battery optional',need:'Needs battery'};
+function freeList(){var fl=document.getElementById('fl'),fs=document.getElementById('free'),h='',any=false;
+document.querySelectorAll('#dev button').forEach(function(b){if(!on(b))return;any=true;var id=b.dataset.id,v=verdict(id,H,b.dataset.note),c=v[0],tail='';
+if(c==='free')tail='<p class="fr-x">Left out of your battery size.</p>';else if(c==='opt')tail='<p class="fr-x"><button type="button" class="fr-c" data-c="'+id+'">'+(CNT[id]?'Leave it out':'Count it anyway')+'</button>'+(CNT[id]?' Counted in your battery size.':' Left out of your battery size.')+'</p>';
+h+='<div class="fr-i"><div class="fr-t"><b>'+b.textContent+'</b><span class="fr-'+c+'">'+CHIP[c]+'</span></div><p>'+v[1]+'</p>'+tail+'</div>'});
+fs.hidden=!any;fl.innerHTML=h;fl.querySelectorAll('.fr-c').forEach(function(x){x.onclick=function(){CNT[x.dataset.c]=!CNT[x.dataset.c];calc()}})}
+function counted(b){var v=verdict(b.dataset.id,H,b.dataset.note)[0];return v==='need'||(v==='opt'&&CNT[b.dataset.id])}
 function fits(w,wh,ac,m){var f=document.getElementById('fits'),bf=document.getElementById('bf');if(!f)return;var best=null,gas=null;
 function len(x){return x>=24?(x/24)+(x>=48?' days':' day'):x+' h'}function hrs(x){return x<1?'under 1 h':x>=48?'about '+Math.round(x/24)+' days':'about '+Math.round(x)+' h'}
 f.querySelectorAll('.tile').forEach(function(t){var k=t.dataset.kind,r=t.querySelector('.pr'),cap=+t.dataset.wh,pw=+t.dataset.w,x='';t.classList.remove('best');
@@ -122,10 +147,10 @@ r.textContent=x});if(!best&&w>0)best=gas;
 f.querySelectorAll('.tile .go[data-see]').forEach(function(a){a.textContent=a.dataset.see});
 if(bf){bf.textContent='';if(best){var nm=best.querySelector('.pn');bf.appendChild(document.createTextNode('Best fit: '));var j=document.createElement('a');j.href='#fits';j.textContent=(nm?nm.textContent:'')+' ('+best.querySelector('.kind').textContent.toLowerCase()+')';bf.appendChild(j)}}
 if(best){best.classList.add('best');var g=best.querySelector('.go');if(g)g.textContent=g.dataset.order}return best}
-function calc(){var w=0,ac=false,m=false,nt='';document.querySelectorAll('#dev button').forEach(function(b){if(on(b)){w+=+b.dataset.w;if(b.dataset.ac)ac=true;if(b.dataset.m)m=true;if(b.dataset.note)nt+=b.dataset.note}});
+function calc(){freeList();var w=0,ac=false,m=false,pick=0;document.querySelectorAll('#dev button').forEach(function(b){if(on(b)){pick++;if(!counted(b))return;w+=+b.dataset.w;if(b.dataset.ac)ac=true;if(b.dataset.m)m=true}});
 var wh=w>0?Math.ceil(w*H/${EFFICIENCY}/50)*50:0;document.getElementById('wh').textContent=wh?wh.toLocaleString('en-US')+' Wh':'-';
 document.getElementById('sz').textContent=!wh?'-':!ac&&wh<=300?'a power bank':wh<=1000?'a small power station':wh<=2500?'a medium power station':'a large power station';
-var b=fits(w,wh,ac,m);if(b&&b.dataset.kind!=='gas'){var kd=b.querySelector('.kind').textContent.toLowerCase();document.getElementById('sz').textContent=(/^[aeiou]/.test(kd)?'an ':'a ')+kd}document.getElementById('rn').textContent=w>0?(m?'Pick one with at least 500 W of output: a fridge or freezer draws several times more for a moment when it starts. ':ac?'It needs wall outlets (AC), so a power station, not a power bank. ':'')+'A 1,000 Wh power station would run these for about '+Math.round(1000*${EFFICIENCY}/w)+' hours.'+(nt?' '+nt:''):(nt||'Pick something to keep running.')}
+var b=fits(w,wh,ac,m);if(b&&b.dataset.kind!=='gas'){var kd=b.querySelector('.kind').textContent.toLowerCase();document.getElementById('sz').textContent=(/^[aeiou]/.test(kd)?'an ':'a ')+kd}document.getElementById('rn').textContent=w>0?(m?'Pick one with at least 500 W of output: a fridge or freezer draws several times more for a moment when it starts. ':ac?'It needs wall outlets (AC), so a power station, not a power bank. ':'')+'A 1,000 Wh power station would run these for about '+Math.round(1000*${EFFICIENCY}/w)+' hours.':(pick?'Everything you picked has a free answer above - you may not need to buy anything for it.':'Pick something to keep running.')}
 document.querySelectorAll('#hrs button').forEach(function(b){b.onclick=function(){document.querySelectorAll('#hrs button').forEach(function(x){x.setAttribute('aria-pressed','false')});b.setAttribute('aria-pressed','true');H=+b.dataset.h;calc()}});
 document.querySelectorAll('#dev button').forEach(function(b){b.onclick=function(){b.setAttribute('aria-pressed',on(b)?'false':'true');calc()}});
 document.querySelectorAll('#fits a[data-id],#ess a[data-id]').forEach(function(a){a.addEventListener('click',function(){try{navigator.sendBeacon('/api/click',a.dataset.id)}catch(e){}})});

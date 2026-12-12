@@ -12,7 +12,7 @@ Local Signals is a calm, plain-spoken neighbor who reads the State's numbers so 
 ## Selling rules (Dec 11, 2026, owner: "can you assure me that we aren't crossing a line by selling too closely to the main data?" -> "yes")
 The line: the data serves the reader, never the sale. Every change is checked against these.
 1. The answer comes first and complete: status, what to do, who to call, safety. Never shortened, moved or hidden for an offer; an offer only ever comes after it.
-2. Free help before paid help: wherever backup power comes up, the free steps come first (the Be ready page's "Free ways through an outage first").
+2. Free help before paid help: wherever backup power comes up, the free answer comes first - on Be ready, inside the assessment ("3. What's covered for free first", before the size and the picks), including when the free answer is "you don't need to buy this" (owner, Dec 12).
 3. No pressure: no "act now", fear, countdowns or urgency in anything that sells.
 4. Always labeled: every paid link says Paid link (and the Amazon associate note where Amazon links are used).
 5. Money never touches the data: ranks, reliability, the news, the summaries and product order on data pages are never shaped by commission.

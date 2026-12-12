@@ -43,7 +43,7 @@ check("About links to it", /href="https:\/\/localsig\.test\/ready">how much back
 { const esc = x => String(x).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
   const f = fitsHtml(esc);
   const linked = PRODUCTS.filter(p => p.url);
-  check("one tile per kind: power bank, small, medium, large, gas, whole-home", (f.match(/class="tile"/g) || []).length === 6 && ["bank", "battery", "gas", "home"].every(k => f.includes(`data-kind="${k}"`)));
+  check("one tile per kind: power bank, small, medium, large, gas, whole-home", (f.match(/class="tile( tap)?"/g) || []).length === 6 && ["bank", "battery", "gas", "home"].every(k => f.includes(`data-kind="${k}"`)));
   check("tiles show from the start (options, not only a sale)", /<section id="fits">/.test(f) && !/id="fits" hidden/.test(f));
   check("every tile has our own line drawing, same style, no images", (f.match(/<svg class="art" viewBox="0 0 72 72"/g) || []).length === 6 && !/<img/.test(f) && PRODUCTS.every(p => ART[p.id]));
   check("each linked tile: Paid link, sponsored, straight to the store (never through a redirect of ours)", linked.every(p => f.includes(p.url) && /^https:\/\//.test(p.url) && !/localsignals\.org|workers\.dev/.test(p.url) && p.store) && (f.match(/<span class="paid">Paid link<\/span>/g) || []).length === linked.length && (f.match(/rel="sponsored noopener"/g) || []).length === linked.length);
@@ -93,5 +93,9 @@ check("About links to it", /href="https:\/\/localsig\.test\/ready">how much back
   const pg = readyBody({ origin: "o", zip: "20812", place: "", typical: 2, esc, longest: null, county: "montgomery" });
   check("the form: consent box naming one installer and the email first, 90 days, Get a quote on the whole-home tile", /id="quote"/.test(pg) && /Share my request with one licensed installer serving my county/.test(pg) && /tell me the installer's name first/.test(pg) && /Kept 90 days, then deleted/.test(pg) && /href="#quote">Get a quote<\/a><span class="paid">Free, no obligation<\/span>/.test(pg) && /a licensed professional serving your county will be in touch/.test(pg) && !/keep this link/.test(pg) && (pg.match(/<select name=/g) || []).length === 5 && !/medical|health/i.test(pg.split('id="quote"')[1].split("</section>")[0]));
   check("the quote form stays while this ZIP is out (owner, Dec 11)", /id="quote"/.test(readyBody({ origin: "o", zip: "20812", place: "", typical: 2, esc, longest: null, outNow: true }))); }
+// (Dec 12, owner: "make the entire product cards tappable but you can leave the existing Amazon button too")
+{ const { fitsHtml, essentialsHtml, READY_CSS: RC } = await import("../src/ready.js"); const e = x => String(x); const fh = fitsHtml(e), eh = essentialsHtml(e);
+  check("product cards with a link are tappable; the whole-home card (two links) isn't", /class="tile tap" data-kind="battery"/.test(fh) && /class="tile" data-kind="home"/.test(fh) && /class="go main"/.test(fh));
+  check("the whole card is the link: the button stretches over it, extra links stay on top", /\.tile\.tap \.go\.main::after[^{]*\{content:"";position:absolute;inset:0/.test(RC) && /#ess \.ec\.tap a:not\(\.main\)\{position:relative;z-index:1\}/.test(RC) && /class="ec tap"/.test(eh)); }
 console.log(fail ? `${fail} failed, ${pass} passed` : `all ${pass} passed`);
 if (fail) process.exit(1);

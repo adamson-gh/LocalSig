@@ -3,9 +3,14 @@ import assert from "node:assert/strict";
 import { readyBody } from "../src/ready.js";
 const esc = s => String(s);
 const h = readyBody({ origin: "https://x", zip: "20874", place: "Germantown", typical: 1, esc, longest: null, outNow: 0, county: "montgomery" });
-assert.ok(h.indexOf("Free ways through an outage first") > 0 && h.indexOf("Free ways through an outage first") < h.indexOf("Paid link"), "the free steps come before any paid link");
+// (Dec 12, owner: rule 2 now - the free answer first, inside the assessment, before the size and the picks)
+const F = "What's covered for free first";
+assert.ok(h.indexOf(F) > 0 && h.indexOf(F) < h.indexOf("What's left to power") && h.indexOf(F) < h.indexOf("Paid link"), "the free answer comes before the size and any paid link");
+assert.ok(/case'phones':return\['free'/.test(h) && /case'fridge':return H<=4\?\['free'/.test(h), "phones always have a free answer; the fridge does for short outages");
+assert.ok(/you may not need to buy anything/.test(h), "it says so when nothing needs buying");
+assert.ok(!/Free ways through an outage first/.test(h), "the separate free box is gone (owner, Dec 12)");
 const out = readyBody({ origin: "https://x", zip: "20874", place: "Germantown", typical: 1, esc, longest: null, outNow: 500, county: "montgomery" });
-assert.ok(out.indexOf("Free ways through an outage first") < out.indexOf("Paid link") && out.indexOf("Paid link") > 0, "while the area is out: the free steps first, the picks still there (owner, Dec 11)");
+assert.ok(out.indexOf(F) < out.indexOf("Paid link") && out.indexOf("Paid link") > 0, "while the area is out: the free answer first, the picks still there (owner, Dec 11)");
 import W from "../src/worker.js";
 const about = await (await W.fetch(new Request("https://localsignals.org/about"), {}, { waitUntil: () => {} })).text();
 assert.ok(about.includes("How Local Signals is paid for") && /never affect the data/.test(about), "the About page says how the site is paid for");
