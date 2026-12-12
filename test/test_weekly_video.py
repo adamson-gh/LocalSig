@@ -54,4 +54,12 @@ _steps = [x for x in _freeze if x["kind"] == "step"]
 check("hard-freeze steps carry their library shots (Dec 12)", [(x["tip"], x["shot"]) for x in _steps] == [("drip", "faucet"), ("drip", "cabinet"), ("spigot", "drain"), ("shutoff", "valve")], _steps)
 _lib = [V.library_clip(_root, x["tip"], x["shot"]) for x in _steps]
 check("the library fills the steps it has clips for; the rest are text cards", [c.name if c else None for c in _lib] == ["drip faucet.mov", "drip cabinet.mov", None, "shutoff valve basement.mov"], _lib)
+_r2 = Path(_tf.mkdtemp()); (_r2 / "Library").mkdir()
+for _n in ("drip faucet.mov", "open cabinet under kitchen sink.mov", "reset gfci upstairs bathroom.mov", "shut-off valve.mov", "turn on lights in hallway.mov", "turn Spigot backyard.mov"):
+    (_r2 / "Library" / _n).write_bytes(b"x")
+_want = {("drip", "faucet"): "drip faucet.mov", ("drip", "cabinet"): "open cabinet under kitchen sink.mov", ("spigot", "drain"): "turn Spigot backyard.mov",
+         ("shutoff", "valve"): "shut-off valve.mov", ("gfci", "reset"): "reset gfci upstairs bathroom.mov", ("gfci", "lamp"): "turn on lights in hallway.mov",
+         ("shutoff", "turn"): None, ("co", "test"): None}
+_got = {k: (lambda c: c.name if c else None)(V.library_clip(_r2, *k)) for k in _want}
+check("his own names - action, subject, place, any order - find the right shot; 'Library' with a capital works (Dec 12)", _got == _want, _got)
 print("\n%d passed, %d failed" % (ok, bad)); sys.exit(1 if bad else 0)

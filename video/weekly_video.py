@@ -370,15 +370,51 @@ def _norm(name):
     return re.sub(r"\s+", " ", re.sub(r"[-_.,]+", " ", Path(name).stem.lower())).strip()
 
 
+# (Dec 12, the owner named his clips "action, subject, location" - "turn Spigot backyard", "reset gfci upstairs bathroom", "open cabinet
+# under kitchen sink" - and asked "is that ok?") so a clip is found by the words in its name, in any order: each shot has the word
+# sets that mean it, and a clip goes to the shot whose words it matches best. "<tip> <shot> ..." still matches first.
+SHOT_WORDS = {
+    "drip": {"faucet": [["faucet"], ["drip"]], "cabinet": [["cabinet"]]},
+    "spigot": {"drain": [["spigot"], ["hose", "bib"], ["outside", "faucet"]]},
+    "shutoff": {"valve": [["valve"], ["shut", "off"], ["shutoff"]], "turn": [["turn", "valve"], ["close", "valve"], ["turn", "shut", "off"]],
+                "show": [["show", "valve"], ["show", "shut", "off"]]},
+    "co": {"test": [["carbon"], ["co", "alarm"], ["co", "detector"], ["test", "alarm"]]},
+    "fridge": {"thermometer": [["thermometer"]], "reading": [["thermometer", "reading"], ["reads"], ["40"]]},
+    "charge": {"phones": [["phone"], ["charging"], ["power", "bank"]], "bottles": [["bottle"], ["water", "freezer"]], "flashlight": [["flashlight"], ["torch"]]},
+    "gfci": {"reset": [["gfci"], ["outlet"], ["reset"]], "lamp": [["lamp"], ["light"], ["charger"]]},
+    "breaker": {"door": [["breaker"], ["panel"]], "switch": [["breaker", "switch"], ["breaker", "flip"], ["flip", "switch"]]},
+    "garage": {"cord": [["cord"], ["release"]], "lift": [["garage", "door"], ["lift"]]},
+    "sump": {"pour": [["pour"], ["bucket"]], "pump": [["sump"], ["pump"]]},
+    "drain": {"rake": [["storm", "drain"], ["grate"], ["rake"]]},
+}
+
+
+def _words(name):
+    return {w[:-1] if len(w) > 3 and w.endswith("s") and not w.endswith("ss") else w for w in _norm(name).split()}
+
+
+def shot_score(name, tip, shot):
+    """How well a file name means this tip's shot: 100 for "<tip> <shot> ...", else the size of the largest word set it has, 0 for none."""
+    n = _norm(name)
+    if n == "%s %s" % (tip, shot) or n.startswith("%s %s " % (tip, shot)):
+        return 100
+    ws = _words(name)
+    sets = SHOT_WORDS.get(tip, {}).get(shot, [])
+    return max((len(st) for st in sets if all((w[:-1] if len(w) > 3 and w.endswith("s") else w) in ws for w in st)), default=0)
+
+
 def library_clip(root, tip, shot, day=None):
     """The library clip for this tip and shot, or None. root: the Accessible Folder (or the library itself)."""
     if not root or not tip or not shot:
         return None
-    lib = Path(root) / LIBRARY if (Path(root) / LIBRARY).is_dir() else Path(root)
+    r = Path(root)
+    lib = next((d for d in (r / LIBRARY, r / "Library") if d.is_dir()), r)
     if not lib.is_dir():
         return None
-    want = "%s %s" % (tip, shot)
-    c = sorted((p for p in lib.iterdir() if p.suffix.lower() in VIDEO_EXT and (_norm(p.name) == want or _norm(p.name).startswith(want + " "))), key=lambda p: p.name.lower())
+    def mine(p):   # this shot, and no other shot of the same tip fits it better
+        sc = shot_score(p.name, tip, shot)
+        return sc > 0 and all(shot_score(p.name, tip, o) <= sc for o in SHOT_WORDS.get(tip, {}) if o != shot)
+    c = sorted((p for p in lib.iterdir() if p.suffix.lower() in VIDEO_EXT and mine(p)), key=lambda p: p.name.lower())
     if not c:
         return None
     from datetime import date
