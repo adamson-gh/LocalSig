@@ -84,9 +84,9 @@ check("MCP history answers carry reliability", /Reliability: 4 significant outag
 check("llms.txt mentions reliability", (await (await get("/llms.txt")).text()).includes("/reliability"));
 // (Dec 4, owner: "Pick A") the ZIP page as the hub, in the Civic look
 const zh = await (await get("/zip/21201")).text();
-check("ZIP hub: status banner, county link, reliability, last 30 days, proof and alerts links", zh.includes('class="status"') && zh.includes("/county/baltimore-city") && zh.includes("How reliable is power here?") &&
+check("ZIP hub: status banner, county link, reliability, last 30 days, proof and alerts links", zh.includes('class="status"') && zh.includes("/county/baltimore-city") && zh.includes("How 21201 stacks up") && zh.includes('class="zc-big"') && zh.includes("Record here") && !zh.includes("How reliable is power here?") &&
   zh.includes(">EARLY<") && zh.includes("Last 30 days") && zh.includes('href="https://ls.test/evidence/21201"') && zh.includes('href="https://ls.test/alerts"') && zh.includes("/history/21201"), zh.slice(0, 300));
-check("ZIP hub: /zip?zip= and /zip/ give the same page", (await (await get("/zip?zip=21201")).text()).includes("How reliable is power here?"));
+check("ZIP hub: /zip?zip= and /zip/ give the same page", (await (await get("/zip?zip=21201")).text()).includes("How 21201 stacks up"));   // (Dec 12) the report card replaced the old heading
 const zr = await get("/zip?zip=montgomery", { redirect: "manual" });
 check("a county typed in the ZIP box goes to the county page", zr.status === 302 && /\/county\/montgomery$/.test(zr.headers.get("location")), zr.headers.get("location"));
 const fr = await get("/font/public-sans-v1.woff2");

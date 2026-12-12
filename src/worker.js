@@ -58,7 +58,8 @@ const MOVED_NOTE = `<div class="card" style="border:2px solid #c05600"><b>Local 
 import { readyBody, READY_CSS, longestLine } from "./ready.js";
 import { ESSENTIALS, PRODUCTS, ASSOCIATE_NOTE, hasAmazon, sponsorIds } from "./products.js";
 import { hm } from "./hours.js";
-import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText, busyBin, restoreFor, rankText, rankShort, EARLY_NOTE } from "./reliability.js";
+import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText, busyBin, restoreFor, rankText, rankShort, EARLY_NOTE, SIGNIFICANT } from "./reliability.js";
+import { zipCardData, cardHtml, streakOf } from "./zipcard.js";   // (Dec 12, owner: "yes") streak + report card on ZIP pages
 
 export const VERSION = "0.7.7";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
@@ -374,10 +375,15 @@ const short = (t, n) => t.length <= n ? t : t.slice(0, n).replace(/\s+\S*$/, "")
 // header, then had fun checking ZIP after ZIP once shown it - "go with 1 and 2") a big ZIP box under the map, and on each ZIP page the
 // county's other ZIP codes with their status right now (4 - "a few is fine", so the search still matters), plus a box to check another
 const zipBox = (origin, label, ph = "e.g. 20874", from = "box") => `<form class="zb noprint" role="search" action="${origin}/zip" method="get" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0;padding:14px 16px;background:#eef4fa;border:1px solid #c5d6e8;border-radius:8px"><input type="hidden" name="from" value="${from}"><label for="zb-in" style="flex:1 1 100%;font-weight:700;font-size:17px">${label}</label><input id="zb-in" name="zip" inputmode="numeric" autocomplete="postal-code" required placeholder="${ph}" aria-label="ZIP code, town or county" style="flex:1 1 180px;font:inherit;font-size:18px;padding:10px 12px;border:2px solid #1a4480;border-radius:6px;min-height:48px;box-sizing:border-box"><button style="font:inherit;font-weight:700;font-size:17px;background:#1a4480;color:#fff;border:0;border-radius:6px;padding:10px 20px;min-height:48px;cursor:pointer">Check</button></form>`;
+// the 4 ZIP codes nearest by number in the same county - the tiles and the report card's "next door" bars use the same ones
+function nearPick(z, county) {
+  if (!county) return [];
+  const list = (ZIPS_BY_COUNTY[county.slug] || []).filter(x => x[0] !== z.zip);
+  return list.map(x => [x, Math.abs(Number(x[0]) - Number(z.zip))]).sort((a, b) => a[1] - b[1]).slice(0, 4).map(a => a[0]).sort((a, b) => a[0].localeCompare(b[0]));
+}
 function nearbyZips(origin, z, snap, county) {
   if (!county) return "";
-  const list = (ZIPS_BY_COUNTY[county.slug] || []).filter(x => x[0] !== z.zip);
-  const pick = list.map(x => [x, Math.abs(Number(x[0]) - Number(z.zip))]).sort((a, b) => a[1] - b[1]).slice(0, 4).map(a => a[0]).sort((a, b) => a[0].localeCompare(b[0]));
+  const pick = nearPick(z, county);
   if (!pick.length) return "";
   const st = n => { const r = snap && !snap.zips.error ? forZip(n, snap) : null; const o = r ? r.out || 0 : null;
     return o === null ? "" : o === 0 ? `<small style="color:#00733f">power on</small>` : o < ZIP_FEW ? `<small style="color:#8a5300">a few out</small>` : `<small style="color:#b50909">${fmtN(o)} out</small>`; };
@@ -514,6 +520,14 @@ function zipPage(origin, z, snap, x = {}) {
   const recent = h && h.recent ? h.recent.slice(0, 3) : [];
   const worst = h && h.daily ? h.daily.reduce((a, b) => (b.max > (a ? a.max : 0) ? b : a), null) : null;
   const town = townOfZip(z.zip);
+  // (Dec 12, owner: "yes" to the mockup) the streak + report card: right under the status when power's on, where the
+  // reliability numbers were during an outage (what to do comes first then). It replaces the old "How reliable" block.
+  const names = Object.fromEntries((c ? ZIPS_BY_COUNTY[c.slug] || [] : []).map(x => [x[0], x[1]]).concat(place ? [[z.zip, place]] : []));
+  const outNow = z.out >= SIGNIFICANT;
+  const stk = x.card && x.card.began ? streakOf(x.card.evs, x.card.began, Date.now(), outNow) : null;
+  const cardShare = z.out > 0 || !stk ? shareText : `${where}: ${stk.days} ${stk.days === 1 ? "day" : "days"} without a power outage.${rel ? " " + rankText(rel.better_hours_pct, rel.hours, "ZIP codes") + "." : ""}`;
+  const shareBtn = shareButton(cardShare, `${origin}/zip/${z.zip}`).replace(/^<p class="noprint" style="margin:10px 0">/, '<span class="noprint">').replace(/>Share<\/button><\/p>$/, `>Share ${zip}'s card</button></span>`);
+  const card = cardHtml({ origin, esc, zip: z.zip, names, card: x.card, rel, outNow, share: shareBtn });
   return page(origin, `${place ? place + ", MD " : "ZIP "}${z.zip} power outage now - Local Signals`, `<h1>${zip}${place ? " · " + esc(place) : ""}</h1>
 <p class="sub">${c ? `<a href="${origin}/county/${c.slug}">${esc(c.name)}</a> · ` : ""}${town ? `<a href="${origin}/town/${town.slug}">All of ${esc(town.name)}</a> · ` : ""}checked ${esc(when(snap.fetched))}</p>
 <section class="status" style="border-color:${st[0]}"><div class="bar" style="background:${st[0]}">${st[1]}${st[2]}</div><div class="body">
@@ -523,7 +537,7 @@ ${few ? `<p style="font-size:15px">Probably one home or one street, not the whol
 ${z.out > 0 && x.restore ? `<p style="font-size:15px">${restoreLine(x.restore, x.county)}</p>` : ""}
 ${few && (ongoing || (x.help && x.help.cold)) ? `<details class="card"><summary><b>If it's your home</b></summary>` : ""}${ongoing ? foodClock((x.help && x.help.since) || ongoing.start) : ""}
 ${x.help && x.help.cold ? coldCard(x.help.cold) : ""}${few && (ongoing || (x.help && x.help.cold)) ? `</details>` : ""}
-${z.out >= ZIP_FEW ? `<p style="font-size:15px"><b>Out at your place?</b> Report it to your power company - the numbers are below.</p>` : ""}${alertLine(origin, [z.zip], z.out >= ZIP_FEW, c ? c.slug : "", z.out > 0)}${x.email ? zipEmailBox(z.zip) : ""}</div></section>${shareButton(shareText, `${origin}/zip/${z.zip}`)}
+${z.out >= ZIP_FEW ? `<p style="font-size:15px"><b>Out at your place?</b> Report it to your power company - the numbers are below.</p>` : ""}${alertLine(origin, [z.zip], z.out >= ZIP_FEW, c ? c.slug : "", z.out > 0)}${x.email ? zipEmailBox(z.zip) : ""}</div></section>${card && z.out === 0 ? card : shareButton(shareText, `${origin}/zip/${z.zip}`)}
 ${z.out > 0 ? `<h2>What to do</h2>${z.what_to_do ? `<p><b>If you still have power:</b> ${esc(z.what_to_do.replace(/^If you still have power: /i, ""))}</p>` : ""}${outBlock()}`
   : `<details class="card"><summary><b>If your power goes out</b></summary>${outBlock(null)}</details>`}
 <div class="rows">${row("Weather alerts", sig.find(s0 => s0.kind === "weather"), "None")}${frostLine(x.low) ? `<div><span>${nightOf(mdDay(Date.now()))}</span><span style="text-align:right">${esc(frostLine(x.low))}</span></div>` : ""}${row("Water (WSSC)", water, "None")}${row("Grid (PJM)", sig.find(s0 => s0.kind === "grid"), "Normal")}</div>
@@ -531,7 +545,7 @@ ${riverCard(x.river, esc)}
 ${nearbyZips(origin, z, snap, c)}
 ${(() => { const recentOut = !!(h && h.recent && h.recent[0] && Date.now() - Date.parse(h.recent[0].end) < 864e5);
   return surveyCard(z.out > 0 || recentOut ? "helped" : "why", houseAd(origin, z.zip, { out: z.out > 0, recentOutage: recentOut, esc }), { zip: z.zip, esc }); })()}
-${d ? `<h2>How reliable is power here?</h2>
+${card && z.out > 0 ? card : ""}${d && !card ? `<h2>How reliable is power here?</h2>
 <p class="src" style="margin:0 0 10px">${d.early ? `<span class="early">EARLY</span> Recent weeks` : `Over the last ${fmtN(rel.days)} days, per year`}</p>
 <div class="stats num"><div><b>${fmtN(d.outages)}</b><span>significant ${d.outages === 1 ? "outage" : "outages"}</span></div><div><b>${esc(dur(d.hours))}</b><span>with an outage</span></div><div><b>${rel.outages ? esc(dur(d.typical)) : "-"}</b><span>typical length</span></div></div>
 <p style="margin:10px 0"><a href="${origin}/help/rights?zip=${z.zip}" style="display:inline-block;font-weight:700;background:#fff;color:#1a4480;border:2px solid #1a4480;border-radius:6px;padding:8px 14px;min-height:44px;line-height:24px;text-decoration:none">Too many outages?</a></p>
@@ -1588,7 +1602,8 @@ ${EPISODE_JS}`, null, { desc: eps.length ? `Local Signals Weekly, ${md(eps[0].da
       log({ kind: "page", tool: "zip", zip: q, status: r ? (r.out ? "outages" : "none") : "unknown" });
       if (!r) return page(origin, "Local Signals", `<h1>Not found</h1><p>${esc(NOT_FOUND_MSG)} <a href="${origin}/">Back</a></p>`, s);
       const pl = placeOf(r.zip);
-      const more = env && env.DB ? await cachedJson(ctx, `${origin}/__zip_more/${r.zip}`, async () => ({ hist: await zipHistory(env, r.zip, 30), rel: await reliabilityOf(env, "zip", r.zip) })) : {};
+      const more = env && env.DB ? await cachedJson(ctx, `${origin}/__zip_more/${r.zip}`, async () => ({ hist: await zipHistory(env, r.zip, 30), rel: await reliabilityOf(env, "zip", r.zip),
+        card: await zipCardData(env, r.zip, nearPick(r, pl.county).map(x => x[0])).catch(() => null) })) : {};
       // (Dec 6) during an outage: how long ones like it lasted, the food clock, the cold-weather card (src/outage_help.js)
       const help = r.out > 0 && env && env.DB ? await cachedJson(ctx, `${origin}/__help/${r.zip}/${r.out}/${Math.floor(Date.now() / 9e5)}`, async () => {
         try { return await outageHelp(env, r, pl.county, s, Date.now(), more.hist); } catch (e) { return null; } }) : null;
