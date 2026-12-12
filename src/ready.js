@@ -123,12 +123,12 @@ function verdict(id,H,nt){switch(id){
 case'phones':return['free','Your car charges them - outside, never in a closed garage - or a library or community center. A $15-20 power bank covers a day.'];
 case'fridge':return H<=4?['free','A closed fridge stays cold about 4 hours - that covers '+L(H)+'. Keep it shut.']:H<24?['opt',(TYP?'Outages here typically last about '+TYP+'. ':'')+'A closed fridge stays cold about 4 hours. After that, move milk, meat and leftovers to a cooler with ice. A full freezer holds about 48 hours.']:['need','For '+L(H)+', ice runs out - count the fridge. Keep it shut either way.'];
 case'freezer':return H<48?['free','A full freezer holds about 48 hours'+(H>24?' (a half-full one about 24)':'')+' if you keep it shut - that covers '+L(H)+'.']:['need','Past 48 hours even a full freezer thaws - count it.'];
-case'wifi':return['need',H<=6?'Small and steady, about 12 W. Your phone\'s hotspot is a free backup for a short outage.':'Small and steady, about 12 W, so it adds little.'];
+case'wifi':return['need',H<=6?'Small and steady, about 12 W. Your phone\\'s hotspot is a free backup for a short outage.':'Small and steady, about 12 W, so it adds little.'];
 case'lights':return['opt','Flashlights or a battery lantern do this without a power station.'];
 case'laptop':return['opt','Its own battery runs a few hours, and a USB-C car charger tops it up.'];
 case'tv':return['opt','Your phone has the news, and a crank radio needs no power at all.'];
 case'cpap':return['need','Tell your power company someone at home relies on it - free.'+(COS?' '+COS+'.':'')+' It still needs power overnight. <a href="'+MED+'">What to do</a>'];
-case'blanket':return['need',(LOW!==null?'Tonight\'s low: '+LOW+'\u00b0F. ':'')+'No battery runs a furnace or heat pump for long - a heated blanket is the efficient way. Too cold? Dial <a href="tel:211">211</a> for a warming center, free.'];
+case'blanket':return['need',(LOW!==null?'Tonight\\'s low: '+LOW+'\u00b0F. ':'')+'No battery runs a furnace or heat pump for long - a heated blanket is the efficient way. Too cold? Dial <a href="tel:211">211</a> for a warming center, free.'];
 case'sump':return['need',nt||''];}return['need','']}
 var CHIP={free:'Free option',opt:'Battery optional',need:'Needs battery'};
 function freeList(){var fl=document.getElementById('fl'),fs=document.getElementById('free'),h='',any=false;

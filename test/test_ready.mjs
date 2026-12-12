@@ -97,5 +97,10 @@ check("About links to it", /href="https:\/\/localsig\.test\/ready">how much back
 { const { fitsHtml, essentialsHtml, READY_CSS: RC } = await import("../src/ready.js"); const e = x => String(x); const fh = fitsHtml(e), eh = essentialsHtml(e);
   check("product cards with a link are tappable; the whole-home card (two links) isn't", /class="tile tap" data-kind="battery"/.test(fh) && /class="tile" data-kind="home"/.test(fh) && /class="go main"/.test(fh));
   check("the whole card is the link: the button stretches over it, extra links stay on top", /\.tile\.tap \.go\.main::after[^{]*\{content:"";position:absolute;inset:0/.test(RC) && /#ess \.ec\.tap a:not\(\.main\)\{position:relative;z-index:1\}/.test(RC) && /class="ec tap"/.test(eh)); }
+// (Dec 12) the page's own script must parse - an apostrophe in the free answers broke the calculator once
+{ const { readyBody: rb } = await import("../src/ready.js"); const pg = rb({ origin: "https://x", zip: "20874", place: "Germantown", typical: 4.25, esc: x => String(x), county: "montgomery", low: 36 });
+  const js = (pg.match(/<script>([\s\S]*?)<\/script>/g) || []).map(x => x.replace(/^<script>|<\/script>$/g, ""));
+  let ok = js.length > 0; for (const c of js) { try { new Function(c); } catch (e) { ok = false; console.log("  script:", e.message); } }
+  check("the calculator script parses", ok); }
 console.log(fail ? `${fail} failed, ${pass} passed` : `all ${pass} passed`);
 if (fail) process.exit(1);
