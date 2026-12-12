@@ -48,3 +48,28 @@ background:#1a4480;color:#fff;border:0;border-radius:8px;cursor:pointer;font:inh
 export const EPISODE_JS = `<script>document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button.vid");if(!b)return;
 var f=document.createElement("iframe");f.src="https://www.youtube-nocookie.com/embed/"+encodeURIComponent(b.dataset.v)+"?autoplay=1&rel=0";
 f.title="Local Signals Weekly";f.allow="autoplay; encrypted-media; picture-in-picture";f.allowFullscreen=true;b.replaceWith(f)});</script>`;
+
+// (Dec 12, owner: "put the shorts video below the zip code search bar under the map") the newest daily Short on the home page, for a day
+// and a half after it's posted; tap to play, the same privacy-enhanced player as the weekly (nothing loads from YouTube until then)
+export function readShort(b) {
+  const url = String((b && b.url) || "").trim(), day = String((b && b.day) || "").trim();
+  if (!/^\d{4}-\d\d-\d\d$/.test(day)) return { error: "day must be YYYY-MM-DD" };
+  const m = url.match(YT);
+  if (!m) return { error: "a YouTube link is needed" };
+  return { day, url, video_id: m[1], title: String((b && b.title) || "").trim().slice(0, 120) || "Local Signals - Maryland power today" };
+}
+export async function publishShort(env, b, now = Date.now()) {
+  const r = readShort(b);
+  if (r.error) return r;
+  await env.DB.prepare("INSERT OR REPLACE INTO daily_short (day, published, url, video_id, title) VALUES (?, ?, ?, ?, ?)")
+    .bind(r.day, new Date(now).toISOString().slice(0, 19) + "Z", r.url, r.video_id, r.title).run();
+  return { ok: true, day: r.day };
+}
+export async function latestShort(env) {
+  try { return await env.DB.prepare("SELECT day, published, video_id, title FROM daily_short ORDER BY day DESC LIMIT 1").first(); } catch (e) { return null; }
+}
+export function shortHtml(s, now = Date.now()) {
+  if (!s || !s.video_id || now - Date.parse(s.published) > 36 * 36e5) return "";
+  return `<style>.vs{margin:4px 0 14px}.vs .vid{aspect-ratio:9/16;max-width:240px}.vs iframe{width:100%;max-width:240px;aspect-ratio:9/16;border:0;border-radius:8px}</style>
+<div class="vs"><p style="margin:0 0 6px;font-weight:700">Maryland's power today, in 30 seconds</p><button type="button" class="vid" data-v="${s.video_id}" aria-label="Play today's 30-second Local Signals video (loads YouTube)"><span class="tri"></span><span>Play</span><small>From YouTube when you tap</small></button></div>`;
+}

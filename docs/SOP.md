@@ -127,6 +127,8 @@ A vertical video of about 30 seconds each morning, made by Morty from `/daily/da
   breaker, gfci, charge, sump, drain). Without them the steps are text cards. Same rules as the weekly: shots match steps.
 - The link is `?ref=daily` so visits from the Shorts are counted. Never the alert threshold; same impartial wording.
 
+**On the site (Dec 12):** Morty's `daily published <link>` puts today's Short under the home page's ZIP box for 36 hours (tap to play, nothing from YouTube before). The home map names every county (`COUNTY_LABELS` in worker.js - nudge a name there if it sits badly).
+
 ## 3. Keeping the site up
 
 - **How changes go out.** Claude writes the change and its tests, then a file in Morty's `queue` folder that calls

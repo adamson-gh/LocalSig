@@ -1,4 +1,7 @@
 # Changelog
+## 0.11.0 - 2026-12-12
+- Home map: every county is named on the map, with a white halo so the names read on any shade (owner).
+- Home: today's daily Short sits under the ZIP box - "Maryland's power today, in 30 seconds" - for a day and a half after it's posted; it plays from YouTube only when tapped (owner). Morty posts it with `daily published <link>` (`/daily/publish`, owner key; `daily_short` table).
 ## 0.10.2 - 2026-12-12
 - Daily Short: the YouTube description reads as the owner tidied it for the first upload - plain sentences, the freeze said once, the longest outage by county.
 ## 0.10.1 - 2026-12-12

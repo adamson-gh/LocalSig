@@ -38,7 +38,7 @@ export async function loadQr() { if (!QR) { try { QR = (await import("qrcode-gen
 import { surveyCard, houseAd, saveAnswer } from "./survey.js";
 import { weeklyData, weeklyScript, stormWarnings } from "./weekly.js";
 import { dailyData } from "./daily.js";
-import { publish as publishEpisode, episodes, episodeHtml, EPISODE_CSS, EPISODE_JS } from "./episodes.js";
+import { publish as publishEpisode, episodes, episodeHtml, EPISODE_CSS, EPISODE_JS, publishShort, latestShort, shortHtml } from "./episodes.js";
 import { outageHelp, COLD_SOURCES, tonightLow, FRIDGE_H } from "./outage_help.js";
 import { readQuote, saveQuote, removeQuote, purgeQuotes, quoteHtml, QUOTE_CSS } from "./quote.js";
 import { moved, originFor, SITE, PRINT_HOST, OLD_HOST } from "./domain.js";
@@ -341,6 +341,15 @@ const lvl = l => `<span class="lvl ${esc(l)}">${esc({ ok: "normal", notable: "no
 // notable (1%) and major (5%) levels are the two darkest steps; gray = the State's numbers couldn't be read. Each county links to its page.
 const SHADES = [[0.1, "#dce6f3", "under 0.1%"], [0.5, "#b4cae7", "0.1 to 0.5%"], [1, "#82a6d6", "0.5 to 1%"], [5, "#4f7fbf", "1 to 5%"], [Infinity, "#1a4480", "5% or more"]];
 const shadeOf = p => p === null || p === undefined ? "#c9ccd0" : SHADES.find(x => p < x[0])[1];
+// (Dec 12, owner: "label the counties on the home page map") each county's name at the centre of its largest piece (worked out from
+// MD_PATHS once), nudged where the centre falls on water or a neighbour; a white halo keeps it readable on any shade. Not clickable.
+const COUNTY_LABELS = { garrett: ["Garrett", 44, 50], allegany: ["Allegany", 134, 31], washington: ["Washington", 268, 30], frederick: ["Frederick", 335, 62],
+  carroll: ["Carroll", 397, 44], "baltimore-county": ["Baltimore Co.", 452, 58], "baltimore-city": ["Balt. City", 461, 96, 8], harford: ["Harford", 505, 40],
+  cecil: ["Cecil", 567, 40], howard: ["Howard", 410, 107], montgomery: ["Montgomery", 365, 131], "prince-georges": ["Prince George's", 425, 196],
+  "anne-arundel": ["Anne Arundel", 466, 150], charles: ["Charles", 398, 258], calvert: ["Calvert", 474, 245, 8.5], "st-marys": ["St. Mary's", 466, 300],
+  kent: ["Kent", 552, 106], "queen-annes": ["Queen Anne's", 557, 142], talbot: ["Talbot", 540, 202], caroline: ["Caroline", 587, 180],
+  dorchester: ["Dorchester", 560, 262], wicomico: ["Wicomico", 622, 282], somerset: ["Somerset", 603, 336], worcester: ["Worcester", 672, 318] };
+const countyLabels = () => `<g class="cl" aria-hidden="true" pointer-events="none" text-anchor="middle" font-weight="700" fill="#1b1b1b" stroke="#fff" stroke-width="2.6" stroke-linejoin="round" paint-order="stroke">${Object.values(COUNTY_LABELS).map(([n, x, y, z]) => `<text x="${x}" y="${y + 3}"${z ? ` style="font-size:${z}px"` : ""}>${esc(n)}</text>`).join("")}</g>`;
 function mdMap(origin, rows, replay = false, banner = "") {
   const by = Object.fromEntries(rows.map(r => [r.slug, r]));
   const shapes = Object.entries(MD_PATHS).map(([slug, d]) => { const r = by[slug] || { name: slug, percent: null, out: null };
@@ -354,8 +363,8 @@ function mdMap(origin, rows, replay = false, banner = "") {
   // summary sits in the empty lower-left of the map (Virginia / West Virginia) on wide screens; on a phone it's a card under the slider
   const sumBox = replay ? `<div id="rp-sum-map" class="rp-summ" hidden></div>` : "";
   return `${replay ? layersBar() : ""}<style>.rp-summ{background:#fff;border-left:4px solid #1a4480;border-radius:4px;padding:8px 10px;font-size:14px;line-height:1.35;color:#1b1b1b;box-shadow:0 1px 3px rgba(0,0,0,.12)}
-#rp-sum-map{position:absolute;left:0;top:40%;width:38%}.ly-note:empty{display:none}.map-banner{margin:-10px -10px 10px;padding:9px 14px;background:#1a4480;color:#fff;border-radius:6px 6px 0 0;font-size:18px;line-height:1.2;font-weight:800;letter-spacing:.08em}@media (max-width:640px){.map-banner{font-size:15px;padding:8px 12px}}@media (max-width:640px){#rp-sum-map{display:none!important}}@media (min-width:641px){#rp-sum{display:none!important}}</style>
-<figure style="margin:8px 0 4px;background:#f3f4f5;border-radius:6px;padding:10px;position:relative">${banner ? `<h1 class="map-banner">${esc(banner)}</h1>` : ""}<div style="position:relative">${tag}<svg viewBox="0 0 ${MAP_W} ${MAP_H}" width="100%" style="display:block;height:auto" role="group" aria-label="Map of Maryland counties shaded by the share of customers without power">${shapes}</svg>${sumBox}</div>
+#rp-sum-map{position:absolute;left:0;top:40%;width:38%}.ly-note:empty{display:none}.cl text{font-size:10px;font-family:inherit}@media (max-width:640px){.cl text{font-size:13px}.cl text[style]{font-size:10px!important}}.map-banner{margin:-10px -10px 10px;padding:9px 14px;background:#1a4480;color:#fff;border-radius:6px 6px 0 0;font-size:18px;line-height:1.2;font-weight:800;letter-spacing:.08em}@media (max-width:640px){.map-banner{font-size:15px;padding:8px 12px}}@media (max-width:640px){#rp-sum-map{display:none!important}}@media (min-width:641px){#rp-sum{display:none!important}}</style>
+<figure style="margin:8px 0 4px;background:#f3f4f5;border-radius:6px;padding:10px;position:relative">${banner ? `<h1 class="map-banner">${esc(banner)}</h1>` : ""}<div style="position:relative">${tag}<svg viewBox="0 0 ${MAP_W} ${MAP_H}" width="100%" style="display:block;height:auto" role="group" aria-label="Map of Maryland counties shaded by the share of customers without power">${shapes}${countyLabels()}</svg>${sumBox}</div>
 <figcaption style="display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--soft);margin-top:8px">${key}</figcaption></figure>
 ${replay ? replayBar(SHADES, "#c9ccd0") : ""}
 <p class="src ly-note"></p>${replay ? layersScript() : ""}`;
@@ -378,7 +387,7 @@ ${zipBox(origin, "Check another ZIP code", "ZIP, town or county", "box-zip")}`;
 // (Dec 11, owner: "yes add them") the newest weekly episode, linked from the home and county pages while it's this week's (8 days)
 const epLine = (origin, ep, now = Date.now()) => ep && ep.day && (now - Date.parse(ep.day + "T12:00:00Z")) / 864e5 <= 8
   ? `<p class="src" style="font-size:15px"><a href="${origin}/weekly#w${ep.day}" style="font-weight:700">\u25B6 This week in Maryland outages: the one-minute episode</a></p>` : "";
-function homePage(origin, snap, news = null, ab = "", ep = null) {
+function homePage(origin, snap, news = null, ab = "", ep = null, dshort = null) {   // dshort: not "short" - that is the text shortener used below
   const rows = statewide(snap).sort((a, b) => (b.percent ?? -1) - (a.percent ?? -1));
   // (Nov 28: in the fresh-agent test, agents that only read pages answered weather, water and grid questions from this page alone -
   // it showed power only) each county's other alerts in one short column, the grid once above the table, and "Maryland only" said
@@ -395,7 +404,7 @@ function homePage(origin, snap, news = null, ab = "", ep = null) {
 <!-- (Dec 9, owner: "yes") the map is the centre of the home page: right under the heading; the search is the menu box on every page -->
 ${mdMap(origin, rows, true, "MARYLAND POWER OUTAGE MAP")}${ab === "b" ? `<p class="src">Maryland only - other states aren't covered.</p>` : ""}
 ${zipBox(origin, "Your ZIP code: power now, how reliable it's been, alerts", "e.g. 20874", "box-home")}
-${epLine(origin, ep)}${grid ? `<p class="src"><b>Grid (PJM, the whole region):</b> ${esc(grid.text.replace(/ - outages here are local.*$/, "."))}</p>` : ""}
+${shortHtml(dshort) ? EPISODE_CSS + shortHtml(dshort) + EPISODE_JS : ""}${epLine(origin, ep)}${grid ? `<p class="src"><b>Grid (PJM, the whole region):</b> ${esc(grid.text.replace(/ - outages here are local.*$/, "."))}</p>` : ""}
 <table><tr><th>County</th><th>Without power</th><th>Weather &amp; water alerts</th></tr>${rows.map(r => `<tr><td><a href="${origin}/county/${r.slug}">${esc(r.name)}</a></td><td class="num">${r.percent === null ? "?" : esc(r.percent) + "% (" + esc(Number(r.out).toLocaleString("en-US")) + ")"} ${lvl(r.level)}</td><td>${alerts(r.slug)}</td></tr>`).join("")}</table>
 ${newsHtml(origin, news, esc)}
 `, snap, { hint: "20874 or Germantown" });
@@ -1154,6 +1163,15 @@ const handler = {
       r.headers.set("cache-control", "no-store");
       return r;
     }
+    if (path === "/daily/publish" && request.method === "POST") {   // (Dec 12, owner) today's Short, from Morty - same key as /stats
+      const key = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+      if (!env.STATS_KEY || key !== env.STATS_KEY) return json({ error: "not allowed" }, 403);
+      if (!env.DB) return json({ error: "no database bound" }, 500);
+      let b = {}; try { b = JSON.parse((await request.text()).slice(0, 4000)); } catch (e) {}
+      const r = await publishShort(env, b);
+      if (!r.error && typeof caches !== "undefined" && caches.default) { try { await caches.default.delete(`${origin}/__short`); } catch (e) {} }
+      return json(r, r.error ? 400 : 200);
+    }
     if (path === "/weekly/publish" && request.method === "POST") {   // (Dec 6, owner: "Yes") an episode, from Morty - same key as /stats
       const key = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
       if (!env.STATS_KEY || key !== env.STATS_KEY) return json({ error: "not allowed" }, 403);
@@ -1418,7 +1436,7 @@ ${EPISODE_JS}`, null, { desc: eps.length ? `Local Signals Weekly, ${md(eps[0].da
     }
     // (Dec 9, owner: "a 10 or 20 second micro article") The Local Signal, from the outage archive - kept at the edge for an hour
     const newsFn = async () => env && env.DB ? await cachedJson(ctx, `${origin}/__news`, async () => { try { return await newsData(env); } catch (e) { return null; } }, 3600) : null;
-    if (path === "/") { log({ kind: "page", tool: "home" }); return homePage(origin, await snapFn(), await newsFn(), url.searchParams.get("ab") === "b" ? "b" : "", await latestEp()); }   // (Dec 11) ?ab=b: the agent test's variant
+    if (path === "/") { log({ kind: "page", tool: "home" }); return homePage(origin, await snapFn(), await newsFn(), url.searchParams.get("ab") === "b" ? "b" : "", await latestEp(), env && env.DB ? await cachedJson(ctx, `${origin}/__short`, async () => ({ v: await latestShort(env) }), 600).then(x => x && x.v).catch(() => null) : null); }   // (Dec 11) ?ab=b: the agent test's variant
     // (Dec 9, owner: "Yes") free data: the page, and each CSV built once a day and kept at the edge (src/data.js)
     // (Dec 10, owner: "yes") the free data as a catalog and a page per dataset; one cached copy of each file's rows a day feeds
     // the page, its preview and both downloads (the database's daily read limit)
