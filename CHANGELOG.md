@@ -1,4 +1,6 @@
 # Changelog
+## 0.11.1 - 2026-12-12
+- Home map: Garrett's name sits below the LIVE/REPLAY tag, and on a phone the tag moves to the lower left so it doesn't cover Garrett and Allegany; the Short's play box is a little smaller (200 px wide).
 ## 0.11.0 - 2026-12-12
 - Home map: every county is named on the map, with a white halo so the names read on any shade (owner).
 - Home: today's daily Short sits under the ZIP box - "Maryland's power today, in 30 seconds" - for a day and a half after it's posted; it plays from YouTube only when tapped (owner). Morty posts it with `daily published <link>` (`/daily/publish`, owner key; `daily_short` table).

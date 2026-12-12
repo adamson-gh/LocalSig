@@ -70,6 +70,6 @@ export async function latestShort(env) {
 }
 export function shortHtml(s, now = Date.now()) {
   if (!s || !s.video_id || now - Date.parse(s.published) > 36 * 36e5) return "";
-  return `<style>.vs{margin:4px 0 14px}.vs .vid{aspect-ratio:9/16;max-width:240px}.vs iframe{width:100%;max-width:240px;aspect-ratio:9/16;border:0;border-radius:8px}</style>
+  return `<style>.vs{margin:4px 0 14px}.vs .vid{aspect-ratio:9/16;max-width:200px}.vs iframe{width:100%;max-width:240px;aspect-ratio:9/16;border:0;border-radius:8px}</style>
 <div class="vs"><p style="margin:0 0 6px;font-weight:700">Maryland's power today, in 30 seconds</p><button type="button" class="vid" data-v="${s.video_id}" aria-label="Play today's 30-second Local Signals video (loads YouTube)"><span class="tri"></span><span>Play</span><small>From YouTube when you tap</small></button></div>`;
 }
