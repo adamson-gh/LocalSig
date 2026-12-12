@@ -54,7 +54,7 @@ brand approves deep links (EcoFlow, Jackery), its Amazon links are swapped for b
 
 **Alerts page (Dec 12, 2026, owner):** benefit first, a sample of what arrives (keep it in the real wording from src/alerts.js), who it's for, one place box with [Phone notification] [Email]. A browser that can't do phone alerts gets plain words and email. Frost is a closed section at the bottom ("For gardeners"); /alerts#frost opens it.
 
-**"Out at your home?" guide (Dec 12, 2026, owner):** `/help/just-me?zip=` - same standard as Too many outages?: the ZIP's power companies, a path to Too many outages? for repeat outages, Be ready box after the steps (`rightsAd` takes its own title/text). Roomy steps: `<ol class="steps big">`.
+**"Out at your home?" guide (Dec 12, 2026, owner):** `/help/just-me?zip=` - same standard as Too many outages?: the ZIP's power companies, a path to Too many outages? for repeat outages, Be ready box after the steps (`rightsAd` takes its own title/text). Roomy steps: `<ol class="steps roomy">`.
 
 **ZIP link-preview picture (Dec 12, 2026, owner):** `/og/zip/NNNNN.png` - `src/zipsvg.js` draws it (text placed by hand: the renderer doesn't wrap, so keep lines short), `src/ogpng.js` makes the PNG (resvg-wasm, about 1 MB of the Worker; fonts via the `**/*.ttf` Data rule in wrangler.toml). Check a change by opening the PNG URL; Messages caches previews per URL, hence the 30-minute `?v=`.
 

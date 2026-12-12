@@ -46,7 +46,7 @@ export function guideBody(slug, origin, esc, { county = "", zip = "", place = ""
       const zq = zip ? "?zip=" + esc(zip) : "";
       return `<h1>Power out, but the map shows nothing?</h1>
 <p class="sub">The map shows outages the power company knows about, read every 15 minutes. A fresh outage, or one that's just your home, may not be on it yet.</p>
-<ol class="steps big"><li><b>Look outside.</b> Are neighbors' lights and streetlights out too? If they are, it's the area - report it anyway; the company counts reports to find the problem.</li>
+<ol class="steps roomy"><li><b>Look outside.</b> Are neighbors' lights and streetlights out too? If they are, it's the area - report it anyway; the company counts reports to find the problem.</li>
 <li><b>If it's only your home, check your breaker panel.</b> A tripped main breaker or a few tripped breakers can look like an outage. Reset a breaker once; if it trips again, leave it off and call an electrician.</li>
 <li><b>Still out? Report it to your power company.</b> By phone, app or its outage map - don't assume someone else has. Your report is what puts your home on the map.${cos.length ? `<br>${cos.join(" · ")}${cos.length > 1 ? " - yours is on your bill." : ""}` : ""}</li>
 <li><b>Lights blinked but came back?</b> That's usually the company's equipment clearing a brief fault (a branch, an animal) and switching back on. One blink is normal.</li>
@@ -64,7 +64,7 @@ ${back}`;
       const cos = (POWER_BY_COUNTY[county] || []).map(c => `${esc(c)}: <a style="white-space:nowrap" href="tel:${lineOf(c, county).replace(/[^\d]/g, "")}">${lineOf(c, county)}</a>`);
       return `<h1>Outages keep happening: your options</h1>
 <p class="sub">Maryland's Public Service Commission sets reliability standards for each power company and handles complaints about them.</p>
-${mine}<ol class="steps big"><li><b>Start with your power company.</b> Tell them how often and how long you've lost power. Write down the date and who you spoke to. The Commission asks you to give the company a chance first.${cos.length ? ` ${cos.join(" · ")}${cos.length > 1 ? " - yours is on your bill." : ""}` : ""}</li>
+${mine}<ol class="steps roomy"><li><b>Start with your power company.</b> Tell them how often and how long you've lost power. Write down the date and who you spoke to. The Commission asks you to give the company a chance first.${cos.length ? ` ${cos.join(" · ")}${cos.length > 1 ? " - yours is on your bill." : ""}` : ""}</li>
 <li><b>Bring proof.</b> ${zip ? `<a href="${origin}/evidence/${esc(zip)}">The printable outage record for ${where}</a>` : `Your ZIP code's printable outage record on Local Signals`} lists each outage - when it started, when it ended, how many were out - from the State's own readings.${zip ? "" : ` Find it on your ZIP's page under "printable outage record".`}</li>
 <li><b>Not resolved? File a complaint with the Commission's Consumer Affairs Division</b> File <a href="${PSC_CAD.url}" rel="noopener">online</a>, or call ${tel(PSC_CAD.phone)} (toll free ${tel(PSC_CAD.tollFree)}), ${PSC_CAD.hours}</li></ol>${rightsAd(origin, zip)}
 <p class="src">Sources: ${src("Maryland Public Service Commission - Get help", PSC_CAD.url)} · ${src("Office of People's Counsel - How to file a complaint", "https://opc.maryland.gov/Get-Help/Filing-a-Complaint")}</p>${back}`;

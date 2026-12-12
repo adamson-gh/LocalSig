@@ -42,7 +42,7 @@ check("embed page: a prompt for an assistant that follows the code box", /Or add
   const jm = guideBody("just-me", "https://ls.test", e, { county: "montgomery", zip: "20874", place: "Germantown" }), j0 = guideBody("just-me", "https://ls.test", e, {});
   check("just-me: the county's power company numbers in the report step", /Pepco: <a [^>]*href="tel:18777372662"/.test(jm) && !/Pepco/.test(j0));
   check("just-me: a step for outages that keep happening, to Too many outages? for the ZIP", /Does this keep happening\?/.test(jm) && /href="https:\/\/ls.test\/help\/rights\?zip=20874"/.test(jm) && /href="https:\/\/ls.test\/help\/rights"/.test(j0));
-  check("just-me: roomy steps", /<ol class="steps big">/.test(jm));
+  check("just-me: roomy steps", /<ol class="steps roomy">/.test(jm));
   check("just-me: Be ready box after the steps, owner's words", jm.indexOf("Keep your phone, Wi-Fi and fridge running next time") > jm.indexOf("</ol>") && /href="https:\/\/ls.test\/ready\?zip=20874"/.test(jm)); }
 console.log(`${pass}/${pass + fail} pass`);
 if (fail) { console.log("HELP TESTS FAILED"); process.exit(1); }
