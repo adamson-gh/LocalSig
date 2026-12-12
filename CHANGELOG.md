@@ -1,4 +1,6 @@
 # Changelog
+## 0.11.2 - 2026-12-12
+- Home: today's Short is a slim card under the ZIP box - a small tile, "Maryland's power today, in 30 seconds", the day's headline and Watch - and Watch opens it centered over the page at its tall shape (owner: the tall box "looks unprepared"). Esc, the X or the backdrop closes it; nothing loads from YouTube before Watch.
 ## 0.11.1 - 2026-12-12
 - Home map: Garrett's name sits below the LIVE/REPLAY tag, and on a phone the tag moves to the lower left so it doesn't cover Garrett and Allegany; the Short's play box is a little smaller (200 px wide).
 ## 0.11.0 - 2026-12-12

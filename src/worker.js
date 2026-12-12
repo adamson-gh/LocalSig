@@ -404,7 +404,7 @@ function homePage(origin, snap, news = null, ab = "", ep = null, dshort = null) 
 <!-- (Dec 9, owner: "yes") the map is the centre of the home page: right under the heading; the search is the menu box on every page -->
 ${mdMap(origin, rows, true, "MARYLAND POWER OUTAGE MAP")}${ab === "b" ? `<p class="src">Maryland only - other states aren't covered.</p>` : ""}
 ${zipBox(origin, "Your ZIP code: power now, how reliable it's been, alerts", "e.g. 20874", "box-home")}
-${shortHtml(dshort) ? EPISODE_CSS + shortHtml(dshort) + EPISODE_JS : ""}${epLine(origin, ep)}${grid ? `<p class="src"><b>Grid (PJM, the whole region):</b> ${esc(grid.text.replace(/ - outages here are local.*$/, "."))}</p>` : ""}
+${shortHtml(dshort)}${epLine(origin, ep)}${grid ? `<p class="src"><b>Grid (PJM, the whole region):</b> ${esc(grid.text.replace(/ - outages here are local.*$/, "."))}</p>` : ""}
 <table><tr><th>County</th><th>Without power</th><th>Weather &amp; water alerts</th></tr>${rows.map(r => `<tr><td><a href="${origin}/county/${r.slug}">${esc(r.name)}</a></td><td class="num">${r.percent === null ? "?" : esc(r.percent) + "% (" + esc(Number(r.out).toLocaleString("en-US")) + ")"} ${lvl(r.level)}</td><td>${alerts(r.slug)}</td></tr>`).join("")}</table>
 ${newsHtml(origin, news, esc)}
 `, snap, { hint: "20874 or Germantown" });

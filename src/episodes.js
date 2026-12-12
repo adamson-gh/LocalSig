@@ -51,6 +51,7 @@ f.title="Local Signals Weekly";f.allow="autoplay; encrypted-media; picture-in-pi
 
 // (Dec 12, owner: "put the shorts video below the zip code search bar under the map") the newest daily Short on the home page, for a day
 // and a half after it's posted; tap to play, the same privacy-enhanced player as the weekly (nothing loads from YouTube until then)
+const esc = x => String(x).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 export function readShort(b) {
   const url = String((b && b.url) || "").trim(), day = String((b && b.day) || "").trim();
   if (!/^\d{4}-\d\d-\d\d$/.test(day)) return { error: "day must be YYYY-MM-DD" };
@@ -69,7 +70,26 @@ export async function latestShort(env) {
   try { return await env.DB.prepare("SELECT day, published, video_id, title FROM daily_short ORDER BY day DESC LIMIT 1").first(); } catch (e) { return null; }
 }
 export function shortHtml(s, now = Date.now()) {
+  // (Dec 12, owner: "it uses 60% of the left side screen so looks unprepared" -> "Yes" to a slim card + a centered player) one row like
+  // the other bands: a small drawn tile, why it's worth watching today, and Watch. Watch opens the Short centered over the page at its
+  // own tall shape (the privacy-enhanced player, loaded only then); Esc, the X or the backdrop closes it. No YouTube image on the page.
   if (!s || !s.video_id || now - Date.parse(s.published) > 36 * 36e5) return "";
-  return `<style>.vs{margin:4px 0 14px}.vs .vid{aspect-ratio:9/16;max-width:200px}.vs iframe{width:100%;max-width:240px;aspect-ratio:9/16;border:0;border-radius:8px}</style>
-<div class="vs"><p style="margin:0 0 6px;font-weight:700">Maryland's power today, in 30 seconds</p><button type="button" class="vid" data-v="${s.video_id}" aria-label="Play today's 30-second Local Signals video (loads YouTube)"><span class="tri"></span><span>Play</span><small>From YouTube when you tap</small></button></div>`;
+  const head = String(s.title || "").split(" · Maryland power")[0].replace(/\s*#Shorts\s*$/i, "").trim();
+  const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const day = /^\d{4}-\d\d-\d\d$/.test(s.day || "") ? `${MON[+s.day.slice(5, 7) - 1]} ${+s.day.slice(8, 10)}` : "";
+  const v = String(s.video_id).replace(/[^A-Za-z0-9_-]/g, "");
+  return `<style>.sc{display:flex;align-items:center;gap:16px;margin:0 0 14px;padding:12px 16px;background:#fff;border:1px solid #c5d6e8;border-left:4px solid #1a4480;border-radius:8px}
+.sc .t{flex:none;width:42px;height:74px;border-radius:6px;background:linear-gradient(#0f274d,#1a4480);display:flex;align-items:center;justify-content:center;position:relative}
+.sc .t i{width:0;height:0;border-left:13px solid #fff;border-top:8px solid transparent;border-bottom:8px solid transparent;margin-left:3px}
+.sc .t b{position:absolute;bottom:4px;font-size:10px;color:#e5a000;font-weight:800}.sc .x{flex:1;min-width:0}.sc .x b{display:block;font-size:16px}.sc .x span{color:#3d4551;font-size:15px}
+.sc button{flex:none;font:inherit;font-weight:700;background:#1a4480;color:#fff;border:0;border-radius:6px;padding:10px 18px;min-height:44px;cursor:pointer}
+.sm{position:fixed;inset:0;z-index:50;background:rgba(10,20,40,.82);display:flex;align-items:center;justify-content:center;padding:16px}
+.sm .w{position:relative;height:min(82vh,720px);aspect-ratio:9/16;max-width:92vw}.sm iframe{width:100%;height:100%;border:0;border-radius:10px;background:#000}
+.sm .c{position:absolute;top:-14px;right:-14px;width:40px;height:40px;border-radius:50%;border:0;background:#fff;color:#1b1b1b;font-size:22px;line-height:40px;cursor:pointer;font-weight:700}
+@media (max-width:640px){.sc{gap:12px;padding:10px 12px}.sc .x b{font-size:15px}.sc button{padding:10px 14px}.sm .c{top:8px;right:8px}}</style>
+<div class="sc"><div class="t" aria-hidden="true"><i></i><b>30s</b></div><div class="x"><b>Maryland's power today, in 30 seconds</b><span>${esc(head)}${day ? " · " + day : ""}</span></div><button type="button" id="sc-go" data-v="${v}" aria-haspopup="dialog">Watch</button></div>
+<script>(function(){var g=document.getElementById("sc-go");if(!g)return;var last;function close(){var m=document.getElementById("sm");if(m)m.remove();document.removeEventListener("keydown",key);if(last)last.focus()}
+function key(e){if(e.key==="Escape")close()}g.addEventListener("click",function(){last=g;var m=document.createElement("div");m.id="sm";m.className="sm";m.setAttribute("role","dialog");m.setAttribute("aria-label","Today's 30-second video");
+m.innerHTML='<div class="w"><iframe title="Maryland\\'s power today" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen src="https://www.youtube-nocookie.com/embed/'+encodeURIComponent(g.dataset.v)+'?autoplay=1&rel=0&playsinline=1"></iframe><button type="button" class="c" aria-label="Close">×</button></div>';
+m.addEventListener("click",function(e){if(e.target===m||e.target.className==="c")close()});document.body.appendChild(m);document.addEventListener("keydown",key);m.querySelector(".c").focus()})})();</script>`;
 }
