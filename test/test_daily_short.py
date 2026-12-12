@@ -28,4 +28,7 @@ t, desc = D.title_and_description(dict(base, headline={"kind": "hard_freeze", "c
 check("title: the headline, the day, #Shorts, under 100 characters", t.startswith("Hard freeze tonight") and "Sat Dec 12" in t and "#Shorts" in t and len(t) <= 100, t)
 check("description: the screens in words and the counted link", "?ref=daily" in desc and "One thing to do: keep pipes from freezing." in desc, desc)
 check("no alert threshold anywhere", "25" not in " ".join(str(x) for x in D.plan(dict(base, headline={"kind": "recap"}))))
+sc = D.plan(dict(base, now={"out": 93, "top": {"name": "Washington County", "out": 22}}, headline={"kind": "recap"}))
+nw = [x for x in sc if x["kind"] == "now"][0]
+check("a few dozen out: power on for nearly everyone, the count kept small (Dec 12)", nw["big"] == "Power is on" and "93 out" in nw["sub"], nw)
 print("%d passed, %d failed" % (ok, bad)); sys.exit(1 if bad else 0)

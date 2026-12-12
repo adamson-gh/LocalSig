@@ -1,4 +1,6 @@
 # Changelog
+## 0.10.1 - 2026-12-12
+- Daily Short: the tip follows the opener (a hard freeze leads -> pipes, not storm prep for gusts at the beach), and a few hundred out reads "Power is on for nearly all of Maryland" with the count kept small - from the first real Short.
 ## 0.10.0 - 2026-12-12
 - Daily Short (owner: "keep weekly. add auto daily short. make it relevant and important to the watchers"): `/daily/data` (owner key) gives the day's numbers - power out right now, the last 24 hours against a usual day, tonight's lows, wind, storm warnings - with the most important thing first and a tip that fits the weather. `video/daily_short.py` makes a ~30-second vertical video from it, with the owner's clips for the tip when he has them. `src/daily.js`, tests `test_daily.mjs`, `test_daily_short.py`.
 ## 0.9.3 - 2026-12-12

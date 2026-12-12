@@ -121,7 +121,8 @@ A vertical video of about 30 seconds each morning, made by Morty from `/daily/da
 - **It opens with what matters most today**, in this order: power out right now (1,000+ statewide or 1% of a county), a storm warning,
   a hard freeze tonight, gusts of 40 mph or more, freezing in 3+ counties - otherwise the last day's count against a usual day.
 - Then: right now, the last 24 hours (compared with the 7 days before, and the longest outage), tonight's map, one thing to do, the site.
-- **The tip fits the day:** wind or a storm -> get ready; hard freeze -> pipes; thousands out -> is the food safe; otherwise it rotates daily.
+- **The tip follows the opener:** thousands out -> is the food safe; storm warning or wind -> get ready; hard freeze -> pipes; otherwise it rotates daily.
+- **Right now** under 500 out reads "Power is on for nearly all of Maryland", with the count kept small.
 - **Clips:** the owner's clips for a tip live in `Accessible Folder/tips/<tip id>/1 ..., 2 ...` (ids: shutoff, drip, co, fridge, garage,
   breaker, gfci, charge, sump, drain). Without them the steps are text cards. Same rules as the weekly: shots match steps.
 - The link is `?ref=daily` so visits from the Shorts are counted. Never the alert threshold; same impartial wording.

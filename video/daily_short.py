@@ -73,10 +73,12 @@ def plan(d):
     sc = [{"kind": "hook", "day": day, "big": big, "sub": sub}]
     if k != "out_now":
         o = now.get("out") or 0
-        if o >= 25 and now.get("top"):
+        # (Dec 12, the first real Short: "93 ... Most in Washington County" for 22 homes) a few hundred out of Maryland's 2.6 million is news
+        # to nobody - said as power on for nearly everyone, with the count kept small
+        if o >= 500 and now.get("top"):
             sc.append({"kind": "now", "big": _n(o), "line": "homes and businesses without power", "sub": "Most in %s" % now["top"]["name"]})
         else:
-            sc.append({"kind": "now", "big": "Power is on", "line": "across Maryland right now", "sub": "Only small outages - a home or a street" if o else ""})
+            sc.append({"kind": "now", "big": "Power is on", "line": "for nearly all of Maryland", "sub": ("%s out, scattered around the state" % _n(o)) if o >= 25 else ("Only small outages - a home or a street" if o else "")})
     n, avg = d.get("big") or 0, d.get("avg_day") or 0
     cmp = "" if not avg else ("About the same as a usual day" if abs(n - avg) <= max(2, avg * 0.15) else
                              ("More than a usual day (about %s)" % _n(avg) if n > avg else "Fewer than a usual day (about %s)" % _n(avg)))

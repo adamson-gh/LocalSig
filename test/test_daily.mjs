@@ -10,7 +10,8 @@ assert.equal(headline({ now: { out: 50 }, warnings: [{ event: "Winter Storm Warn
 assert.equal(headline({ now: { out: 50 }, warnings: [], tonight: { hard_freeze: 4, freeze: 2, coldest_low: 22, coldest_name: "Garrett County" } }).kind, "hard_freeze", "then a hard freeze tonight");
 assert.equal(headline({ now: { out: 50 }, warnings: [], tonight: { hard_freeze: 0, freeze: 0 }, ahead: { gust: 45, gust_name: "Worcester County" } }).kind, "wind", "then strong wind");
 assert.equal(headline({ now: { out: 50 }, warnings: [], tonight: { hard_freeze: 0, freeze: 1 }, ahead: { gust: 20 }, big: 21, avg_day: 25 }).kind, "recap", "otherwise yesterday, against a usual day");
-assert.equal(pickTip({ ahead: { gust: 45 } }, DEC).id, "charge", "wind or a storm: get ready");
+assert.equal(pickTip({ ahead: { gust: 45 }, tonight: {} }, DEC).id, "charge", "wind or a storm: get ready");
+assert.equal(pickTip({ ahead: { gust: 41 }, tonight: { hard_freeze: 2 }, now: { out: 93 } }, DEC).id, "drip", "the tip follows the opener: a hard freeze leads, so pipes - not storm prep for beach gusts (Dec 12)");
 assert.equal(pickTip({ tonight: { hard_freeze: 2 } }, DEC).id, "drip", "hard freeze: keep pipes from freezing");
 assert.equal(pickTip({ now: { out: 5000 }, tonight: {} }, DEC).id, "fridge", "many out now: is the food safe");
 const t1 = pickTip({}, DEC), t2 = pickTip({}, DEC + 864e5);

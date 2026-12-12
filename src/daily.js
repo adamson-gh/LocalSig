@@ -29,9 +29,12 @@ export function headline(d) {
 /** Pure: today's one thing to do - it fits the weather first, then rotates by day through what's in season. */
 export function pickTip(d, now = Date.now()) {
   const a = d.ahead || {}, t = d.tonight || {}, m = mdMonth(now), by = id => DEMOS.find(x => x.id === id);
-  if (a.gust >= 40 || a.snow >= 1 || a.ice >= 0.1 || (d.warnings && d.warnings.length)) return by("charge");
-  if (t.hard_freeze >= 1) return by("drip");
-  if ((d.now || {}).out >= 1000) return by("fridge");   // power out for many right now: is the food still safe
+  // (Dec 12, the first real Short: "Hard freeze tonight" then a storm-prep tip, from gusts at the beach) the tip follows the opener
+  const k = (d.headline || headline(d)).kind;
+  if (k === "out_now") return by("fridge");   // power out for many right now: is the food still safe
+  if (k === "warning" || k === "wind") return by("charge");
+  if (k === "hard_freeze") return by("drip");
+  if (a.snow >= 1 || a.ice >= 0.1) return by("charge");
   const season = DEMOS.filter(x => (!x.months.length || x.months.includes(m)) && !["charge", "drip"].includes(x.id));
   const day = Math.floor((now - Date.UTC(2026, 0, 1)) / 864e5);
   return season[((day % season.length) + season.length) % season.length];
@@ -71,7 +74,7 @@ export async function dailyData(env, now = Date.now(), { snapRows = [], weather 
   d.warnings = stormWarnings(weather).map(w => ({ event: w.event, until: w.until, counties: COUNTIES.filter(c => w.same.includes(c.same)).map(c => c.name) }));
   try { const n = await zipNames(fetcher); for (const e of [d.longest, d.largest]) if (e && n[e.k]) e.place = n[e.k]; } catch (e) {}
   d.headline = headline(d);
-  const tip = pickTip(d, now);
+  const tip = pickTip(d, now);   // after the headline: the tip follows it
   d.tip = tip ? { id: tip.id, title: tip.title, steps: tip.say.slice(1), film: tip.film } : null;
   return d;
 }
