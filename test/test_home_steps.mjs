@@ -19,8 +19,8 @@ check("share text: the steps, short", /^Power out at home\? ZIP 20878/.test(t) &
 check("share text: the live line first when given", /^Power's out in ZIP 20878: 4 customers\.\n\nIf it's your home, here's what you can do:\n\n1\. Report it/.test(shareTextOf({ zip: "20878", cos, food: f, low: 30, lead: "Power's out in ZIP 20878: 4 customers." })));
 check("share text: no cold line when warm", !/Low tonight/.test(shareTextOf({ zip: "1", cos, food: f, low: 55 })) && /^3\. Unplug/m.test(shareTextOf({ zip: "1", cos, food: f, low: 55 })));
 const h = homeStepsHtml({ origin: "https://x.test", esc, zip: "20878", county: "montgomery", since, low: 30, near: [{ title: "Water main breaks likely to rise", text: "this week (WSSC)." }], open: false, share: "<button>Share these steps</button>", checked: "4:08 PM", now });
-check("closed by default", /<details class="hs">/.test(h));
-check("open when asked", /<details class="hs" open>/.test(homeStepsHtml({ origin: "", esc, zip: "1", county: "montgomery", open: true, now })));
+check("closed by default", /<details class="wd">/.test(h));
+check("open when asked", /<details class="wd" open>/.test(homeStepsHtml({ origin: "", esc, zip: "1", county: "montgomery", open: true, now })));
 check("header: urgent label and updated time", /Power out at your home\?/.test(h) && /Here's what you can do/.test(h) && /ZIP 20878 · updated 4:08 PM/.test(h));
 check("1 report: tap to call, two-line buttons", /href="tel:18885444877"><span><small>Potomac Edison<\/small><b>1-888-544-4877<\/b>/.test(h) && /outage map/.test(h));
 check("2 food clock tiles", /<b>until 7:15 PM<\/b>/.test(h) && /<b>Mon 3:15 PM<\/b>/.test(h));

@@ -47,7 +47,7 @@ check("unknown county: 404 page", (await call("/county/narnia")).status === 200 
 const zp = await (await call("/zip?zip=21201")).text();
 check("ZIP page: count and name", /310 customers without power in ZIP 21201 \(Baltimore\)/.test(zp));
 // (Nov 28, owner: "a wall of text") steps one per line, a power company per line; folded away where nobody is out
-check("ZIP page with people out: one 'Here's what you can do' card (Dec 12) - its steps and the county's power companies to tap", /<details class="hs"/.test(zp) && (zp.match(/class="hs-s"/g) || []).length >= 3 && (zp.match(/class="hs-call"/g) || []).length >= 1 && !/<ul class="utl">/.test(zp), zp.slice(0, 300));
+check("ZIP page with people out: one 'Here's what you can do' card (Dec 12) - its steps and the county's power companies to tap", /<details class="wd"/.test(zp) && (zp.match(/class="wd-s"/g) || []).length >= 3 && (zp.match(/class="wd-call"/g) || []).length >= 1 && !/<ul class="utl">/.test(zp), zp.slice(0, 300));
 const zq = await (await call("/zip?zip=21740")).text();
 check("a ZIP with nobody out folds the advice away under one line", /<details class="card"><summary><b>If your power goes out<\/b><\/summary><ul class="steps">/.test(zq) && !/<b>If your power is out:<\/b>/.test(zq), zq.slice(0, 500));
 check("ZIP page: a non-Maryland ZIP says so", /isn(&#39;|')t a Maryland ZIP code, county or town/.test(await (await call("/zip?zip=90210")).text()));
