@@ -75,6 +75,6 @@ export async function dailyData(env, now = Date.now(), { snapRows = [], weather 
   try { const n = await zipNames(fetcher); for (const e of [d.longest, d.largest]) if (e && n[e.k]) e.place = n[e.k]; } catch (e) {}
   d.headline = headline(d);
   const tip = pickTip(d, now);   // after the headline: the tip follows it
-  d.tip = tip ? { id: tip.id, title: tip.title, steps: tip.say.slice(1), film: tip.film } : null;
+  d.tip = tip ? { id: tip.id, title: tip.title, steps: tip.say.slice(1), film: tip.film, shots: tip.shots || [] } : null;
   return d;
 }

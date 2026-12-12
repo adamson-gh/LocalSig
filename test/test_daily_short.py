@@ -33,6 +33,16 @@ nw = [x for x in sc if x["kind"] == "now"][0]
 check("a few dozen out: power on for nearly everyone, the count kept small (Dec 12)", nw["big"] == "Power is on" and "93 out" in nw["sub"], nw)
 t2, d2 = D.title_and_description(dict(base, headline={"kind": "hard_freeze", "counties": 2, "low": 26, "county": "Garrett County"}))
 check("description reads as sentences: the freeze once, the longest by county (Dec 12, the owner's tidy)", "Hard freeze tonight in 2 counties - Garrett near 26°F." in d2 and d2.count("Garrett near") == 1 and "Longest: 6.5 hours, in Baltimore City." in d2, d2)
+import tempfile, datetime
+root = Path(tempfile.mkdtemp()); (root / "library").mkdir()
+for n in ("drip faucet.mov", "drip faucet kitchen.MOV", "drip-cabinet_bathroom.mov", "gfci reset.mov", "notes.txt"):
+    (root / "library" / n).write_bytes(b"x")
+got = D.tip_clips(root, "drip", 2, ["faucet", "cabinet"])
+check("library: each step finds its shot by name - '<tip> <shot> anything' (owner, Dec 12)", got[0] and got[0].name.lower().startswith("drip faucet") and got[1] and got[1].name == "drip-cabinet_bathroom.mov", got)
+d1, d2 = datetime.date(2026, 12, 12), datetime.date(2026, 12, 13)
+check("library: several takes rotate by day", D.V.library_clip(root, "drip", "faucet", d1).name != D.V.library_clip(root, "drip", "faucet", d2).name)
+check("library: no clip for a shot -> a text card", D.tip_clips(root, "co", 1, ["test"]) == [None])
+check("library: the tips folder works as the root too", D.tip_clips(root / "tips", "gfci", 2, ["reset", "lamp"])[0].name == "gfci reset.mov")
 from PIL import Image
 im = D.bar(Image.new("RGB", (D.W, D.H), (0, 0, 0)), 0.5)
 check("the progress bar: amber up to the time played, the track after it, along the bottom (owner, Dec 12)",

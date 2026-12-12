@@ -100,7 +100,8 @@ def plan(d):
     if tip:
         sc.append({"kind": "tip_title", "title": tip["title"]})
         for i, s in enumerate(tip["steps"][:2]):
-            sc.append({"kind": "step", "i": i, "n": min(2, len(tip["steps"])), "title": tip["title"], "text": s, "tip": tip["id"]})
+            sc.append({"kind": "step", "i": i, "n": min(2, len(tip["steps"])), "title": tip["title"], "text": s, "tip": tip["id"],
+                       "shot": (tip.get("shots") or [""] * 9)[i] if i < len(tip.get("shots") or []) else ""})
     sc.append({"kind": "end"})
     return sc
 
@@ -345,22 +346,25 @@ def render_clip(clip, sc, day, out, dur=3.6, off=0.0, total=0.0):
     os.remove(ovp)
 
 
-def tip_clips(folder, tip, n):
-    """His clips for this tip: <folder>/<tip id>/ files named 1..., 2... (the step they go with)."""
+def tip_clips(folder, tip, n, shots=None):
+    """His clips for this tip: from the library (Accessible Folder/library, "<tip> <shot> ...", see weekly_video.library_clip), else
+    <folder>/<tip id>/ files named 1..., 2.... folder: the Accessible Folder, or its tips folder."""
     if not folder or not tip:
         return [None] * n
-    d = Path(folder) / tip
-    if not d.is_dir():
-        return [None] * n
-    vids = {int(p.name[0]): p for p in d.iterdir() if p.suffix.lower() in V.VIDEO_EXT and p.name[:1].isdigit() and not p.name[1:2].isdigit()}
-    return [vids.get(i + 1) for i in range(n)]
+    root = Path(folder).parent if Path(folder).name.lower() == "tips" else Path(folder)
+    out = [V.library_clip(root, tip, (shots or [])[i]) if i < len(shots or []) else None for i in range(n)]
+    d = root / "tips" / tip
+    if d.is_dir():
+        vids = {int(p.name[0]): p for p in d.iterdir() if p.suffix.lower() in V.VIDEO_EXT and p.name[:1].isdigit() and not p.name[1:2].isdigit()}
+        out = [o or vids.get(i + 1) for i, o in enumerate(out)]
+    return out
 
 
 def make(d, out, tips_folder=None, log=print):
     sc = plan(d)
     day = sc[0]["day"]
     steps = [x for x in sc if x["kind"] == "step"]
-    clips = tip_clips(tips_folder, steps[0]["tip"] if steps else None, len(steps))
+    clips = tip_clips(tips_folder, steps[0]["tip"] if steps else None, len(steps), [x.get("shot", "") for x in steps])
     work = Path(tempfile.mkdtemp(prefix="lsdaily_"))
     files = []
     # every scene's length first, so the bar knows the whole video's length and where each scene starts

@@ -104,6 +104,7 @@ def plan(week):
         title, steps = "Before a hard freeze", ["Let faucets on outside walls drip.", "Open the cabinet doors under the sinks.",
                                                  "Turn off and drain the outside spigot.", "Know where your main water shut-off is."]
         src = "American Red Cross and WSSC Water tips"
+        keys = [("drip", "faucet"), ("drip", "cabinet"), ("spigot", "drain"), ("shutoff", "valve")]
     else:
         sec = next((x for x in s.get("sections") or [] if x.get("label") == "One thing to do"), {"lines": []})
         lines = sec["lines"]
@@ -111,10 +112,12 @@ def plan(week):
         steps = [re.sub(r"^(?:and|then|also)\s+", "", l.strip(), flags=re.I).split(" - ")[0].rstrip(".") + "." for l in lines[1:]][:4]   # one idea per line
         steps = [x[0].upper() + x[1:] for x in steps if len(x) > 3]
         src = "Local Signals"
+        keys = [(s.get("demo_id") or "", sh) for sh in (s.get("shots") or [])]
     if steps:
         out.append({"kind": "todo_title", "title": title, "n": len(steps)})
         for i, st in enumerate(steps):
-            out.append({"kind": "step", "i": i, "n": len(steps), "title": title, "text": st, "source": src})
+            tip, shot = keys[i] if i < len(keys) else ("", "")
+            out.append({"kind": "step", "i": i, "n": len(steps), "title": title, "text": st, "source": src, "tip": tip, "shot": shot})
     out.append({"kind": "good", "lines": ["Thank you to the line crews and water crews", "who worked through the nights."]})
     out.append({"kind": "end"})
     return out
@@ -357,6 +360,31 @@ def render_clip(clip, sc, dates, out, dur=3.8):
     os.replace(tmp, out)
 
 
+# (Dec 12, owner: "name the clips so that the video maker can select from them in the future automatically without being numbered")
+# the clip library: Accessible Folder/library, every clip named "<tip> <shot> <anything>" - "drip faucet.mov", "drip faucet kitchen.mov",
+# "gfci reset.MOV". A step that needs that shot uses one; with several takes it rotates by day, so viewers don't see the same one daily.
+LIBRARY = "library"
+
+
+def _norm(name):
+    return re.sub(r"\s+", " ", re.sub(r"[-_.,]+", " ", Path(name).stem.lower())).strip()
+
+
+def library_clip(root, tip, shot, day=None):
+    """The library clip for this tip and shot, or None. root: the Accessible Folder (or the library itself)."""
+    if not root or not tip or not shot:
+        return None
+    lib = Path(root) / LIBRARY if (Path(root) / LIBRARY).is_dir() else Path(root)
+    if not lib.is_dir():
+        return None
+    want = "%s %s" % (tip, shot)
+    c = sorted((p for p in lib.iterdir() if p.suffix.lower() in VIDEO_EXT and (_norm(p.name) == want or _norm(p.name).startswith(want + " "))), key=lambda p: p.name.lower())
+    if not c:
+        return None
+    from datetime import date
+    return c[(day or date.today()).toordinal() % len(c)]
+
+
 def pick_clips(folder, n, days=7, now=None):
     """The clips for n steps: files named 1..., 2..., 3... (any recent video whose name starts with the step number) in that order;
     otherwise the newest n video files from the last `days` days, in the order they were filmed (oldest first)."""
@@ -429,6 +457,14 @@ def make(week, out, clips_folder=None, log=print):
     dates = sc[0]["dates"]
     steps = [x for x in sc if x["kind"] == "step"]
     clips = pick_clips(clips_folder, len(steps))
+    # (Dec 12) numbered files at the top level still choose by step; any step without one takes its shot from the library
+    numbered = clips and any(re.match(r"^\d\D", c.name) for c in clips if c)
+    if not numbered:
+        lib = [library_clip(clips_folder, x.get("tip"), x.get("shot")) for x in steps]
+        if any(lib) or (clips_folder and (Path(clips_folder) / LIBRARY).is_dir()):
+            clips = lib
+    else:
+        clips = [c or library_clip(clips_folder, x.get("tip"), x.get("shot")) for c, x in zip(list(clips) + [None] * len(steps), steps)]
     if len(clips) < len(steps):   # fewer clips than steps: the last steps get text cards
         clips = list(clips) + [None] * (len(steps) - len(clips))
     work = Path(tempfile.mkdtemp(prefix="lsweekly_"))

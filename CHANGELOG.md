@@ -1,4 +1,6 @@
 # Changelog
+## 0.12.0 - 2026-12-12
+- Clip library (owner: "name the clips so that the video maker can select from them in the future automatically without being numbered"): clips in Accessible Folder/library named "<tip> <shot> anything" (e.g. "drip faucet kitchen.mov") are picked by the weekly and the daily Short for the step that needs that shot; several takes rotate by day. Each tip's `shots` in `src/weekly.js` names its shots. Top-level files named 1, 2... still choose by step for the weekly.
 ## 0.11.3 - 2026-12-12
 - Daily Short: a bar along the bottom fills left to right as it plays, so viewers see how much is left - drawn into the video, so it shows on YouTube or anywhere else (owner).
 - Home map: Garrett, Allegany and Cecil names sit a little higher (owner).

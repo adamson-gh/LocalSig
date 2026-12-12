@@ -130,6 +130,11 @@ A vertical video of about 30 seconds each morning, made by Morty from `/daily/da
 
 **On the site (Dec 12):** Morty's `daily published <link>` puts today's Short under the home page's ZIP box for 36 hours as a slim card (headline + Watch); Watch opens it centered over the page (nothing from YouTube before). The home map names every county (`COUNTY_LABELS` in worker.js - nudge a name there if it sits badly).
 
+**Clip library (Dec 12, 2026, owner):** Accessible Folder/library holds every clip, named `<tip> <shot> anything`. Tips and shots
+(`DEMOS.shots` in src/weekly.js; the weekly's hard-freeze steps add `spigot drain`): shutoff valve/turn/show, drip faucet/cabinet,
+co test, fridge thermometer/reading, garage cord/lift, breaker door/switch, gfci reset/lamp, charge phones/bottles/flashlight,
+sump pour/pump, drain rake. Several takes of one shot rotate by day. A new tip gets one-word shot names, one per film shot.
+
 ## 3. Keeping the site up
 
 - **How changes go out.** Claude writes the change and its tests, then a file in Morty's `queue` folder that calls

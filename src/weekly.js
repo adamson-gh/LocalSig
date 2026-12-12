@@ -94,39 +94,41 @@ const sameAsCounty = (place, county) => place && county && countyName(county).to
 // The demo's camera notes ("film") are for the presenter only: they're not in the text, so they never reach the transcript.
 // (Dec 12, owner) each `film` shot goes with the spoken step at the same place (clip 1 = step 1), never more shots than steps, no
 // "Optional" shots - a shot that doesn't match its step puts the wrong caption on the clip. test/test_demos_match.mjs
+// (Dec 12, owner: "name the clips so that the video maker can select from them in the future automatically") `shots` names each
+// film shot in one word; a clip in the library named "<id> <shot> ..." (e.g. "drip faucet kitchen.mov") is used for that step
 export const DEMOS = [
   { id: "shutoff", months: [11, 12, 1, 2, 3], title: "Find your main water shut-off valve",
     say: ["Here's one thing to do this week: find your home's main water shut-off valve.", "It's usually where the water line comes in - in the basement, a utility closet, or near the water heater.", "Turn it clockwise to close it. If a pipe ever bursts, this is what stops the water.", "Show everyone at home where it is."],
-    film: ["The valve where the water line comes in (basement, utility room or closet)", "A hand turning it clockwise to close it, then back open", "Showing someone at home where the valve is"] },
+    film: ["The valve where the water line comes in (basement, utility room or closet)", "A hand turning it clockwise to close it, then back open", "Showing someone at home where the valve is"], shots: ["valve", "turn", "show"] },
   { id: "drip", months: [12, 1, 2], title: "Keep pipes from freezing",
     say: ["Here's one thing to do on freezing nights: keep your pipes from freezing.", "Let a faucet on an outside wall drip, just a little.", "And open the cabinet doors under the sink, so warm air reaches the pipes."],
-    film: ["A faucet with a slow, steady drip", "Opening the cabinet doors under a kitchen or bathroom sink"] },
+    film: ["A faucet with a slow, steady drip", "Opening the cabinet doors under a kitchen or bathroom sink"], shots: ["faucet", "cabinet"] },
   { id: "co", months: [10, 11, 12, 1, 2, 3], title: "Test your carbon monoxide alarm",
     say: ["Here's one thing to do this week: test your carbon monoxide alarm.", "Press and hold the test button until it beeps.", "Carbon monoxide has no smell. Never run a generator, a grill or a camp stove indoors or in a garage."],
-    film: ["Pressing the test button on a carbon monoxide alarm until it beeps"] },
+    film: ["Pressing the test button on a carbon monoxide alarm until it beeps"], shots: ["test"] },
   { id: "fridge", months: [], title: "Know if your food is still safe",
     say: ["Here's one thing to do this week: put a thermometer in your fridge.", "Set it on a middle shelf, where you'll see it when you open the door.", "After an outage, 40 degrees or colder means your food is fine. Warmer than that for more than two hours: throw out the meat, milk and leftovers."],
-    film: ["Setting a thermometer on a fridge shelf", "A close-up of it reading 40 degrees or less"] },
+    film: ["Setting a thermometer on a fridge shelf", "A close-up of it reading 40 degrees or less"], shots: ["thermometer", "reading"] },
   { id: "garage", months: [], title: "Open your garage door without power",
     say: ["Here's one thing to do this week: learn to open your garage door when the power's out.", "Pull the red cord that hangs from the opener. That lets you lift the door by hand.", "Do it once now, with the door closed, so you're not figuring it out in the dark."],
-    film: ["The red release cord hanging from the garage door opener", "Pulling it with the door closed, then lifting the door by hand"] },
+    film: ["The red release cord hanging from the garage door opener", "Pulling it with the door closed, then lifting the door by hand"], shots: ["cord", "lift"] },
   { id: "breaker", months: [], title: "Reset a tripped breaker",
     say: ["Here's one thing to do this week: learn to reset a tripped breaker.", "If only part of your home goes dark, open the breaker panel door.", "A tripped switch sits in the middle. Push it all the way off, then back on.", "If it trips again, leave it off and call an electrician."],
-    film: ["Opening the breaker panel door - the door only, never the cover behind it", "A switch pushed all the way off, then back on"] },
+    film: ["Opening the breaker panel door - the door only, never the cover behind it", "A switch pushed all the way off, then back on"], shots: ["door", "switch"] },
   { id: "gfci", months: [], title: "Reset an outlet that stopped working",
     // (Dec 12, owner: the clips "weren't labeled correctly with the video overlays") each spoken step now matches its shot, one to one:
     // the first caption had described the buttons while his first clip showed Reset being pressed
     say: ["Here's one thing to do this week: fix an outlet that stopped working.", "On a kitchen, bathroom or outdoor outlet, press the Reset button firmly.", "If a lamp or charger works again, you're done."],
-    film: ["Pressing Reset on a kitchen or bathroom outlet", "A lamp or charger working again"] },
+    film: ["Pressing Reset on a kitchen or bathroom outlet", "A lamp or charger working again"], shots: ["reset", "lamp"] },
   { id: "charge", months: [], title: "Get ready before a storm",
     say: ["Here's one thing to do before a storm: get your home ready the night before.", "Charge your phones and power banks.", "Fill a few bottles with water and put them in the freezer - a full freezer stays cold longer.", "And find your flashlights before you need them."],
-    film: ["Phones and a power bank charging", "Water bottles going into the freezer", "A flashlight in a drawer, switched on"] },
+    film: ["Phones and a power bank charging", "Water bottles going into the freezer", "A flashlight in a drawer, switched on"], shots: ["phones", "bottles", "flashlight"] },
   { id: "sump", months: [3, 4, 5, 6, 7, 8, 9], title: "Test your sump pump",
     say: ["Here's one thing to do this week: test your sump pump, if you have one.", "Slowly pour a bucket of water into the pit.", "The pump should turn on and empty it. If it doesn't, get it fixed before the next heavy rain."],
-    film: ["Pouring a bucket of water into the sump pit", "The pump switching on and the water level dropping"] },
+    film: ["Pouring a bucket of water into the sump pit", "The pump switching on and the water level dropping"], shots: ["pour", "pump"] },
   { id: "drain", months: [3, 4, 5, 9, 10, 11], title: "Clear your storm drain",
     say: ["Here's one thing to do this week: clear the storm drain near your home.", "Rake away leaves and trash from the grate - it keeps your street from flooding in heavy rain.", "Never reach inside, and stay out of the street when there's traffic."],
-    film: ["Raking leaves off a storm drain grate from the curb"] },
+    film: ["Raking leaves off a storm drain grate from the curb"], shots: ["rake"] },
 ];
 const weekNo = t => Math.floor((Date.parse(t) - Date.UTC(2026, 0, 4)) / (7 * 864e5));
 export function pickDemo(d) {
@@ -209,5 +211,5 @@ export function weeklyScript(d, origin) {
     .filter(([, l]) => l.length).map(([label, l]) => ({ label, lines: l }));
   const text = sections.map(x => x.lines.join("\n")).join("\n\n");
   const words = text.split(/\s+/).length;
-  return { mode: "weekly", text, sections, words, seconds: Math.round(words / 2.5), link: `${origin}/?ref=weekly`, show: SHOW, demo: demo.title, film: demo.film };
+  return { mode: "weekly", text, sections, words, seconds: Math.round(words / 2.5), link: `${origin}/?ref=weekly`, show: SHOW, demo: demo.title, film: demo.film, demo_id: demo.id, shots: demo.shots };
 }

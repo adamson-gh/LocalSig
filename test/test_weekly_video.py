@@ -45,4 +45,13 @@ check("clips: the newest from the last week, in filming order; not old ones or o
 for n in ("2 cabinet.mov", "1 faucet.mov"):
     (d / n).write_bytes(b"x")
 check("clips named 1, 2, ... go with those steps", [p.name if p else None for p in V.pick_clips(d, 3)] == ["1 faucet.mov", "2 cabinet.mov", None])
+import tempfile as _tf
+_root = Path(_tf.mkdtemp()); (_root / "library").mkdir()
+for _n in ("drip faucet.mov", "drip cabinet.mov", "shutoff valve basement.mov"):
+    (_root / "library" / _n).write_bytes(b"x")
+_freeze = V.plan({"script": {"mode": "weekly", "data": {"from": "2026-12-04T14:00:00Z", "to": "2026-12-11T14:00:00Z", "big": 10}, "sections": []}, "layers": {"cold": {"by": {"garrett": 22}, "night": "Friday night"}}})
+_steps = [x for x in _freeze if x["kind"] == "step"]
+check("hard-freeze steps carry their library shots (Dec 12)", [(x["tip"], x["shot"]) for x in _steps] == [("drip", "faucet"), ("drip", "cabinet"), ("spigot", "drain"), ("shutoff", "valve")], _steps)
+_lib = [V.library_clip(_root, x["tip"], x["shot"]) for x in _steps]
+check("the library fills the steps it has clips for; the rest are text cards", [c.name if c else None for c in _lib] == ["drip faucet.mov", "drip cabinet.mov", None, "shutoff valve basement.mov"], _lib)
 print("\n%d passed, %d failed" % (ok, bad)); sys.exit(1 if bad else 0)

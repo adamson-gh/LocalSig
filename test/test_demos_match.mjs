@@ -5,6 +5,7 @@ import { DEMOS } from "../src/weekly.js";
 for (const d of DEMOS) {
   assert.ok(d.film.length <= d.say.length - 1, `${d.id}: ${d.film.length} shots for ${d.say.length - 1} steps`);
   assert.ok(!d.film.some(f => /^optional/i.test(f)), `${d.id}: an optional shot would take a step's caption`);
+  assert.ok(Array.isArray(d.shots) && d.shots.length === d.film.length && d.shots.every(x => /^[a-z]+$/.test(x)), `${d.id}: one one-word shot name per film shot (the library's file names)`);
 }
 const g = DEMOS.find(x => x.id === "gfci");
 assert.ok(/press the Reset button/.test(g.say[1]) && /Pressing Reset/.test(g.film[0]) && /lamp or charger/.test(g.say[2]) && /lamp or charger/.test(g.film[1]), "outlet: step and shot line up");
