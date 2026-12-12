@@ -1,4 +1,6 @@
 # Changelog
+## 0.13.0 - 2026-12-12
+- Alerts page redesigned (owner: his wife found it "too simple" and didn't know what it was for): the benefit first ("Know when the power goes out at home, even when you're not there"), a sample of the alerts in their real wording, who it's for, then one ZIP-or-county box with a choice of phone notification or email. A browser that can't do phone alerts says so plainly and switches to email (the raw service-worker error is gone). The frost heads-up moves to the bottom, for gardeners.
 ## 0.12.1 - 2026-12-12
 - Clip library: clips are found by the words in their names, in any order - the owner names them action, subject, place ("reset gfci upstairs bathroom", "turn Spigot backyard"); each shot has the words that mean it (`SHOT_WORDS` in video/weekly_video.py). "Library" with a capital works.
 ## 0.12.0 - 2026-12-12

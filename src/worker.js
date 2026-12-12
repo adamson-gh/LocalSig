@@ -944,31 +944,49 @@ ${msg ? `<p class="sub" style="color:var(--bad)">${esc(msg)}</p>` : ""}
 const historyBox = (origin, c) => `<div class="card"><b>Outage history</b>: how often ${esc(c.name)} loses power, and for how long: <a href="${origin}/history/county/${c.slug}">county history</a>
 <form class="recform" action="${origin}/history" method="get" style="margin-top:12px"><label>Or a ZIP code <input name="zip" inputmode="numeric" pattern="2[01][0-9]{3}" placeholder="ZIP" required></label><button>Show its history</button></form></div>`;
 function alertsPage(origin, env) {
-  const on = !!(env && env.DB && env.VAPID_JWK);
-  const body = `<h1>Outage alerts</h1>
-<p class="sub">A notification on your phone when the power goes out in a Maryland ZIP code or county you pick, if it's still out after an hour, and when it's back.</p>
-${on ? `<div class="card" id="al-ios" style="display:none"><b>On iPhone, one step first:</b><ul class="steps"><li>Open this page in <b>Safari</b>, tap the Share button, then <b>Add to Home Screen</b>.</li><li>Open <b>Local Signals</b> from your Home Screen and come back to this page.</li></ul><p class="src">iPhones only let a site send notifications once it's on the Home Screen (iOS 16.4 or newer).</p></div>
-<div class="card" id="al-form"><form><label style="flex:1 1 240px">ZIP codes or counties (up to ${MAX_PLACES}) <input id="al-places" style="width:100%" placeholder="e.g. 21209, Montgomery"></label><button id="al-go">Alert me</button></form>
-<p id="al-msg" class="src" style="margin-top:8px"></p>
-<div id="al-now" style="display:none;margin-top:8px"><b>Watching:</b> <span id="al-list"></span> · <a href="#" id="al-stop">Stop alerts</a></div></div>
-<p class="src">What Local Signals keeps: your phone's notification address and the places you picked - only to send these alerts. Nothing else about you, never shared or published. "Stop alerts" deletes it.</p>
-<script>${PAGE_JS(origin, publicKey(env.VAPID_JWK))}</script>` : `<div class="card">Alerts aren't switched on yet - check back soon.</div>`}
-${emailOn(env) ? `<h2>Or by email</h2><div class="card"><form id="em-form"><label style="flex:1 1 220px">Your email <input id="em-addr" type="email" autocomplete="email" required style="width:100%"></label>
-<label style="flex:1 1 220px">ZIP codes or counties <input id="em-places" required style="width:100%" placeholder="e.g. 20874, Montgomery"></label><input id="em-web" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true"><button>Email me</button></form>
-<p id="em-msg" class="src" style="margin-top:8px" role="status"></p></div>
-<p class="src">One email when the power goes out in a place you picked, one when it's back.</p>
-<script>(function(){var f=document.getElementById("em-form"),m=document.getElementById("em-msg");f.addEventListener("submit",function(e){e.preventDefault();m.textContent="Saving...";
-fetch("/alerts/email",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({email:document.getElementById("em-addr").value,places:document.getElementById("em-places").value,website:document.getElementById("em-web").value})})
-.then(function(r){return r.json()}).then(function(j){m.textContent=j.error||(j.confirmed?"You're already signed up - the places are updated.":"Check your email and tap the link to confirm.")}).catch(function(){m.textContent="Not saved - please try again."})})})()</script>` : ""}
-${emailOn(env) ? `<h2 id="frost">Frost heads-up, for gardens</h2><div class="card"><form id="fr-form"><label style="flex:1 1 220px">Your email <input id="fr-addr" type="email" autocomplete="email" required style="width:100%"></label>
+  // (Dec 12, owner: his wife found it "too simple" and "didn't really know what the page was for" -> "yes" to the redesign) the benefit
+  // first, a sample of what arrives (the real wording, alerts.js), who it's for, then one place box and a choice of phone or email;
+  // frost moves to the bottom for gardeners. A browser that can't do phone alerts says so plainly and switches to email.
+  const on = !!(env && env.DB && env.VAPID_JWK), em = emailOn(env);
+  const css = `<style>.al-demo{background:#1b1b1b;border-radius:18px;padding:12px;max-width:380px;margin:14px 0}.nt{display:flex;gap:10px;align-items:flex-start;background:#f3f4f5;border-radius:12px;padding:10px 12px;margin:6px 0}
+.nt .ic{width:30px;height:30px;border-radius:7px;background:#1a4480;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;flex:none}.nt div{flex:1;min-width:0}.nt b{display:block;font-size:15px}.nt small{color:#3d4551;font-size:14px}.nt i{font-style:normal;color:#565c65;font-size:12px}
+.al-who{list-style:none;padding:0;margin:8px 0 18px;display:grid;gap:8px}.al-who li{display:flex;gap:10px;align-items:flex-start}.al-who span{flex:none;width:28px;height:28px;border-radius:50%;background:#eef4fa;color:#1a4480;display:flex;align-items:center;justify-content:center;font-weight:800}
+.al-box{background:#eef4fa;border:1px solid #c5d6e8;border-radius:8px;padding:16px}.al-box label{display:block;font-weight:700;margin:0 0 6px}.al-box input{width:100%;font:inherit;font-size:17px;padding:10px 12px;border:2px solid #1a4480;border-radius:6px;min-height:48px;box-sizing:border-box;background:#fff}
+.al-how{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 10px}.al-how button{font:inherit;font-weight:700;background:#fff;color:#1a4480;border:2px solid #1a4480;border-radius:6px;padding:8px 14px;min-height:44px;cursor:pointer}.al-how button[aria-pressed=true]{background:#1a4480;color:#fff}
+.al-go{font:inherit;font-weight:700;font-size:17px;background:#1a4480;color:#fff;border:0;border-radius:6px;padding:10px 20px;min-height:48px;cursor:pointer;margin-top:10px}</style>`;
+  const body = `${css}<h1>Power outage alerts</h1>
+<p class="sub">Know when the power goes out at home, even when you're not there.</p>
+<div class="al-demo" aria-label="An example of the alerts"><div class="nt"><span class="ic" aria-hidden="true">!</span><div><b>Power out - ZIP 20874</b><small>340 customers without power in ZIP 20874.</small></div><i>6:12 PM</i></div>
+<div class="nt"><span class="ic" aria-hidden="true">&#10003;</span><div><b>Power back - ZIP 20874</b><small>Out about 2 hours.</small></div><i>8:27 PM</i></div></div>
+<p class="src" style="margin-top:-6px">An example. One when it goes out, one if it's still out after an hour, one when it's back.</p>
+<h2>Who it's for</h2>
+<ul class="al-who"><li><span aria-hidden="true">1</span><div>You're at work or away, and something at home needs power - a freezer, a sump pump, pets.</div></li>
+<li><span aria-hidden="true">2</span><div>A parent or relative who lives alone.</div></li><li><span aria-hidden="true">3</span><div>A rental or a second home.</div></li>
+<li><span aria-hidden="true">4</span><div>Someone at home depends on medical equipment.</div></li></ul>
+${on || em ? `<div class="al-box"><label for="al-places">Your ZIP code or county (up to ${MAX_PLACES})</label><input id="al-places" placeholder="e.g. 20874, Montgomery" autocomplete="postal-code">
+<div class="al-how" role="group" aria-label="How to tell you">${on ? `<button type="button" id="how-phone" aria-pressed="true">Phone notification</button>` : ""}${em ? `<button type="button" id="how-email" aria-pressed="${on ? "false" : "true"}">Email</button>` : ""}</div>
+${on ? `<div id="al-phone"><div id="al-ios" style="display:none"><b>On iPhone, one step first:</b><ul class="steps"><li>Open this page in <b>Safari</b>, tap the Share button, then <b>Add to Home Screen</b>.</li><li>Open <b>Local Signals</b> from your Home Screen and come back to this page.</li></ul><p class="src">iPhones only let a site send notifications once it's on the Home Screen (iOS 16.4 or newer). Or choose Email.</p></div>
+<div id="al-form"><button class="al-go" id="al-go">Alert me on this phone</button></div><p id="al-msg" class="src" style="margin-top:8px" role="status"></p>
+<div id="al-now" style="display:none;margin-top:8px"><b>Watching:</b> <span id="al-list"></span> · <a href="#" id="al-stop">Stop alerts</a></div></div>` : ""}
+${em ? `<div id="al-email"${on ? ' style="display:none"' : ""}><form id="em-form"><label for="em-addr" style="font-weight:700">Your email</label><input id="em-addr" type="email" autocomplete="email" required><input id="em-web" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true"><button class="al-go">Email me</button></form>
+<p id="em-msg" class="src" style="margin-top:8px" role="status"></p></div>` : ""}
+<p class="src" style="margin:12px 0 0">Stop anytime. Local Signals keeps only your phone's notification address or your email, and the places you picked - nothing else, never shared.</p></div>
+<script>(function(){var P=document.getElementById("how-phone"),E=document.getElementById("how-email"),pp=document.getElementById("al-phone"),pe=document.getElementById("al-email");
+function pick(w){if(P){P.setAttribute("aria-pressed",w==="phone");pp.style.display=w==="phone"?"":"none"}if(E){E.setAttribute("aria-pressed",w==="email");pe.style.display=w==="email"?"":"none"}}
+window.alUseEmail=function(why){if(!E)return;pick("email");var m=document.getElementById("em-msg");if(m&&why)m.textContent=why};if(P)P.addEventListener("click",function(){pick("phone")});if(E)E.addEventListener("click",function(){pick("email")});
+var f=document.getElementById("em-form");if(f){var m=document.getElementById("em-msg");f.addEventListener("submit",function(e){e.preventDefault();var pl=document.getElementById("al-places").value;if(!pl.trim()){m.textContent="Type a ZIP code or a county first.";return}m.textContent="Saving...";
+fetch("/alerts/email",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({email:document.getElementById("em-addr").value,places:pl,website:document.getElementById("em-web").value})})
+.then(function(r){return r.json()}).then(function(j){m.textContent=j.error||(j.confirmed?"You're already signed up - the places are updated.":"Check your email and tap the link to confirm.")}).catch(function(){m.textContent="Not saved - please try again."})})}})()</script>
+${on ? `<script>${PAGE_JS(origin, publicKey(env.VAPID_JWK))}</script>` : ""}` : `<div class="card">Alerts aren't switched on yet - check back soon.</div>`}
+${em ? `<details class="card" id="frost" style="margin-top:22px"><summary><b>For gardeners: a frost heads-up</b></summary><p>One email the afternoon before the first frost of fall, and before any late spring frost (a night of 36°F or colder after a week or more without one) - not every cold winter night. Each says how cold and what to cover or bring in.</p>
+<form id="fr-form"><label style="flex:1 1 220px">Your email <input id="fr-addr" type="email" autocomplete="email" required style="width:100%"></label>
 <label style="flex:1 1 220px">ZIP codes or counties <input id="fr-places" required style="width:100%" placeholder="e.g. 20874, Montgomery"></label><input id="fr-web" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true"><button>Email me before frost</button></form>
-<p id="fr-msg" class="src" style="margin-top:8px" role="status"></p></div>
-<p class="src">One email the afternoon before the first frost of fall, and before any late spring frost (a night of 36°F or colder after a week or more without one) - not every cold winter night. Each says how cold and what to cover or bring in.</p>
-<script>(function(){var f=document.getElementById("fr-form"),m=document.getElementById("fr-msg");f.addEventListener("submit",function(e){e.preventDefault();m.textContent="Saving...";
+<p id="fr-msg" class="src" style="margin-top:8px" role="status"></p></details>
+<script>(function(){if(location.hash==="#frost")document.getElementById("frost").open=true;var f=document.getElementById("fr-form"),m=document.getElementById("fr-msg");f.addEventListener("submit",function(e){e.preventDefault();m.textContent="Saving...";
 fetch("/alerts/frost",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({email:document.getElementById("fr-addr").value,places:document.getElementById("fr-places").value,website:document.getElementById("fr-web").value})})
 .then(function(r){return r.json()}).then(function(j){m.textContent=j.error||(j.confirmed?"You're already signed up - the places are updated.":"Check your email and tap the link to confirm.")}).catch(function(){m.textContent="Not saved - please try again."})})})()</script>` : ""}
 <script>(function(){var q=new URLSearchParams(location.search),z=(q.get("places")||q.get("zip")||"").split(",").filter(function(x){return /^2[01]\d{3}$/.test(x)}).slice(0,5).join(", ");if(!z)return;
-["al-places","em-places","fr-places"].forEach(function(id){var i=document.getElementById(id);if(i&&!i.value)i.value=z})})()</script>`;
+["al-places","fr-places"].forEach(function(id){var i=document.getElementById(id);if(i&&!i.value)i.value=z})})()</script>`;
   const r = page(origin, "Outage alerts - Local Signals", body, null);
   return new Response(r.body, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
 }

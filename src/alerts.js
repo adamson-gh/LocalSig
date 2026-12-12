@@ -147,13 +147,15 @@ export const PAGE_JS = (origin, key) => `(function () {
     $("al-now").style.display = places.length ? "block" : "none";
     $("al-list").textContent = places.map(function (p) { return p.label; }).join(", ");
   }
+  // (Dec 12, owner's redesign) a browser that can't do phone alerts says so plainly and the page switches to email
+  var toEmail = function (why) { if (window.alUseEmail) window.alUseEmail(why); };
   if (ios && !standalone) { $("al-ios").style.display = "block"; $("al-form").style.display = "none"; return; }
-  if (!ok) { $("al-form").style.display = "none"; say("This browser can't receive web notifications. On iPhone, open this page in Safari and add it to your Home Screen first (Share, then Add to Home Screen; iOS 16.4 or newer).", true); return; }
+  if (!ok) { $("al-form").style.display = "none"; say("This browser can't do phone alerts. Email works everywhere.", true); toEmail("This browser can't do phone alerts - email works everywhere."); return; }
   navigator.serviceWorker.register("${origin}/sw.js", { scope: "${origin}/" }).then(function (reg) {
     return reg.pushManager.getSubscription().then(function (s) {
       if (s) return post("/alerts/mine", { endpoint: s.endpoint }).then(function (r) { show(r.places || []); $("al-places").value = (r.places || []).map(function (p) { return p.key; }).join(", "); });
     });
-  }).catch(function (e) { say("This browser couldn't set up notifications: " + (e && e.message ? e.message : e), true); });
+  }).catch(function () { $("al-form").style.display = "none"; say("This browser can't do phone alerts. Email works everywhere.", true); toEmail("This browser can't do phone alerts - email works everywhere."); });
   $("al-go").addEventListener("click", function (ev) {
     ev.preventDefault();
     var places = $("al-places").value;

@@ -85,7 +85,7 @@ check_("no key -> the check does nothing", (await check({ DB }, snap(1, 1))).ski
 // the pages
 const get = (p, init, e = env) => W.fetch(new Request("https://ls.test" + p, init), e, { waitUntil: () => {} }, async () => new Response("[]"));
 let html = await (await get("/alerts")).text();
-check_("alerts page: the form, the iPhone step, what's kept, the script", html.includes('id="al-go"') && html.includes("Add to Home Screen") && html.includes("Nothing else about you") && html.includes("<script>"));
+check_("alerts page: the form, the iPhone step, what's kept, the script", html.includes('id="al-go"') && html.includes("Add to Home Screen") && html.includes("nothing else, never shared") && html.includes("<script>"));
 check_("alerts page: its script parses, with no ?. or ?? (older iPhones)", (() => { const js = PAGE_JS("https://ls.test", publicKey(jwk)); try { new Function(js); } catch (e) { return false; } return !/\?\.|\?\?/.test(js); })());
 check_("alerts page without the key: 'not switched on yet'", (await (await get("/alerts", undefined, { DB })).text()).includes("aren't switched on yet"));
 const sw = await get("/sw.js");
