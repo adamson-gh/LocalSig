@@ -52,21 +52,21 @@ export const BACKUPS = {
 };
 
 export const ESSENTIALS = [
-  { id: "heated-blanket", name: "Sunbeam Royal Luxe heated blanket", what: "Heated blanket (queen)", store: "Amazon", url: "https://link.amazon/B08LY1Vvl",
+  { id: "heated-blanket", tip: "Stay warm without the heat pump", name: "Sunbeam Royal Luxe heated blanket", what: "Heated blanket (queen)", store: "Amazon", url: "https://link.amazon/B08LY1Vvl",
     why: "Warmth without the heat pump: about 50-150 W, so a small power station keeps a bed warm all night. Check its manual allows one.",
     extra: { id: "foil-blankets", label: "Foil emergency blankets (4)", store: "Amazon", url: "https://link.amazon/B0dBjv2HQ" } },
-  { id: "sump-backup", name: "Basement Watchdog BWE", what: "Battery backup sump pump", store: "Amazon", url: "https://link.amazon/B0aWl805M",
+  { id: "sump-backup", tip: "Keeps the basement dry", name: "Basement Watchdog BWE", what: "Battery backup sump pump", store: "Amazon", url: "https://link.amazon/B0aWl805M",
     why: "Takes over when the power or the main pump fails: up to 2,500 gallons an hour (less the higher it pumps), from its own 12 V battery - sold separately.",
     extra: { id: "sump-battery", label: "Its battery: BW-27AGM", store: "Amazon", url: "https://link.amazon/B0eQzddXD" } },
-  { id: "co-alarm", name: "First Alert CO400", what: "Battery carbon monoxide alarm", store: "Amazon", url: "https://link.amazon/B007w7qAS",
+  { id: "co-alarm", tip: "Warns you about carbon monoxide", name: "First Alert CO400", what: "Battery carbon monoxide alarm", store: "Amazon", url: "https://link.amazon/B007w7qAS",
     why: "Generators, grills and heaters make carbon monoxide you can't smell. A battery alarm keeps working when the power is out." },
   // (Dec 10, owner's Amazon pick) the X30: Bluetti spec sheet - 297 Wh, DC 12 V/5 A, 15 V/4 A, 24 V/4 A, USB-A; about 4 lb (1.8 kg)
-  { id: "cpap-battery", name: "Bluetti X30", what: "CPAP battery", store: "Amazon", url: "https://link.amazon/B0auwVyZf",
+  { id: "cpap-battery", tip: "Runs a CPAP all night, no outlet", name: "Bluetti X30", what: "CPAP battery", store: "Amazon", url: "https://link.amazon/B0auwVyZf",
     why: "297 Wh with direct CPAP plugs (12, 15 and 24 V), so no power station is needed: a few nights for most machines with the humidifier off. About 4 lb." },
-  { id: "led-lantern", name: "Lepro 1000LM LED lantern", what: "Battery LED lantern", store: "Amazon", url: "https://link.amazon/A0dYfeqB9",
+  { id: "led-lantern", tip: "Light a room, safer than candles", name: "Lepro 1000LM LED lantern", what: "Battery LED lantern", store: "Amazon", url: "https://link.amazon/A0dYfeqB9",
     why: "The first thing everyone reaches for: bright enough for a room, four light modes, runs on batteries. Safer than candles." },
   // (Dec 10) the Midland ER310 sold out everywhere; the owner chose the Esky (listing: AM/FM/NOAA, hand crank, solar, 2,000 mAh battery, flashlight, SOS alarm)
-  { id: "weather-radio", name: "Esky hand crank radio", what: "Crank weather radio", store: "Amazon", url: "https://link.amazon/B06yCr5Bc",
+  { id: "weather-radio", tip: "News with no power or internet", name: "Esky hand crank radio", what: "Crank weather radio", store: "Amazon", url: "https://link.amazon/B06yCr5Bc",
     why: "AM/FM and NOAA weather with no power or internet; charges by hand crank or sun, with a built-in flashlight and SOS alarm." },
 ];
 export const ESS_ART = {

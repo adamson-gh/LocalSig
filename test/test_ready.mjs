@@ -15,7 +15,7 @@ check("a long typical outage doesn't duplicate a preset", lengths(30).map(o => o
 check("fridge, phones and Wi-Fi start picked", DEVICES.filter(d => d.on).map(d => d.id).join() === "fridge,phones,wifi");
 const get = async p => (await W.fetch(new Request("https://localsig.test" + p), {}, { waitUntil: () => {} }, async () => new Response("{}"))).text();
 const r = await get("/ready?zip=20850");
-check("/ready answers with the two steps and no typed numbers", /1\. How long\?/.test(r) && /2\. What do you want to keep running\?/.test(r) && !/<input/.test(r.split("<main")[1].split('id="quote"')[0]));
+check("/ready answers with the two steps and no typed numbers", /1\. How long might the power be out\?/.test(r) && /2\. What would you keep on\?/.test(r) && /class="seeplan" href="#free">See my plan/.test(r) && !/<input/.test(r.split("<main")[1].split('id="quote"')[0]));
 // (Dec 11, owner) Good to know keeps medical devices and carbon monoxide; the estimates and heaters-and-pumps bullets are gone
 check("notes: medical devices, carbon monoxide", !/Space heaters/.test(r) && !/These are estimates/.test(r) && /medical-needs customer/.test(r) && /carbon monoxide/.test(r));
 check("back link to the ZIP", /href="https:\/\/localsig\.test\/zip\/20850">Back to ZIP 20850/.test(r));

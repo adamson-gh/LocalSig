@@ -1,4 +1,6 @@
 # Changelog
+## 0.31.1 - 2026-12-13
+- Outage plan easier to follow (owner's wife: "am I trying to do a calculation?", "then wondered what to do", "too many words... cartoons would be better"): "Tap your answers. Your plan shows up below." up top; plainer questions ("How long might the power be out?", "What would you keep on?") with "the checked ones are in your plan"; picked choices show a check mark; a "See my plan" button after the choices; the results say "Your plan". Also worth having is picture cards: a big icon, the item, one short line, the button (the longer why shows on hover).
 ## 0.31.0 - 2026-12-13
 - Be ready reads as an outage plan (owner: his wife didn't know what the page was; "plan feels right"): the page opens "Plan for the next power outage" and says in one line what you get and that it's free, before the questions. The ZIP and county card asks "Ready for the next outage?" with the button "Make my outage plan · 2 min" (was "Size my backup"). The footer link says Outage plan. The page address stays /ready.
 ## 0.30.1 - 2026-12-13
