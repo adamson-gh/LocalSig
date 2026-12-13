@@ -63,9 +63,9 @@ export async function purgeQuotes(env, now = Date.now()) {
   const r = await env.DB.prepare("DELETE FROM quote_requests WHERE ts < ?").bind(new Date(now - KEEP_DAYS * 864e5).toISOString()).run();
   return changed(r);
 }
-export function quoteHtml(esc, zip, county) {
+export function quoteHtml(esc, zip, county) {   // (Dec 13, owner: "change the wording") honest until an installer buys requests: we're lining them up
   return `<section id="quote" class="card"><h2>Want a whole-home backup quote?</h2>
-<p class="src">A standby generator or home battery wired to your panel. Leave a way to reach you and a licensed professional serving your county will be in touch.</p>
+<p class="src">A standby generator or home battery wired to your panel. We're lining up licensed installers county by county. Leave a way to reach you and we'll email you as soon as one serving your county is ready - with their name, before anyone contacts you.</p>
 ${zip ? `<form id="qf" novalidate><div class="qg"><label class="w2">Name <input name="name" maxlength="80" autocomplete="name" required></label>
 <fieldset class="qm w2"><legend>Best way to reach you</legend><label><input type="radio" name="method" value="email" checked> Email</label><label><input type="radio" name="method" value="call"> Call</label><label><input type="radio" name="method" value="text"> Text</label></fieldset>
 <label class="w2"><span id="ql">Email</span> <input name="contact" maxlength="120" autocomplete="email" inputmode="email" required></label>
@@ -78,7 +78,7 @@ ${DETAILS.map(d => `<label>${esc(d.label)} <select name="${d.k}"><option value="
 f.querySelectorAll('input[name=method]').forEach(function(x){x.onchange=function(){var e=f.method.value==="email";l.textContent=e?"Email":"Phone";c.inputMode=e?"email":"tel";c.autocomplete=e?"email":"tel"}});
 f.onsubmit=function(ev){ev.preventDefault();r.textContent="Sending...";var b={name:f.name.value,contact:c.value,method:f.method.value,consent:f.consent.checked,website:f.website.value,zip:"${esc(zip)}"};${JSON.stringify(DETAILS.map(d => d.k))}.forEach(function(k){b[k]=f[k].value});
 fetch("/quote",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)})
-.then(function(x){return x.json()}).then(function(j){if(j.error){r.textContent=j.error;return}f.innerHTML='<p><b>Thanks - your request is in.</b> You\\'ll hear the installer\\'s name from Local Signals before anyone contacts you.</p><p class="src">Changed your mind? <a href="/quote/remove/'+j.token+'">Remove my request</a></p>'}).catch(function(){r.textContent="That didn't go through - please try again."})}})()</script>`
+.then(function(x){return x.json()}).then(function(j){if(j.error){r.textContent=j.error;return}f.innerHTML='<p><b>Thanks - your request is in.</b> We\\'ll email you when a licensed installer serving your county is ready, with their name, before anyone contacts you.</p><p class="src">Changed your mind? <a href="/quote/remove/'+j.token+'">Remove my request</a></p>'}).catch(function(){r.textContent="That didn't go through - please try again."})}})()</script>`
     : `<p><a href="/">Find your ZIP code first</a> so the request reaches a professional serving your county.</p>`}</section>`;
 }
 export const QUOTE_CSS = `#quote h2{margin:0 0 4px}#quote>.src{margin:0 0 10px}#quote .qg{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}#quote .w2{grid-column:1/-1}

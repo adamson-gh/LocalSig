@@ -436,9 +436,10 @@ function homePage(origin, snap, news = null, ab = "", ep = null, dshort = null, 
     return a.length ? a.slice(0, 2).map(esc).join("; ") : "none";
   };
   const g = forCounty(COUNTIES[0].slug, snap), grid = g ? g.signals.find(x => x.kind === "grid") : null;
-  // (Nov 27, owner: title "Local Outage Guidance"; the subtitle ends with when it was checked)
+  // (Nov 27, owner: title "Local Outage Guidance"; the subtitle ends with when it was checked) (Dec 13, owner: the tab/search title
+  // is now "Maryland Power Outage Map, Live by ZIP Code" - what people search for)
   // (Dec 4, owner: "Pick A") the ZIP box first - most people come about one place - then the counties
-  return page(origin, "Local Outage Guidance - Local Signals (Maryland)", `<!-- (Dec 11, owner: "adjust the size of heading and turn it into a banner along the top of the map") the heading is the map's banner -->
+  return page(origin, "Maryland Power Outage Map, Live by ZIP Code - Local Signals", `<!-- (Dec 11, owner: "adjust the size of heading and turn it into a banner along the top of the map") the heading is the map's banner -->
 <!-- (Dec 9, owner: "yes") the map is the centre of the home page: right under the heading; the search is the menu box on every page -->
 ${mdMap(origin, rows, true, "MARYLAND POWER OUTAGE MAP")}${ab === "b" ? `<p class="src">Maryland only - other states aren't covered.</p>` : ""}
 ${zipBox(origin, "Your ZIP code: power now, how reliable it's been, alerts", "e.g. 20874", "box-home")}

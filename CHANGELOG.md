@@ -1,4 +1,7 @@
 # Changelog
+## 0.28.2 - 2026-12-13
+- Whole-home quote form says what's true until an installer buys requests (owner: "change the wording"): "We're lining up licensed installers county by county ... we'll email you as soon as one serving your county is ready - with their name, before anyone contacts you." The thank-you says the same.
+- Home page title: "Maryland Power Outage Map, Live by ZIP Code - Local Signals" (owner), the words people search for. The banner on the page is unchanged.
 ## 0.28.1 - 2026-12-13
 - ZIP page flow (owner: "check it flows naturally and is professional"): the weather / frost / water / grid rows sit right under the status, before the water heads-up and the cards, instead of below the report card.
 - The report card no longer shows the threshold ("Significant = 25 or more customers out"); it says "a group of homes out, not just one or two".
