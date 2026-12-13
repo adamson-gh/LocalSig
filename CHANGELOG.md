@@ -1,5 +1,6 @@
 # Changelog
 ## 0.27.0 - 2026-12-13
+- (and) "in in recent weeks" fixed in the outage-length answer (the period already says "in").
 - Search (owner: "start where is best"; Search Console: 34 pages indexed, 132 crawled but not indexed, town and ZIP pages around position 9-11): each ZIP page answers the questions people search, from its own numbers - the power company and how to report, whether it's out right now, how long outages here usually last, the last outage, alerts - as a short section and FAQPage structured data (src/zipfaq.js). Town pages get the same: their ZIP codes, out now, the power companies, alerts.
 ## 0.26.0 - 2026-12-13
 - Sponsor outreach (owner: "yes that's right"): Local Signals emails installers on a list the owner approves in Morty (`outreach`, `outreach send`) - one pitch, one follow-up a week later only if they haven't signed up, then never again; weekdays 9 AM-4 PM Maryland time, 5 a day; a no-thanks page (one button, so mail scanners can't unsubscribe anyone) plus one-click List-Unsubscribe; replies to the owner's address; a postal address at the bottom. Both come from Worker secrets (OUTREACH_REPLY_TO, OUTREACH_POSTAL), never the code; without them nothing sends. Table outreach (migrations_2026-12-13_outreach.sql); an address on file is never added back. The health report flags a batch waiting for approval.

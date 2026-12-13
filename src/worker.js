@@ -609,7 +609,7 @@ ${recent.length ? `<table><tr><th>Started</th><th>Lasted</th><th style="text-ali
 ${(() => {   // (Dec 13) the questions people search, from this ZIP's own numbers (src/zipfaq.js)
   const e0 = h && h.recent && h.recent[0];
   const f = zipFaq({ origin, esc, zip: z.zip, place, countyName: c ? c.name : "", cos: companiesOf(c ? c.slug : ""),
-    typical: d && d.typical ? `Significant outages in ${place || "ZIP " + z.zip} have usually lasted about ${dur(d.typical)}, with ${d.outages} of them ${d.span === "a year" ? "a year" : "in " + d.span}.` : "",
+    typical: d && d.typical ? `Significant outages in ${place || "ZIP " + z.zip} have usually lasted about ${dur(d.typical)}, with ${d.outages} of them ${/^(in |a year)/.test(d.span) ? d.span : "in " + d.span}.` : "",
     last: e0 ? `${ongoing && e0.start === ongoing.start ? "One is going on now; it started" : "The most recent started"} ${mdWhen(e0.start).replace(/, \d{4},/, ",")}${ongoing && e0.start === ongoing.start ? "" : `, lasted ${dur(e0.hours)}`} and reached ${cust(e0.peak)} out at once.` : "",
     now: snap.zips.error ? "" : z.out > 0 ? `Yes, ${cust(z.out)} without power right now.` : "No, no customers are reported without power right now." });
   return `<style>${ZQ_CSS}</style>${f.html}${f.ld}`; })()}
