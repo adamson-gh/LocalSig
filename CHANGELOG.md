@@ -1,4 +1,6 @@
 # Changelog
+## 0.23.1 - 2026-12-13
+- Solar spot: two dated facts (owner: "Include both facts") - net metering closes to new customers in mid-2027; the state Solar Access Program pays $750/kW up to $7,500 for lower/moderate incomes, applications close May 31, 2027 (links to MEA).
 ## 0.23.0 - 2026-12-13
 - Unique visitors, without identifying anyone (owner: "Yes"). The seen script keeps one value in the browser's own storage, the last day it was counted; the first view of a new day sends "new" (never counted before) or "back", every other view sends nothing extra. Saved in the seen row's status. /stats gives `visitors_by_day` (Maryland days, new and back). The privacy note says how it works. One person on two devices, or after clearing their browser, counts twice.
 ## 0.22.1 - 2026-12-12

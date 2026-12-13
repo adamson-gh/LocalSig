@@ -34,7 +34,7 @@ check("no data, no analysis", analysisHtml("", [], esc) === "" && homePriceLine(
 // (Dec 12, owner: "yeah let's put the solar spot in")
 { const { solarQuoteHtml, readQuote } = await import("../src/quote.js"); const { pricesBody } = await import("../src/prices.js");
   const sq = solarQuoteHtml(esc), pb = pricesBody("https://x.test", rows, esc);
-  check("solar spot: on /prices after the best moves, with its honest catch", pb.indexOf("Thinking about solar?") > pb.indexOf("Your best moves") && /no federal tax credit for panels you buy/.test(sq) && /Free, no obligation/.test(sq));
+  check("solar spot: on /prices after the best moves, with its honest catch", pb.indexOf("Thinking about solar?") > pb.indexOf("Your best moves") && /no federal tax credit for panels you buy/.test(sq) && /Free, no obligation/.test(sq) && /closes to new customers in mid-2027/.test(sq) && /up to \$7,500/.test(sq) && /May 31, 2027/.test(sq));
   check("solar spot: the same consent rule - one installer, name first", /one licensed solar installer serving my area/.test(sq) && /Local Signals will tell me the installer&#39;s name first/.test(sq));
   check("solar spot: its script parses", (() => { try { new Function(sq.match(/<script>([\s\S]*?)<\/script>/)[1]); return true; } catch (e) { return false; } })());
   const q = readQuote({ service: "solar", name: "A", contact: "a@b.co", method: "email", consent: true, zip: "20874", own: "own", roof: "sun", bill: "200", cover: "whole" });

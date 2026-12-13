@@ -15,6 +15,8 @@ export const DETAILS = [
 ];
 // (Dec 12, owner: "yeah let's put the solar spot in") solar quote requests use the same rule, form and 90-day keeping; the
 // service is saved with the details ("solar"), and the questions are the ones a solar installer asks first
+// (Dec 13, owner: "Include both facts") net metering closes to new customers mid-2027 (EnergySage MD guide, Sep 2026); MSAP $750/kW up to
+// $7,500, FY27 applications until May 31, 2027 (MEA FOA, July 29, 2026) - check both each summer
 export const SOLAR_DETAILS = [
   { k: "home", label: "Home", opts: [["single", "Single-family"], ["town", "Townhouse"], ["condo", "Condo"]] },
   { k: "own", label: "Own or rent", opts: [["own", "Own"], ["rent", "Rent"]] },
@@ -89,7 +91,9 @@ export const QUOTE_CSS = `#quote h2{margin:0 0 4px}#quote>.src{margin:0 0 10px}#
 export function solarQuoteHtml(esc) {
   const sel = d => `<label>${esc(d.label)} <select name="${d.k}"><option value="">Choose</option>${d.opts.map(o => `<option value="${o[0]}">${esc(o[1])}</option>`).join("")}</select></label>`;
   return `<section id="quote" class="card"><h2>Thinking about solar?</h2>
-<p class="src">With prices this high, panels pay back sooner. Since 2026 there's no federal tax credit for panels you buy, so ask installers about leases and power-purchase agreements too, and whether you qualify for Maryland's income-based rebate. Renting? Community solar, above, is your way in.</p>
+<p class="src">With prices this high, panels pay back sooner. Since 2026 there's no federal tax credit for panels you buy, so ask installers about leases and power-purchase agreements too. Renting? Community solar, above, is your way in.</p>
+<ul class="src qf2"><li><b>A date to know:</b> Maryland's current net metering - full credit for the power your panels send back - closes to new customers in mid-2027.</li>
+<li><b>Lower or moderate income?</b> The state's Solar Access Program pays $750 per kW, up to $7,500, through a participating installer. Applications close May 31, 2027. <a href="https://energy.maryland.gov/residential/Pages/incentives/Maryland-Solar-Access-Program.aspx" rel="noopener">Maryland Energy Administration</a></li></ul>
 <form id="qf" novalidate><div class="qg"><label class="w2">Name <input name="name" maxlength="80" autocomplete="name" required></label>
 <fieldset class="qm w2"><legend>Best way to reach you</legend><label><input type="radio" name="method" value="email" checked> Email</label><label><input type="radio" name="method" value="call"> Call</label><label><input type="radio" name="method" value="text"> Text</label></fieldset>
 <label><span id="ql">Email</span> <input name="contact" maxlength="120" autocomplete="email" inputmode="email" required></label>
