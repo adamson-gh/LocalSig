@@ -1,4 +1,6 @@
 # Changelog
+## 0.21.0 - 2026-12-12
+- Power map colors, green to red (owner, after comparing blues, lights out and green to red on real county shapes): under 0.1% out green, then yellow, orange, red-orange and deep red at 5% or more. Darker as it gets worse, and the numbers stay in the legend and county pages. The replay uses the same steps.
 ## 0.20.2 - 2026-12-12
 - Videos (daily Short, weekly episode, build.py): the frost map in the site's new colors - ice for frost possible and freeze, deep orange for hard freeze, a muted slate for no frost on the navy background.
 ## 0.20.1 - 2026-12-12

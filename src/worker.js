@@ -354,7 +354,9 @@ const lvl = l => `<span class="lvl ${esc(l)}">${esc({ ok: "normal", notable: "no
 
 // (Dec 5, owner: "Build county map") the counties shaded by the share of customers out - one blue, light to dark; the site's
 // notable (1%) and major (5%) levels are the two darkest steps; gray = the State's numbers couldn't be read. Each county links to its page.
-const SHADES = [[0.1, "#dce6f3", "under 0.1%"], [0.5, "#b4cae7", "0.1 to 0.5%"], [1, "#82a6d6", "0.5 to 1%"], [5, "#4f7fbf", "1 to 5%"], [Infinity, "#1a4480", "5% or more"]];
+// (Dec 12, owner: "Go with green to red") green is power on, then yellow, orange and red as more customers are out - darker as it
+// gets worse, so the steps differ in lightness too, and the legend and county pages say the numbers (never color alone)
+const SHADES = [[0.1, "#3f9e5f", "under 0.1%"], [0.5, "#f3d34a", "0.1 to 0.5%"], [1, "#f5a742", "0.5 to 1%"], [5, "#e2632b", "1 to 5%"], [Infinity, "#b3261e", "5% or more"]];
 const shadeOf = p => p === null || p === undefined ? "#c9ccd0" : SHADES.find(x => p < x[0])[1];
 // (Dec 12, owner: "label the counties on the home page map") each county's name at the centre of its largest piece (worked out from
 // MD_PATHS once), nudged where the centre falls on water or a neighbour; a white halo keeps it readable on any shade. Not clickable.
