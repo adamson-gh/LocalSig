@@ -1,4 +1,6 @@
 # Changelog
+## 0.24.0 - 2026-12-13
+- County sponsors sign themselves up (owner: "yes that sounds right"): /sponsor shows the spot, who sees it (Be ready views by county, last 30 days), the rules and the $49/month founding price, with a sign-up form (county, business, one line, phone, website, an email to reach them). After sending, the owner's PayPal subscription link (`PAYPAL_SPONSOR_URL` in src/sponsor.js; until it's set, the page says a payment link comes by email). A spot goes live on Be ready's whole-home tile only after the owner approves it (Morty: `sponsor requests`, `sponsor approve N` / `decline N` / `end N`, through the owner-only /sponsor/list and /sponsor/decide). One sponsor per county; taken counties can't be picked. Table sponsor_requests (migrations_2026-12-13_sponsors.sql). An empty county spot on Be ready says "Sponsor this spot". The health report flags a sign-up waiting. The About page names county sponsors among how the site is paid for.
 ## 0.23.9 - 2026-12-13
 - Daily Short data: when the water main heads-up is up, the tip is the shut-off valve; on a quiet day the rest of the seasonal rotation goes out as `alt_tips`, and the video maker uses the first tip the owner has filmed when today's has no clips (owner: "the daily short didn't use any of our library media"). A tip picked for the weather always stays.
 ## 0.23.8 - 2026-12-13

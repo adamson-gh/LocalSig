@@ -157,3 +157,19 @@ CREATE TABLE IF NOT EXISTS nugget_day (day TEXT NOT NULL, key TEXT NOT NULL, val
 CREATE TABLE IF NOT EXISTS site_errors (day TEXT NOT NULL, kind TEXT NOT NULL, place TEXT NOT NULL, name TEXT NOT NULL, msg TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 1, last TEXT, PRIMARY KEY (day, kind, place, name, msg));
 -- (Dec 12) the daily Shorts, posted from Morty (daily published <link>)
 CREATE TABLE IF NOT EXISTS daily_short (day TEXT PRIMARY KEY, published TEXT NOT NULL, url TEXT NOT NULL, video_id TEXT, title TEXT);
+
+-- (Dec 13, 2026, owner: "yes") county sponsor sign-ups: the business's details for its spot, and the owner's decision
+CREATE TABLE IF NOT EXISTS sponsor_requests (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  ts TEXT NOT NULL,
+  county TEXT NOT NULL,
+  business TEXT NOT NULL,
+  line TEXT NOT NULL,
+  phone TEXT NOT NULL,
+  url TEXT NOT NULL,
+  email TEXT NOT NULL,
+  note TEXT,
+  status TEXT NOT NULL DEFAULT 'pending',   -- pending / approved / declined / ended
+  decided TEXT
+);
+CREATE INDEX IF NOT EXISTS sponsor_requests_county ON sponsor_requests (county, status);

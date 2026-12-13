@@ -41,6 +41,7 @@ import { dailyData } from "./daily.js";
 import { publish as publishEpisode, episodes, episodeHtml, EPISODE_CSS, EPISODE_JS, publishShort, latestShort, shortHtml, weeklyCardHtml } from "./episodes.js";
 import { outageHelp, COLD_SOURCES, tonightLow, FRIDGE_H } from "./outage_help.js";
 import { readQuote, saveQuote, removeQuote, purgeQuotes, quoteHtml, QUOTE_CSS } from "./quote.js";
+import { readSponsor, saveSponsor, approvedSponsor, takenCounties, decideSponsor, sponsorBody, SPONSOR_CSS } from "./sponsor.js";
 import { moved, originFor, SITE, PRINT_HOST, OLD_HOST } from "./domain.js";
 // (Dec 7, owner: "Should we have some sort of back button?") the Home Screen app has no browser bar, so a Back button shows there
 // only - not in a browser, not on the home page, not on paper. It goes back a page, or home when there's nothing to go back to.
@@ -1097,7 +1098,7 @@ function aboutPage(origin, snap) {
 <h2>Support</h2>
 <p>Local Signals is independent and free. If it helped you, you can <a href="${SUPPORT_URL}">chip in on Buy Me a Coffee</a> toward hosting and new features. Buy Me a Coffee handles the payment; Local Signals never sees it. Local Signals isn't a charity, so gifts aren't tax-deductible.</p>
 <p>The <a href="${origin}/ready">Be ready</a> page suggests a few power stations, each marked Paid link. ${hasAmazon() ? ASSOCIATE_NOTE + " " : ""}Picks are chosen for fit, never commission, and always come after the outage status and the free steps.</p>
-<p><b>How Local Signals is paid for.</b> Local Signals is free. It's paid for by clearly labeled links to backup power gear and by readers who chip in. Those never affect the data: outage numbers, reliability ranks, the news and the summaries are the same whether anything earns or not, and the free steps always come before anything to buy.</p>
+<p><b>How Local Signals is paid for.</b> Local Signals is free. It's paid for by clearly labeled links to backup power gear, by labeled county sponsors on Be ready (<a href="${origin}/sponsor">sponsor your county</a>), and by readers who chip in. Those never affect the data: outage numbers, reliability ranks, the news and the summaries are the same whether anything earns or not, and the free steps always come before anything to buy.</p>
 <p>The advice is general - follow your utility's and emergency officials' instructions first. In an emergency call 911.</p>
 <p>Privacy: Local Signals counts what was asked - which county, which tool or page, which kind of agent - never who. No IP addresses, no accounts, and a ZIP code is kept only as its first 3 digits. A page view counts once your browser has shown the page for 2 seconds (it sends the page's kind and place, nothing else). To count how many different people visit, your browser remembers on your own device the last day it was counted, and the first view each day says only "new" or "back" - nothing that tells us who you are. Two exceptions, both optional: the <a href="${origin}/access">get access</a> form keeps the email you give it, only to reply to you; <a href="${origin}/alerts">outage alerts</a> keep your phone's notification address and the places you picked, only to send the alerts - "Stop alerts" deletes them.</p>`, snap);
 }
@@ -1302,6 +1303,35 @@ ${EPISODE_JS}`, null, { desc: eps.length ? `Local Signals Weekly, ${md(eps[0].da
         return noStore(page(origin, "Quote request - Local Signals", gone ? `<h1>Your request is removed</h1><p>Nothing of it is kept.</p>` : `<h1>Nothing to remove</h1><p>That request was already removed, or is past 90 days and deleted.</p>`, null));
       }
       return noStore(page(origin, "Remove your quote request - Local Signals", `<h1>Remove your quote request?</h1><p>Your name and contact will be deleted and not shared.</p><form method="post"><button type="submit" style="font:inherit;font-weight:700;background:#1a4480;color:#fff;border:0;border-radius:6px;padding:10px 18px;min-height:44px">Remove my request</button></form>`, null));
+    }
+    // (Dec 13, owner: "yes that sounds right") county sponsors sign themselves up; the owner approves in Morty
+    if (path === "/sponsor" && request.method === "POST") {
+      let b = {};
+      try { b = JSON.parse((await request.text()).slice(0, 3000)); } catch (e) {}
+      const q = readSponsor(b);
+      if (q.spam) return json({ ok: true });
+      if (q.error) return json({ error: q.error }, 400);
+      const r = await saveSponsor(env, q).catch(() => ({ error: "That didn't save - please try again." }));
+      return json(r, r.error ? 400 : 200);
+    }
+    if (path === "/sponsor") {
+      log({ kind: "page", tool: "sponsor" });
+      const since = new Date(Date.now() - 30 * 864e5).toISOString();
+      const views = env && env.DB ? await cachedJson(ctx, `${origin}/__sponsor_views`, async () => ((await env.DB.prepare(`SELECT coalesce(county, '') county, count(*) n FROM calls WHERE kind = 'seen' AND tool = 'ready' AND ts >= ? AND coalesce(ua, '') NOT IN ('${OWNER_UA}', '${BURST_UA}', '${SELF_UA}') GROUP BY county ORDER BY n DESC`).bind(since).all()).results || []), 3600).catch(() => []) : [];
+      const taken = await takenCounties(env).catch(() => []);
+      const pick = (url.searchParams.get("county") || "").replace(/[^a-z-]/g, "");
+      return page(origin, "Sponsor your county - Local Signals", `<style>${QUOTE_CSS}${SPONSOR_CSS}</style>` + sponsorBody({ origin, esc, views, taken, pick }), null, { desc: "One labeled spot on Local Signals' backup power calculator, one installer per Maryland county.", url: `${origin}/sponsor` });
+    }
+    if (path === "/sponsor/list" || (path === "/sponsor/decide" && request.method === "POST")) {   // the owner's (Morty) - same key as /stats
+      const key = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+      if (!env.STATS_KEY || key !== env.STATS_KEY) return json({ error: "not allowed" }, 403);
+      if (!env.DB) return json({ error: "no database bound" }, 500);
+      if (path === "/sponsor/list") return json({ sponsors: (await env.DB.prepare("SELECT id, ts, county, business, line, phone, url, email, note, status, decided FROM sponsor_requests ORDER BY ts DESC LIMIT 200").all()).results || [] });
+      let b = {};
+      try { b = JSON.parse((await request.text()).slice(0, 300)); } catch (e) {}
+      const r = await decideSponsor(env, parseInt(b.id, 10), String(b.status || ""));
+      if (r.ok && ctx && typeof caches !== "undefined" && caches.default) ctx.waitUntil(caches.default.delete(`${origin}/__sponsor/${r.county}`));   // live (or gone) right away
+      return json(r, r.error ? 400 : 200);
     }
     if (path === "/quote/list") {   // the owner's view - same key as /stats
       const key = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
@@ -1598,7 +1628,7 @@ ${EPISODE_JS}`, null, { desc: eps.length ? `Local Signals Weekly, ${md(eps[0].da
     }
     if (path === "/api/click" && request.method === "POST") {   // (Dec 8, owner) which product picks people open - an id, nothing about them
       const id = (await request.text()).slice(0, 40);
-      if (PRODUCTS.some(p => p.id === id) || ESSENTIALS.some(p => p.id === id || (p.extra && p.extra.id === id)) || sponsorIds().includes(id)) log({ kind: "click", tool: id });
+      if (PRODUCTS.some(p => p.id === id) || ESSENTIALS.some(p => p.id === id || (p.extra && p.extra.id === id)) || sponsorIds().includes(id) || /^sponsor-[a-z-]{2,30}-(call|site)$/.test(id)) log({ kind: "click", tool: id });   // (Dec 13) any county's sponsor
       return new Response(null, { status: 204 });
     }
     if (path === "/survey" && request.method === "POST") {   // (Dec 6, owner: "yes") the one-tap question - anonymous
@@ -1615,7 +1645,7 @@ ${EPISODE_JS}`, null, { desc: eps.length ? `Local Signals Weekly, ${md(eps[0].da
       log({ kind: "page", tool: "ready", zip: zr || undefined, county: rc || undefined });   // (Dec 9) by county, for the sponsor pitch
       const outNow = zr ? ((forZip(zr, await snapFn()) || {}).out || 0) >= ZIP_FEW : false;
       const rlow = rc && env && env.DB ? await cachedJson(ctx, `${origin}/__low/${rc}`, async () => ({ v: await tonightLow(env, rc) }), 900).then(x => x && Number.isFinite(x.v) ? x.v : null).catch(() => null) : null;   // (Dec 11) for the free ways   // (Dec 8) no product picks while this ZIP is out
-      return page(origin, "Be ready: backup power - Local Signals", `<style>${READY_CSS}${QUOTE_CSS}</style>` + readyBody({ origin, county: rc, countyName: zr ? (((placeOf(zr) || {}).county || {}).name || "") : "", low: rlow, zip: zr, place: zr ? placeOf(zr).place : "", typical: rel && rel.outages ? rel.typical : 0, esc, outNow, longest: longestLine(lg, t => new Date(t).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/New_York" })) }), null,
+      return page(origin, "Be ready: backup power - Local Signals", `<style>${READY_CSS}${QUOTE_CSS}</style>` + readyBody({ origin, county: rc, countyName: zr ? (((placeOf(zr) || {}).county || {}).name || "") : "", low: rlow, sponsor: rc && env && env.DB ? await cachedJson(ctx, `${origin}/__sponsor/${rc}`, async () => ({ v: await approvedSponsor(env, rc) }), 300).then(x => x && x.v).catch(() => null) : null, zip: zr, place: zr ? placeOf(zr).place : "", typical: rel && rel.outages ? rel.typical : 0, esc, outNow, longest: longestLine(lg, t => new Date(t).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/New_York" })) }), null,
         { desc: "How much battery would keep your fridge, phones and Wi-Fi running through a power outage?", url: `${origin}/ready${zr ? "?zip=" + zr : ""}` });
     }
     if (path === "/sitemap.xml") {   // (Dec 7) for search engines on the new address: the pages people search for - every county and ZIP code

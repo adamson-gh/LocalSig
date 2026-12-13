@@ -55,8 +55,8 @@ export function specLine(p) {
   if (p.kind === "gas") return `${n(p.w)} W running (${n(p.surge)} W starting) · ${p.fuel || "gasoline"} · about ${n(p.lbs)} lb`;
   return "";
 }
-export function fitsHtml(esc, products = PRODUCTS, county = "") {
-  const sp = county && SPONSORS[county];
+export function fitsHtml(esc, products = PRODUCTS, county = "", sponsor = null) {
+  const sp = sponsor || (county && SPONSORS[county]);   // (Dec 13) an approved sign-up (D1) first, then the hand-kept list
   if (!products.length) return "";
   // (Dec 10, owner) the "Specs from the maker, checked ..." line is off the page; each product keeps its checked date in products.js
   return `<section id="fits"><h2>Ways to keep power on</h2>
@@ -70,7 +70,7 @@ export function fitsHtml(esc, products = PRODUCTS, county = "") {
 <p class="safe">Outdoors only, 20\u00a0ft\u00a0away.</p>` : ""}
 <p class="pw">${esc(p.why)}${/\.$/.test(p.why) ? "" : "."}${p.kind === "gas" ? " It's 120 V: no central air or heat pump." : ""}</p>
 ${p.kind === "home" ? `<p class="pl"><a class="go" href="#quote">Get a quote</a><span class="paid">Free, no obligation</span></p>` : ""}${p.kind === "home" && sp ? `<p class="spn"><span class="sp">Sponsored</span> <b>${esc(sp.name)}</b></p><p class="ps">${esc(sp.line)}</p>
-<p class="pl"><a class="go" href="tel:${esc(String(sp.phone).replace(/[^\d]/g, ""))}" rel="sponsored" data-id="sponsor-${esc(county)}-call">Call ${esc(sp.phone)}</a><a class="go2" href="${esc(sp.url)}" target="_blank" rel="sponsored noopener" data-id="sponsor-${esc(county)}-site">Visit their site</a></p>` : ""}
+<p class="pl"><a class="go" href="tel:${esc(String(sp.phone).replace(/[^\d]/g, ""))}" rel="sponsored" data-id="sponsor-${esc(county)}-call">Call ${esc(sp.phone)}</a><a class="go2" href="${esc(sp.url)}" target="_blank" rel="sponsored noopener" data-id="sponsor-${esc(county)}-site">Visit their site</a></p>` : ""}${p.kind === "home" && !sp && county ? `<p class="src spf">Install backup power here? <a href="/sponsor?county=${esc(county)}">Sponsor this spot</a></p>` : ""}
 ${p.url ? `<p class="pl"><a class="go main" href="${esc(p.url)}" target="_blank" rel="sponsored noopener" data-id="${esc(p.id)}" data-see="See ${esc(storeWords(p))}" data-order="Order ${esc(storeWords(p))}">See ${esc(storeWords(p))}</a><span class="paid">Paid link</span></p>` : ""}</div>`).join("")}</div>
 <p class="src">${esc(PAID_NOTE)}${hasAmazon(products) ? " " + esc(ASSOCIATE_NOTE) : ""}</p></section>`;
 }
@@ -84,7 +84,7 @@ ${p.what ? `<p class="kind">${esc(p.what)}</p>` : ""}<p class="pn"><b>${esc(p.na
 ${p.url ? `<p class="pl"><a class="go main" href="${esc(p.url)}" target="_blank" rel="sponsored noopener" data-id="${esc(p.id)}">See ${esc(storeWords(p))}</a> <span class="paid">Paid link</span></p>` : ""}${p.extra && p.extra.url ? `<p class="pl"><a class="go xtra" href="${esc(p.extra.url)}" target="_blank" rel="sponsored noopener" data-id="${esc(p.extra.id)}">${esc(p.extra.label)}</a> <span class="paid">Paid link</span></p>` : ""}</div></div>`).join("")}</div>
 ${items.some(p => (p.url || (p.extra && p.extra.url))) ? `<p class="src">${esc(PAID_NOTE)}${items.some(p => p.store === "Amazon" && (p.url || (p.extra && p.extra.url))) ? " " + esc(ASSOCIATE_NOTE) : ""}</p>` : ""}</section>`;
 }
-export function readyBody({ origin, zip, place, typical, esc, longest, outNow = 0, county = "", countyName = "", low = null }) {
+export function readyBody({ origin, zip, place, typical, esc, longest, outNow = 0, county = "", countyName = "", low = null, sponsor = null }) {
   const ls = lengths(typical), first = ls[0].h;
   const where = zip ? `ZIP ${esc(zip)}${place ? " (" + esc(place) + ")" : ""}` : "";
   const cos = (POWER_BY_COUNTY[county] || []).map(c => `${esc(c)} <a style="white-space:nowrap" href="tel:${lineOf(c, county).replace(/[^\d]/g, "")}">${lineOf(c, county)}</a>`).join(" · ");
@@ -104,7 +104,7 @@ ${"" /* (Dec 13, owner: "get rid of the plan for that card") the longest-outage 
 <div class="need" aria-live="polite"><div>You'd need about<b id="wh"></b></div><div>That's<b id="sz" style="font-size:18px"></b></div></div>
 <p class="bf" id="bf" aria-live="polite"></p>
 <p class="src" id="rn"></p></div>
-${fitsHtml(esc, PRODUCTS, county)}
+${fitsHtml(esc, PRODUCTS, county, sponsor)}
 ${essentialsHtml(esc)}
 ${quoteHtml(esc, zip, county)}
 <h2>What to look for</h2><ul class="steps look">

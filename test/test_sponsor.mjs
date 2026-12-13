@@ -1,0 +1,37 @@
+// (Dec 13, owner: "yes that sounds right") county sponsors sign up on /sponsor; the spot shows on Be ready only after the owner
+// approves it (Morty, same key as /stats). Made-up businesses in an in-memory D1. node test/test_sponsor.mjs
+import { readFileSync } from "node:fs";
+import { DatabaseSync } from "node:sqlite";
+import W from "../src/worker.js";
+import { readSponsor } from "../src/sponsor.js";
+let pass = 0, fail = 0;
+const check = (name, ok, got) => { if (ok) pass++; else { fail++; console.log("  FAIL", name, got === undefined ? "" : String(typeof got === "string" ? got : JSON.stringify(got)).slice(0, 400)); } };
+const sql = new DatabaseSync(":memory:"); sql.exec(readFileSync(new URL("../schema.sql", import.meta.url), "utf-8"));
+const stmt = (q, a) => ({ run: async () => sql.prepare(q).run(...a), first: async () => sql.prepare(q).get(...a) ?? null, all: async () => ({ results: sql.prepare(q).all(...a) }) });
+const DB = { prepare: q => ({ bind: (...a) => stmt(q, a), first: async () => sql.prepare(q).get() ?? null, all: async () => ({ results: sql.prepare(q).all() }), run: async () => sql.prepare(q).run() }), batch: async ss => { for (const x of ss) await x.run(); } };
+const env = { DB, STATS_KEY: "k" };
+const fake = async u => (u.includes("opendata") ? new Response(JSON.stringify([{ area: "Montgomery", outages: "0", customers: "391084", percent_out: "0", dt_stamp: "2026-12-06T08:31:00.000" }])) : new Response("{}"));
+const go = (p, init) => W.fetch(new Request("https://ls.test" + p, init), env, { waitUntil: () => {} }, fake);
+const good = { county: "montgomery", business: "Example Electric", line: "Installs standby generators", phone: "(301) 555-0100", url: "https://example.com", email: "Owner@Example.com", agree: true };
+check("the form: needs a county, a website, an email and the box", /county/.test(readSponsor({ ...good, county: "nowhere" }).error) && /website/.test(readSponsor({ ...good, url: "example" }).error) && /email/.test(readSponsor({ ...good, email: "x" }).error) && /box/.test(readSponsor({ ...good, agree: false }).error));
+check("the form: tidies the phone and email", readSponsor(good).phone === "301-555-0100" && readSponsor(good).email === "owner@example.com");
+const pg = await (await go("/sponsor?county=montgomery")).text();
+check("/sponsor: what you get, the rules, the price, the form, the county picked", /Sponsor your county/.test(pg) && /Always labeled Sponsored/.test(pg) && /\$49 a month/.test(pg) && /id="spf"/.test(pg) && /value="montgomery" selected/.test(pg));
+check("/sponsor: its script parses", (() => { try { new Function(pg.match(/<script>\(function\(\)\{var f=document.getElementById\("spf"\)[\s\S]*?<\/script>/)[0].replace(/<\/?script>/g, "")); return true; } catch (e) { return false; } })());
+const post = b => go("/sponsor", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(b) });
+check("sign-up saved as pending", (await post(good)).status === 200 && sql.prepare("SELECT status FROM sponsor_requests").get().status === "pending");
+check("a bot's sign-up isn't kept", (await post({ ...good, website2: "x" })).status === 200 && sql.prepare("SELECT count(*) n FROM sponsor_requests").get().n === 1);
+const ready = async () => (await go("/ready?zip=20850")).text();
+let r = await ready();
+check("Be ready: pending isn't shown; the empty spot offers 'Sponsor this spot'", !/Example Electric/.test(r) && /href="\/sponsor\?county=montgomery">Sponsor this spot/.test(r));
+check("owner list needs the key", (await go("/sponsor/list")).status === 403 && (await (await go("/sponsor/list", { headers: { authorization: "Bearer k" } })).json()).sponsors.length === 1);
+const decide = (id, status) => go("/sponsor/decide", { method: "POST", headers: { authorization: "Bearer k", "content-type": "application/json" }, body: JSON.stringify({ id, status }) });
+check("approve", (await decide(1, "approved")).status === 200);
+r = await ready();
+check("Be ready: the approved sponsor shows, labeled, with call and site", /<span class="sp">Sponsored<\/span> <b>Example Electric<\/b>/.test(r) && /href="tel:3015550100"/.test(r) && !/Sponsor this spot/.test(r));
+check("a second sponsor for a taken county is refused", (await post({ ...good, business: "Other Co" })).status === 400);
+check("/sponsor shows the county as taken", /value="montgomery" disabled[^>]*>Montgomery County \(taken\)/.test(await (await go("/sponsor")).text()));
+check("ended: the spot comes down", (await decide(1, "ended")).status === 200 && !/Example Electric/.test(await ready()));
+check("sponsor taps are counted for any county", (await go("/api/click", { method: "POST", body: "sponsor-montgomery-call" })).status < 500);
+console.log(fail ? `TESTS FAILED: ${fail} failed, ${pass} passed` : `test_sponsor ok (${pass})`);
+if (fail) process.exit(1);
