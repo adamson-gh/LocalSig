@@ -34,7 +34,7 @@ check("About links to it", /href="https:\/\/localsig\.test\/ready">how much back
   check("plan lengths: the next option up", planFor(9) === 12 && planFor(12) === 12 && planFor(30) === 48 && planFor(100) === 48);
   const esc = x => String(x);
   const body = readyBody({ origin: "https://x.test", zip: "20812", place: "Clarksburg", typical: 2, esc, longest: L });
-  check("the page shows the line and a Plan for that button tied to a length option", /class="worst"/.test(body) && /id="plan" data-plan="48"/.test(body) && /data-h="48"/.test(body));
+  check("no Plan for that card on the page (owner, Dec 13); the 2-day option is still there", !/class="worst"/.test(body) && !/Plan for that/.test(body) && /data-h="48"/.test(body));
   check("what to look for: Wh, 500 W, LiFePO4, solar", /What to look for/.test(body) && /500 W or more/.test(body) && /LiFePO4/.test(body) && /solar input/.test(body));
   check("typical reads in words, no decimals", /typically lasted about 2 hours\./.test(body), body.slice(0, 600));
   check("no longest: no callout", !/class="worst"/.test(readyBody({ origin: "o", zip: "", place: "", typical: 0, esc, longest: null }))); }

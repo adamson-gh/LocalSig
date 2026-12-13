@@ -93,7 +93,7 @@ export function readyBody({ origin, zip, place, typical, esc, longest, outNow = 
 ${zip ? `<p class="now"><a href="${origin}/zip/${esc(zip)}">Power out right now? Here's what to do</a></p>` : `<p class="now"><a href="${origin}/help/just-me">Power out right now? Here's what to do</a></p>`}
 <p class="sub">How much battery would keep what matters running - and what you won't need to buy.</p>
 <div class="card"><p><b>1. How long?</b>${zip && Number(typical) > 0 ? ` Outages in ${where} have typically lasted about ${esc(hm(Number(typical), { long: true }))}.` : ""}</p>
-${longest ? `<div class="worst"><p>${esc(longest.text)}</p><button type="button" id="plan" data-plan="${longest.plan}">Plan for that</button></div>` : ""}
+${"" /* (Dec 13, owner: "get rid of the plan for that card") the longest-outage note and its button are off the page (longestLine stays, unused here) */}
 <div class="chips" id="hrs">${ls.map(o => `<button type="button" data-h="${o.h}" aria-pressed="${o.h === first}">${esc(o.label)}</button>`).join("")}</div>
 <p style="margin-top:16px"><b>2. What do you want to keep running?</b></p>
 <div class="chips" id="dev">${DEVICES.map(d => `<button type="button" data-id="${d.id}" data-w="${d.w}"${d.ac ? ' data-ac="1"' : ""}${d.motor ? ' data-m="1"' : ""}${d.note ? ` data-note="${esc(d.note)}"` : ""} aria-pressed="${!!d.on}">${esc(d.name)}</button>`).join("")}</div>

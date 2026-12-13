@@ -1,4 +1,6 @@
 # Changelog
+## 0.23.7 - 2026-12-13
+- Be ready: removed the longest-outage "Plan for that" card (owner). The 2-day option stays in the length choices.
 ## 0.23.6 - 2026-12-13
 - ZIP page: Be ready sits between the streak card and "How NNNNN stacks up" (owner) - passed into cardHtml as `between`.
 ## 0.23.5 - 2026-12-13
