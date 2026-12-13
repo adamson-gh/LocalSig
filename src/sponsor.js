@@ -70,43 +70,61 @@ export async function decideSponsor(env, id, status, now = Date.now()) {
   return changed(r) ? { ok: true, county: row.county, paid: !!row.paypal_sub } : { error: "not changed" };
 }
 
-/** /sponsor. views: [{ county, n }] Be ready views by county, last 30 days. */
+/** /sponsor. views: [{ county, n }] Be ready views by county, last 30 days. (Dec 13, owner: "polish it... make it an easy decision and
+ * easy to follow") the facts up top, a live preview of their own spot, three steps, one price card, short answers, then the form. */
 export function sponsorBody({ origin, esc, views = [], taken = [], pick = "" }) {
   const name = s => (COUNTIES.find(c => c.slug === s) || {}).name || s;
-  const top = views.filter(v => v.county).slice(0, 5);
+  const top = views.filter(v => v.county)[0];
   const total = views.reduce((s, v) => s + (v.n || 0), 0);
+  const open = COUNTIES.length - taken.length;
   const opts = COUNTIES.map(c => `<option value="${c.slug}"${taken.includes(c.slug) ? " disabled" : ""}${c.slug === pick && !taken.includes(c.slug) ? " selected" : ""}>${esc(c.name)}${taken.includes(c.slug) ? " (taken)" : ""}</option>`).join("");
-  return `<h1>Sponsor your county</h1>
-<p class="sub">Reach Maryland homeowners at the moment they're working out how to keep their power on - with one labeled spot, one installer per county.</p>
-<section class="card sp-how"><h2>What you get</h2>
-<div class="sp-demo" aria-label="How the spot looks"><p class="kind">Whole-home backup</p><p><span class="sp">Sponsored</span> <b>Your Business Name</b></p><p class="src">Installs standby generators and home batteries in your county</p><p><span class="go">Call 301-555-0100</span> <span class="go2">Visit their site</span></p></div>
-<ul><li><b>Where:</b> on Be ready, Local Signals' backup power calculator, in the whole-home backup tile - shown only to visitors whose ZIP is in your county.</li>
-<li><b>When:</b> right after they pick what they'd keep running and for how long, and the answer is a whole-home system.</li>
-<li><b>Only you:</b> one sponsor per county.</li>
-<li><b>A monthly report:</b> views of your spot, calls and website taps.</li></ul></section>
+  const ok = `<svg class="sp-ok" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#00703c"/><path d="m5.5 10.2 3 3 6-6.4" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  return `<div class="sp-hero"><h1>Sponsor your county</h1>
+<p class="sub">Put your business in front of Maryland homeowners at the moment they decide they need backup power.</p>
+<ul class="sp-facts"><li><b>$${PRICE}</b> a month</li><li><b>One</b> installer per county</li><li><b>Cancel</b> anytime</li></ul>
+<p><a class="sp-cta" href="#join">Claim your county</a> <span class="src">${esc(String(open))} of ${COUNTIES.length} counties still open</span></p></div>
+<section class="card"><h2>What homeowners see</h2>
+<div class="sp-two"><div class="sp-demo" aria-label="How the spot looks"><p class="kind">Whole-home backup</p><p><span class="sp">Sponsored</span> <b>Your Business Name</b></p><p class="src">Installs standby generators and home batteries in your county</p><p><span class="go">Call 301-555-0100</span> <span class="go2">Visit their site</span></p></div>
+<ul class="sp-list"><li>${ok}<span><b>At the right moment.</b> On Be ready, our backup power calculator, right after a homeowner finds out a whole-home system is what they need.</span></li>
+<li>${ok}<span><b>Only you.</b> One sponsor per county, shown only to visitors whose ZIP is in it.</span></li>
+<li>${ok}<span><b>See what it brings.</b> A monthly count of views, calls and website taps.</span></li></ul></div></section>
 <section class="card"><h2>Who sees it</h2>
-<p>Be ready was viewed <b>${esc(String(total))}</b> times in the last 30 days${top.length ? `, most in ${top.map(v => `${esc(name(v.county))} (${esc(String(v.n))})`).join(", ")}` : ""}. Local Signals is new and growing; founding sponsors keep their price as it grows.</p></section>
-<section class="card"><h2>The rules</h2><ol class="steps">
-<li><b>The free answer comes first.</b> If a visitor only needs a power bank, Be ready says so before your spot appears - the people who reach you need a whole-home system.</li>
-<li><b>Always labeled Sponsored.</b></li>
-<li><b>Nothing about visitors is kept or sold.</b> You get counts; people call or visit you directly.</li>
-<li><b>Kept apart from the facts.</b> Sponsors never appear on outage numbers, records or rankings, and can't change what the site says.</li></ol></section>
-<section class="card"><h2>Price</h2><p><b>Founding sponsor: $${PRICE} a month</b>, locked for 6 months. Month to month - cancel anytime in your PayPal account; your spot comes down at the end of the paid month.</p></section>
-<section class="card" id="join"><h2>Sign up</h2>
-<p class="src">1. Tell us what your spot should say. 2. Start your monthly payment with PayPal. 3. We review it within 2 business days and it goes live - or, if it isn't a fit, you get a full refund.</p>
+<div class="sp-stats"><div><b>${esc(String(total))}</b><span>Be ready views in the last 30 days</span></div>${top ? `<div><b>${esc(String(top.n))}</b><span>of them in ${esc(name(top.county))}</span></div>` : ""}<div><b>24/7</b><span>outage status for every Maryland ZIP code</span></div></div>
+<p class="src">Local Signals is new and growing. Founding sponsors keep their price as it grows.</p></section>
+<section class="card"><h2>How it works</h2><ol class="sp-steps">
+<li><b>Tell us what your spot says</b><span>Business name, one line, phone and website. About 3 minutes.</span></li>
+<li><b>Subscribe with PayPal</b><span>$${PRICE} a month, PayPal or any card.</span></li>
+<li><b>We review it and it goes live</b><span>Within 2 business days. Not a fit? A full refund.</span></li></ol></section>
+<section class="card"><h2>Why homeowners trust the spot</h2><ul class="sp-list">
+<li>${ok}<span><b>The free answer comes first.</b> If a phone power bank is enough, Be ready says so - the people who reach you need a whole-home system.</span></li>
+<li>${ok}<span><b>Always labeled Sponsored,</b> and never on outage numbers, records or rankings.</span></li>
+<li>${ok}<span><b>Nothing about visitors is kept or sold.</b> People call or visit you directly.</span></li></ul></section>
+<section class="card sp-price"><p class="pp-n">Founding sponsor</p><p class="sp-amt"><b>$${PRICE}</b> / month</p>
+<ul class="sp-list"><li>${ok}<span>Price locked for 6 months</span></li><li>${ok}<span>Month to month - cancel anytime in PayPal; your spot comes down at the end of the paid month</span></li><li>${ok}<span>Full refund if we don't approve it</span></li></ul>
+<p><a class="sp-cta" href="#join">Claim your county</a></p></section>
+<section class="card"><h2>Questions</h2>
+<details><summary>How soon does my spot go live?</summary><p>Within 2 business days of signing up. We email you when it's up.</p></details>
+<details><summary>Can I change what my spot says?</summary><p>Yes. Reply to our email with the new wording and we'll update it.</p></details>
+<details><summary>What if my county is taken?</summary><p>One sponsor per county keeps the spot yours alone. If it frees up, it opens here again.</p></details>
+<details><summary>Do you share visitors' details with me?</summary><p>No. Local Signals keeps nothing about who visitors are. You get counts, and people contact you directly.</p></details></section>
+<section class="card" id="join"><p class="pp-n">Step 1 of 2</p><h2>Your spot</h2>
+<p class="src">As you type, the preview shows what homeowners will see.</p>
+<div class="sp-demo sp-live" aria-live="polite"><p class="kind">Whole-home backup</p><p><span class="sp">Sponsored</span> <b id="pvn">Your Business Name</b></p><p class="src" id="pvl">One line about what you install</p><p><span class="go" id="pvp">Call your number</span> <span class="go2">Visit their site</span></p></div>
 <form id="spf" novalidate><div class="qg">
 <label class="w2">County <select name="county" required><option value="">Choose</option>${opts}</select></label>
 <label class="w2">Business name <input name="business" maxlength="80" required></label>
-<label class="w2">One line about what you install <input name="line" maxlength="120" placeholder="Installs standby generators and home batteries in Montgomery County" required></label>
+<label class="w2">One line about what you install <input name="line" maxlength="120" placeholder="Installs standby generators and home batteries" required></label>
 <label>Phone for customers <input name="phone" inputmode="tel" autocomplete="tel" required></label>
 <label>Website <input name="url" inputmode="url" placeholder="https://" required></label>
 <label class="w2">Your email (to reach you about the spot; not shown) <input name="email" inputmode="email" autocomplete="email" required></label>
 <label class="w2">Anything we should know? (optional) <input name="note" maxlength="300"></label></div>
 <input name="website2" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
-<label class="qc"><input type="checkbox" name="agree"> I'm a licensed installer serving this county, and I agree to the rules above.</label>
-<button type="submit">Send and continue</button> <span id="spr" role="status" class="src"></span></form></section>
+<label class="qc"><input type="checkbox" name="agree"><span>I'm a licensed installer serving this county, and I agree to the rules above.</span></label>
+<button type="submit">Continue to payment</button> <span id="spr" role="status" class="src"></span></form></section>
 <script>(function(){var f=document.getElementById("spf"),r=document.getElementById("spr"),plan=${JSON.stringify(PAYPAL_PLAN_ID)},cid=${JSON.stringify(PAYPAL_CLIENT_ID)};
-function pay(tok,b){var e=function(x){return String(x).replace(/[&<>"']/g,function(c){return "&#"+c.charCodeAt(0)+";"})},cn=f.county.options[f.county.selectedIndex].text;
+function pv(id,v,d){document.getElementById(id).textContent=v.trim()||d}
+f.business.oninput=function(){pv("pvn",f.business.value,"Your Business Name")};f.line.oninput=function(){pv("pvl",f.line.value,"One line about what you install")};f.phone.oninput=function(){pv("pvp",f.phone.value?"Call "+f.phone.value:"","Call your number")};
+function pay(tok,b){var lv=document.querySelector(".sp-live");if(lv)lv.remove();var e=function(x){return String(x).replace(/[&<>"']/g,function(c){return "&#"+c.charCodeAt(0)+";"})},cn=f.county.options[f.county.selectedIndex].text;
 f.innerHTML="<div class='pp-step'><p class='pp-n'>Step 2 of 2</p><h3>Subscribe to finish signing up</h3><p>Your details for <b>"+e(b.business)+"</b> in <b>"+e(cn)+"</b> are in. Subscribe below for $${PRICE} a month to complete your sign-up.</p><div id='ppb'></div><p class='src'>Nothing goes live until we review it, within 2 business days. Not a fit? You get a full refund. Cancel anytime in your PayPal account.</p></div>";
 var s=document.createElement("script");s.src="https://www.paypal.com/sdk/js?client-id="+encodeURIComponent(cid)+"&vault=true&intent=subscription&disable-funding=credit,paylater";s.setAttribute("data-sdk-integration-source","button-factory");
 s.onload=function(){paypal.Buttons({style:{shape:"rect",color:"gold",layout:"vertical",label:"subscribe",height:48},createSubscription:function(d,a){return a.subscription.create({plan_id:plan})},
@@ -121,4 +139,13 @@ export function thanksBody(origin) {
   return `<h1>Thank you - you're subscribed</h1><p class="sub">Your $${PRICE}/month PayPal subscription is set up. We'll review your spot within 2 business days and email you when it's live. Not a fit? You get a full refund.</p>
 <p>You can cancel anytime from your PayPal account; your spot comes down at the end of the paid month.</p><p><a href="${origin}/ready">See Be ready</a> · <a href="${origin}/">Local Signals home</a></p>`;
 }
-export const SPONSOR_CSS = `.pp-step h3{margin:2px 0 8px;font-size:20px}.pp-n{margin:0;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ok)}#ppb{background:#fff;border:1px solid #dfe1e2;border-radius:12px;padding:16px 16px 6px;max-width:380px;margin:14px 0 12px;color-scheme:light}#join .qg{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;margin:10px 0}#join .w2{grid-column:1/-1}#join label{display:block;margin:0;font-size:14px}#join .qg input,#join .qg select{display:block;width:100%;max-width:none;font:inherit;padding:6px 8px;border:1px solid #888;border-radius:6px;min-height:44px;box-sizing:border-box;background:var(--bg);color:var(--ink);margin-top:2px}#join .qc{display:flex;gap:8px;align-items:flex-start;margin:12px 0 10px;font-size:14px}#join .qc input{margin-top:3px;width:20px;height:20px;flex:none}#join button{font:inherit;font-weight:700;background:#1a4480;color:#fff;border:0;border-radius:6px;padding:10px 18px;min-height:44px;cursor:pointer}@media (max-width:520px){#join .qg{grid-template-columns:1fr}}.sp-demo{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:6px 0 12px;max-width:420px}.sp-demo p{margin:4px 0}.sp-demo .kind{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}.sp{font-size:12px;font-weight:700;background:var(--band);color:var(--mute);border-radius:4px;padding:2px 6px}.sp-demo .go,.sp-demo .go2{display:inline-block;font-weight:700;border-radius:6px;padding:7px 12px;margin:4px 6px 0 0}.sp-demo .go{background:#00703c;color:#fff}.sp-demo .go2{border:2px solid var(--link);color:var(--link)}#join a.go{display:inline-block;font-weight:700;background:#00703c;color:#fff;border-radius:8px;padding:12px 18px;text-decoration:none}`;
+export const SPONSOR_CSS = `.sp-hero{margin:4px 0 18px}.sp-hero .sub{font-size:18px;max-width:640px}.sp-facts{list-style:none;padding:0;margin:14px 0;display:flex;flex-wrap:wrap;gap:8px}.sp-facts li{background:var(--okbg);color:var(--ink);border-radius:999px;padding:7px 14px;font-size:15px}.sp-facts b{color:var(--ok)}
+a.sp-cta{display:inline-block;font-weight:700;font-size:17px;background:#00703c;color:#fff;border-radius:8px;padding:12px 22px;text-decoration:none;margin-right:10px}a.sp-cta:hover{background:#005c31}
+.sp-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:18px;align-items:start}@media (max-width:700px){.sp-two{grid-template-columns:1fr}}
+.sp-list{list-style:none;padding:0;margin:8px 0;display:flex;flex-direction:column;gap:10px}.sp-list li{display:flex;gap:10px;align-items:flex-start}.sp-ok{flex:none;margin-top:2px}
+.sp-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:8px 0}.sp-stats div{background:var(--band);border-radius:10px;padding:12px 14px}.sp-stats b{display:block;font-size:28px;line-height:1.1}.sp-stats span{font-size:14px;color:var(--mute)}
+.sp-steps{list-style:none;counter-reset:s;padding:0;margin:8px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}.sp-steps li{counter-increment:s;border:1px solid var(--line);border-radius:10px;padding:12px 14px}.sp-steps li::before{content:counter(s);display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:#1a4480;color:#fff;font-weight:700;margin-bottom:6px}.sp-steps b{display:block}.sp-steps span{font-size:14px;color:var(--mute)}
+.sp-price{border:2px solid #00703c}.sp-amt{margin:2px 0 6px;font-size:18px}.sp-amt b{font-size:40px}
+details{border-top:1px solid var(--line);padding:10px 0}details:first-of-type{border-top:0}summary{cursor:pointer;font-weight:700}details p{margin:8px 0 0}
+.sp-live{margin:10px 0 16px}#join .qc{display:flex;gap:10px;align-items:flex-start;margin:14px 0 12px;font-size:15px;cursor:pointer}#join .qc input{flex:none;width:20px;height:20px;min-height:0;margin:2px 0 0;padding:0}
+.pp-step h3{margin:2px 0 8px;font-size:20px}.pp-n{margin:0;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ok)}#ppb{background:#fff;border:1px solid #dfe1e2;border-radius:12px;padding:16px 16px 6px;max-width:380px;margin:14px 0 12px;color-scheme:light}#join .qg{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;margin:10px 0}#join .w2{grid-column:1/-1}#join label{display:block;margin:0;font-size:14px}#join .qg input,#join .qg select{display:block;width:100%;max-width:none;font:inherit;padding:6px 8px;border:1px solid #888;border-radius:6px;min-height:44px;box-sizing:border-box;background:var(--bg);color:var(--ink);margin-top:2px}#join button{font:inherit;font-weight:700;background:#1a4480;color:#fff;border:0;border-radius:6px;padding:10px 18px;min-height:44px;cursor:pointer}@media (max-width:520px){#join .qg{grid-template-columns:1fr}}.sp-demo{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:6px 0 12px;max-width:420px}.sp-demo p{margin:4px 0}.sp-demo .kind{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}.sp{font-size:12px;font-weight:700;background:var(--band);color:var(--mute);border-radius:4px;padding:2px 6px}.sp-demo .go,.sp-demo .go2{display:inline-block;font-weight:700;border-radius:6px;padding:7px 12px;margin:4px 6px 0 0}.sp-demo .go{background:#00703c;color:#fff}.sp-demo .go2{border:2px solid var(--link);color:var(--link)}#join a.go{display:inline-block;font-weight:700;background:#00703c;color:#fff;border-radius:8px;padding:12px 18px;text-decoration:none}`;
