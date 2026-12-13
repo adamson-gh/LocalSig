@@ -1,4 +1,6 @@
 # Changelog
+## 0.24.2 - 2026-12-13
+- /sponsor: the sign-up form gets its own layout - full-width fields, two columns on a laptop, one on a phone (the quote box's styles didn't reach it).
 ## 0.24.1 - 2026-12-13
 - /sponsor: the owner's PayPal subscription button ($49/month plan) appears after the form; its approval notes the PayPal subscription id on that sign-up (a one-time token ties them; only its hash is kept), then sends the sponsor to /sponsor/thanks. No alert popups. Morty's list shows paid / not paid yet.
 ## 0.24.0 - 2026-12-13

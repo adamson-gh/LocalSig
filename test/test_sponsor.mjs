@@ -25,6 +25,7 @@ const paid = b => go("/sponsor/paid", { method: "POST", headers: { "content-type
 check("PayPal approval notes the subscription id on that sign-up; a wrong token or id is refused", (await paid({ token: "0".repeat(32), sub: "I-ABC12345" })).status === 400 && (await paid({ token: sj.token, sub: "bad" })).status === 400
   && (await paid({ token: sj.token, sub: "I-ABC12345" })).status === 200 && sql.prepare("SELECT paypal_sub FROM sponsor_requests").get().paypal_sub === "I-ABC12345");
 check("/sponsor: the PayPal plan is wired in, and no alert() popups", /P-7AF56086JS123143FNMPNLFA/.test(pg) && /intent=subscription/.test(pg) && !/alert\(/.test(pg) && /\/sponsor\/thanks/.test(pg));
+check("/sponsor: the form has its own layout (stacked fields, not the quote box's)", /#join \.qg\{display:grid/.test(pg));
 check("/sponsor/thanks", /you're subscribed/.test(await (await go("/sponsor/thanks")).text()));
 check("a bot's sign-up isn't kept", (await post({ ...good, website2: "x" })).status === 200 && sql.prepare("SELECT count(*) n FROM sponsor_requests").get().n === 1);
 const ready = async () => (await go("/ready?zip=20850")).text();
