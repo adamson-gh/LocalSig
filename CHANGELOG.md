@@ -1,4 +1,7 @@
 # Changelog
+## 0.23.2 - 2026-12-13
+- ZIP page: the water main heads-up (river low) moved right under the status card so people see it first (owner).
+- ZIP page: Be ready is an action step - a tile with a battery-gauge badge, "how much backup power do you need?", what you get, and a Start pill (owner: "more of an action step with a badge").
 ## 0.23.1 - 2026-12-13
 - Solar spot: two dated facts (owner: "Include both facts") - net metering closes to new customers in mid-2027; the state Solar Access Program pays $750/kW up to $7,500 for lower/moderate incomes, applications close May 31, 2027 (links to MEA).
 ## 0.23.0 - 2026-12-13
