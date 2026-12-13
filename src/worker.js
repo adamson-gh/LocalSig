@@ -42,6 +42,7 @@ import { publish as publishEpisode, episodes, episodeHtml, EPISODE_CSS, EPISODE_
 import { outageHelp, COLD_SOURCES, tonightLow, FRIDGE_H } from "./outage_help.js";
 import { readQuote, saveQuote, removeQuote, purgeQuotes, quoteHtml, QUOTE_CSS } from "./quote.js";
 import { addOutreach, approveOutreach, stopOutreach, outreachCheck, isOn as outreachOn } from "./outreach.js";
+import { zipFaq, townFaq, ZQ_CSS } from "./zipfaq.js";
 import { readSponsor, saveSponsor, approvedSponsor, takenCounties, decideSponsor, markPaid, sponsorBody, thanksBody, SPONSOR_CSS } from "./sponsor.js";
 import { moved, originFor, SITE, PRINT_HOST, OLD_HOST } from "./domain.js";
 // (Dec 7, owner: "Should we have some sort of back button?") the Home Screen app has no browser bar, so a Back button shows there
@@ -508,7 +509,10 @@ ${shareButton(`${where}: ${line}`, `${origin}/town/${town.slug}`)}
 <h2>By ZIP code</h2>
 <table><tr><th>ZIP code</th><th>Without power</th><th></th></tr>${rows.map(r => `<tr><td><a href="${origin}/zip/${r.zip}">${esc(r.zip)}</a></td><td class="num">${err ? "?" : fmtN(r.out || 0)}</td><td><a href="${origin}/history/${r.zip}">history</a></td></tr>`).join("")}</table>
 <p class="src">Tap a ZIP code for its full page: how long outages there usually last, the last 30 days, and alerts.</p>
-${total >= ZIP_FEW ? `<h2>What to do</h2>${outBlock()}` : `<details class="card"><summary><b>If your power goes out</b></summary>${outBlock(null)}</details>`}`,
+${total >= ZIP_FEW ? `<h2>What to do</h2>${outBlock()}` : `<details class="card"><summary><b>If your power goes out</b></summary>${outBlock(null)}</details>`}
+${(() => { const seen = new Set(), cos = slugs.flatMap(s0 => companiesOf(s0)).filter(x => !seen.has(x.name) && seen.add(x.name));   // (Dec 13) the questions people search
+  const f = townFaq({ origin, esc, town, cos, now: err ? "" : total > 0 ? `Yes, ${cust(total)} without power across ${outZ} of its ${rows.length} ZIP codes.` : "No, no customers are reported without power right now." });
+  return `<style>${ZQ_CSS}</style>${f.html}${f.ld}`; })()}`,
     snap, { desc: `${where}: ${line} ${evergreen(where, slugs)}`, url: `${origin}/town/${town.slug}` });
 }
 function countyPage(origin, r, snap, river = null, low = null, ep = null) {
@@ -602,6 +606,13 @@ ${worst && worst.max ? `<p class="src">Worst day: ${esc(mdDate(worst.d + "T12:00
 ${recent.length ? `<table><tr><th>Started</th><th>Lasted</th><th style="text-align:right">Most out</th></tr>${recent.map(e => `<tr><td>${esc(mdWhen(e.start).replace(/, \d{4},/, ","))}${ongoing && e.start === ongoing.start ? "" : recLink(`${origin}/evidence/${z.zip}`, e)}</td><td style="white-space:nowrap">${ongoing && e.start === ongoing.start ? "ongoing" : esc(dur(e.hours))}${staleTag(e)}</td><td style="text-align:right">${fmtN(e.peak)}${esc(mostlyTag(e))}</td></tr>`).join("")}</table>${staleNote(recent)}${h.outages > recent.length ? `<p class="src">The ${recent.length} most recent - all ${fmtN(h.outages)} are in the <a href="${origin}/history/${zip}">outage history</a>.</p>` : ""}`
   : `<p>No outages in this ZIP in the last 30 days.</p>`}
 <p><a href="${origin}/history/${zip}">Outage history for ZIP ${zip}</a></p>` : `<p><a href="${origin}/history/${zip}">Outage history for ZIP ${zip}</a></p>`}
+${(() => {   // (Dec 13) the questions people search, from this ZIP's own numbers (src/zipfaq.js)
+  const e0 = h && h.recent && h.recent[0];
+  const f = zipFaq({ origin, esc, zip: z.zip, place, countyName: c ? c.name : "", cos: companiesOf(c ? c.slug : ""),
+    typical: d && d.typical ? `Significant outages in ${place || "ZIP " + z.zip} have usually lasted about ${dur(d.typical)}, with ${d.outages} of them ${d.span === "a year" ? "a year" : "in " + d.span}.` : "",
+    last: e0 ? `${ongoing && e0.start === ongoing.start ? "One is going on now; it started" : "The most recent started"} ${mdWhen(e0.start).replace(/, \d{4},/, ",")}${ongoing && e0.start === ongoing.start ? "" : `, lasted ${dur(e0.hours)}`} and reached ${cust(e0.peak)} out at once.` : "",
+    now: snap.zips.error ? "" : z.out > 0 ? `Yes, ${cust(z.out)} without power right now.` : "No, no customers are reported without power right now." });
+  return `<style>${ZQ_CSS}</style>${f.html}${f.ld}`; })()}
 <h2 style="margin-bottom:0">More for ${zip}</h2>
 <a class="act" rel="nofollow" href="${origin}/evidence/${zip}">${SVGI.doc}<span><b>Need proof of an outage?</b><small>A printable record for a claim or complaint</small></span></a>
 <a class="act" href="${origin}/alerts">${SVGI.bell}<span><b>Get an alert when it goes out</b><small>On your phone, for up to 5 places</small></span></a>

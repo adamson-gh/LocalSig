@@ -24,6 +24,13 @@ check("ZIP heading and status in the newer type: big ZIP, 'Power is on' when not
   check("river heads-up placed right after the status card (not down by the nearby ZIPs)", /<\/div><\/section>\$\{z\.out > 0 \? "" : riverCard\(x\.river, esc\)/.test(src) && !/\$\{z\.out > 0 \? "" : riverCard\(x\.river, esc\)\}\n\$\{nearbyZips/.test(src));
   check("Be ready: the picture banner (owner picked C) - the whole card is the link, for this ZIP", /<a class="rdy" href="https:\/\/localsignals\.org\/ready\?zip=20850"><span class="rdy-pic"[\s\S]*?Keep these on next time the power goes out<\/b>[\s\S]*?<span class="rdy-go">Size my backup · 2 min<\/span><\/span><\/a>/.test(none) && /class="rdy"/.test(many));
   check("Be ready comes right after the streak/share card when the power is on, once", (none.match(/class="rdy"/g) || []).length === 1 && none.indexOf('class="rdy"') < none.indexOf('class="rows"') && (many.match(/class="rdy"/g) || []).length === 1); }
+// (Dec 13, Search Console) the ZIP page answers what people search, as text and FAQPage data; no threshold in the words
+{ const ld = (none.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/) || [])[1]; let j = null; try { j = JSON.parse(ld); } catch (e) {}
+  check("ZIP questions: the power company with its number, out right now, alerts; FAQPage data that parses", /Power in Rockville \(20850\): questions/.test(none) && /Who is the power company for ZIP 20850\?/.test(none)
+    && /Is the power out in Rockville \(20850\) right now\?/.test(none) && /No, no customers are reported without power right now\./.test(none) && j && j["@type"] === "FAQPage" && j.mainEntity.length >= 3
+    && /Yes, 310 customers without power right now\./.test(many) && !/\b25\b/.test((none.match(/class="card zq"[\s\S]*?<\/section>/) || [""])[0])); }
+{ const tw = await (await W.fetch(new Request("https://localsignals.org/town/gaithersburg"), {}, { waitUntil: () => {} }, feed(0))).text();
+  check("town questions: its ZIP codes, the power company, alerts, as FAQPage data", /Which ZIP codes are in Gaithersburg, MD\?/.test(tw) && /Who is the power company in Gaithersburg\?/.test(tw) && /"@type":"FAQPage"/.test(tw)); }
 check("steps: no generic What to do list during an outage", !/<h2>What to do<\/h2>/.test(many));
 check("steps: Share these steps, with the steps as the text", /Share these steps<\/button>/.test(many) && /data-text="Power(&#39;|')s out in ZIP 20850[^"]*If it(&#39;|')s your home, here(&#39;|')s what you can do:[^"]*1\. Report it: Pepco/.test(many));
 const banner = (title, red = true) => `<div class="alert-item alert-8252${red ? " color-red" : ""}"><div><div><a href="/news/x"><div class="message-banner__title">${title} <div class="time">1764200000</div></div></a></div></div></div>\n`;
