@@ -239,12 +239,17 @@ sump pour/pump, drain rake. Several takes of one shot rotate by day. A new tip g
   deleted automatically; the removal link deletes at once. Never sold in bulk, never shared with more than one installer,
   nothing collected beyond name, one contact and method, ZIP, and the optional details in `DETAILS` (quote.js) - short lists only, no free text, never health or medical needs. Owner's list: /quote/list. When one is shared, set
   `shared_with` on its row.
+- **Lead quality (Dec 13).** Own or rent is required on both quote forms; renters get advice, not a saved request. With email,
+  an optional phone goes in details.phone. Fuel and timing stay optional.
 - **County sponsors (Dec 9).** `SPONSORS` in products.js, keyed by county slug: name, one line, phone, url. Shown on the
   whole-home tile only for that county's ZIPs, labeled Sponsored, never as a pick "for fit". Clicks: sponsor-<county>-call
   and -site. `/stats` `ready_by_county` is the number to pitch with; the monthly report gives views and clicks by county.
 - **Kohler dealer quote (Dec 13).** Worker secret `KOHLER_URL` (the impact.com tracking link) turns on a paid link on the
   whole-home tile where no county sponsor is live; unset = hidden. Clicks: `kohler-quote`. Leads, rejections and pay are on
   impact.com ($50 per accepted lead; homeowners only; last click, 180 days). Never pass the site's quote-form people to Kohler.
+- **Community names (Dec 13).** `AKA` in towns.js: ZIP -> the name people search when it isn't the postal one. Add one only
+  where the community is that ZIP's main area; it leads the ZIP page's title and heading, and whereTo() finds it. Multi-ZIP towns
+  stay in RAW (their own /town page).
 - **Card looks.** The embed page offers `CARD_LOOKS` (worker.js); add a look there. Previews use `?preview=1` and are not logged.
 - **HOA cards.** Card views are logged as `widget:<zip>` and taps through as `?ref=card-<zip>`; `/stats` lists `cards`
   and `card_taps` per ZIP (a ZIP is a public area, not a person).

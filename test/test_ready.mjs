@@ -87,11 +87,17 @@ check("About links to it", /href="https:\/\/localsig\.test\/ready">how much back
   delete SPONSORS.frederick; }
 // (Dec 9, owner: "Yes") whole-home quote requests: consent box, 90 days, removable, never during an outage
 { const { readQuote } = await import("../src/quote.js");
-  const ok = readQuote({ name: " Pat  Q ", contact: "(301) 555-0100", method: "text", consent: true, zip: "20812" });
+  const ok = readQuote({ name: " Pat  Q ", contact: "(301) 555-0100", method: "text", consent: true, zip: "20812", own: "own" });
   check("a good request: name tidied, phone kept as 10 digits", ok.name === "Pat Q" && ok.contact === "3015550100" && ok.method === "text" && ok.zip === "20812", JSON.stringify(ok));
   check("no consent box -> refused", /check the box/.test(readQuote({ name: "P", contact: "p@example.com", method: "email", zip: "20812" }).error || ""));
   check("email picked needs an email; call or text needs a phone", /email address/.test(readQuote({ name: "P", contact: "3015550100", method: "email", consent: true, zip: "20812" }).error || "") && /phone number/.test(readQuote({ name: "P", contact: "p@example.com", method: "call", consent: true, zip: "20812" }).error || ""));
   check("contractor details: only from the short lists, all optional", JSON.stringify(readQuote({ name: "P", contact: "p@example.com", method: "email", consent: true, zip: "20812", cover: "whole", own: "own", fuel: "pipeline" }).details) === '{"cover":"whole","own":"own"}');
+  // (Dec 13, owner: "go with your recommendations") good leads: owners only, an optional phone with email
+  const B = { name: "P", contact: "p@example.com", method: "email", consent: true, zip: "20812" };
+  check("own or rent is required", /own or rent/.test(readQuote(B).error || ""));
+  check("a renter gets the way that works for them, nothing saved", /ask your landlord/.test(readQuote({ ...B, own: "rent" }).error || "") && /Community solar/.test(readQuote({ ...B, service: "solar", own: "rent" }).error || ""));
+  check("email + optional phone: kept as 10 digits; blank is fine; half a number is refused", readQuote({ ...B, own: "own", phone2: "(301) 555-0101" }).details.phone === "3015550101" && !("phone" in readQuote({ ...B, own: "own" }).details) && /incomplete/.test(readQuote({ ...B, own: "own", phone2: "301555" }).error || ""));
+  check("the optional phone only rides with email", !("phone" in (readQuote({ ...B, contact: "3015550100", method: "call", own: "own", phone2: "3015550101" }).details || {})));
   check("a bot's hidden field: thanked, nothing kept", readQuote({ website: "x", name: "P" }).spam === true);
   const esc = x => String(x);
   const pg = readyBody({ origin: "o", zip: "20812", place: "", typical: 2, esc, longest: null, county: "montgomery" });

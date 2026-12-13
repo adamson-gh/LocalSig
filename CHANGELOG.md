@@ -1,4 +1,10 @@
 # Changelog
+## 0.30.1 - 2026-12-13
+- A small share arrow in the top-right corner of the status banner on ZIP and town pages (owner): the phone's share sheet, or it copies the link and says Copied. The Share button lower down stays.
+## 0.30.0 - 2026-12-13
+- Community names (owner: "go" - town pages): 14 places people search by a name their ZIP doesn't carry - Pasadena, Largo, Montgomery Village, North Potomac, White Oak, Langley Park, New Carrollton, Urbana, Eldersburg, Arbutus, Woodlawn, Timonium, Elkridge, Cumberland - now lead their ZIP page's title, heading and questions ("Pasadena (Riviera Beach), MD 21122 power outage now", with the postal name under the heading), and the search boxes find them. One strong page each instead of a thin copy (src/towns.js AKA).
+## 0.29.1 - 2026-12-13
+- Quote forms make better leads (owner: "go with your recommendations"): own or rent is required, and a renter isn't saved - they get the way that works for them (ask the landlord; community solar for panels), since installers and Kohler only take homeowners. Picking email offers an optional phone ("installers reply faster by phone"), kept with the request's details and shown in Morty.
 ## 0.29.0 - 2026-12-13
 - Kohler dealer quote (owner applied to Kohler's affiliate program): on Be ready's whole-home tile, "Homeowner? Free Kohler standby quote", labeled Paid link, only where no installer sponsors the county. Hidden until the KOHLER_URL Worker secret holds the tracking link (https only). Kohler pays only for homeowners who want to talk to a dealer, so the words say homeowner. Clicks count as kohler-quote. The site's own quote form is unchanged and nothing from it goes to Kohler.
 ## 0.28.2 - 2026-12-13
