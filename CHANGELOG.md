@@ -1,4 +1,6 @@
 # Changelog
+## 0.23.4 - 2026-12-13
+- ZIP page: Be ready is the picture banner the owner picked (option C) - fridge, phone, Wi-Fi and power icons on navy, "Keep these on next time the power goes out", the free-ways-first line, and a "Size my backup · 2 min" button; the whole card is the link.
 ## 0.23.3 - 2026-12-13
 - Be ready: removed "Two taps, no need to know your home's electricity use." (owner), and "Two taps." from its link description.
 ## 0.23.2 - 2026-12-13
