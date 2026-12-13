@@ -19,4 +19,8 @@ assert.ok(/<g class="cl"[\s\S]*>Montgomery<\/text>/.test(home) && />Prince Georg
   assert.ok(!/<iframe/.test(w.replace(/innerHTML='[^']*'/, "")) && !/autoplay=1&mute/.test(w), "no player until Watch is tapped");
   assert.equal(weeklyCardHtml("https://ls.test", { day: "2026-12-07" }), "", "no video, no card");
   for (const c of (w.match(/<script>([\s\S]*?)<\/script>/g) || [])) new Function(c.replace(/^<script>|<\/script>$/g, "")); }
+// (Dec 12, owner: "shouldn't it auto play after tapping watch?") iPhones only start an embedded video by itself when muted
+{ const { weeklyCardHtml: wc, shortHtml: sh } = await import("../src/episodes.js");
+  const w2 = wc("https://ls.test", { day: "2026-12-07", video_id: "abc" }), s2 = sh({ day: "2026-12-12", published: new Date().toISOString(), video_id: "abc", title: "x" });
+  assert.ok([w2, s2].every(x => /var IOS=\/iPad\|iPhone\|iPod\//.test(x) && /\(IOS\?'&mute=1':''\)/.test(x) && /Sound is off - tap the speaker/.test(x)), "both players start muted on iPhone, with a note to tap the speaker"); }
 console.log("test_shorts_home ok");

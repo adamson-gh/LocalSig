@@ -1,4 +1,6 @@
 # Changelog
+## 0.21.1 - 2026-12-12
+- The daily Short and weekly episode players start playing after Watch on iPhones too (owner: "shouldn't it auto play after tapping watch?"): iPhones only start an embedded video by itself when it's muted, so there it starts muted with "Sound is off - tap the speaker in the video to hear it." Other browsers start with sound.
 ## 0.21.0 - 2026-12-12
 - Power map colors, green to red (owner, after comparing blues, lights out and green to red on real county shapes): under 0.1% out green, then yellow, orange, red-orange and deep red at 5% or more. Darker as it gets worse, and the numbers stay in the legend and county pages. The replay uses the same steps.
 ## 0.20.2 - 2026-12-12
