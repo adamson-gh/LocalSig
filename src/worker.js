@@ -1089,16 +1089,20 @@ function aboutPage(origin, snap) {
 <p>The <a href="${origin}/ready">Be ready</a> page suggests a few power stations, each marked Paid link. ${hasAmazon() ? ASSOCIATE_NOTE + " " : ""}Picks are chosen for fit, never commission, and always come after the outage status and the free steps.</p>
 <p><b>How Local Signals is paid for.</b> Local Signals is free. It's paid for by clearly labeled links to backup power gear and by readers who chip in. Those never affect the data: outage numbers, reliability ranks, the news and the summaries are the same whether anything earns or not, and the free steps always come before anything to buy.</p>
 <p>The advice is general - follow your utility's and emergency officials' instructions first. In an emergency call 911.</p>
-<p>Privacy: Local Signals counts what was asked - which county, which tool or page, which kind of agent - never who. No IP addresses, no accounts, and a ZIP code is kept only as its first 3 digits. A page view counts once your browser has shown the page for 2 seconds (it sends the page's kind and place, nothing else). Two exceptions, both optional: the <a href="${origin}/access">get access</a> form keeps the email you give it, only to reply to you; <a href="${origin}/alerts">outage alerts</a> keep your phone's notification address and the places you picked, only to send the alerts - "Stop alerts" deletes them.</p>`, snap);
+<p>Privacy: Local Signals counts what was asked - which county, which tool or page, which kind of agent - never who. No IP addresses, no accounts, and a ZIP code is kept only as its first 3 digits. A page view counts once your browser has shown the page for 2 seconds (it sends the page's kind and place, nothing else). To count how many different people visit, your browser remembers on your own device the last day it was counted, and the first view each day says only "new" or "back" - nothing that tells us who you are. Two exceptions, both optional: the <a href="${origin}/access">get access</a> form keeps the email you give it, only to reply to you; <a href="${origin}/alerts">outage alerts</a> keep your phone's notification address and the places you picked, only to send the alerts - "Stop alerts" deletes them.</p>`, snap);
 }
 const llms = origin => `# Local Signals - Local Outage Guidance\n> Local outage guidance for a Maryland county or ZIP code: power outages, weather alerts, water notices and grid alerts right now - each with what to do, its source and link. Public data, Maryland only.\n\n## For agents\n- MCP (Streamable HTTP, no key): ${origin}/mcp - tools: get_signals(county), get_zip(zip), list_counties(), get_advice(event), get_zip_history(zip), get_county_history(county), get_outage_record(zip or county, from, to)\n- JSON: ${origin}/api/signals?county=montgomery · ${origin}/api/zip?zip=21201 · ${origin}/api/counties · ${origin}/api/history?zip=21201 · ${origin}/api/history?county=montgomery\n- Pages: ${origin}/county/<slug> (e.g. ${origin}/county/prince-georges) · ${origin}/zip?zip=21201 · outage history: ${origin}/history/21201, ${origin}/history/county/montgomery · reliability compared: ${origin}/reliability (JSON ${origin}/api/reliability?zip=21201) · citable outage records (page, CSV, JSON): ${origin}/evidence/21201?from=YYYY-MM-DD&to=YYYY-MM-DD&format=csv|json\n\n## Counties\n${COUNTIES.map(c => `- ${c.name}: ${origin}/county/${c.slug}`).join("\n")}\n`;
 
 // (Dec 9, owner: "yes") every logged page gets a small script: once the page has been visible for 2 seconds, the browser sends
 // /api/seen with the page's kind and place. That's the real page view; a fetch that never runs the page is something automatic.
 export function seenScript(row) {
-  const d = JSON.stringify(JSON.stringify({ t: row.tool || "", c: row.county || "", z: row.zip ? String(row.zip).slice(0, 5) : "" })).replace(/</g, "\\u003c");
+  const d = JSON.stringify({ t: row.tool || "", c: row.county || "", z: row.zip ? String(row.zip).slice(0, 5) : "" }).replace(/</g, "\\u003c");
+  // (Dec 13, owner: "Yes") unique visitors without identifying anyone: the browser keeps, for itself only, the last day it was
+  // counted (localStorage "ls_day", its own date). The first view of a new day says "new" (never counted before) or "back";
+  // every other view says nothing. Nothing about the person leaves the browser - only that one word.
   return `<script>(function(){var d=${d},sent=0,t;function go(){if(sent||document.visibilityState!=="visible")return;clearTimeout(t);` +
-    `t=setTimeout(function(){if(sent||document.visibilityState!=="visible")return;sent=1;try{navigator.sendBeacon("/api/seen",d)}catch(e){}},2000)}` +
+    `t=setTimeout(function(){if(sent||document.visibilityState!=="visible")return;sent=1;try{var n=new Date(),k=n.getFullYear()+"-"+(n.getMonth()+1)+"-"+n.getDate(),l=localStorage.getItem("ls_day");if(l!==k){localStorage.setItem("ls_day",k);d.v=l?"back":"new"}}catch(e){}` +
+    `try{navigator.sendBeacon("/api/seen",JSON.stringify(d))}catch(e){}},2000)}` +
     `document.addEventListener("visibilitychange",function(){clearTimeout(t);go()});go()})()</script>`;
 }
 // (Dec 10, Search Console: "Duplicate without user-selected canonical") every page names its one real address: localsignals.org +
@@ -1578,7 +1582,7 @@ ${EPISODE_JS}`, null, { desc: eps.length ? `Local Signals Weekly, ${md(eps[0].da
         // signals faster than a person (its own count, apart from page fetches) are automatic too
         const fast = /^[a-z]{2,12}(:\d{5})?$/.test(tool) && ua !== OWNER_UA && ua !== SELF_UA && await burstCheck(request, origin + "/seen", ctx);
         if (/^[a-z]{2,12}(:\d{5})?$/.test(tool))
-          logCall(env, ctx, { ua: fast ? BURST_UA : ua, kind: "seen", tool, county: /^[a-z][a-z-]{1,39}$/.test(county) ? county : undefined, zip: /^\d{3,5}$/.test(zip) ? zip : undefined });
+          logCall(env, ctx, { ua: fast ? BURST_UA : ua, kind: "seen", tool, county: /^[a-z][a-z-]{1,39}$/.test(county) ? county : undefined, status: b.v === "new" || b.v === "back" ? b.v : undefined, zip: /^\d{3,5}$/.test(zip) ? zip : undefined });
       }
       return new Response(null, { status: 204 });
     }

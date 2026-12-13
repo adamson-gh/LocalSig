@@ -149,7 +149,7 @@ check("forget unmarks it", /ls_owner=; Path=\/; Max-Age=0/.test((await get("/own
 sql.prepare("DELETE FROM calls").run();
 const ua = (u, c) => ({ headers: { "user-agent": u, ...(c ? { cookie: c } : {}) } });
 // (Dec 9, owner: "yes") a browser that shows the page sends its seen signal; the test does what the page's script does
-const seen = async (res, init) => { const m = /var d=("(?:[^"\\]|\\.)*")/.exec(await res.text()); if (m) await get("/api/seen", { method: "POST", body: JSON.parse(m[1]), headers: (init || {}).headers }); return m; };
+const seen = async (res, init) => { const m = /var d=(\{[^}]*\})/.exec(await res.text()); if (m) await get("/api/seen", { method: "POST", body: m[1], headers: (init || {}).headers }); return m; };
 const view = async (p, init) => seen(await get(p, init), init);
 await view("/county/montgomery", ua("Mozilla/5.0 (iPhone) Safari", "ls_owner=" + tok));            // him
 await view("/county/montgomery", ua("Mozilla/5.0 (iPhone) Safari"));                               // a visitor
@@ -192,7 +192,7 @@ check("nothing about the visitor is stored: no address, no tag", !JSON.stringify
 { sql.prepare("DELETE FROM calls").run();
   const pv = { headers: { "user-agent": "Mozilla/5.0 (iPhone) Safari", "cf-connecting-ip": "198.51.100.21" } };
   const html = await (await get("/county/montgomery", pv)).text();
-  check("seen: the page has the script once, before </body>, saying the page's kind and place", (html.replace(BROWSER_JS, "").match(/sendBeacon/g) || []).length === 1 && /sendBeacon[\s\S]*<\/script><\/body>/.test(html) && /\\"t\\":\\"county\\",\\"c\\":\\"montgomery\\"/.test(html));
+  check("seen: the page has the script once, before </body>, saying the page's kind and place", (html.replace(BROWSER_JS, "").match(/sendBeacon/g) || []).length === 1 && /sendBeacon[\s\S]*<\/script><\/body>/.test(html) && /"t":"county","c":"montgomery"/.test(html));
   const post = (body, h = {}) => get("/api/seen", { method: "POST", body, headers: { ...pv.headers, ...h } });
   check("seen: answers 204", (await post('{"t":"county","c":"montgomery"}', { origin: "https://ls.test" })).status === 204);
   await post('{"t":"county","c":"montgomery"}', { origin: "https://elsewhere.example" });

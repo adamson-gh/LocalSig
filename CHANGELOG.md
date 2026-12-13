@@ -1,4 +1,6 @@
 # Changelog
+## 0.23.0 - 2026-12-13
+- Unique visitors, without identifying anyone (owner: "Yes"). The seen script keeps one value in the browser's own storage, the last day it was counted; the first view of a new day sends "new" (never counted before) or "back", every other view sends nothing extra. Saved in the seen row's status. /stats gives `visitors_by_day` (Maryland days, new and back). The privacy note says how it works. One person on two devices, or after clearing their browser, counts twice.
 ## 0.22.1 - 2026-12-12
 - /prices: a solar spot after the best moves (owner: "yeah let's put the solar spot in") - why it's worth a look with prices this high, the honest catch (no federal credit for owned panels since 2026; ask about leases, PPAs and the state's income-based rebate; renters go to community solar), and the quote form with a ZIP box. Same rule as whole-home quotes: one licensed installer, their name told first, kept 90 days. Saved with service "solar" and solar questions (home, own/rent, roof, bill, when).
 - Frost map: no-frost counties are soft green (owner: "make them green instead of black/empty"); the videos' frost maps too.

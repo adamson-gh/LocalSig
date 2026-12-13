@@ -228,6 +228,7 @@ sump pour/pump, drain rake. Several takes of one shot rotate by day. A new tip g
   (Montgomery, Frederick, Prince George's); anywhere else "Report it" opens the place's page. Tips (`cardTip`): out ->
   fridge time (or staying warm safely when tonight's low is at or below 32°F); a weather warning -> charge up; freezing ->
   hold heat; otherwise the typical outage length and Plan for it. Embed code height 210 px.
+- **Unique visitors (Dec 13, owner: "Yes").** `seenScript` (worker.js) keeps localStorage "ls_day" in the browser only; the first view of a new day sends v="new"/"back", stored as the seen row's status. `/stats` visitors_by_day. Never add anything that identifies a browser (no IDs, no fingerprints, no IPs) - only that word. Counts before Dec 13 have none.
 - **Solar quotes (Dec 12, owner).** `solarQuoteHtml` on /prices, after the best moves (the free/cheap answers come first). Same rule as below; saved with details.service = "solar" and `SOLAR_DETAILS`. Keep the honest catch line (no federal credit for owned panels since 2026; leases/PPAs; state income-based rebate; renters to community solar) current. No solar installer partner yet - the owner shares requests by hand.
 - **Quote requests (Dec 9, the owner's rule).** Only with the consent box checked; shared with ONE installer serving that
   county, and only after the owner tells the person the installer's name (by the way they picked). Kept 90 days, then

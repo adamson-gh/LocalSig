@@ -102,6 +102,9 @@ export async function stats(request, env, json) {
     crawl_total: await one(`SELECT count(*) n FROM calls WHERE ts >= ? AND ${IS_CRAWL}`),
     // (Dec 5, owner: "Yes all") his own visits, each page's views, and the two lists people join
     owner_views: await one(`SELECT count(*) n FROM calls WHERE ts >= ? AND kind <> 'seen' AND coalesce(ua, '') LIKE '%${OWNER_UA}%'`),
+    // (Dec 13, owner: "Yes") different people: a seen row marked "new"/"back" is one browser's first view that day (worker.js
+    // seenScript). Days are Maryland days (UTC-5; off by an hour in summer). One person on two devices counts twice.
+    visitors_by_day: await q(`SELECT substr(datetime(ts, '-5 hours'), 1, 10) day, sum(status = 'new') new, sum(status = 'back') back FROM calls WHERE ts >= ? AND ${REAL_V} AND kind = 'seen' AND status IN ('new', 'back') GROUP BY day ORDER BY day`),
     by_page: await q(`SELECT tool, count(*) n FROM calls WHERE ts >= ? AND ${REAL_V} AND kind = 'seen' GROUP BY tool ORDER BY n DESC`),
     alert_subscribers: await countAll(env, "alert_subs"),
     signups: await countAll(env, "access_requests"),
