@@ -1,4 +1,6 @@
 # Changelog
+## 0.24.3 - 2026-12-13
+- /sponsor step 2 (owner: "confusing message about spot saved"; buttons "look terrible on dark"): "Step 2 of 2 - Subscribe to finish signing up", naming their business and county; PayPal's buttons gold, 48 px, on a white panel in light and dark; PayPal Credit and Pay Later left out (PayPal and card stay).
 ## 0.24.2 - 2026-12-13
 - /sponsor: the sign-up form gets its own layout - full-width fields, two columns on a laptop, one on a phone (the quote box's styles didn't reach it).
 ## 0.24.1 - 2026-12-13
