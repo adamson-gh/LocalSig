@@ -93,3 +93,28 @@ function key(e){if(e.key==="Escape")close()}g.addEventListener("click",function(
 m.innerHTML='<div class="w"><iframe title="Maryland\\'s power today" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen src="https://www.youtube-nocookie.com/embed/'+encodeURIComponent(g.dataset.v)+'?autoplay=1&rel=0&playsinline=1"></iframe><button type="button" class="c" aria-label="Close">×</button></div>';
 m.addEventListener("click",function(e){if(e.target===m||e.target.className==="c")close()});document.body.appendChild(m);document.addEventListener("keydown",key);m.querySelector(".c").focus()})})();</script>`;
 }
+// (Dec 12, 2026, owner: "put the weekly episode below the county list on the map page ... link to previous episodes"; asked
+// whether it could autostart - no: phones only autoplay muted, the player is heavy, and moving content that starts on its own
+// pulls focus from the outage map) a slim card like the daily Short's, Watch opens the wide player over the page (privacy-
+// enhanced, loaded only then), and "Past episodes" goes to /weekly. Shown whenever there's an episode with a video.
+export function weeklyCardHtml(origin, ep) {
+  if (!ep || !ep.video_id) return "";
+  const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const day = /^\d{4}-\d\d-\d\d$/.test(ep.day || "") ? `Week of ${MON[+ep.day.slice(5, 7) - 1]} ${+ep.day.slice(8, 10)}` : "";
+  const title = String(ep.title || "").replace(/\s*[|·-]\s*Local Signals.*$/i, "").trim();
+  const v = String(ep.video_id).replace(/[^A-Za-z0-9_-]/g, "");
+  return `<style>.wk{display:flex;align-items:center;gap:16px;margin:18px 0 14px;padding:12px 16px;background:var(--bg);border:1px solid var(--tintline);border-left:4px solid var(--link);border-radius:8px}
+.wk .t{flex:none;width:96px;height:54px;border-radius:6px;background:linear-gradient(#0f274d,#1a4480);display:flex;align-items:center;justify-content:center;position:relative}
+.wk .t i{width:0;height:0;border-left:14px solid #fff;border-top:9px solid transparent;border-bottom:9px solid transparent;margin-left:3px}
+.wk .t b{position:absolute;bottom:3px;right:6px;font-size:10px;color:#e5a000;font-weight:800}.wk .x{flex:1;min-width:0}.wk .x b{display:block;font-size:16px}.wk .x span{display:block;color:var(--soft);font-size:15px}.wk .x a{font-size:14px;font-weight:600}
+.wk button{flex:none;font:inherit;font-weight:700;background:#1a4480;color:#fff;border:0;border-radius:6px;padding:10px 18px;min-height:44px;cursor:pointer}
+.wm{position:fixed;inset:0;z-index:50;background:rgba(10,20,40,.82);display:flex;align-items:center;justify-content:center;padding:16px}
+.wm .w{position:relative;width:min(92vw,960px);aspect-ratio:16/9}.wm iframe{width:100%;height:100%;border:0;border-radius:10px;background:#000}
+.wm .c{position:absolute;top:-14px;right:-14px;width:40px;height:40px;border-radius:50%;border:0;background:var(--bg);color:var(--ink);font-size:22px;line-height:40px;cursor:pointer;font-weight:700}
+@media (max-width:640px){.wk{flex-wrap:wrap;gap:12px;padding:10px 12px}.wk .t{width:72px;height:41px}.wk .x{flex:1 1 160px}.wk button{flex:1 1 100%}.wm .c{top:-48px;right:0}}</style>
+<div class="wk"><div class="t" aria-hidden="true"><i></i><b>1 min</b></div><div class="x"><b>This week in Maryland outages</b><span>${esc(title || "The weekly episode")}${day ? " · " + day : ""}</span><a href="${origin}/weekly">Past episodes</a></div><button type="button" id="wk-go" data-v="${v}" aria-haspopup="dialog">Watch</button></div>
+<script>(function(){var g=document.getElementById("wk-go");if(!g)return;function close(){var m=document.getElementById("wm");if(m)m.remove();document.removeEventListener("keydown",key);g.focus()}
+function key(e){if(e.key==="Escape")close()}g.addEventListener("click",function(){var m=document.createElement("div");m.id="wm";m.className="wm";m.setAttribute("role","dialog");m.setAttribute("aria-label","This week in Maryland outages");
+m.innerHTML='<div class="w"><iframe title="This week in Maryland outages" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen src="https://www.youtube-nocookie.com/embed/'+encodeURIComponent(g.dataset.v)+'?autoplay=1&rel=0&playsinline=1"></iframe><button type="button" class="c" aria-label="Close">×</button></div>';
+m.addEventListener("click",function(e){if(e.target===m||e.target.className==="c")close()});document.body.appendChild(m);document.addEventListener("keydown",key);m.querySelector(".c").focus()})})();</script>`;
+}

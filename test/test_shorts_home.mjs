@@ -12,4 +12,11 @@ assert.equal(shortHtml(s, now + 40 * 36e5), "", "gone after a day and a half");
 const feed = async u => new Response(u.includes("arcgis") ? JSON.stringify({ features: [] }) : "{}", { status: 200 });
 const home = await (await W.fetch(new Request("https://ls.test/"), {}, { waitUntil: () => {} }, feed)).text();
 assert.ok(/<g class="cl"[\s\S]*>Montgomery<\/text>/.test(home) && />Prince George&#39;s<\/text>|>Prince George's<\/text>/.test(home) && />Garrett<\/text>/.test(home), "county names on the map");
+// (Dec 12, owner) the weekly episode below the county list: tap to play (no autostart), past episodes linked
+{ const { weeklyCardHtml } = await import("../src/episodes.js");
+  const w = weeklyCardHtml("https://ls.test", { day: "2026-12-07", video_id: "abc_DEF-123", title: "Week of storms | Local Signals" });
+  assert.ok(/This week in Maryland outages/.test(w) && /Week of storms · Week of Dec 7/.test(w) && /href="https:\/\/ls.test\/weekly">Past episodes/.test(w) && /data-v="abc_DEF-123"/.test(w), "the weekly card: title, week, past episodes, the video");
+  assert.ok(!/<iframe/.test(w.replace(/innerHTML='[^']*'/, "")) && !/autoplay=1&mute/.test(w), "no player until Watch is tapped");
+  assert.equal(weeklyCardHtml("https://ls.test", { day: "2026-12-07" }), "", "no video, no card");
+  for (const c of (w.match(/<script>([\s\S]*?)<\/script>/g) || [])) new Function(c.replace(/^<script>|<\/script>$/g, "")); }
 console.log("test_shorts_home ok");

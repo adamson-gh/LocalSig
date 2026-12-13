@@ -1,4 +1,6 @@
 # Changelog
+## 0.20.0 - 2026-12-12
+- Home page: the weekly episode below the county list (owner), a slim card - "This week in Maryland outages", the episode's title and week, "Past episodes" to /weekly, and Watch, which opens the wide player over the page. No autostart (phones only autoplay muted, the player is heavy, and a video that starts itself pulls focus from the map). It replaces the home page's text link to the episode.
 ## 0.19.3 - 2026-12-12
 - ZIP page heading and status in the report card's type (owner: "would look better in the newer font and size"; the rest of the site keeps today's mix): a bigger ZIP heading (34 px), the status bar as a small capital label, "Power is on" as a big headline when nothing's out, and the customer count at 48 px when it is.
 ## 0.19.2 - 2026-12-12

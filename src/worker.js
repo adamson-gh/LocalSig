@@ -38,7 +38,7 @@ export async function loadQr() { if (!QR) { try { QR = (await import("qrcode-gen
 import { surveyCard, houseAd, saveAnswer } from "./survey.js";
 import { weeklyData, weeklyScript, stormWarnings } from "./weekly.js";
 import { dailyData } from "./daily.js";
-import { publish as publishEpisode, episodes, episodeHtml, EPISODE_CSS, EPISODE_JS, publishShort, latestShort, shortHtml } from "./episodes.js";
+import { publish as publishEpisode, episodes, episodeHtml, EPISODE_CSS, EPISODE_JS, publishShort, latestShort, shortHtml, weeklyCardHtml } from "./episodes.js";
 import { outageHelp, COLD_SOURCES, tonightLow, FRIDGE_H } from "./outage_help.js";
 import { readQuote, saveQuote, removeQuote, purgeQuotes, quoteHtml, QUOTE_CSS } from "./quote.js";
 import { moved, originFor, SITE, PRINT_HOST, OLD_HOST } from "./domain.js";
@@ -425,8 +425,9 @@ function homePage(origin, snap, news = null, ab = "", ep = null, dshort = null) 
 <!-- (Dec 9, owner: "yes") the map is the centre of the home page: right under the heading; the search is the menu box on every page -->
 ${mdMap(origin, rows, true, "MARYLAND POWER OUTAGE MAP")}${ab === "b" ? `<p class="src">Maryland only - other states aren't covered.</p>` : ""}
 ${zipBox(origin, "Your ZIP code: power now, how reliable it's been, alerts", "e.g. 20874", "box-home")}
-${shortHtml(dshort)}${epLine(origin, ep)}${grid ? `<p class="src"><b>Grid (PJM, the whole region):</b> ${esc(grid.text.replace(/ - outages here are local.*$/, "."))}</p>` : ""}
+${shortHtml(dshort)}${ep && ep.video_id ? "" : epLine(origin, ep)}${grid ? `<p class="src"><b>Grid (PJM, the whole region):</b> ${esc(grid.text.replace(/ - outages here are local.*$/, "."))}</p>` : ""}
 <table><tr><th>County</th><th>Without power</th><th>Weather &amp; water alerts</th></tr>${rows.map(r => `<tr><td><a href="${origin}/county/${r.slug}">${esc(r.name)}</a></td><td class="num">${r.percent === null ? "?" : esc(r.percent) + "% (" + esc(Number(r.out).toLocaleString("en-US")) + ")"} ${lvl(r.level)}</td><td>${alerts(r.slug)}</td></tr>`).join("")}</table>
+${weeklyCardHtml(origin, ep)}<!-- (Dec 12, owner: the weekly episode below the county list, tap to play, past episodes linked) -->
 ${newsHtml(origin, news, esc)}
 `, snap, { hint: "20874 or Germantown" });
 }
@@ -1177,7 +1178,7 @@ const handler = {
     const snapFn = async () => (snap = snap || (fetcher ? await fetchAll(fetcher, { timeoutMs: 6000 }) :
       await cachedJson(ctx, `${origin}/__snap`, () => fetchAll(fetch, { lastGood: lastGoodStore(origin, ctx), fallback: archiveFallback(env), appToken: env && env.SOCRATA_TOKEN || "" }),
         v => v.outages && (v.outages.error || v.outages.stale_at) ? 10 : 60)));
-    const latestEp = async () => env && env.DB ? cachedJson(ctx, `${origin}/__ep`, async () => ({ v: (await episodes(env, 1))[0] || null }), 900).then(x => x && x.v ? { day: x.v.day } : null).catch(() => null) : null;   // (Dec 11) for epLine
+    const latestEp = async () => env && env.DB ? cachedJson(ctx, `${origin}/__ep`, async () => ({ v: (await episodes(env, 1))[0] || null }), 900).then(x => x && x.v ? { day: x.v.day, video_id: x.v.video_id || null, title: x.v.title || "" } : null).catch(() => null) : null;   // (Dec 11) for epLine; (Dec 12) the home page's weekly card
     if (path === "/e" && request.method === "POST") return browserError(request, env);   // (Dec 11) browser script errors - errors.js
     if (path === "/mcp") return mcp(request, snapFn, env, ctx);
     if (path === "/stats") return stats(request, env, json);
