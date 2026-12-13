@@ -47,4 +47,12 @@ from PIL import Image
 im = D.bar(Image.new("RGB", (D.W, D.H), (0, 0, 0)), 0.5)
 check("the progress bar: amber up to the time played, the track after it, along the bottom (owner, Dec 12)",
       im.getpixel((D.W // 2 - 5, D.H - 3)) == D.AMBER and im.getpixel((D.W // 2 + 5, D.H - 3)) != D.AMBER and im.getpixel((10, D.H - D.BAR_H - 3)) == (0, 0, 0))
+# (Dec 13, owner: "the daily short didn't use any of our library media") a quiet day's tip gives way to one he has filmed
+import tempfile, pathlib
+_r = pathlib.Path(tempfile.mkdtemp()); (_r / "Library").mkdir(); (_r / "Library" / "shut-off valve.mov").write_bytes(b"x")
+_t = lambda i, sh: {"id": i, "title": i, "steps": ["a", "b"], "film": [], "shots": sh}
+_q = {"tip": _t("breaker", ["door", "switch"]), "alt_tips": [_t("co", ["test"]), _t("shutoff", ["valve", "turn"])]}
+check("quiet day: no breaker clips, so the first filmed tip (shutoff) is used", D.clip_tip(_q, str(_r))["tip"]["id"] == "shutoff", D.clip_tip(_q, str(_r))["tip"]["id"])
+check("a weather-picked tip (no alt_tips) always stays", D.clip_tip({"tip": _t("breaker", ["door"])}, str(_r))["tip"]["id"] == "breaker")
+check("nothing filmed at all: today's tip stays", D.clip_tip(dict(_q, alt_tips=[_t("co", ["test"])]), str(_r))["tip"]["id"] == "breaker")
 print("%d passed, %d failed" % (ok, bad)); sys.exit(1 if bad else 0)

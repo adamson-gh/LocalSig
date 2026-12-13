@@ -360,7 +360,21 @@ def tip_clips(folder, tip, n, shots=None):
     return out
 
 
+def clip_tip(d, tips_folder):
+    """(Dec 13, owner: "the daily short didn't use any of our library media") on a quiet day (the data sends alt_tips), a tip with none
+    of his clips gives way to the first seasonal tip he has filmed; a tip picked for today's weather (no alt_tips) always stays."""
+    t, alts = d.get("tip"), d.get("alt_tips") or []
+    if not t or not alts or not tips_folder:
+        return d
+    has = lambda x: any(c is not None for c in tip_clips(tips_folder, x.get("id"), len(x.get("shots") or []), x.get("shots") or []))
+    if has(t):
+        return d
+    alt = next((x for x in alts if has(x)), None)
+    return dict(d, tip=alt) if alt else d
+
+
 def make(d, out, tips_folder=None, log=print):
+    d = clip_tip(d, tips_folder)
     sc = plan(d)
     day = sc[0]["day"]
     steps = [x for x in sc if x["kind"] == "step"]

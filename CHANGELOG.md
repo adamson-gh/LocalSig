@@ -1,4 +1,6 @@
 # Changelog
+## 0.23.9 - 2026-12-13
+- Daily Short data: when the water main heads-up is up, the tip is the shut-off valve; on a quiet day the rest of the seasonal rotation goes out as `alt_tips`, and the video maker uses the first tip the owner has filmed when today's has no clips (owner: "the daily short didn't use any of our library media"). A tip picked for the weather always stays.
 ## 0.23.8 - 2026-12-13
 - Water main heads-up: the source line is gone (owner); "What to do" is two steps, each with an icon - find your main water shut-off valve (where it usually is; make sure it turns), keep some drinking water on hand (about a gallon per person per day).
 ## 0.23.7 - 2026-12-13

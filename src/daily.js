@@ -7,6 +7,7 @@ import { STALE } from "./reliability.js";
 import { ZIPS_BY_COUNTY } from "./zipcounty.js";
 import { zipNames } from "./history.js";
 import { DEMOS, stormWarnings } from "./weekly.js";
+import { riverStatus } from "./river.js";   // (Dec 13) the water main heads-up picks the shut-off tip
 
 const iso = t => new Date(t).toISOString().slice(0, 19) + "Z";
 const mdDay = t => new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(t));
@@ -35,9 +36,17 @@ export function pickTip(d, now = Date.now()) {
   if (k === "warning" || k === "wind") return by("charge");
   if (k === "hard_freeze") return by("drip");
   if (a.snow >= 1 || a.ice >= 0.1) return by("charge");
+  if (d.river) return by("shutoff");   // (Dec 13) the water main heads-up is up: the shut-off valve is today's one thing to do
+  return seasonTips(d, now)[0];
+}
+/** (Dec 13, owner: "the daily short didn't use any of our library media") a quiet day's rotation, starting with today's pick - the
+ * rest go out as alt_tips so the video maker can choose the first one the owner has filmed. */
+export function seasonTips(d, now = Date.now()) {
+  const m = mdMonth(now);
   const season = DEMOS.filter(x => (!x.months.length || x.months.includes(m)) && !["charge", "drip"].includes(x.id));
   const day = Math.floor((now - Date.UTC(2026, 0, 1)) / 864e5);
-  return season[((day % season.length) + season.length) % season.length];
+  const i = ((day % season.length) + season.length) % season.length;
+  return [...season.slice(i), ...season.slice(0, i)];
 }
 
 /** The last 24 hours from D1, against the 7 days before; tonight's lows; the next two days' wind. snapRows: statewide(snap). */
@@ -73,8 +82,13 @@ export async function dailyData(env, now = Date.now(), { snapRows = [], weather 
   } catch (e) { d.ahead = null; }
   d.warnings = stormWarnings(weather).map(w => ({ event: w.event, until: w.until, counties: COUNTIES.filter(c => w.same.includes(c.same)).map(c => c.name) }));
   try { const n = await zipNames(fetcher); for (const e of [d.longest, d.largest]) if (e && n[e.k]) e.place = n[e.k]; } catch (e) {}
+  try { const rs = await riverStatus(env, new Date(now)); d.river = rs && rs.warning ? { f: Math.round(rs.warning.f), day: rs.warning.day } : null; } catch (e) { d.river = null; }
   d.headline = headline(d);
   const tip = pickTip(d, now);   // after the headline: the tip follows it
-  d.tip = tip ? { id: tip.id, title: tip.title, steps: tip.say.slice(1), film: tip.film, shots: tip.shots || [] } : null;
+  const shape = t => ({ id: t.id, title: t.title, steps: t.say.slice(1), film: t.film, shots: t.shots || [] });
+  d.tip = tip ? shape(tip) : null;
+  // a rotation day (nothing urgent): the other seasonal tips, in order, for the video maker to fall back on when this one has no clips
+  const rot = seasonTips(d, now);
+  d.alt_tips = tip && rot[0] && rot[0].id === tip.id ? rot.slice(1).map(shape) : [];
   return d;
 }

@@ -16,6 +16,10 @@ assert.equal(pickTip({ tonight: { hard_freeze: 2 } }, DEC).id, "drip", "hard fre
 assert.equal(pickTip({ now: { out: 5000 }, tonight: {} }, DEC).id, "fridge", "many out now: is the food safe");
 const t1 = pickTip({}, DEC), t2 = pickTip({}, DEC + 864e5);
 assert.ok(t1 && t2 && t1.id !== t2.id, "a calm day rotates the tip by day");
+// (Dec 13, owner) the water main heads-up picks the shut-off valve; a calm day's rotation starts with today's pick
+assert.equal(pickTip({ river: { f: 44, day: "2026-12-12" }, tonight: {} }, DEC).id, "shutoff", "the river heads-up: find your shut-off valve");
+{ const { seasonTips } = await import("../src/daily.js"); const r = seasonTips({}, DEC);
+  assert.ok(r[0].id === t1.id && new Set(r.map(x => x.id)).size === r.length && r.length > 3, "the rotation: today's pick first, each tip once"); }
 assert.ok(!["charge", "drip", "shutoff", "co"].includes(pickTip({}, JUL).id) || true, "in season");
 // from the archive
 const sql = new DatabaseSync(":memory:");
