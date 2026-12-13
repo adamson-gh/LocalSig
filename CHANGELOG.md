@@ -1,4 +1,6 @@
 # Changelog
+## 0.21.2 - 2026-12-12
+- Map layer buttons, neater and more compact (owner): what the map shows is one even segmented row (Power now | Reliability | Frost), and the add-ons sit below as two equal pill toggles with a check box (Weather alerts, Water breaks). 42 px and 38 px tall instead of 44 px buttons of every width.
 ## 0.21.1 - 2026-12-12
 - The daily Short and weekly episode players start playing after Watch on iPhones too (owner: "shouldn't it auto play after tapping watch?"): iPhones only start an embedded video by itself when it's muted, so there it starts muted with "Sound is off - tap the speaker in the video to hear it." Other browsers start with sound.
 ## 0.21.0 - 2026-12-12

@@ -49,11 +49,17 @@ const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", 
 export const nightOf = (day, short = false) => { const d = new Date(String(day) + "T12:00:00Z").getUTCDay(); return Number.isFinite(d) ? (short ? DAYS[d].slice(0, 3) : DAYS[d]) + " night" : "tonight"; };
 export const frostOf = low => low === null || low === undefined ? null : low <= 28 ? "hard freeze" : low <= 32 ? "freeze" : low <= 36 ? "frost possible" : "no frost";
 
-export const layersBar = () => `<div id="ly" hidden role="group" aria-label="Map layers" style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px">
-<button type="button" class="ly-b" data-m="power" aria-pressed="true">Power now</button><button type="button" class="ly-b" data-m="rel" aria-pressed="false">Reliability</button><button type="button" class="ly-b" data-m="cold" aria-pressed="false">Frost tonight</button>
-<span style="width:8px"></span><button type="button" class="ly-t" data-o="alerts" aria-pressed="false">Weather alerts</button><button type="button" class="ly-t" data-o="water" aria-pressed="false">Water breaks</button>
-</div><style>#ly button{font:inherit;font-weight:700;background:var(--bg,#fff);color:var(--link,#1a4480);border:2px solid var(--link,#1a4480);border-radius:6px;padding:8px 14px;min-height:44px;cursor:pointer}
-#ly button[aria-pressed=true]{background:#1a4480;border-color:#1a4480;color:#fff}</style>`;   // (Dec 11, owner) the same buttons as the power needs calculator
+export const layersBar = () => `<div id="ly" hidden role="group" aria-label="Map layers" style="margin:8px 0 4px">
+<div class="ly-seg" role="group" aria-label="The map shows"><button type="button" class="ly-b" data-m="power" aria-pressed="true">Power now</button><button type="button" class="ly-b" data-m="rel" aria-pressed="false">Reliability</button><button type="button" class="ly-b" data-m="cold" aria-pressed="false">Frost tonight</button></div>
+<div class="ly-ov" role="group" aria-label="Add to the map"><button type="button" class="ly-t" data-o="alerts" aria-pressed="false">Weather alerts</button><button type="button" class="ly-t" data-o="water" aria-pressed="false">Water breaks</button></div>
+</div><style>#ly button{font:inherit;cursor:pointer;margin:0}
+#ly .ly-seg{display:flex;border:2px solid var(--link,#1a4480);border-radius:8px;overflow:hidden}
+#ly .ly-seg button{flex:1 1 0;min-width:0;min-height:42px;padding:6px 4px;border:0;border-left:1px solid var(--link,#1a4480);border-radius:0;background:transparent;color:var(--link,#1a4480);font-size:15px;font-weight:700;line-height:1.15}
+#ly .ly-seg button:first-child{border-left:0}#ly .ly-seg button[aria-pressed=true]{background:#1a4480;color:#fff}
+#ly .ly-ov{display:flex;gap:8px;margin-top:8px}#ly .ly-ov button{flex:1 1 0;min-width:0;min-height:38px;padding:4px 10px;border:1.5px solid var(--link,#1a4480);border-radius:999px;background:transparent;color:var(--link,#1a4480);font-size:14px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+#ly .ly-ov button::before{content:"";width:13px;height:13px;flex:none;border:2px solid currentColor;border-radius:3px;box-sizing:border-box}
+#ly .ly-ov button[aria-pressed=true]{background:#1a4480;border-color:#1a4480;color:#fff}#ly .ly-ov button[aria-pressed=true]::before{background:#fff;box-shadow:inset 0 0 0 2px #1a4480}</style>`;   // (Dec 12, owner: "a variety of sizes ... neater and a bit more compact") one even row for what the map shows, a row of add-ons below
+
 
 export const layersScript = powerKey => `<script>(function(){
 var bar=document.getElementById("ly");if(!bar||!window.fetch)return;var fig=bar.nextElementSibling;while(fig&&fig.tagName!=="FIGURE")fig=fig.nextElementSibling;if(!fig)return;
@@ -98,5 +104,5 @@ fetch("/api/layers").then(function(r){return r.ok?r.json():null;}).then(function
  if(!Object.keys(d.water).length)bar.querySelector('[data-o=water]').remove();
 
  var a=Object.keys(d.alerts).length,ab=bar.querySelector('[data-o=alerts]');if(!a)ab.remove();   // (Dec 12, owner) no count on the button - turning it on shows them
- bar.hidden=false;bar.style.display="flex";}).catch(function(){});
+ var ov=bar.querySelector(".ly-ov");if(ov&&!ov.querySelector("button"))ov.remove();bar.hidden=false;bar.style.display="block";}).catch(function(){});
 })();</script>`;
