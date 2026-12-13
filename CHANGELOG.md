@@ -1,4 +1,6 @@
 # Changelog
+## 0.20.1 - 2026-12-12
+- Frost map colors (owner: "Ice with C's deep orange for hard freeze"): frost possible pale ice #cdeef6, freeze cyan #5fbfd6, hard freeze deep orange #c4521b; no frost takes the page's band color, so mild counties no longer glare in dark mode.
 ## 0.20.0 - 2026-12-12
 - Home page: the weekly episode below the county list (owner), a slim card - "This week in Maryland outages", the episode's title and week, "Past episodes" to /weekly, and Watch, which opens the wide player over the page. No autostart (phones only autoplay muted, the player is heavy, and a video that starts itself pulls focus from the map). It replaces the home page's text link to the episode.
 ## 0.19.3 - 2026-12-12

@@ -60,6 +60,8 @@ brand approves deep links (EcoFlow, Jackery), its Amazon links are swapped for b
 
 **Weekly episode on the home page (Dec 12, 2026, owner):** `weeklyCardHtml` (episodes.js) below the county list whenever the newest episode has a video; tap to play, never autostart; "Past episodes" -> /weekly.
 
+**Frost map colors (Dec 12, 2026, owner):** ice for frost possible and freeze, deep orange for hard freeze (pipes), the page's band for no frost (`COLD_STEPS` in layers.js; a CSS fill so it follows dark mode).
+
 **Dark mode (Dec 12, 2026, owner):** write page colors as the variables (`var(--bg)`, `--ink`, `--mute`, `--soft`, `--line`, `--link`, `--band`, `--okbg`/`--warnbg`/`--badbg`, `--tint`), not hex - a hex white or near-black shows as a bright box or invisible text in dark. Navy button fills (#1a4480/#162e51) with white text are fine in both. Check a new page with Dark picked in the footer.
 
 **Outage steps card (Dec 12, 2026, owner):** `src/home_steps.js` - shown on a ZIP page whenever anyone is out; `open` at 25+ (SIGNIFICANT). Companies from `POWER_BY_COUNTY` + `lineOf`, maps from `UTILITIES`. Food times from the same `since` as before (outage_help). Share text = the page's live line + the steps; Local Signals never sends it - the reader's phone does. The river card moves into "Also near you" during an outage.

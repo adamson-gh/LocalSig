@@ -19,6 +19,7 @@ assert.equal(d.cold.night, "Thursday night", "the night's name");
 assert.equal(d.cold.short, "Thu night", "short name for the button");
 assert.deepEqual(d.water.montgomery, { breaks: 2, leaks: 3 }, "open breaks and leaks by county");
 assert.ok(REL_STEPS.length === 5 && COLD_STEPS.length === 4, "five reliability steps, four frost levels");
+assert.ok(COLD_STEPS[0][1] === "#c4521b" && COLD_STEPS[1][1] === "#5fbfd6" && COLD_STEPS[2][1] === "#cdeef6" && /var\(--band/.test(COLD_STEPS[3][1]), "frost colors: ice for frost and freeze, deep orange for hard freeze, the page's band for no frost (owner, Dec 12)");
 import { frostOf } from "../src/layers.js";
 assert.deepEqual([28, 32, 36, 37].map(frostOf), ["hard freeze", "freeze", "frost possible", "no frost"], "frost levels by tonight's low");
 const h = await (await W.fetch(new Request("https://localsignals.org/"), {}, { waitUntil: () => {} })).text();

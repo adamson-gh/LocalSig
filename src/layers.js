@@ -40,7 +40,9 @@ export async function layersData(env, snap, now = Date.now()) {
 // One hue per shading; the levels are what a reader can act on. Weather outlines use the status colours, never a shading's hue.
 export const REL_STEPS = [[1, "#fde8d4", "under 1 hour"], [4, "#f9c28e", "1 to 4 hours"], [12, "#ef9443", "4 to 12 hours"], [24, "#c75d10", "12 to 24 hours"], [1e9, "#7f3a06", "a day or more"]];
 // (Dec 10, owner: "it should be frost warning, not cold temp grading") frost risk from tonight's low, in the levels gardeners use
-export const COLD_STEPS = [[29, "#3f1d6b", "hard freeze (28°F or below)"], [33, "#6b46a3", "freeze (29 to 32°F)"], [37, "#b39ddb", "frost possible (33 to 36°F)"], [1e9, "#f1edf7", "no frost (37°F or warmer)"]];
+// (Dec 12, owner: "Ice with C's deep orange for hard freeze") cool cyan for frost and freeze, deep orange where pipes can freeze;
+// no frost takes the page's own band color (light or dark), so a mild county doesn't glare in dark mode
+export const COLD_STEPS = [[29, "#c4521b", "hard freeze (28°F or below)"], [33, "#5fbfd6", "freeze (29 to 32°F)"], [37, "#cdeef6", "frost possible (33 to 36°F)"], [1e9, "var(--band,#f0f0f0)", "no frost (37°F or warmer)"]];
 // (Dec 11, owner: "yes") the frost layer names the night it shows - it rolls to the next night at midnight, so "tonight" at 5 AM
 // meant the coming night, not the one ending. "2026-12-11" -> "Friday night" (short: "Fri night").
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -64,9 +66,9 @@ function key(S,extra){return S.map(function(x){return '<span style="display:inli
 var NOD='<span style="display:inline-flex;align-items:center;gap:5px"><i style="width:14px;height:14px;border-radius:2px;background:'+GRAY+';border:1px solid #c6cace"></i>no reading</span>';
 function ttl(k,t){var p=paths[k];var e=p.querySelector("title");if(e)e.textContent=t;if(p.parentNode)p.parentNode.setAttribute("aria-label",t);}
 function paint(){for(var k in paths){var p=paths[k];
- if(mode==="power"){p.setAttribute("fill",p.getAttribute("data-live"));ttl(k,p.getAttribute("data-ttl"));}
- else if(mode==="rel"){var h=D.rel?D.rel.by[k]:null;h=(h===undefined&&D.rel)?0:h;p.setAttribute("fill",step(REL,h));ttl(k,NAMES[k]+": "+(h===null||h===undefined?"no reading":h+" hours without power in notable outages, "+D.rel.period));}
- else{var c=D.cold?D.cold.by[k]:null;p.setAttribute("fill",step(COLD,c));ttl(k,NAMES[k]+": "+(c===null||c===undefined?"no forecast":(c<=28?"hard freeze":c<=32?"freeze":c<=36?"frost possible":"no frost")+" "+(D.cold.night||"tonight")+" (low "+c+"°F)"));}
+ if(mode==="power"){p.style.fill="";p.setAttribute("fill",p.getAttribute("data-live"));ttl(k,p.getAttribute("data-ttl"));}
+ else if(mode==="rel"){var h=D.rel?D.rel.by[k]:null;h=(h===undefined&&D.rel)?0:h;p.style.fill="";p.setAttribute("fill",step(REL,h));ttl(k,NAMES[k]+": "+(h===null||h===undefined?"no reading":h+" hours without power in notable outages, "+D.rel.period));}
+ else{var c=D.cold?D.cold.by[k]:null,f=step(COLD,c);p.setAttribute("fill",f.indexOf("var(")===0?"#f0f0f0":f);p.style.fill=f;ttl(k,NAMES[k]+": "+(c===null||c===undefined?"no forecast":(c<=28?"hard freeze":c<=32?"freeze":c<=36?"frost possible":"no frost")+" "+(D.cold.night||"tonight")+" (low "+c+"°F)"));}
  var a=on.alerts&&D.alerts[k];p.setAttribute("stroke",a?(a.level==="warning"?"#b50909":a.level==="watch"?"#c05600":"#565c65"):"#fff");p.setAttribute("stroke-width",a?3:1.2);
  if(a){var e=p.querySelector("title");if(e)e.textContent+=" · Weather "+a.level+": "+a.text;}}
  if(on.alerts){var n=0;for(var j in paths)if(D.alerts[j]){svg.appendChild(paths[j].parentNode);n++;}}
