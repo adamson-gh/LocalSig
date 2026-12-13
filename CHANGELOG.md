@@ -1,4 +1,6 @@
 # Changelog
+## 0.29.0 - 2026-12-13
+- Kohler dealer quote (owner applied to Kohler's affiliate program): on Be ready's whole-home tile, "Homeowner? Free Kohler standby quote", labeled Paid link, only where no installer sponsors the county. Hidden until the KOHLER_URL Worker secret holds the tracking link (https only). Kohler pays only for homeowners who want to talk to a dealer, so the words say homeowner. Clicks count as kohler-quote. The site's own quote form is unchanged and nothing from it goes to Kohler.
 ## 0.28.2 - 2026-12-13
 - Whole-home quote form says what's true until an installer buys requests (owner: "change the wording"): "We're lining up licensed installers county by county ... we'll email you as soon as one serving your county is ready - with their name, before anyone contacts you." The thank-you says the same.
 - Home page title: "Maryland Power Outage Map, Live by ZIP Code - Local Signals" (owner), the words people search for. The banner on the page is unchanged.

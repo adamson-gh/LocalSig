@@ -1677,7 +1677,7 @@ ${EPISODE_JS}`, null, { desc: eps.length ? `Local Signals Weekly, ${md(eps[0].da
     }
     if (path === "/api/click" && request.method === "POST") {   // (Dec 8, owner) which product picks people open - an id, nothing about them
       const id = (await request.text()).slice(0, 40);
-      if (PRODUCTS.some(p => p.id === id) || ESSENTIALS.some(p => p.id === id || (p.extra && p.extra.id === id)) || sponsorIds().includes(id) || /^sponsor-[a-z-]{2,30}-(call|site)$/.test(id)) log({ kind: "click", tool: id });   // (Dec 13) any county's sponsor
+      if (PRODUCTS.some(p => p.id === id) || ESSENTIALS.some(p => p.id === id || (p.extra && p.extra.id === id)) || sponsorIds().includes(id) || /^sponsor-[a-z-]{2,30}-(call|site)$/.test(id) || id === "kohler-quote") log({ kind: "click", tool: id });   // (Dec 13) the Kohler dealer quote   // (Dec 13) any county's sponsor
       return new Response(null, { status: 204 });
     }
     if (path === "/survey" && request.method === "POST") {   // (Dec 6, owner: "yes") the one-tap question - anonymous
@@ -1694,7 +1694,7 @@ ${EPISODE_JS}`, null, { desc: eps.length ? `Local Signals Weekly, ${md(eps[0].da
       log({ kind: "page", tool: "ready", zip: zr || undefined, county: rc || undefined });   // (Dec 9) by county, for the sponsor pitch
       const outNow = zr ? ((forZip(zr, await snapFn()) || {}).out || 0) >= ZIP_FEW : false;
       const rlow = rc && env && env.DB ? await cachedJson(ctx, `${origin}/__low/${rc}`, async () => ({ v: await tonightLow(env, rc) }), 900).then(x => x && Number.isFinite(x.v) ? x.v : null).catch(() => null) : null;   // (Dec 11) for the free ways   // (Dec 8) no product picks while this ZIP is out
-      return page(origin, "Be ready: backup power - Local Signals", `<style>${READY_CSS}${QUOTE_CSS}</style>` + readyBody({ origin, county: rc, countyName: zr ? (((placeOf(zr) || {}).county || {}).name || "") : "", low: rlow, sponsor: rc && env && env.DB ? await cachedJson(ctx, `${origin}/__sponsor/${rc}`, async () => ({ v: await approvedSponsor(env, rc) }), 300).then(x => x && x.v).catch(() => null) : null, zip: zr, place: zr ? placeOf(zr).place : "", typical: rel && rel.outages ? rel.typical : 0, esc, outNow, longest: longestLine(lg, t => new Date(t).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/New_York" })) }), null,
+      return page(origin, "Be ready: backup power - Local Signals", `<style>${READY_CSS}${QUOTE_CSS}</style>` + readyBody({ origin, kohler: env && /^https:\/\//.test(env.KOHLER_URL || "") ? env.KOHLER_URL : "", county: rc, countyName: zr ? (((placeOf(zr) || {}).county || {}).name || "") : "", low: rlow, sponsor: rc && env && env.DB ? await cachedJson(ctx, `${origin}/__sponsor/${rc}`, async () => ({ v: await approvedSponsor(env, rc) }), 300).then(x => x && x.v).catch(() => null) : null, zip: zr, place: zr ? placeOf(zr).place : "", typical: rel && rel.outages ? rel.typical : 0, esc, outNow, longest: longestLine(lg, t => new Date(t).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/New_York" })) }), null,
         { desc: "How much battery would keep your fridge, phones and Wi-Fi running through a power outage?", url: `${origin}/ready${zr ? "?zip=" + zr : ""}` });
     }
     if (path === "/sitemap.xml") {   // (Dec 7) for search engines on the new address: the pages people search for - every county and ZIP code

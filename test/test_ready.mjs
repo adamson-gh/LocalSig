@@ -74,6 +74,10 @@ check("About links to it", /href="https:\/\/localsig\.test\/ready">how much back
   check("every product has the facts its tile needs", PRODUCTS.every(p => p.id && p.kind && p.label && p.why) && linked.every(p => p.name && p.w > 0 && /^\d{4}-\d\d-\d\d$/.test(p.checked)) && PRODUCTS.filter(p => p.kind === "bank" || p.kind === "battery").every(p => p.wh > 0)); }
 // (Dec 9, owner: "build the county spots") one sponsor per county on the whole-home tile, only for that county's visitors, labeled Sponsored
 { const esc = x => String(x).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+  { const K = "https://kohler.example/track?x=1", nk = fitsHtml(esc, PRODUCTS, "montgomery"), wk = fitsHtml(esc, PRODUCTS, "montgomery", null, K), sk = fitsHtml(esc, PRODUCTS, "montgomery", { name: "Test Co", line: "x", phone: "301 555 0100", url: "https://t.example" }, K);
+    check("Kohler: hidden until its link is set", !/kohler-quote/.test(nk) && !/kohler-quote/.test(fitsHtml(esc, PRODUCTS, "montgomery", null, "javascript:x")));
+    check("Kohler: says homeowner, labeled Paid link, rel sponsored", /Homeowner\? Free Kohler standby quote<\/a><span class="paid">Paid link<\/span>/.test(wk) && /rel="sponsored noopener" data-id="kohler-quote"/.test(wk));
+    check("Kohler: a county sponsor takes the spot instead", !/kohler-quote/.test(sk) && /Test Co/.test(sk)); }
   check("no sponsor yet: the whole-home tile is the plain advice", !/Sponsored/.test(fitsHtml(esc, PRODUCTS, "montgomery")) && Object.keys(SPONSORS).length === 0);
   SPONSORS.frederick = { name: "Made-up Electric", line: "Installs standby generators in Frederick County", phone: "301-555-0100", url: "https://example.com" };
   const fr = fitsHtml(esc, PRODUCTS, "frederick"), mo = fitsHtml(esc, PRODUCTS, "montgomery");

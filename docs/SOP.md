@@ -242,6 +242,9 @@ sump pour/pump, drain rake. Several takes of one shot rotate by day. A new tip g
 - **County sponsors (Dec 9).** `SPONSORS` in products.js, keyed by county slug: name, one line, phone, url. Shown on the
   whole-home tile only for that county's ZIPs, labeled Sponsored, never as a pick "for fit". Clicks: sponsor-<county>-call
   and -site. `/stats` `ready_by_county` is the number to pitch with; the monthly report gives views and clicks by county.
+- **Kohler dealer quote (Dec 13).** Worker secret `KOHLER_URL` (the impact.com tracking link) turns on a paid link on the
+  whole-home tile where no county sponsor is live; unset = hidden. Clicks: `kohler-quote`. Leads, rejections and pay are on
+  impact.com ($50 per accepted lead; homeowners only; last click, 180 days). Never pass the site's quote-form people to Kohler.
 - **Card looks.** The embed page offers `CARD_LOOKS` (worker.js); add a look there. Previews use `?preview=1` and are not logged.
 - **HOA cards.** Card views are logged as `widget:<zip>` and taps through as `?ref=card-<zip>`; `/stats` lists `cards`
   and `card_taps` per ZIP (a ZIP is a public area, not a person).
