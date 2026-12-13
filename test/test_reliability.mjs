@@ -84,7 +84,7 @@ check("MCP history answers carry reliability", /Reliability: 4 significant outag
 check("llms.txt mentions reliability", (await (await get("/llms.txt")).text()).includes("/reliability"));
 // (Dec 4, owner: "Pick A") the ZIP page as the hub, in the Civic look
 const zh = await (await get("/zip/21201")).text();
-check("ZIP hub: status banner, county link, reliability, last 30 days, proof and alerts links", zh.includes('class="status"') && zh.includes("/county/baltimore-city") && zh.includes("How 21201 stacks up") && zh.includes('class="zc-big"') && zh.includes("Record here") && !zh.includes("How reliable is power here?") &&
+check("ZIP hub: status banner, county link, reliability, last 30 days, proof and alerts links", zh.includes('class="status zs"') && zh.includes("/county/baltimore-city") && zh.includes("How 21201 stacks up") && zh.includes('class="zc-big"') && zh.includes("Record here") && !zh.includes("How reliable is power here?") &&
   zh.includes(">EARLY<") && zh.includes("Last 30 days") && zh.includes('href="https://ls.test/evidence/21201"') && zh.includes('href="https://ls.test/alerts"') && zh.includes("/history/21201"), zh.slice(0, 300));
 check("ZIP hub: link-preview picture and no duplicate tiles (Dec 12)", /og:image" content="https:\/\/ls.test\/og\/zip\/21201.png\?v=\d+"/.test(zh) && zh.includes("summary_large_image") && !zh.includes("Other ZIP codes in") && zh.includes("Check another ZIP code"));
 check("ZIP hub: /zip?zip= and /zip/ give the same page", (await (await get("/zip?zip=21201")).text()).includes("How 21201 stacks up"));   // (Dec 12) the report card replaced the old heading
@@ -107,7 +107,7 @@ check("county ZIP table from stored outages, no raw ZIP rows read", cz2.find(z =
 const broken = { prepare: () => { throw new Error("D1_ERROR: rows read limit"); }, batch: async () => { throw new Error("x"); } };
 const getB = async path => W.fetch(new Request("https://ls.test" + path), { DB: broken }, { waitUntil: () => {} }, async () => new Response("[]"));
 const zb = await getB("/zip/21201");
-check("database refusing reads: the ZIP page still shows the live status", zb.status === 200 && (await zb.text()).includes('class="status"'));
+check("database refusing reads: the ZIP page still shows the live status", zb.status === 200 && (await zb.text()).includes('class="status zs"'));
 check("...the history page says the archive isn't available, not an error", (await (await getB("/history/21201")).text()).includes("archive isn't available"));
 check("...a record says so too", (await (await getB("/evidence/21201?from=" + iso(NOW - 3 * 864e5).slice(0, 10) + "&to=" + iso(NOW - 864e5).slice(0, 10))).text()).includes("archive isn't available"));
 const rb2 = await (await get("/robots.txt")).text();

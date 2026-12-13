@@ -9,7 +9,7 @@ const feed = n => async u => {
   return new Response("{}");
 };
 const page = async n => (await W.fetch(new Request("https://localsignals.org/zip/20850"), {}, { waitUntil: () => {} }, feed(n))).text();
-const one = await page(1), many = await page(310);
+const one = await page(1), many = await page(310), none = await page(0);
 check("1 out: a calm grey banner, 'A few homes out'", /background:#565c65">[\s\S]{0,400}A few homes out/.test(one), (one.match(/class="bar"[^<]*<[^]{0,300}/) || [])[0]);
 check("1 out: says it's probably one home or one street", /Probably one home or one street, not the whole area\./.test(one));
 check("1 out: no 'Out at your place?' line twice, and no orange alarm", !/Power out for some customers/.test(one) && !/Out at your place\?/.test(one));
@@ -18,6 +18,7 @@ check("310 out: the orange banner; the steps card starts open (Dec 12)", /Power 
 check("1 out: the steps card starts closed", /<details class="wd">/.test(one) && !/<details class="wd" open>/.test(one));
 check("steps: Montgomery's three power companies to tap, not all seven", /<small>Pepco<\/small><b>1-877-737-2662<\/b>/.test(many) && /<small>Potomac Edison<\/small>/.test(many) && /<small>BGE<\/small>/.test(many) && !/SMECO|Choptank|Easton Utilities/.test(many.slice(many.indexOf('class="wd"'), many.indexOf("</details>", many.indexOf('class="wd"')))));
 check("status: no 'as of' time on the page during an outage (Dec 12)", !/customers? without power in ZIP 20850 \(Rockville\) as of/.test(one + many) && /without power in ZIP 20850 \(Rockville\)\./.test(many));
+check("ZIP heading and status in the newer type: big ZIP, 'Power is on' when nothing's out, big count when it is (Dec 12)", /<h1 class="zh">20850 · Rockville<\/h1>/.test(none) && /class="zs-h"[^>]*>Power is on</.test(none) && !/Power is on/.test(one) && /class="big num">310 /.test(many) && /\.zs \.big\{font-size:48px\}/.test(none));
 check("steps: no generic What to do list during an outage", !/<h2>What to do<\/h2>/.test(many));
 check("steps: Share these steps, with the steps as the text", /Share these steps<\/button>/.test(many) && /data-text="Power(&#39;|')s out in ZIP 20850[^"]*If it(&#39;|')s your home, here(&#39;|')s what you can do:[^"]*1\. Report it: Pepco/.test(many));
 const banner = (title, red = true) => `<div class="alert-item alert-8252${red ? " color-red" : ""}"><div><div><a href="/news/x"><div class="message-banner__title">${title} <div class="time">1764200000</div></div></a></div></div></div>\n`;
