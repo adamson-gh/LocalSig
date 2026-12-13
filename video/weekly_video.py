@@ -190,7 +190,7 @@ def map_image(lows, width):
     big = Image.new("RGBA", (2 * width, int(2 * width * 380 / 720)), (0, 0, 0, 0))
     d = ImageDraw.Draw(big)
     def col(v):
-        return "#c4521b" if v <= 28 else "#5fbfd6" if v <= 32 else "#cdeef6" if v <= 36 else "#3b4f6e"
+        return "#c4521b" if v <= 28 else "#5fbfd6" if v <= 32 else "#cdeef6" if v <= 36 else "#5aa66b"
     for slug, p in paths.items():
         for ring in re.split(r"(?=M)", p):
             pts = [(float(x) * sc, float(y) * sc) for x, y in re.findall(r"(-?[\d.]+),(-?[\d.]+)", ring)]
@@ -245,7 +245,7 @@ def scene_fn(sc, dates):
             im.paste(m, (W - m.width - 60, 150), m)
             d = ImageDraw.Draw(im)
             for i, (c, lab) in enumerate((("#c4521b", "Hard freeze, 28°F or below"), ("#5fbfd6", "Freeze, 29 to 32°F"),
-                                          ("#cdeef6", "Frost possible, 33 to 36°F"), ("#3b4f6e", "No frost"))):
+                                          ("#cdeef6", "Frost possible, 33 to 36°F"), ("#5aa66b", "No frost"))):
                 y = 170 + i * 52
                 d.rectangle([96, y, 128, y + 32], fill=c, outline=(15, 39, 77))
                 text_in(d, (146, y - 2), lab, font("Inter-Medium.otf", 30), INK, t, 0.6 + i * 0.12, dy=0)

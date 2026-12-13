@@ -13,6 +13,15 @@ export const DETAILS = [
   { k: "fuel", label: "Fuel at the house", opts: [["gas", "Natural gas"], ["propane", "Propane"], ["none", "Neither"], ["unsure", "Not sure"]] },
   { k: "when", label: "When", opts: [["month", "Within a month"], ["soon", "1-3 months"], ["looking", "Just looking"]] },
 ];
+// (Dec 12, owner: "yeah let's put the solar spot in") solar quote requests use the same rule, form and 90-day keeping; the
+// service is saved with the details ("solar"), and the questions are the ones a solar installer asks first
+export const SOLAR_DETAILS = [
+  { k: "home", label: "Home", opts: [["single", "Single-family"], ["town", "Townhouse"], ["condo", "Condo"]] },
+  { k: "own", label: "Own or rent", opts: [["own", "Own"], ["rent", "Rent"]] },
+  { k: "roof", label: "Roof", opts: [["sun", "Mostly sunny"], ["some", "Some shade"], ["unsure", "Not sure"]] },
+  { k: "bill", label: "Electric bill a month", opts: [["u100", "Under $100"], ["100", "$100-200"], ["200", "$200-300"], ["300", "Over $300"]] },
+  { k: "when", label: "When", opts: [["month", "Within a month"], ["soon", "1-3 months"], ["looking", "Just looking"]] },
+];
 const hex = buf => Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
 export const hashToken = async t => hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(t))));
 export function readQuote(b) {
@@ -27,9 +36,9 @@ export function readQuote(b) {
   if (method === "email" && !email) return { error: "Please add an email address." };
   if (method !== "email" && !(digits.length === 10 || (digits.length === 11 && digits[0] === "1"))) return { error: "Please add a phone number." };
   if (b.consent !== true) return { error: "Please check the box so the request can be shared with an installer." };
-  if (!/^2[01]\d{3}$/.test(zip)) return { error: "Please open this page from your ZIP code first." };
-  const details = {};
-  for (const d of DETAILS) { const v = String(b[d.k] || ""); if (d.opts.some(o => o[0] === v)) details[d.k] = v; }
+  if (!/^2[01]\d{3}$/.test(zip)) return { error: b.service === "solar" ? "Please add your Maryland ZIP code." : "Please open this page from your ZIP code first." };
+  const solar = b.service === "solar", details = solar ? { service: "solar" } : {};
+  for (const d of solar ? SOLAR_DETAILS : DETAILS) { const v = String(b[d.k] || ""); if (d.opts.some(o => o[0] === v)) details[d.k] = v; }
   return { name, contact: method === "email" ? contact.toLowerCase() : digits.slice(-10), method, zip, details };
 }
 export async function saveQuote(env, q, county, now = Date.now()) {
@@ -75,3 +84,24 @@ export const QUOTE_CSS = `#quote h2{margin:0 0 4px}#quote>.src{margin:0 0 10px}#
 #quote .qm{border:0;padding:0;margin:0}#quote .qm legend{padding:0;font-size:14px}#quote .qm label{display:inline-flex;align-items:center;gap:6px;margin:0 14px 0 0;min-height:40px}#quote .qm input{width:20px;height:20px;min-height:0;margin:0;flex:none}
 #quote .qc{display:flex;gap:8px;align-items:flex-start;margin:12px 0 10px;font-size:14px}#quote .qc input{margin-top:3px;width:20px;height:20px;flex:none}#quote .qk{margin:8px 0 0}
 #quote button{font:inherit;font-weight:700;background:#1a4480;color:#fff;border:0;border-radius:6px;padding:10px 18px;min-height:44px;cursor:pointer}`;
+
+/** (Dec 12) the solar spot on /prices: why it's worth a look now, the honest catch, and the same request form with a ZIP box. */
+export function solarQuoteHtml(esc) {
+  const sel = d => `<label>${esc(d.label)} <select name="${d.k}"><option value="">Choose</option>${d.opts.map(o => `<option value="${o[0]}">${esc(o[1])}</option>`).join("")}</select></label>`;
+  return `<section id="quote" class="card"><h2>Thinking about solar?</h2>
+<p class="src">With prices this high, panels pay back sooner. Since 2026 there's no federal tax credit for panels you buy, so ask installers about leases and power-purchase agreements too, and whether you qualify for Maryland's income-based rebate. Renting? Community solar, above, is your way in.</p>
+<form id="qf" novalidate><div class="qg"><label class="w2">Name <input name="name" maxlength="80" autocomplete="name" required></label>
+<fieldset class="qm w2"><legend>Best way to reach you</legend><label><input type="radio" name="method" value="email" checked> Email</label><label><input type="radio" name="method" value="call"> Call</label><label><input type="radio" name="method" value="text"> Text</label></fieldset>
+<label><span id="ql">Email</span> <input name="contact" maxlength="120" autocomplete="email" inputmode="email" required></label>
+<label>ZIP code <input name="zip" maxlength="5" inputmode="numeric" autocomplete="postal-code" required></label>
+${SOLAR_DETAILS.map(sel).join("")}</div>
+<input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+<label class="qc"><input type="checkbox" name="consent"> Share my request with one licensed solar installer serving my area, who may contact me the way I picked. Local Signals will tell me the installer&#39;s name first.</label>
+<button type="submit">Ask for a solar quote</button> <span id="qr" role="status" class="src"></span>
+<p class="src qk">Free, no obligation. Kept 90 days, then deleted. Nothing else about you is kept.</p></form>
+<script>(function(){var f=document.getElementById("qf"),l=document.getElementById("ql"),c=f.contact,r=document.getElementById("qr");
+f.querySelectorAll("input[name=method]").forEach(function(x){x.onchange=function(){var e=f.method.value==="email";l.textContent=e?"Email":"Phone";c.inputMode=e?"email":"tel";c.autocomplete=e?"email":"tel"}});
+f.onsubmit=function(ev){ev.preventDefault();r.textContent="Sending...";var b={service:"solar",name:f.name.value,contact:c.value,method:f.method.value,consent:f.consent.checked,website:f.website.value,zip:f.zip.value.trim()};${JSON.stringify(SOLAR_DETAILS.map(d => d.k))}.forEach(function(k){b[k]=f[k].value});
+fetch("/quote",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)})
+.then(function(x){return x.json()}).then(function(j){if(j.error){r.textContent=j.error;return}f.innerHTML="<p><b>Thanks - your request is in.</b> You will hear the installer&#39;s name from Local Signals before anyone contacts you.</p><p class='src'>Changed your mind? <a href='/quote/remove/"+j.token+"'>Remove my request</a></p>"}).catch(function(){r.textContent="That did not go through - please try again."})}})();</script></section>`;
+}

@@ -64,7 +64,7 @@ brand approves deep links (EcoFlow, Jackery), its Amazon links are swapped for b
 
 **Power map colors (Dec 12, 2026, owner):** green (power on) -> yellow -> orange -> red-orange -> deep red (`SHADES` in worker.js). Never color alone: the steps darken as they worsen and every map has its legend.
 
-**Frost map colors (Dec 12, 2026, owner):** ice for frost possible and freeze, deep orange for hard freeze (pipes), the page's band for no frost (`COLD_STEPS` in layers.js; a CSS fill so it follows dark mode).
+**Frost map colors (Dec 12, 2026, owner):** ice for frost possible and freeze, deep orange for hard freeze (pipes), soft green #8fcf9c for no frost (owner, Dec 12: "make them green"; videos #5aa66b) (`COLD_STEPS` in layers.js; a CSS fill so it follows dark mode).
 
 **Dark mode (Dec 12, 2026, owner):** write page colors as the variables (`var(--bg)`, `--ink`, `--mute`, `--soft`, `--line`, `--link`, `--band`, `--okbg`/`--warnbg`/`--badbg`, `--tint`), not hex - a hex white or near-black shows as a bright box or invisible text in dark. Navy button fills (#1a4480/#162e51) with white text are fine in both. Check a new page with Dark picked in the footer.
 
@@ -228,6 +228,7 @@ sump pour/pump, drain rake. Several takes of one shot rotate by day. A new tip g
   (Montgomery, Frederick, Prince George's); anywhere else "Report it" opens the place's page. Tips (`cardTip`): out ->
   fridge time (or staying warm safely when tonight's low is at or below 32°F); a weather warning -> charge up; freezing ->
   hold heat; otherwise the typical outage length and Plan for it. Embed code height 210 px.
+- **Solar quotes (Dec 12, owner).** `solarQuoteHtml` on /prices, after the best moves (the free/cheap answers come first). Same rule as below; saved with details.service = "solar" and `SOLAR_DETAILS`. Keep the honest catch line (no federal credit for owned panels since 2026; leases/PPAs; state income-based rebate; renters to community solar) current. No solar installer partner yet - the owner shares requests by hand.
 - **Quote requests (Dec 9, the owner's rule).** Only with the consent box checked; shared with ONE installer serving that
   county, and only after the owner tells the person the installer's name (by the way they picked). Kept 90 days, then
   deleted automatically; the removal link deletes at once. Never sold in bulk, never shared with more than one installer,

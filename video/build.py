@@ -85,7 +85,7 @@ PATHS = json.loads(re.search(r"MD_PATHS = (\{.*?\});", mdmap, re.S).group(1))
 LOWS = {"allegany": 27, "anne-arundel": 31, "baltimore-city": 33, "baltimore-county": 32, "calvert": 31, "caroline": 30, "carroll": 29, "cecil": 33,
         "charles": 28, "dorchester": 33, "frederick": 28, "garrett": 24, "harford": 31, "howard": 30, "kent": 31, "montgomery": 30, "prince-georges": 31,
         "queen-annes": 33, "somerset": 36, "st-marys": 30, "talbot": 33, "washington": 27, "wicomico": 29, "worcester": 30}   # /api/layers, Dec 11
-STEPS = [(28, "#c4521b", "Hard freeze, 28°F or below"), (32, "#5fbfd6", "Freeze, 29 to 32°F"), (36, "#cdeef6", "Frost possible, 33 to 36°F"), (999, "#3b4f6e", "No frost")]
+STEPS = [(28, "#c4521b", "Hard freeze, 28°F or below"), (32, "#5fbfd6", "Freeze, 29 to 32°F"), (36, "#cdeef6", "Frost possible, 33 to 36°F"), (999, "#5aa66b", "No frost")]
 def frost_col(v): return next(c for lim, c, _ in STEPS if v <= lim)
 def map_png(width):
     paths = "".join('<path d="%s" fill="%s" stroke="#0f274d" stroke-width="1.4" stroke-linejoin="round"/>' % (d, frost_col(LOWS[s])) for s, d in PATHS.items())

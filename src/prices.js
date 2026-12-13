@@ -1,4 +1,5 @@
-import { analysisHtml } from "./price_watch.js";   // (Dec 12, owner) the analysis above the chart
+import { analysisHtml } from "./price_watch.js";
+import { solarQuoteHtml, QUOTE_CSS } from "./quote.js";   // (Dec 12, owner) the solar spot   // (Dec 12, owner) the analysis above the chart
 // (Dec 9, 2026, owner: "If we had a basic data set and tracker of energy prices, we could include what direction that's heading in"
 // -> rule said back -> "yes") Once a day: Maryland's average residential electricity price, by month, from the U.S. Energy
 // Information Administration (and the U.S. average, for comparison). Direction is the latest month against the same month a year
@@ -62,7 +63,8 @@ ${ticks.map(c => `<line x1="${L}" x2="${W - 8}" y1="${y(c)}" y2="${y(c)}" stroke
 <text x="${L}" y="${H - 6}" font-size="15" fill="#565c65">${esc(monthName(months[0]))}</text><text x="${W - 8}" y="${H - 6}" font-size="15" text-anchor="end" fill="#565c65">${esc(monthName(months[months.length - 1]))}</text></svg>`;
   return `<h1>Electricity prices</h1>
 <p class="sub">${esc(priceLine(t))}${t.us ? ` The U.S. average that month: ${c1(t.us)}¢.` : ""}</p>
-${analysisHtml(origin, rows, esc)}
+<style>${QUOTE_CSS}</style>${analysisHtml(origin, rows, esc)}
+${solarQuoteHtml(esc)}
 <h2>Maryland against the U.S., month by month</h2>
 <figure style="margin:8px 0;background:var(--band);border-radius:6px;padding:10px">${svg}
 <figcaption style="display:flex;gap:14px;font-size:12px;color:var(--soft);margin-top:6px"><span><i style="display:inline-block;width:14px;height:3px;background:#1a4480;vertical-align:middle"></i> Maryland</span><span><i style="display:inline-block;width:14px;height:3px;background:#8d9297;vertical-align:middle"></i> U.S. average</span></figcaption></figure>

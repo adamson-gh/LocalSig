@@ -41,8 +41,8 @@ export async function layersData(env, snap, now = Date.now()) {
 export const REL_STEPS = [[1, "#fde8d4", "under 1 hour"], [4, "#f9c28e", "1 to 4 hours"], [12, "#ef9443", "4 to 12 hours"], [24, "#c75d10", "12 to 24 hours"], [1e9, "#7f3a06", "a day or more"]];
 // (Dec 10, owner: "it should be frost warning, not cold temp grading") frost risk from tonight's low, in the levels gardeners use
 // (Dec 12, owner: "Ice with C's deep orange for hard freeze") cool cyan for frost and freeze, deep orange where pipes can freeze;
-// no frost takes the page's own band color (light or dark), so a mild county doesn't glare in dark mode
-export const COLD_STEPS = [[29, "#c4521b", "hard freeze (28°F or below)"], [33, "#5fbfd6", "freeze (29 to 32°F)"], [37, "#cdeef6", "frost possible (33 to 36°F)"], [1e9, "var(--band,#f0f0f0)", "no frost (37°F or warmer)"]];
+// no frost is a soft green (owner, Dec 12: "make them green instead of black/empty") - fine in light and dark
+export const COLD_STEPS = [[29, "#c4521b", "hard freeze (28°F or below)"], [33, "#5fbfd6", "freeze (29 to 32°F)"], [37, "#cdeef6", "frost possible (33 to 36°F)"], [1e9, "#8fcf9c", "no frost (37°F or warmer)"]];
 // (Dec 11, owner: "yes") the frost layer names the night it shows - it rolls to the next night at midnight, so "tonight" at 5 AM
 // meant the coming night, not the one ending. "2026-12-11" -> "Friday night" (short: "Fri night").
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];

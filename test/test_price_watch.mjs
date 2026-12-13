@@ -31,6 +31,15 @@ check("page: no paid links in the analysis", !/Paid link|rel="sponsored"/.test(h
 check("home line: price, two-year change, link", /Maryland homes paid 21\.5¢ per kWh in September 2026, up 12% in two years\./.test(homePriceLine("https://x.test", rows, esc)) && /href="https:\/\/x\.test\/prices"/.test(homePriceLine("https://x.test", rows, esc)));
 check("home line: the notable line leads when there is one", /A new high/.test(homePriceLine("https://x.test", rowsOf([...MD.slice(0, 23), 23.6], [...US.slice(0, 23), 18.3]), esc)));
 check("no data, no analysis", analysisHtml("", [], esc) === "" && homePriceLine("", [], esc) === "");
+// (Dec 12, owner: "yeah let's put the solar spot in")
+{ const { solarQuoteHtml, readQuote } = await import("../src/quote.js"); const { pricesBody } = await import("../src/prices.js");
+  const sq = solarQuoteHtml(esc), pb = pricesBody("https://x.test", rows, esc);
+  check("solar spot: on /prices after the best moves, with its honest catch", pb.indexOf("Thinking about solar?") > pb.indexOf("Your best moves") && /no federal tax credit for panels you buy/.test(sq) && /Free, no obligation/.test(sq));
+  check("solar spot: the same consent rule - one installer, name first", /one licensed solar installer serving my area/.test(sq) && /Local Signals will tell me the installer&#39;s name first/.test(sq));
+  check("solar spot: its script parses", (() => { try { new Function(sq.match(/<script>([\s\S]*?)<\/script>/)[1]); return true; } catch (e) { return false; } })());
+  const q = readQuote({ service: "solar", name: "A", contact: "a@b.co", method: "email", consent: true, zip: "20874", own: "own", roof: "sun", bill: "200", cover: "whole" });
+  check("solar request: the service and only the solar questions are kept", JSON.stringify(q.details) === '{"service":"solar","own":"own","roof":"sun","bill":"200"}', q.details);
+  check("solar request: needs a ZIP", /ZIP/.test(readQuote({ service: "solar", name: "A", contact: "a@b.co", method: "email", consent: true }).error || "")); }
 // a reminder, not a failure: the dated list needs fresh events before it runs dry
 const ahead = eventsAround(Date.now()).ahead.filter(e => !e.auto).length;
 if (ahead < 2) console.log(`  NOTE: only ${ahead} tracked price event(s) ahead - add the next auctions or rate decisions to EVENTS in src/price_watch.js`);
