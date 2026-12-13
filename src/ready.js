@@ -91,7 +91,7 @@ export function readyBody({ origin, zip, place, typical, esc, longest, outNow = 
   const typ = Number(typical) > 0 ? hm(Number(typical), { long: false }) : "";
   return `<h1>Be ready: backup power</h1>
 ${zip ? `<p class="now"><a href="${origin}/zip/${esc(zip)}">Power out right now? Here's what to do</a></p>` : `<p class="now"><a href="${origin}/help/just-me">Power out right now? Here's what to do</a></p>`}
-<p class="sub">How much battery would keep what matters running - and what you won't need to buy. Two taps, no need to know your home's electricity use.</p>
+<p class="sub">How much battery would keep what matters running - and what you won't need to buy.</p>
 <div class="card"><p><b>1. How long?</b>${zip && Number(typical) > 0 ? ` Outages in ${where} have typically lasted about ${esc(hm(Number(typical), { long: true }))}.` : ""}</p>
 ${longest ? `<div class="worst"><p>${esc(longest.text)}</p><button type="button" id="plan" data-plan="${longest.plan}">Plan for that</button></div>` : ""}
 <div class="chips" id="hrs">${ls.map(o => `<button type="button" data-h="${o.h}" aria-pressed="${o.h === first}">${esc(o.label)}</button>`).join("")}</div>

@@ -1,4 +1,6 @@
 # Changelog
+## 0.23.3 - 2026-12-13
+- Be ready: removed "Two taps, no need to know your home's electricity use." (owner), and "Two taps." from its link description.
 ## 0.23.2 - 2026-12-13
 - ZIP page: the water main heads-up (river low) moved right under the status card so people see it first (owner).
 - ZIP page: Be ready is an action step - a tile with a battery-gauge badge, "how much backup power do you need?", what you get, and a Start pill (owner: "more of an action step with a badge").
