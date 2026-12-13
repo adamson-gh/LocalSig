@@ -170,6 +170,8 @@ CREATE TABLE IF NOT EXISTS sponsor_requests (
   email TEXT NOT NULL,
   note TEXT,
   status TEXT NOT NULL DEFAULT 'pending',   -- pending / approved / declined / ended
-  decided TEXT
+  decided TEXT,
+  token_hash TEXT,                          -- (Dec 13) SHA-256 of the sign-up's token, to tie its PayPal payment to it
+  paypal_sub TEXT                           -- (Dec 13) the PayPal subscription id (I-...) once they've subscribed
 );
 CREATE INDEX IF NOT EXISTS sponsor_requests_county ON sponsor_requests (county, status);

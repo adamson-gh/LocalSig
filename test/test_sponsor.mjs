@@ -19,7 +19,13 @@ const pg = await (await go("/sponsor?county=montgomery")).text();
 check("/sponsor: what you get, the rules, the price, the form, the county picked", /Sponsor your county/.test(pg) && /Always labeled Sponsored/.test(pg) && /\$49 a month/.test(pg) && /id="spf"/.test(pg) && /value="montgomery" selected/.test(pg));
 check("/sponsor: its script parses", (() => { try { new Function(pg.match(/<script>\(function\(\)\{var f=document.getElementById\("spf"\)[\s\S]*?<\/script>/)[0].replace(/<\/?script>/g, "")); return true; } catch (e) { return false; } })());
 const post = b => go("/sponsor", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(b) });
-check("sign-up saved as pending", (await post(good)).status === 200 && sql.prepare("SELECT status FROM sponsor_requests").get().status === "pending");
+const saved = await post(good), sj = await saved.json();
+check("sign-up saved as pending, with a token for its payment (only the token's hash kept)", saved.status === 200 && /^[a-f0-9]{32}$/.test(sj.token) && sql.prepare("SELECT status, token_hash FROM sponsor_requests").get().status === "pending" && sql.prepare("SELECT token_hash FROM sponsor_requests").get().token_hash !== sj.token);
+const paid = b => go("/sponsor/paid", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(b) });
+check("PayPal approval notes the subscription id on that sign-up; a wrong token or id is refused", (await paid({ token: "0".repeat(32), sub: "I-ABC12345" })).status === 400 && (await paid({ token: sj.token, sub: "bad" })).status === 400
+  && (await paid({ token: sj.token, sub: "I-ABC12345" })).status === 200 && sql.prepare("SELECT paypal_sub FROM sponsor_requests").get().paypal_sub === "I-ABC12345");
+check("/sponsor: the PayPal plan is wired in, and no alert() popups", /P-7AF56086JS123143FNMPNLFA/.test(pg) && /intent=subscription/.test(pg) && !/alert\(/.test(pg) && /\/sponsor\/thanks/.test(pg));
+check("/sponsor/thanks", /you're subscribed/.test(await (await go("/sponsor/thanks")).text()));
 check("a bot's sign-up isn't kept", (await post({ ...good, website2: "x" })).status === 200 && sql.prepare("SELECT count(*) n FROM sponsor_requests").get().n === 1);
 const ready = async () => (await go("/ready?zip=20850")).text();
 let r = await ready();

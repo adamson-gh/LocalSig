@@ -4,10 +4,13 @@
 // Sponsored. Business details only (name, one line, phone, website, an email to reach them) - nothing about site visitors.
 import { COUNTIES } from "./counties.js";
 
-// The owner's PayPal subscription link ($49/month founding sponsor). Empty until he pastes it in; the page then says a payment
-// link comes by email instead.
-export const PAYPAL_SPONSOR_URL = "";
+// (Dec 13) the owner's PayPal subscription plan ($49/month "Founding sponsor - monthly") and his PayPal app's public client id -
+// both are shown to every buyer by PayPal's own button, so they're not secrets. Empty plan = the page says a payment link comes by email.
+export const PAYPAL_CLIENT_ID = "BAA-HFYfCUQDNS8ZbpikddjIJTOmZpRoT34E-Ol3J3Ak7fhKEspZ6RC1ZBlyJwk4-BpgpUzXOm9Ct49PQw";
+export const PAYPAL_PLAN_ID = "P-7AF56086JS123143FNMPNLFA";
 export const PRICE = 49;
+const hex = buf => Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+const hashToken = async t => hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(t))));
 const changed = r => (r && ((r.meta && r.meta.changes) ?? r.changes)) || 0;
 const clean = (v, n) => String(v || "").replace(/\s+/g, " ").trim().slice(0, n);
 
@@ -34,9 +37,16 @@ export async function saveSponsor(env, q, now = Date.now()) {
   const n = (await env.DB.prepare("SELECT count(*) n FROM sponsor_requests WHERE ts >= ?").bind(day).first()) || {};
   if ((n.n || 0) >= 20) return { error: "Too many sign-ups today - please try again tomorrow." };
   if (await approvedSponsor(env, q.county)) return { error: "That county already has a sponsor. Pick another county." };
-  await env.DB.prepare("INSERT INTO sponsor_requests (ts, county, business, line, phone, url, email, note, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending')")
-    .bind(new Date(now).toISOString(), q.county, q.business, q.line, q.phone, q.url, q.email, q.note || null).run();
-  return { ok: true };
+  const token = hex(crypto.getRandomValues(new Uint8Array(16)));   // ties the PayPal payment to this sign-up; only its hash is kept
+  await env.DB.prepare("INSERT INTO sponsor_requests (ts, county, business, line, phone, url, email, note, status, token_hash) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?)")
+    .bind(new Date(now).toISOString(), q.county, q.business, q.line, q.phone, q.url, q.email, q.note || null, await hashToken(token)).run();
+  return { ok: true, token };
+}
+/** (Dec 13) PayPal's button said the subscription was approved: note its id on the sign-up (I-... ), so the owner can match it in PayPal. */
+export async function markPaid(env, token, sub) {
+  if (!env || !env.DB || !/^[a-f0-9]{32}$/.test(String(token || "")) || !/^I-[A-Z0-9]{6,20}$/.test(String(sub || ""))) return { error: "bad request" };
+  const r = await env.DB.prepare("UPDATE sponsor_requests SET paypal_sub = ? WHERE token_hash = ? AND paypal_sub IS NULL").bind(sub, await hashToken(token)).run();
+  return changed(r) ? { ok: true } : { error: "not found" };
 }
 
 /** The county's live sponsor ({ name, line, phone, url }) or null. */
@@ -95,9 +105,19 @@ export function sponsorBody({ origin, esc, views = [], taken = [], pick = "" }) 
 <input name="website2" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
 <label class="qc"><input type="checkbox" name="agree"> I'm a licensed installer serving this county, and I agree to the rules above.</label>
 <button type="submit">Send and continue</button> <span id="spr" role="status" class="src"></span></form></section>
-<script>(function(){var f=document.getElementById("spf"),r=document.getElementById("spr"),pay=${JSON.stringify(PAYPAL_SPONSOR_URL)};
+<script>(function(){var f=document.getElementById("spf"),r=document.getElementById("spr"),plan=${JSON.stringify(PAYPAL_PLAN_ID)},cid=${JSON.stringify(PAYPAL_CLIENT_ID)};
+function pay(tok){f.innerHTML="<p><b>Thanks - your spot is saved.</b> Last step: start your $${PRICE}/month subscription with PayPal.</p><div id='ppb' style='max-width:360px'></div><p class='src'>We review it within 2 business days, then it goes live. Not a fit? You get a full refund. Cancel anytime in your PayPal account.</p>";
+var s=document.createElement("script");s.src="https://www.paypal.com/sdk/js?client-id="+encodeURIComponent(cid)+"&vault=true&intent=subscription";s.setAttribute("data-sdk-integration-source","button-factory");
+s.onload=function(){paypal.Buttons({style:{shape:"pill",color:"white",layout:"vertical",label:"subscribe"},createSubscription:function(d,a){return a.subscription.create({plan_id:plan})},
+onApprove:function(d){fetch("/sponsor/paid",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({token:tok,sub:d.subscriptionID})}).catch(function(){}).then(function(){location.href="/sponsor/thanks"})}}).render("#ppb")};
+s.onerror=function(){document.getElementById("ppb").innerHTML="<p>PayPal didn't load. We'll email you a payment link.</p>"};document.body.appendChild(s)}
 f.onsubmit=function(ev){ev.preventDefault();r.textContent="Sending...";var b={agree:f.agree.checked,website2:f.website2.value};["county","business","line","phone","url","email","note"].forEach(function(k){b[k]=f[k].value});
 fetch("/sponsor",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)}).then(function(x){return x.json()}).then(function(j){if(j.error){r.textContent=j.error;return}
-f.innerHTML=pay?"<p><b>Thanks - your spot is saved.</b> Last step: start your $${PRICE}/month payment.</p><p><a class='go' href='"+pay+"' target='_blank' rel='noopener'>Pay with PayPal</a></p><p class='src'>We review it within 2 business days, then it goes live. Not a fit? You get a full refund.</p>":"<p><b>Thanks - your spot is saved.</b> We'll email you the payment link and review it within 2 business days.</p>"}).catch(function(){r.textContent="That didn't go through - please try again."})}})();</script>`;
+if(plan&&j.token)pay(j.token);else f.innerHTML="<p><b>Thanks - your spot is saved.</b> We'll email you the payment link and review it within 2 business days.</p>"}).catch(function(){r.textContent="That didn't go through - please try again."})}})();</script>`;
+}
+/** /sponsor/thanks - where PayPal sends a new sponsor back. */
+export function thanksBody(origin) {
+  return `<h1>Thank you - you're subscribed</h1><p class="sub">Your $${PRICE}/month PayPal subscription is set up. We'll review your spot within 2 business days and email you when it's live. Not a fit? You get a full refund.</p>
+<p>You can cancel anytime from your PayPal account; your spot comes down at the end of the paid month.</p><p><a href="${origin}/ready">See Be ready</a> · <a href="${origin}/">Local Signals home</a></p>`;
 }
 export const SPONSOR_CSS = `.sp-demo{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:6px 0 12px;max-width:420px}.sp-demo p{margin:4px 0}.sp-demo .kind{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}.sp{font-size:12px;font-weight:700;background:var(--band);color:var(--mute);border-radius:4px;padding:2px 6px}.sp-demo .go,.sp-demo .go2{display:inline-block;font-weight:700;border-radius:6px;padding:7px 12px;margin:4px 6px 0 0}.sp-demo .go{background:#00703c;color:#fff}.sp-demo .go2{border:2px solid var(--link);color:var(--link)}#join a.go{display:inline-block;font-weight:700;background:#00703c;color:#fff;border-radius:8px;padding:12px 18px;text-decoration:none}`;

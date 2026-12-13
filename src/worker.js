@@ -41,7 +41,7 @@ import { dailyData } from "./daily.js";
 import { publish as publishEpisode, episodes, episodeHtml, EPISODE_CSS, EPISODE_JS, publishShort, latestShort, shortHtml, weeklyCardHtml } from "./episodes.js";
 import { outageHelp, COLD_SOURCES, tonightLow, FRIDGE_H } from "./outage_help.js";
 import { readQuote, saveQuote, removeQuote, purgeQuotes, quoteHtml, QUOTE_CSS } from "./quote.js";
-import { readSponsor, saveSponsor, approvedSponsor, takenCounties, decideSponsor, sponsorBody, SPONSOR_CSS } from "./sponsor.js";
+import { readSponsor, saveSponsor, approvedSponsor, takenCounties, decideSponsor, markPaid, sponsorBody, thanksBody, SPONSOR_CSS } from "./sponsor.js";
 import { moved, originFor, SITE, PRINT_HOST, OLD_HOST } from "./domain.js";
 // (Dec 7, owner: "Should we have some sort of back button?") the Home Screen app has no browser bar, so a Back button shows there
 // only - not in a browser, not on the home page, not on paper. It goes back a page, or home when there's nothing to go back to.
@@ -1314,6 +1314,13 @@ ${EPISODE_JS}`, null, { desc: eps.length ? `Local Signals Weekly, ${md(eps[0].da
       const r = await saveSponsor(env, q).catch(() => ({ error: "That didn't save - please try again." }));
       return json(r, r.error ? 400 : 200);
     }
+    if (path === "/sponsor/paid" && request.method === "POST") {   // (Dec 13) PayPal's button approved the subscription
+      let b = {};
+      try { b = JSON.parse((await request.text()).slice(0, 300)); } catch (e) {}
+      const r = await markPaid(env, b.token, b.sub).catch(() => ({ error: "not saved" }));
+      return json(r, r.error ? 400 : 200);
+    }
+    if (path === "/sponsor/thanks") return noStore(page(origin, "Thank you - Local Signals", thanksBody(origin), null));
     if (path === "/sponsor") {
       log({ kind: "page", tool: "sponsor" });
       const since = new Date(Date.now() - 30 * 864e5).toISOString();
@@ -1326,7 +1333,7 @@ ${EPISODE_JS}`, null, { desc: eps.length ? `Local Signals Weekly, ${md(eps[0].da
       const key = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
       if (!env.STATS_KEY || key !== env.STATS_KEY) return json({ error: "not allowed" }, 403);
       if (!env.DB) return json({ error: "no database bound" }, 500);
-      if (path === "/sponsor/list") return json({ sponsors: (await env.DB.prepare("SELECT id, ts, county, business, line, phone, url, email, note, status, decided FROM sponsor_requests ORDER BY ts DESC LIMIT 200").all()).results || [] });
+      if (path === "/sponsor/list") return json({ sponsors: (await env.DB.prepare("SELECT id, ts, county, business, line, phone, url, email, note, status, decided, paypal_sub FROM sponsor_requests ORDER BY ts DESC LIMIT 200").all()).results || [] });
       let b = {};
       try { b = JSON.parse((await request.text()).slice(0, 300)); } catch (e) {}
       const r = await decideSponsor(env, parseInt(b.id, 10), String(b.status || ""));

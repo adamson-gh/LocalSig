@@ -1,4 +1,6 @@
 # Changelog
+## 0.24.1 - 2026-12-13
+- /sponsor: the owner's PayPal subscription button ($49/month plan) appears after the form; its approval notes the PayPal subscription id on that sign-up (a one-time token ties them; only its hash is kept), then sends the sponsor to /sponsor/thanks. No alert popups. Morty's list shows paid / not paid yet.
 ## 0.24.0 - 2026-12-13
 - County sponsors sign themselves up (owner: "yes that sounds right"): /sponsor shows the spot, who sees it (Be ready views by county, last 30 days), the rules and the $49/month founding price, with a sign-up form (county, business, one line, phone, website, an email to reach them). After sending, the owner's PayPal subscription link (`PAYPAL_SPONSOR_URL` in src/sponsor.js; until it's set, the page says a payment link comes by email). A spot goes live on Be ready's whole-home tile only after the owner approves it (Morty: `sponsor requests`, `sponsor approve N` / `decline N` / `end N`, through the owner-only /sponsor/list and /sponsor/decide). One sponsor per county; taken counties can't be picked. Table sponsor_requests (migrations_2026-12-13_sponsors.sql). An empty county spot on Be ready says "Sponsor this spot". The health report flags a sign-up waiting. The About page names county sponsors among how the site is paid for.
 ## 0.23.9 - 2026-12-13
