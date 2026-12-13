@@ -21,6 +21,13 @@ export const TOWNS = Object.entries(RAW).map(([name, zs]) => {
   const counties = [...new Set(zips.map(z => COUNTY_OF[z]).filter(Boolean))].map(s => COUNTIES.find(c => c.slug === s)).filter(Boolean);
   return { name, slug: slugOf(name), zips, counties };
 });
+// (Dec 13, owner: "go" - town pages) communities people search by a name the postal ZIP doesn't carry ("Pasadena power outage",
+// postal name Riviera Beach). Rather than a thin page each, the name goes on its ZIP's own page - title, heading, a question - and
+// the search boxes find it. One ZIP each, where the community is the ZIP's main area.
+export const AKA = { "20886": "Montgomery Village", "20878": "North Potomac", "20904": "White Oak", "20783": "Langley Park", "20784": "New Carrollton",
+  "20774": "Largo", "21704": "Urbana", "21784": "Eldersburg", "21227": "Arbutus", "21207": "Woodlawn", "21093": "Timonium", "21122": "Pasadena",
+  "21075": "Elkridge", "21502": "Cumberland" };
+export const akaZip = k => (Object.entries(AKA).find(([, n]) => n.toLowerCase() === String(k || "").toLowerCase()) || [])[0] || null;
 export const townBySlug = s => TOWNS.find(t => t.slug === s) || null;
 export const townOfZip = z => TOWNS.find(t => t.zips.includes(String(z))) || null;
 export const townsInCounty = slug => TOWNS.filter(t => t.counties.some(c => c.slug === slug));

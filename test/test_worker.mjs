@@ -100,5 +100,13 @@ check("every source down: still answers, saying what couldn't be read (never 'al
   const rx = /Maryland only . other states/;
   check("A/B: variant B only with ?ab=b", !rx.test(await g("")) && rx.test(await g("?ab=b")) && !rx.test(await g("?ab=x"))); }
 
+// (Dec 13, owner: "go" - town pages) community names on their ZIP's page, found by the search boxes
+{ const { whereTo } = await import("../src/worker.js"); const { AKA, TOWNS } = await import("../src/towns.js");
+  check("search: a community name goes to its ZIP page", whereTo("Pasadena") === "/zip/21122" && whereTo("montgomery village, md") === "/zip/20886" && whereTo("Gaithersburg") === "/town/gaithersburg");
+  check("community names: one ZIP each, none a town page already", new Set(Object.values(AKA)).size === Object.keys(AKA).length && !Object.values(AKA).some(n => TOWNS.some(t => t.name === n)));
+  const h = await (await call("/zip/21122")).text();
+  check("ZIP page: a share arrow in the status bar, labeled for screen readers", /<div class="bar"[^]*?class="shi noprint" aria-label="Share"[^]*?<\/div><div class="body">/.test(h));
+  check("ZIP page: the community in the title and heading, the postal name under it", /<title>Pasadena \(/.test(h) && /· Pasadena<\/h1>/.test(h) && /Postal name:/.test(h) && /Pasadena \\(21122\\)|Pasadena/.test(h), (h.match(/<title>[^<]*/) || [""])[0]); }
+
 console.log(`${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

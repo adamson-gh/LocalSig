@@ -22,7 +22,7 @@ import { frostSignup, frostConfirm, frostStop, frostCheck, frostLine, frostChang
 import { collectPotholes } from "./potholes.js";
 import { recordDay } from "./nuggets.js";
 import { ZIPS_BY_COUNTY } from "./zipcounty.js";
-import { TOWNS, townBySlug, townOfZip, townsInCounty } from "./towns.js";
+import { TOWNS, townBySlug, townOfZip, townsInCounty, AKA, akaZip } from "./towns.js";
 import { newsData, newsHtml } from "./news.js";
 import { collectPrices, priceRows, pricesBody } from "./prices.js";
 import { FILES as DATA_FILES, fileRows, toCsv, toJson, catalogBody, datasetBody, bySlug, slugOf, statsOf } from "./data.js";
@@ -301,7 +301,7 @@ input,select{font:inherit;font-size:17px;padding:9px 12px;border:1px solid var(-
 button{font:inherit;font-weight:700;min-height:44px;padding:0 18px;border:0;border-radius:4px;background:var(--accent);color:#fff;cursor:pointer}button:hover{background:var(--accentd)}.sv-opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.rec{font-size:13px;margin-left:6px;white-space:nowrap}button.share{background:transparent;color:var(--link);border:2px solid var(--link)}button.share:hover{background:var(--accent);color:#fff}
 code{overflow-wrap:anywhere;font-size:14px}summary{cursor:pointer;font-weight:700;color:var(--link);min-height:32px}details.card p{margin:8px 0 0}
 ul.steps,ul.utl{margin:4px 0 8px;padding-left:22px}ol.roomy{margin:12px 0;padding-left:26px}ol.roomy>li{margin:0 0 16px;padding-left:4px;line-height:1.5}ol.roomy>li>b:first-child{display:block;font-size:17px;margin-bottom:2px}ul.steps li,ul.utl li{margin:3px 0}ul.utl{font-size:15px}
-.status{border:2px solid;border-radius:6px;overflow:hidden;margin:14px 0}.status .bar{color:#fff;font-weight:700;padding:10px 14px;display:flex;gap:8px;align-items:center}.status .body{padding:12px 14px}.status .body p{margin:6px 0 0}.zh{font-size:34px;letter-spacing:-.01em;line-height:1.1}.zs .bar{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}.zs .big{font-size:48px}.zs-h{font-size:32px;font-weight:800;line-height:1.1;margin:2px 0 0!important}.zs-a{font-size:15px;color:var(--soft)}
+.status{border:2px solid;border-radius:6px;overflow:hidden;margin:14px 0}.status .bar{color:#fff;font-weight:700;padding:10px 14px;display:flex;gap:8px;align-items:center}.shi{margin-left:auto;background:none;border:0;padding:0;min-width:44px;min-height:32px;display:inline-flex;align-items:center;justify-content:flex-end;gap:4px;cursor:pointer;color:#fff;font:inherit;font-size:13px}.shi span{display:none}.shi[data-done] span{display:inline}.shi[data-done] svg{display:none}.status .body{padding:12px 14px}.status .body p{margin:6px 0 0}.zh{font-size:34px;letter-spacing:-.01em;line-height:1.1}.zs .bar{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}.zs .big{font-size:48px}.zs-h{font-size:32px;font-weight:800;line-height:1.1;margin:2px 0 0!important}.zs-a{font-size:15px;color:var(--soft)}
 .big{font-size:36px;font-weight:800;line-height:1;margin:0!important}.rows div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:9px 0;font-size:15px}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.stats div{padding:10px 8px}.stats div+div{border-left:1px solid var(--line)}.stats b{display:block;font-size:24px;font-weight:800}.stats span{font-size:13px;color:var(--soft)}
 .rank{height:10px;background:var(--line);border-radius:5px;margin-top:8px;overflow:hidden}.rank i{display:block;height:100%;background:var(--accent)}.ends{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:4px}
@@ -484,6 +484,7 @@ export function whereTo(q) {
   if (!k) return null;
   const tw = TOWNS.find(x => x.name.toLowerCase() === k);
   if (tw) return `/town/${tw.slug}`;
+  if (akaZip(k)) return `/zip/${akaZip(k)}`;   // (Dec 13) Pasadena, Largo, Montgomery Village ...
   const zs = Object.values(ZIPS_BY_COUNTY).flat().filter(z => String(z[1] || "").toLowerCase() === k);
   return zs.length === 1 ? `/zip/${zs[0][0]}` : null;
 }
@@ -504,7 +505,7 @@ export function townPage(origin, town, snap) {
     : `No customers reported without power in any of ${town.name}'s ${rows.length} ZIP codes right now.`;
   return page(origin, `${where} power outages now - Local Signals`, `<h1>${esc(town.name)}, MD</h1>
 <p class="sub">${town.counties.map(c => `<a href="${origin}/county/${c.slug}">${esc(c.name)}</a>`).join(" · ")} · checked ${esc(when(snap.fetched))}</p>
-<section class="status" style="border-color:${st[0]}"><div class="bar" style="background:${st[0]}">${st[1]}${st[2]}</div><div class="body">
+<section class="status" style="border-color:${st[0]}"><div class="bar" style="background:${st[0]}">${st[1]}${st[2]}${shareIcon(`${where}: ${line}`, `${origin}/town/${town.slug}`)}</div><div class="body">
 ${total > 0 ? `<p class="big num">${fmtN(total)} <span style="font-size:16px;font-weight:600">${total === 1 ? "customer" : "customers"} out</span></p>` : ""}<p>${esc(line)}</p>${alertLine(origin, town.zips.slice(0, 5), total >= ZIP_FEW, slugs[0] || "", total > 0)}</div></section>
 ${shareButton(`${where}: ${line}`, `${origin}/town/${town.slug}`)}
 <h2>By ZIP code</h2>
@@ -588,9 +589,10 @@ function zipPage(origin, z, snap, x = {}) {
     const shareSteps = shareButton(steps, `${origin}/zip/${z.zip}`).replace(/^<p class="noprint" style="margin:10px 0">/, "").replace(/>Share<\/button><\/p>$/, ">Share these steps</button>");
     homeCard = homeStepsHtml({ origin, esc, zip: z.zip, county: cslug, since, low, near, open: z.out >= SIGNIFICANT, share: shareSteps, checked: when(snap.fetched).replace(/^\w{3} \w{3} \d{1,2}, /, "") });
   }
-  return page(origin, `${place ? place + ", MD " : "ZIP "}${z.zip} power outage now - Local Signals`, `<h1 class="zh">${zip}${place ? " · " + esc(place) : ""}</h1>
+  const aka = AKA[z.zip] && AKA[z.zip] !== place ? AKA[z.zip] : "";   // (Dec 13) the community name people search, beside the postal one
+  return page(origin, `${aka ? aka + (place ? " (" + place + ")" : "") + ", MD " : place ? place + ", MD " : "ZIP "}${z.zip} power outage now - Local Signals`, `<h1 class="zh">${zip}${aka ? " · " + esc(aka) : place ? " · " + esc(place) : ""}</h1>${aka && place ? `<p class="sub" style="margin:-4px 0 6px">Postal name: ${esc(place)}</p>` : ""}
 <p class="sub">${c ? `<a href="${origin}/county/${c.slug}">${esc(c.name)}</a> · ` : ""}${town ? `<a href="${origin}/town/${town.slug}">All of ${esc(town.name)}</a> · ` : ""}checked ${esc(when(snap.fetched))}</p>
-<section class="status zs" style="border-color:${st[0]}"><div class="bar" style="background:${st[0]}">${st[1]}${st[2]}</div><div class="body">
+<section class="status zs" style="border-color:${st[0]}"><div class="bar" style="background:${st[0]}">${st[1]}${st[2]}${shareIcon(shareText, `${origin}/zip/${z.zip}`)}</div><div class="body">
 ${z.out === 0 && !snap.zips.error ? `<p class="zs-h" style="color:${st[0]}">Power is on</p>` : ""}${z.out > 0 ? `<p class="big num">${fmtN(z.out)} <span style="font-size:16px;font-weight:600">${z.out === 1 ? "customer" : "customers"} out</span></p>` : ""}
 <p class="zs-a">${esc(z.out > 0 ? z.answer.replace(/ as of [^.]*\.$/, ".") : z.answer)}${ongoing ? (x.help && x.help.since && x.help.since !== ongoing.start ? ` Most of it out since about ${esc(mdWhen(x.help.since).replace(/^\w{3} \d{1,2}, \d{4}, /, ""))}; a few since ${esc(mdWhen(ongoing.start).replace(/^\w{3} \d{1,2}, \d{4}, /, ""))}.` : ` Out since about ${esc(mdWhen(ongoing.start).replace(/^\w{3} \d{1,2}, \d{4}, /, ""))}.`) : ""}</p>
 ${few ? `<p style="font-size:15px">Probably one home or one street, not the whole area. If it's yours, report it to your power company.</p>` : ""}
@@ -617,7 +619,7 @@ ${recent.length ? `<table><tr><th>Started</th><th>Lasted</th><th style="text-ali
 <p><a href="${origin}/history/${zip}">Outage history for ZIP ${zip}</a></p>` : `<p><a href="${origin}/history/${zip}">Outage history for ZIP ${zip}</a></p>`}
 ${(() => {   // (Dec 13) the questions people search, from this ZIP's own numbers (src/zipfaq.js)
   const e0 = h && h.recent && h.recent[0];
-  const f = zipFaq({ origin, esc, zip: z.zip, place, countyName: c ? c.name : "", cos: companiesOf(c ? c.slug : ""),
+  const f = zipFaq({ origin, esc, zip: z.zip, place: AKA[z.zip] || place, countyName: c ? c.name : "", cos: companiesOf(c ? c.slug : ""),
     typical: d && d.typical ? `Significant outages in ${place || "ZIP " + z.zip} have usually lasted about ${dur(d.typical)}, with ${d.outages} of them ${/^(in |a year)/.test(d.span) ? d.span : "in " + d.span}.` : "",
     last: e0 ? `${ongoing && e0.start === ongoing.start ? "One is going on now; it started" : "The most recent started"} ${mdWhen(e0.start).replace(/, \d{4},/, ",")}${ongoing && e0.start === ongoing.start ? "" : `, lasted ${dur(e0.hours)}`} and reached ${cust(e0.peak)} out at once.` : "",
     now: snap.zips.error ? "" : z.out > 0 ? `Yes, ${cust(z.out)} without power right now.` : "No, no customers are reported without power right now." });
@@ -694,6 +696,10 @@ const wsscPlace = (zipCounty, slug) => WATER_COUNTIES.includes(slug || zipCounty
 // (Dec 6, owner: "4") a small card other sites embed (HOA pages, newsletters, local news): power right now + reliability, one ZIP
 // (Dec 6, owner: "yes") a Share button: the phone's own share sheet (Messages, WhatsApp, email...), or copy the link on a computer.
 // No social-network buttons - they'd load trackers, and nothing about visitors is kept.
+// (Dec 13, owner: "put a little share arrow top right corner of outage status banner") the phone's share sheet, or copy the link
+export function shareIcon(text, url) {
+  return `<button type="button" class="shi noprint" aria-label="Share" title="Share" data-text="${esc(text)}" data-url="${esc(url)}" onclick="(async b=>{const d={title:'Local Signals',text:b.dataset.text,url:b.dataset.url};try{if(navigator.share){await navigator.share(d);return}await navigator.clipboard.writeText(d.text+' '+d.url);b.dataset.done='1';b.setAttribute('aria-label','Link copied');setTimeout(()=>{delete b.dataset.done;b.setAttribute('aria-label','Share')},2000)}catch(e){}})(this)"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg><span>Copied</span></button>`;
+}
 export function shareButton(text, url) {
   return `<p class="noprint" style="margin:10px 0"><button type="button" class="share" data-text="${esc(text)}" data-url="${esc(url)}" onclick="(async b=>{const d={title:'Local Signals',text:b.dataset.text,url:b.dataset.url};try{if(navigator.share){await navigator.share(d);return}await navigator.clipboard.writeText(d.text+' '+d.url);b.textContent='Link copied'}catch(e){if(e&&e.name!=='AbortError'){b.textContent='Copy failed - use the address bar'}}})(this)">Share</button></p>`;
 }
