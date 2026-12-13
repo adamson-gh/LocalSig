@@ -28,6 +28,8 @@ export function judge(f, now = Date.now()) {
   out.push({ name: "civic_line", ok: civicDays <= 60, detail: `The Local Signal's civic line is ${civicDays} days old` + (civicDays > 60 ? " - check for newer Commission decisions" : "") });
   // (Dec 13, owner: sponsor sign-ups) a sign-up waiting for his decision - Morty's "sponsor requests" shows it
   if (f.sponsors_waiting != null) out.push({ name: "sponsors", ok: !f.sponsors_waiting, detail: f.sponsors_waiting ? `${f.sponsors_waiting} sponsor sign-up${f.sponsors_waiting === 1 ? "" : "s"} waiting for you - say "sponsor requests"` : "no sponsor sign-ups waiting" });
+  // (Dec 13) installers on the outreach list waiting for his "send these"
+  if (f.outreach_waiting != null) out.push({ name: "outreach", ok: !f.outreach_waiting, detail: f.outreach_waiting ? `${f.outreach_waiting} installer${f.outreach_waiting === 1 ? "" : "s"} ready to email about the sponsor spot - say "outreach"` : "no outreach waiting" });
   // (Dec 11, owner: "yes proceed") page crashes, browser script errors and quiet fallbacks in the last day - flagged whenever there are any
   const er = f.errors || {};
   for (const [k, what] of [["crash", "page crash"], ["browser", "browser script error"], ["fallback", "part left off a page"]]) {
@@ -42,7 +44,7 @@ export async function healthFacts(env) {
   for (const n of ["water", "river", "forecast", "prices"]) runs[n] = (await one("SELECT max(ts) t FROM collector_runs WHERE name = ? AND status = 'ok'", n)).t || null;
   return { last_reading: (await one("SELECT max(ts_utc) t FROM outage_time")).t || null, reliability_computed: (await one("SELECT max(computed) t FROM reliability")).t || null, runs,
     prices_on: !!env.EIA_KEY, email_errors_24h: (await one("SELECT count(*) n FROM collector_runs WHERE name = 'email' AND status = 'error' AND ts >= ?", new Date(Date.now() - 864e5).toISOString())).n || 0,
-    email_subs: (await one("SELECT count(*) n FROM email_subs")).n || 0, sponsors_waiting: (await one("SELECT count(*) n FROM sponsor_requests WHERE status = 'pending'")).n ?? null, alert_subs: (await one("SELECT count(*) n FROM alert_subs")).n || 0, calls_rows: (await one("SELECT count(*) n FROM calls")).n || 0, errors: await errorFacts(env) };
+    email_subs: (await one("SELECT count(*) n FROM email_subs")).n || 0, sponsors_waiting: (await one("SELECT count(*) n FROM sponsor_requests WHERE status = 'pending'")).n ?? null, outreach_waiting: (await one("SELECT count(*) n FROM outreach WHERE status = 'proposed'")).n ?? null, alert_subs: (await one("SELECT count(*) n FROM alert_subs")).n || 0, calls_rows: (await one("SELECT count(*) n FROM calls")).n || 0, errors: await errorFacts(env) };
 }
 export async function health(env) {
   const f = await healthFacts(env);

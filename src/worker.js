@@ -41,6 +41,7 @@ import { dailyData } from "./daily.js";
 import { publish as publishEpisode, episodes, episodeHtml, EPISODE_CSS, EPISODE_JS, publishShort, latestShort, shortHtml, weeklyCardHtml } from "./episodes.js";
 import { outageHelp, COLD_SOURCES, tonightLow, FRIDGE_H } from "./outage_help.js";
 import { readQuote, saveQuote, removeQuote, purgeQuotes, quoteHtml, QUOTE_CSS } from "./quote.js";
+import { addOutreach, approveOutreach, stopOutreach, outreachCheck, isOn as outreachOn } from "./outreach.js";
 import { readSponsor, saveSponsor, approvedSponsor, takenCounties, decideSponsor, markPaid, sponsorBody, thanksBody, SPONSOR_CSS } from "./sponsor.js";
 import { moved, originFor, SITE, PRINT_HOST, OLD_HOST } from "./domain.js";
 // (Dec 7, owner: "Should we have some sort of back button?") the Home Screen app has no browser bar, so a Back button shows there
@@ -1145,6 +1146,9 @@ const handler = {
     // (Dec 4, owner: "Yes") once a day after the 10 UTC pull: outage events and each place's reliability numbers (src/reliability.js)
     else {
       if (env && env.DB) ctx.waitUntil(purgeQuotes(env).catch(() => 0));
+      // (Dec 13, owner: "yes that's right") sponsor outreach: approved installers, weekdays 9-4 Maryland time, a few a day (src/outreach.js)
+      if (env && env.DB) ctx.waitUntil(outreachCheck(env, SITE, event && event.scheduledTime || Date.now(), fetcher || fetch).catch(e => env.DB.prepare("INSERT INTO collector_runs (ts, name, status, detail) VALUES (?, 'outreach', 'error', ?)")
+        .bind(new Date().toISOString().slice(0, 19) + "Z", String(e && e.message || e).slice(0, 200)).run().catch(() => null)));
       // (Dec 10, owner: "start potholes layer") open pothole reports every 3 hours (src/potholes.js)
       if (env && env.DB)
         ctx.waitUntil((async () => (new Date(event && event.scheduledTime || Date.now()).getUTCHours() % 3 === 2 || !(await env.DB.prepare("SELECT 1 x FROM potholes LIMIT 1").first()))
@@ -1313,6 +1317,23 @@ ${EPISODE_JS}`, null, { desc: eps.length ? `Local Signals Weekly, ${md(eps[0].da
       if (q.error) return json({ error: q.error }, 400);
       const r = await saveSponsor(env, q).catch(() => ({ error: "That didn't save - please try again." }));
       return json(r, r.error ? 400 : 200);
+    }
+    // (Dec 13, owner: "yes that's right") the outreach emails' no-thanks link: a page with one button (mail scanners open links), and
+    // the one-click POST mail apps send from the List-Unsubscribe header
+    const ost = /^\/outreach\/stop\/([a-f0-9]{32})$/.exec(path);
+    if (ost) {
+      if (request.method === "POST") { await stopOutreach(env, ost[1]).catch(() => false); return noStore(page(origin, "Unsubscribed - Local Signals", `<h1>You won't hear from us again</h1><p class="sub">Your address is off our list for good. Sorry for the bother.</p>`, null)); }
+      return noStore(page(origin, "Unsubscribe - Local Signals", `<h1>No more emails from Local Signals?</h1><p class="sub">One tap and your address is off our list for good.</p><form method="post"><button type="submit" style="font:inherit;font-weight:700;background:#1a4480;color:#fff;border:0;border-radius:6px;padding:10px 18px;min-height:44px">Unsubscribe</button></form>`, null));
+    }
+    if (path === "/outreach/list" || (["/outreach/add", "/outreach/approve"].includes(path) && request.method === "POST")) {   // the owner's (Morty) - same key as /stats
+      const key = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+      if (!env.STATS_KEY || key !== env.STATS_KEY) return json({ error: "not allowed" }, 403);
+      if (!env.DB) return json({ error: "no database bound" }, 500);
+      if (path === "/outreach/list") return json({ on: outreachOn(env), rows: (await env.DB.prepare("SELECT id, ts, county, business, email, website, why, status, sent1, sent2 FROM outreach ORDER BY ts DESC LIMIT 300").all()).results || [] });
+      if (path === "/outreach/approve") return json(await approveOutreach(env));
+      let b = {};
+      try { b = JSON.parse((await request.text()).slice(0, 60000)); } catch (e) {}
+      return json(await addOutreach(env, b.rows));
     }
     if (path === "/sponsor/paid" && request.method === "POST") {   // (Dec 13) PayPal's button approved the subscription
       let b = {};
