@@ -32,6 +32,7 @@ check("share and links", /Share 20874's card/.test(h) && /help\/rights\?zip=2087
 check("no threshold number shown as an alert setting, only the plain definition", !/threshold/i.test(h));
 { const hb = cardHtml({ origin: "https://x.test", esc, zip: "20874", names: {}, card, rel, now, between: "<a class=\"rdy\">BE-READY</a>" });   // (Dec 13, owner)
   check("Be ready goes between the streak and How 20874 stacks up", hb.indexOf("Last 30 days") < hb.indexOf("BE-READY") && hb.indexOf("BE-READY") < hb.indexOf("How 20874 stacks up")); }
+check("no threshold in the report card's words (owner: users never see it)", !/25 or more/.test(h) && /a group of homes out, not just one or two/.test(h));
 check("no card without data", cardHtml({ origin: "", esc, zip: "1", card: null, rel }) === "" && cardHtml({ origin: "", esc, zip: "1", card: { evs: [], began: null }, rel }) === "");
 const out = cardHtml({ origin: "", esc, zip: "20874", card, rel, now, outNow: true });
 check("out now: says so, no record race", /Power's out here now/.test(out) && !/to tie the record/.test(out));

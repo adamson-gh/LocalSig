@@ -1,4 +1,7 @@
 # Changelog
+## 0.28.1 - 2026-12-13
+- ZIP page flow (owner: "check it flows naturally and is professional"): the weather / frost / water / grid rows sit right under the status, before the water heads-up and the cards, instead of below the report card.
+- The report card no longer shows the threshold ("Significant = 25 or more customers out"); it says "a group of homes out, not just one or two".
 ## 0.28.0 - 2026-12-13
 - County pages (owner: "we haven't really utilized the county pages"): Be ready card; "Every ZIP code in <county>" - each ZIP linked with its place name and live count, ones with outages first (so Google reaches every ZIP page from the site itself); the county's questions (power companies with outage numbers, out right now, how many ZIP codes, alerts) with FAQPage data.
 - Outreach sends Tuesday-Thursday, 9 AM-noon Maryland time (owner asked the best time; B2B studies agree on midweek mornings). The owner can skip one before it's emailed (/outreach/skip; Morty "outreach skip N").

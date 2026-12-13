@@ -60,7 +60,7 @@ export function cardHtml({ origin, esc, zip, names = {}, card, rel, now = Date.n
 <div class="zc-tiles num"><div><b>${esc(String(d.outages))}</b><span>significant ${d.outages === 1 ? "outage" : "outages"}</span></div><div><b>${esc(hm(d.hours))}</b><span>with an outage</span></div><div><b>${rel.outages ? esc(hm(d.typical)) : "-"}</b><span>typical length</span></div></div>
 ${near}
 <div class="zc-btns">${share}${often ? `<a class="zc-b2" href="${origin}/help/rights?zip=${esc(zip)}">Too many outages?</a>` : ""}<a class="zc-b2" href="${origin}/reliability">Compare with other places</a></div>
-<p class="src" style="margin:0">Plain counts compared with other ZIP codes, not a score. Significant = 25 or more customers out.</p></section>` : "";
+<p class="src" style="margin:0">Plain counts compared with other ZIP codes, not a score. Significant means a group of homes out, not just one or two.</p></section>` : "";
   return `<style>.zc .rdy{margin:0}.zc{display:flex;flex-direction:column;gap:16px;margin:18px 0}.zc-box{border:1px solid var(--line);border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:14px}
 .zc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}.zc-k{margin:0;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ok)}
 .zc-big{margin:4px 0 0;font-size:48px;font-weight:800;line-height:1}.zc-sub{margin:6px 0 0;font-size:15px;color:var(--soft)}.zc-rec{background:var(--okbg);border-radius:10px;padding:10px 14px;text-align:center}
