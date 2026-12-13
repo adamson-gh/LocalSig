@@ -1,4 +1,6 @@
 # Changelog
+## 0.19.1 - 2026-12-12
+- Be ready: a mini power station tile, the Jackery Explorer 300 (292 Wh, 300 W, 2 AC outlets, 7.5 lb, LiFePO4; owner's Amazon link), before the Explorer 1000 v2 - most answers without a fridge need 100-500 Wh. It can't start a fridge, so fridge answers still go to the 1000 v2.
 ## 0.19.0 - 2026-12-12
 - Be ready (owner: "the free tips seem disconnected" -> mockup -> "go for it"): the separate "Free ways through an outage first" box is gone. After the two questions, "3. What's covered for free first" answers each thing picked - Free option (left out of the size), Battery optional (left out unless "Count it anyway"), or Needs battery - with the free help that fits it: the car for phones, the 4-hour fridge rule against the ZIP's typical outage, the 48-hour freezer, the phone hotspot, telling the power company about a CPAP (county numbers), 211 for warmth. "4. What's left to power" sizes only what's counted, and says when nothing needs buying. A "Power out right now? Here's what to do" line at the top.
 - Be ready: the whole product card is tappable (the button still there); the whole-home card keeps its separate quote and sponsor links.

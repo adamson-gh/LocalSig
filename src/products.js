@@ -9,6 +9,11 @@
 export const PRODUCTS = [
   { id: "belkin-22k", kind: "bank", label: "Power bank", name: "Belkin UltraCharge 22K", wh: 79, w: 120, ac: 0, lbs: 1,
     why: "Charges phones and a laptop for a day or two; no wall outlet", store: "Amazon", url: "https://link.amazon/B0dXl005v", checked: "2026-12-08" },
+  // (Dec 12, owner: "replace or add it" - added) a mini tile before the small one: most answers without a fridge need 100-500 Wh.
+  // Jackery's page, checked Dec 12: 292 Wh LiFePO4, 300 W rated (surge not stated), 2 AC outlets, 7.5 lb. Under 500 W, so the
+  // calculator says "Can't start a fridge" there - fridge answers still land on the Explorer 1000 v2.
+  { id: "jackery-300", kind: "battery", label: "Mini power station", name: "Jackery Explorer 300", wh: 292, w: 300, ac: 2, lbs: 7.5,
+    why: "Wi-Fi, a CPAP and lights through a night; too small to start a fridge", store: "Amazon", url: "https://link.amazon/B0g2SOHGz", checked: "2026-12-12" },
   // (Dec 10, owner: "also want a jackery in there") the small tile: Jackery's own spec sheet, checked Dec 10 - 1,070 Wh LiFePO4,
   // 1,500 W rated / 3,000 W surge, 3 AC outlets, about 23.8 lb (Amazon's title says 1024Wh; the maker says 1,070)
   { id: "jackery-1000-v2", kind: "battery", label: "Small power station", name: "Jackery Explorer 1000 v2", wh: 1070, w: 1500, surge: 3000, ac: 3, lbs: 23.8,
@@ -82,6 +87,7 @@ export const hasAmazon = (ps = PRODUCTS) => ps.some(p => p.url && p.store === "A
 // navy outline, light-blue fill, white details, amber for power (bolts, sun, fuel)
 export const ART = {
   "belkin-22k": '<rect x="16" y="10" width="26" height="48" rx="7" fill="#d9e8f6"/><rect x="22" y="44" width="14" height="4" rx="1" fill="#1a4480" stroke="none"/><rect x="22" y="50" width="14" height="4" rx="1" fill="#1a4480" stroke="none"/><path d="M31 18l-6 11h7l-5 10" stroke="#e5a000" stroke-width="3"/><path d="M42 50c5 0 5 5 9 5"/><rect x="51" y="32" width="15" height="27" rx="3" fill="#fff"/><path d="M56 54h5"/>',
+  "jackery-300": '<path d="M26 26v-7h20v7"/><rect x="12" y="26" width="48" height="34" rx="7" fill="#d9e8f6"/><rect x="18" y="32" width="18" height="10" rx="2" fill="#fff"/><circle cx="25" cy="51" r="3.5" fill="#fff"/><circle cx="38" cy="51" r="3.5" fill="#fff"/><path d="M50 32l-4 6h5l-4 6" stroke="#e5a000" stroke-width="3"/>',
   "jackery-1000-v2": '<path d="M26 26v-7h20v7"/><rect x="12" y="26" width="48" height="34" rx="7" fill="#d9e8f6"/><rect x="18" y="32" width="18" height="10" rx="2" fill="#fff"/><circle cx="25" cy="51" r="3.5" fill="#fff"/><circle cx="38" cy="51" r="3.5" fill="#fff"/><path d="M50 32l-4 6h5l-4 6" stroke="#e5a000" stroke-width="3"/>',
   "ecoflow-d3max": '<path d="M22 20v-8h28v8"/><rect x="5" y="20" width="62" height="42" rx="7" fill="#d9e8f6"/><rect x="11" y="27" width="22" height="11" rx="2" fill="#fff"/><circle cx="17" cy="51" r="3.5" fill="#fff"/><circle cx="29" cy="51" r="3.5" fill="#fff"/><circle cx="41" cy="51" r="3.5" fill="#fff"/><path d="M56 27l-4 7h5l-4 7" stroke="#e5a000" stroke-width="3"/>',
   "ecoflow-d3ultra": '<path d="M22 20v-8h28v8"/><rect x="5" y="20" width="62" height="42" rx="7" fill="#d9e8f6"/><rect x="11" y="27" width="22" height="11" rx="2" fill="#fff"/><circle cx="17" cy="51" r="3.5" fill="#fff"/><circle cx="29" cy="51" r="3.5" fill="#fff"/><circle cx="41" cy="51" r="3.5" fill="#fff"/><path d="M56 27l-4 7h5l-4 7" stroke="#e5a000" stroke-width="3"/>',
