@@ -1,5 +1,6 @@
 # Changelog
 ## 0.25.0 - 2026-12-13
+- (and) "counties still open" sits on its own line under the button, so it doesn't wrap beside it on a phone.
 - /sponsor polished (owner: "make it an easy decision and easy to follow"): the facts up top ($49 a month, one installer per county, cancel anytime) with "Claim your county" and how many counties are open; what homeowners see beside three reasons; numbers as tiles; three steps; why homeowners trust the spot; one price card; four short questions; the form as "Step 1 of 2 - Your spot" with a live preview of their spot as they type and "Continue to payment". The agree checkbox lines up with its text.
 ## 0.24.4 - 2026-12-13
 - /sponsor/decide also says whether the sign-up had paid, so Morty only mentions a refund when there is one.

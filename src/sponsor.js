@@ -82,7 +82,7 @@ export function sponsorBody({ origin, esc, views = [], taken = [], pick = "" }) 
   return `<div class="sp-hero"><h1>Sponsor your county</h1>
 <p class="sub">Put your business in front of Maryland homeowners at the moment they decide they need backup power.</p>
 <ul class="sp-facts"><li><b>$${PRICE}</b> a month</li><li><b>One</b> installer per county</li><li><b>Cancel</b> anytime</li></ul>
-<p><a class="sp-cta" href="#join">Claim your county</a> <span class="src">${esc(String(open))} of ${COUNTIES.length} counties still open</span></p></div>
+<p><a class="sp-cta" href="#join">Claim your county</a></p><p class="src sp-open">${esc(String(open))} of ${COUNTIES.length} counties still open</p></div>
 <section class="card"><h2>What homeowners see</h2>
 <div class="sp-two"><div class="sp-demo" aria-label="How the spot looks"><p class="kind">Whole-home backup</p><p><span class="sp">Sponsored</span> <b>Your Business Name</b></p><p class="src">Installs standby generators and home batteries in your county</p><p><span class="go">Call 301-555-0100</span> <span class="go2">Visit their site</span></p></div>
 <ul class="sp-list"><li>${ok}<span><b>At the right moment.</b> On Be ready, our backup power calculator, right after a homeowner finds out a whole-home system is what they need.</span></li>
@@ -140,7 +140,7 @@ export function thanksBody(origin) {
 <p>You can cancel anytime from your PayPal account; your spot comes down at the end of the paid month.</p><p><a href="${origin}/ready">See Be ready</a> · <a href="${origin}/">Local Signals home</a></p>`;
 }
 export const SPONSOR_CSS = `.sp-hero{margin:4px 0 18px}.sp-hero .sub{font-size:18px;max-width:640px}.sp-facts{list-style:none;padding:0;margin:14px 0;display:flex;flex-wrap:wrap;gap:8px}.sp-facts li{background:var(--okbg);color:var(--ink);border-radius:999px;padding:7px 14px;font-size:15px}.sp-facts b{color:var(--ok)}
-a.sp-cta{display:inline-block;font-weight:700;font-size:17px;background:#00703c;color:#fff;border-radius:8px;padding:12px 22px;text-decoration:none;margin-right:10px}a.sp-cta:hover{background:#005c31}
+a.sp-cta{display:inline-block;font-weight:700;font-size:17px;background:#00703c;color:#fff;border-radius:8px;padding:12px 22px;text-decoration:none;margin-right:10px}a.sp-cta:hover{background:#005c31}.sp-open{margin:-6px 0 0}
 .sp-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:18px;align-items:start}@media (max-width:700px){.sp-two{grid-template-columns:1fr}}
 .sp-list{list-style:none;padding:0;margin:8px 0;display:flex;flex-direction:column;gap:10px}.sp-list li{display:flex;gap:10px;align-items:flex-start}.sp-ok{flex:none;margin-top:2px}
 .sp-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:8px 0}.sp-stats div{background:var(--band);border-radius:10px;padding:12px 14px}.sp-stats b{display:block;font-size:28px;line-height:1.1}.sp-stats span{font-size:14px;color:var(--mute)}
