@@ -1,4 +1,6 @@
 # Changelog
+## 0.31.0 - 2026-12-13
+- Be ready reads as an outage plan (owner: his wife didn't know what the page was; "plan feels right"): the page opens "Plan for the next power outage" and says in one line what you get and that it's free, before the questions. The ZIP and county card asks "Ready for the next outage?" with the button "Make my outage plan · 2 min" (was "Size my backup"). The footer link says Outage plan. The page address stays /ready.
 ## 0.30.1 - 2026-12-13
 - A small share arrow in the top-right corner of the status banner on ZIP and town pages (owner): the phone's share sheet, or it copies the link and says Copied. The Share button lower down stays.
 ## 0.30.0 - 2026-12-13

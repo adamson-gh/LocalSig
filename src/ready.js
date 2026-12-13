@@ -89,9 +89,10 @@ export function readyBody({ origin, zip, place, typical, esc, longest, outNow = 
   const where = zip ? `ZIP ${esc(zip)}${place ? " (" + esc(place) + ")" : ""}` : "";
   const cos = (POWER_BY_COUNTY[county] || []).map(c => `${esc(c)} <a style="white-space:nowrap" href="tel:${lineOf(c, county).replace(/[^\d]/g, "")}">${lineOf(c, county)}</a>`).join(" · ");
   const typ = Number(typical) > 0 ? hm(Number(typical), { long: false }) : "";
-  return `<h1>Be ready: backup power</h1>
+  // (Dec 13, owner's wife didn't know what the page was; owner: "plan feels right") say what it is and that it's free, before the questions
+  return `<h1>Plan for the next power outage</h1>
+<p class="sub">Pick what you'd want running and for how long. You'll see what you can do for free first, then whether a battery or generator would help, and what size. Free, nothing to sign up for.</p>
 ${zip ? `<p class="now"><a href="${origin}/zip/${esc(zip)}">Power out right now? Here's what to do</a></p>` : `<p class="now"><a href="${origin}/help/just-me">Power out right now? Here's what to do</a></p>`}
-<p class="sub">How much battery would keep what matters running - and what you won't need to buy.</p>
 <div class="card"><p><b>1. How long?</b>${zip && Number(typical) > 0 ? ` Outages in ${where} have typically lasted about ${esc(hm(Number(typical), { long: true }))}.` : ""}</p>
 ${"" /* (Dec 13, owner: "get rid of the plan for that card") the longest-outage note and its button are off the page (longestLine stays, unused here) */}
 <div class="chips" id="hrs">${ls.map(o => `<button type="button" data-h="${o.h}" aria-pressed="${o.h === first}">${esc(o.label)}</button>`).join("")}</div>
