@@ -20,7 +20,7 @@ check("no outages yet: streak = since records began", streakOf([], began, now).d
 check("unordered events give the same answer", streakOf(evs.slice().reverse(), began, now).record === s.record);
 check("no archive start: nothing", streakOf(evs, null, now) === null);
 const rel = { days: 30, outages: 3, hours: 13, typical: 4.25, better_hours_pct: 57 };
-const card = { evs, began, near: [{ k: "20876", hours: 9 }, { k: "20874", hours: 13 }, { k: "20872", hours: 31 }] };
+const card = { evs, began, near: [{ k: "20860", hours: 9 }, { k: "20874", hours: 13 }, { k: "20872", hours: 31 }] };
 const h = cardHtml({ origin: "https://x.test", esc, zip: "20874", names: { 20874: "Germantown", 20872: "Damascus" }, card, rel, now, share: "<button>Share 20874's card</button>" });
 check("streak words", /12 days<\/p><p class="zc-sub">without an outage in 20874/.test(h), h.slice(0, 2000));
 check("record badge", /Record here<\/span><b>\d+ days<\/b>/.test(h));

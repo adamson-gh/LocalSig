@@ -37,9 +37,9 @@ check("no data, no analysis", analysisHtml("", [], esc) === "" && homePriceLine(
   check("solar spot: on /prices after the best moves, with its honest catch", pb.indexOf("Thinking about solar?") > pb.indexOf("Your best moves") && /no federal tax credit for panels you buy/.test(sq) && /Free, no obligation/.test(sq) && /closes to new customers in mid-2027/.test(sq) && /up to \$7,500/.test(sq) && /May 31, 2027/.test(sq));
   check("solar spot: the same consent rule - one installer, name first", /one licensed solar installer serving my area/.test(sq) && /Local Signals will tell me the installer&#39;s name first/.test(sq));
   check("solar spot: its script parses", (() => { try { new Function(sq.match(/<script>([\s\S]*?)<\/script>/)[1]); return true; } catch (e) { return false; } })());
-  const q = readQuote({ service: "solar", name: "A", contact: "a@b.co", method: "email", consent: true, zip: "20874", own: "own", roof: "sun", bill: "200", cover: "whole" });
+  const q = readQuote({ service: "solar", name: "A", contact: "a@example.com", method: "email", consent: true, zip: "20874", own: "own", roof: "sun", bill: "200", cover: "whole" });
   check("solar request: the service and only the solar questions are kept", JSON.stringify(q.details) === '{"service":"solar","own":"own","roof":"sun","bill":"200"}', q.details);
-  check("solar request: needs a ZIP", /ZIP/.test(readQuote({ service: "solar", name: "A", contact: "a@b.co", method: "email", consent: true }).error || "")); }
+  check("solar request: needs a ZIP", /ZIP/.test(readQuote({ service: "solar", name: "A", contact: "a@example.com", method: "email", consent: true }).error || "")); }
 // a reminder, not a failure: the dated list needs fresh events before it runs dry
 const ahead = eventsAround(Date.now()).ahead.filter(e => !e.auto).length;
 if (ahead < 2) console.log(`  NOTE: only ${ahead} tracked price event(s) ahead - add the next auctions or rate decisions to EVENTS in src/price_watch.js`);
