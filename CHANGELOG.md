@@ -1,4 +1,6 @@
 # Changelog
+## 0.20.2 - 2026-12-12
+- Videos (daily Short, weekly episode, build.py): the frost map in the site's new colors - ice for frost possible and freeze, deep orange for hard freeze, a muted slate for no frost on the navy background.
 ## 0.20.1 - 2026-12-12
 - Frost map colors (owner: "Ice with C's deep orange for hard freeze"): frost possible pale ice #cdeef6, freeze cyan #5fbfd6, hard freeze deep orange #c4521b; no frost takes the page's band color, so mild counties no longer glare in dark mode.
 ## 0.20.0 - 2026-12-12

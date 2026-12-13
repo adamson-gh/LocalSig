@@ -240,7 +240,7 @@ def scene_fn(sc, day):
             y = lines_in(d, X, 650 + mp.height + 60, ll, fl, INK, t, 0.45, size=zl)
             fs, ls2, z2 = fit(d, sc["sub"], "Inter-SemiBold.otf", (48, 42), Wt, 2)
             lines_in(d, X, y + 20, ls2, fs, SOFT, t, 0.65, size=z2)
-            for i, (lab, c) in enumerate((("Hard freeze, 28°F or below", "#3f1d6b"), ("Freeze, 29 to 32°F", "#6b46a3"), ("Frost possible, 33 to 36°F", "#b39ddb"))):
+            for i, (lab, c) in enumerate((("Hard freeze, 28°F or below", "#c4521b"), ("Freeze, 29 to 32°F", "#5fbfd6"), ("Frost possible, 33 to 36°F", "#cdeef6"))):
                 d.rectangle([X, H - 330 + i * 52, X + 34, H - 296 + i * 52], fill=c, outline=(15, 39, 77))
                 d.text((X + 52, H - 330 + i * 52), lab, font=V.font("Inter-Medium.otf", 32), fill=SOFT)
             d.text((X, H - 160), "Source: National Weather Service forecast lows", font=V.font("Inter-Medium.otf", 28), fill=SOFT)
