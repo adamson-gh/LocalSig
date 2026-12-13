@@ -1,4 +1,6 @@
 # Changelog
+## 0.24.4 - 2026-12-13
+- /sponsor/decide also says whether the sign-up had paid, so Morty only mentions a refund when there is one.
 ## 0.24.3 - 2026-12-13
 - /sponsor step 2 (owner: "confusing message about spot saved"; buttons "look terrible on dark"): "Step 2 of 2 - Subscribe to finish signing up", naming their business and county; PayPal's buttons gold, 48 px, on a white panel in light and dark; PayPal Credit and Pay Later left out (PayPal and card stay).
 ## 0.24.2 - 2026-12-13

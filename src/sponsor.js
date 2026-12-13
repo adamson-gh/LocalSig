@@ -63,11 +63,11 @@ export async function takenCounties(env) {
 /** The owner's decision (Morty): approved | declined | ended. */
 export async function decideSponsor(env, id, status, now = Date.now()) {
   if (!["approved", "declined", "ended"].includes(status)) return { error: "status must be approved, declined or ended" };
-  const row = await env.DB.prepare("SELECT county, status FROM sponsor_requests WHERE id = ?").bind(id).first();
+  const row = await env.DB.prepare("SELECT county, status, paypal_sub FROM sponsor_requests WHERE id = ?").bind(id).first();
   if (!row) return { error: "no such request" };
   if (status === "approved" && await approvedSponsor(env, row.county)) return { error: "that county already has a live sponsor - end it first" };
   const r = await env.DB.prepare("UPDATE sponsor_requests SET status = ?, decided = ? WHERE id = ?").bind(status, new Date(now).toISOString(), id).run();
-  return changed(r) ? { ok: true, county: row.county } : { error: "not changed" };
+  return changed(r) ? { ok: true, county: row.county, paid: !!row.paypal_sub } : { error: "not changed" };
 }
 
 /** /sponsor. views: [{ county, n }] Be ready views by county, last 30 days. */
