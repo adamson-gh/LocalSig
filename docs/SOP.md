@@ -60,6 +60,8 @@ brand approves deep links (EcoFlow, Jackery), its Amazon links are swapped for b
 
 **Weekly episode on the home page (Dec 12, 2026, owner):** `weeklyCardHtml` (episodes.js) below the county list whenever the newest episode has a video; tap to play, never autostart; "Past episodes" -> /weekly.
 
+**Electricity prices analysis (Dec 12, 2026, owner):** `src/price_watch.js`. Numbers and "Notable this month" come from the EIA rows automatically. `EVENTS` is the hand-kept, sourced list of dated things that move bills (PJM auctions, rate decisions); June 1 / Oct 1 supply resets are added by code. Keep at least two events ahead - `test_price_watch.mjs` prints a NOTE when they run low. When an event passes, it moves to "What already happened" by itself. The analysis carries no paid links (selling rule 1); a solar quote partner would go below it, labeled.
+
 **Power map colors (Dec 12, 2026, owner):** green (power on) -> yellow -> orange -> red-orange -> deep red (`SHADES` in worker.js). Never color alone: the steps darken as they worsen and every map has its legend.
 
 **Frost map colors (Dec 12, 2026, owner):** ice for frost possible and freeze, deep orange for hard freeze (pipes), the page's band for no frost (`COLD_STEPS` in layers.js; a CSS fill so it follows dark mode).

@@ -61,6 +61,7 @@ import { hm } from "./hours.js";
 import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText, busyBin, restoreFor, rankText, rankShort, EARLY_NOTE, SIGNIFICANT } from "./reliability.js";
 import { zipCardData, cardHtml, streakOf } from "./zipcard.js";
 import { zipCardSvg } from "./zipsvg.js";
+import { homePriceLine } from "./price_watch.js";   // (Dec 12) the electricity prices line on the home page
 import { homeStepsHtml, shareTextOf, companiesOf, foodTimes2 } from "./home_steps.js";   // (Dec 12) "Here's what you can do" during an outage   // (Dec 12) the card as a link-preview picture   // (Dec 12, owner: "yes") streak + report card on ZIP pages
 
 export const VERSION = "0.7.7";
@@ -410,7 +411,7 @@ ${zipBox(origin, "Check another ZIP code", "ZIP, town or county", "box-zip")}`;
 // (Dec 11, owner: "yes add them") the newest weekly episode, linked from the home and county pages while it's this week's (8 days)
 const epLine = (origin, ep, now = Date.now()) => ep && ep.day && (now - Date.parse(ep.day + "T12:00:00Z")) / 864e5 <= 8
   ? `<p class="src" style="font-size:15px"><a href="${origin}/weekly#w${ep.day}" style="font-weight:700">\u25B6 This week in Maryland outages: the one-minute episode</a></p>` : "";
-function homePage(origin, snap, news = null, ab = "", ep = null, dshort = null) {   // dshort: not "short" - that is the text shortener used below
+function homePage(origin, snap, news = null, ab = "", ep = null, dshort = null, prices = []) {   // dshort: not "short" - that is the text shortener used below
   const rows = statewide(snap).sort((a, b) => (b.percent ?? -1) - (a.percent ?? -1));
   // (Nov 28: in the fresh-agent test, agents that only read pages answered weather, water and grid questions from this page alone -
   // it showed power only) each county's other alerts in one short column, the grid once above the table, and "Maryland only" said
@@ -429,7 +430,7 @@ ${mdMap(origin, rows, true, "MARYLAND POWER OUTAGE MAP")}${ab === "b" ? `<p clas
 ${zipBox(origin, "Your ZIP code: power now, how reliable it's been, alerts", "e.g. 20874", "box-home")}
 ${shortHtml(dshort)}${ep && ep.video_id ? "" : epLine(origin, ep)}${grid ? `<p class="src"><b>Grid (PJM, the whole region):</b> ${esc(grid.text.replace(/ - outages here are local.*$/, "."))}</p>` : ""}
 <table><tr><th>County</th><th>Without power</th><th>Weather &amp; water alerts</th></tr>${rows.map(r => `<tr><td><a href="${origin}/county/${r.slug}">${esc(r.name)}</a></td><td class="num">${r.percent === null ? "?" : esc(r.percent) + "% (" + esc(Number(r.out).toLocaleString("en-US")) + ")"} ${lvl(r.level)}</td><td>${alerts(r.slug)}</td></tr>`).join("")}</table>
-${weeklyCardHtml(origin, ep)}<!-- (Dec 12, owner: the weekly episode below the county list, tap to play, past episodes linked) -->
+${homePriceLine(origin, prices, esc)}${weeklyCardHtml(origin, ep)}<!-- (Dec 12, owner: the weekly episode below the county list, tap to play, past episodes linked) -->
 ${newsHtml(origin, news, esc)}
 `, snap, { hint: "20874 or Germantown" });
 }
@@ -1529,7 +1530,8 @@ ${EPISODE_JS}`, null, { desc: eps.length ? `Local Signals Weekly, ${md(eps[0].da
     }
     // (Dec 9, owner: "a 10 or 20 second micro article") The Local Signal, from the outage archive - kept at the edge for an hour
     const newsFn = async () => env && env.DB ? await cachedJson(ctx, `${origin}/__news`, async () => { try { return await newsData(env); } catch (e) { return null; } }, 3600) : null;
-    if (path === "/") { log({ kind: "page", tool: "home" }); return homePage(origin, await snapFn(), await newsFn(), url.searchParams.get("ab") === "b" ? "b" : "", await latestEp(), env && env.DB ? await cachedJson(ctx, `${origin}/__short`, async () => ({ v: await latestShort(env) }), 600).then(x => x && x.v).catch(() => null) : null); }   // (Dec 11) ?ab=b: the agent test's variant
+    if (path === "/") { log({ kind: "page", tool: "home" }); return homePage(origin, await snapFn(), await newsFn(), url.searchParams.get("ab") === "b" ? "b" : "", await latestEp(), env && env.DB ? await cachedJson(ctx, `${origin}/__short`, async () => ({ v: await latestShort(env) }), 600).then(x => x && x.v).catch(() => null) : null,
+      env && env.DB ? await cachedJson(ctx, `${origin}/__prices`, async () => ({ v: await priceRows(env) }), 3600).then(x => (x && x.v) || []).catch(() => []) : []); }   // (Dec 11) ?ab=b: the agent test's variant; (Dec 12) prices for the home line
     // (Dec 9, owner: "Yes") free data: the page, and each CSV built once a day and kept at the edge (src/data.js)
     // (Dec 10, owner: "yes") the free data as a catalog and a page per dataset; one cached copy of each file's rows a day feeds
     // the page, its preview and both downloads (the database's daily read limit)
