@@ -30,6 +30,8 @@ check("tiles", /<b>3<\/b><span>significant outages/.test(h) && /4 h 15 min/.test
 check("this ZIP first in next door, not a link; neighbors link", /Outage hours next door<\/p><div class="zc-r"><span class="zc-l" style="font-weight:700">20874 Germantown/.test(h) && /href="https:\/\/x.test\/zip\/20872"/.test(h) && !/href="https:\/\/x.test\/zip\/20874"/.test(h));
 check("share and links", /Share 20874's card/.test(h) && /help\/rights\?zip=20874/.test(h) && /\/reliability"/.test(h));
 check("no threshold number shown as an alert setting, only the plain definition", !/threshold/i.test(h));
+{ const hb = cardHtml({ origin: "https://x.test", esc, zip: "20874", names: {}, card, rel, now, between: "<a class=\"rdy\">BE-READY</a>" });   // (Dec 13, owner)
+  check("Be ready goes between the streak and How 20874 stacks up", hb.indexOf("Last 30 days") < hb.indexOf("BE-READY") && hb.indexOf("BE-READY") < hb.indexOf("How 20874 stacks up")); }
 check("no card without data", cardHtml({ origin: "", esc, zip: "1", card: null, rel }) === "" && cardHtml({ origin: "", esc, zip: "1", card: { evs: [], began: null }, rel }) === "");
 const out = cardHtml({ origin: "", esc, zip: "20874", card, rel, now, outNow: true });
 check("out now: says so, no record race", /Power's out here now/.test(out) && !/to tie the record/.test(out));

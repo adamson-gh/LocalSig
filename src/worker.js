@@ -557,7 +557,7 @@ function zipPage(origin, z, snap, x = {}) {
   const stk = x.card && x.card.began ? streakOf(x.card.evs, x.card.began, Date.now(), outNow) : null;
   const cardShare = z.out > 0 || !stk ? shareText : `${where}: ${stk.days} ${stk.days === 1 ? "day" : "days"} without a power outage.${rel ? " " + rankText(rel.better_hours_pct, rel.hours, "ZIP codes") + "." : ""}`;
   const shareBtn = shareButton(cardShare, `${origin}/zip/${z.zip}`).replace(/^<p class="noprint" style="margin:10px 0">/, '<span class="noprint">').replace(/>Share<\/button><\/p>$/, `>Share ${zip}'s card</button></span>`);
-  const card = cardHtml({ origin, esc, zip: z.zip, names, card: x.card, rel, outNow, share: shareBtn });
+  const card = cardHtml({ origin, esc, zip: z.zip, names, card: x.card, rel, outNow, share: shareBtn, between: z.out > 0 ? "" : readyAct(origin, zip) });
   // (Dec 12, owner: "yes" to the mockup) during an outage: one "Here's what you can do" card - closed under 25 out, open at 25+
   let homeCard = "";
   if (z.out > 0) {
@@ -580,7 +580,7 @@ ${z.out === 0 && !snap.zips.error ? `<p class="zs-h" style="color:${st[0]}">Powe
 <p class="zs-a">${esc(z.out > 0 ? z.answer.replace(/ as of [^.]*\.$/, ".") : z.answer)}${ongoing ? (x.help && x.help.since && x.help.since !== ongoing.start ? ` Most of it out since about ${esc(mdWhen(x.help.since).replace(/^\w{3} \d{1,2}, \d{4}, /, ""))}; a few since ${esc(mdWhen(ongoing.start).replace(/^\w{3} \d{1,2}, \d{4}, /, ""))}.` : ` Out since about ${esc(mdWhen(ongoing.start).replace(/^\w{3} \d{1,2}, \d{4}, /, ""))}.`) : ""}</p>
 ${few ? `<p style="font-size:15px">Probably one home or one street, not the whole area. If it's yours, report it to your power company.</p>` : ""}
 ${z.out > 0 && x.restore ? `<p style="font-size:15px">${restoreLine(x.restore, x.county)}</p>` : ""}
-${alertLine(origin, [z.zip], z.out >= ZIP_FEW, c ? c.slug : "", z.out > 0)}${x.email ? zipEmailBox(z.zip) : ""}</div></section>${z.out > 0 ? "" : riverCard(x.river, esc) /* (Dec 13, owner) a heads-up goes right under the status, so people see it first */}${z.out > 0 ? homeCard : (card || shareButton(shareText, `${origin}/zip/${z.zip}`)) + readyAct(origin, zip) /* (Dec 13, owner) Be ready right under the streak card */}
+${alertLine(origin, [z.zip], z.out >= ZIP_FEW, c ? c.slug : "", z.out > 0)}${x.email ? zipEmailBox(z.zip) : ""}</div></section>${z.out > 0 ? "" : riverCard(x.river, esc) /* (Dec 13, owner) a heads-up goes right under the status, so people see it first */}${z.out > 0 ? homeCard : (card || shareButton(shareText, `${origin}/zip/${z.zip}`) + readyAct(origin, zip)) /* (Dec 13, owner) Be ready between the streak card and "How NNNNN stacks up" (inside the card); without a card, after Share */}
 ${z.out > 0 ? "" : `<details class="card"><summary><b>If your power goes out</b></summary>${outBlock(null)}</details>`}
 <div class="rows">${row("Weather alerts", sig.find(s0 => s0.kind === "weather"), "None")}${frostLine(x.low) ? `<div><span>${nightOf(mdDay(Date.now()))}</span><span style="text-align:right">${esc(frostLine(x.low))}</span></div>` : ""}${row("Water (WSSC)", water, "None")}${row("Grid (PJM)", sig.find(s0 => s0.kind === "grid"), "Normal")}</div>
 ${nearbyZips(origin, z, snap, c, !!card)}

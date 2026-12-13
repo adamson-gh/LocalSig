@@ -33,7 +33,7 @@ export async function zipCardData(env, zip, near) {
 
 const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
 // card: zipCardData's result. names: zip -> place name. rel: this ZIP's reliability row. share: the page's share button html.
-export function cardHtml({ origin, esc, zip, names = {}, card, rel, now = Date.now(), outNow = false, share = "" }) {
+export function cardHtml({ origin, esc, zip, names = {}, card, rel, now = Date.now(), outNow = false, share = "", between = "" }) {   // (Dec 13, owner) between: shown between the streak and the report card (Be ready)
   if (!card || !card.began) return "";
   const s = streakOf(card.evs, card.began, now, outNow), d = describe(rel, "ZIP codes");
   if (!s) return "";
@@ -61,7 +61,7 @@ export function cardHtml({ origin, esc, zip, names = {}, card, rel, now = Date.n
 ${near}
 <div class="zc-btns">${share}${often ? `<a class="zc-b2" href="${origin}/help/rights?zip=${esc(zip)}">Too many outages?</a>` : ""}<a class="zc-b2" href="${origin}/reliability">Compare with other places</a></div>
 <p class="src" style="margin:0">Plain counts compared with other ZIP codes, not a score. Significant = 25 or more customers out.</p></section>` : "";
-  return `<style>.zc{display:flex;flex-direction:column;gap:16px;margin:18px 0}.zc-box{border:1px solid var(--line);border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:14px}
+  return `<style>.zc .rdy{margin:0}.zc{display:flex;flex-direction:column;gap:16px;margin:18px 0}.zc-box{border:1px solid var(--line);border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:14px}
 .zc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}.zc-k{margin:0;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ok)}
 .zc-big{margin:4px 0 0;font-size:48px;font-weight:800;line-height:1}.zc-sub{margin:6px 0 0;font-size:15px;color:var(--soft)}.zc-rec{background:var(--okbg);border-radius:10px;padding:10px 14px;text-align:center}
 .zc-rec span{display:block;font-size:13px;font-weight:600;color:var(--soft)}.zc-rec b{font-size:24px;color:var(--ok)}.zc-bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden}.zc-bar i{display:block;height:100%;border-radius:6px;background:var(--ok)}
@@ -78,5 +78,5 @@ ${goal ? `<div><div class="zc-bar"><i style="width:${pct}%"></i></div><p class="
 <div><div class="zc-leg" style="justify-content:space-between;margin-bottom:6px"><span>Last 30 days</span><span>today</span></div>
 <div class="zc-sq" role="img" aria-label="Last 30 days: significant outages on ${nOut} ${nOut === 1 ? "day" : "days"}">${sq}</div>
 <div class="zc-leg" style="margin-top:6px"><span><i style="background:#70b77e"></i>Power on</span><span><i style="background:#c05600"></i>An outage</span>${s.squares.some(x => x.before) ? `<span><i style="background:var(--line)"></i>Before records began</span>` : ""}</div></div></section>
-${report}</div>`;
+${between}${report}</div>`;
 }

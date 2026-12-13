@@ -1,4 +1,6 @@
 # Changelog
+## 0.23.6 - 2026-12-13
+- ZIP page: Be ready sits between the streak card and "How NNNNN stacks up" (owner) - passed into cardHtml as `between`.
 ## 0.23.5 - 2026-12-13
 - ZIP page: the Be ready card moved up, right under the streak card (owner). During an outage it stays lower, after the steps.
 ## 0.23.4 - 2026-12-13
