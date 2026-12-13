@@ -32,6 +32,11 @@ export async function approveOutreach(env) {
   const r = await env.DB.prepare("UPDATE outreach SET status = 'approved' WHERE status = 'proposed'").run();
   return { ok: true, approved: (r && ((r.meta && r.meta.changes) ?? r.changes)) || 0 };
 }
+/** (Dec 13, owner: "we already sent aj long something") the owner takes one off the list before it's emailed. */
+export async function skipOutreach(env, id) {
+  const r = await env.DB.prepare("UPDATE outreach SET status = 'skipped' WHERE id = ? AND status IN ('proposed', 'approved')").bind(parseInt(id, 10) || 0).run();
+  return ((r && ((r.meta && r.meta.changes) ?? r.changes)) || 0) ? { ok: true } : { error: "not on the waiting list" };
+}
 export async function stopOutreach(env, token) {
   if (!/^[a-f0-9]{32}$/.test(String(token || ""))) return false;
   const r = await env.DB.prepare("UPDATE outreach SET status = 'optout' WHERE token = ?").bind(token).run();
@@ -58,11 +63,12 @@ async function sendOne(env, to, mail, stop, fetcher) {
   return r.status;
 }
 
-/** Hourly: weekdays 9 AM-4 PM Maryland time, up to DAILY pitches a day, then follow-ups due. -> { sent, followed }. */
+/** Hourly: Tuesday-Thursday, 9 AM-noon Maryland time (owner, Dec 13: "what's the best time" - B2B studies agree on midweek
+ * mornings), up to DAILY a day, follow-ups due first. -> { sent, followed }. */
 export async function outreachCheck(env, origin, now = Date.now(), fetcher = fetch) {
   if (!isOn(env)) return { sent: 0, followed: 0, off: true };
   const md = new Date(now - 5 * 36e5), h = md.getUTCHours(), wd = md.getUTCDay();
-  if (wd === 0 || wd === 6 || h < 9 || h >= 16) return { sent: 0, followed: 0 };
+  if (wd < 2 || wd > 4 || h < 9 || h >= 12) return { sent: 0, followed: 0 };
   const today = new Date(Date.UTC(md.getUTCFullYear(), md.getUTCMonth(), md.getUTCDate()) + 5 * 36e5).toISOString();
   const done = (await env.DB.prepare("SELECT count(*) n FROM outreach WHERE sent1 >= ? OR sent2 >= ?").bind(today, today).first() || {}).n || 0;
   let room = Math.max(0, DAILY - done), sent = 0, followed = 0;

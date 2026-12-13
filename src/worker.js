@@ -41,8 +41,8 @@ import { dailyData } from "./daily.js";
 import { publish as publishEpisode, episodes, episodeHtml, EPISODE_CSS, EPISODE_JS, publishShort, latestShort, shortHtml, weeklyCardHtml } from "./episodes.js";
 import { outageHelp, COLD_SOURCES, tonightLow, FRIDGE_H } from "./outage_help.js";
 import { readQuote, saveQuote, removeQuote, purgeQuotes, quoteHtml, QUOTE_CSS } from "./quote.js";
-import { addOutreach, approveOutreach, stopOutreach, outreachCheck, isOn as outreachOn } from "./outreach.js";
-import { zipFaq, townFaq, ZQ_CSS } from "./zipfaq.js";
+import { addOutreach, approveOutreach, skipOutreach, stopOutreach, outreachCheck, isOn as outreachOn } from "./outreach.js";
+import { zipFaq, townFaq, countyExtras, ZQ_CSS, CZ_CSS } from "./zipfaq.js";
 import { readSponsor, saveSponsor, approvedSponsor, takenCounties, decideSponsor, markPaid, sponsorBody, thanksBody, SPONSOR_CSS } from "./sponsor.js";
 import { moved, originFor, SITE, PRINT_HOST, OLD_HOST } from "./domain.js";
 // (Dec 7, owner: "Should we have some sort of back button?") the Home Screen app has no browser bar, so a Back button shows there
@@ -523,8 +523,16 @@ ${s.what_to_do ? `<p class="todo"><b>What to do:</b> ${esc(s.what_to_do)}</p>` :
 ${frostLine(low) ? `<div class="card"><b>${nightOf(mdDay(Date.now()))[0].toUpperCase() + nightOf(mdDay(Date.now())).slice(1)}</b>: ${esc(frostLine(low))} - the National Weather Service's forecast low. <a href="${origin}/alerts#frost">Frost heads-up by email</a></div>` : ""}
 ${r.signals.some(s => s.kind === "power" && (s.level === "notable" || s.level === "major")) ? "" : `<details class="card"><summary><b>If your power goes out</b></summary>${outBlock(null)}</details>`}
 ${riverCard(river, esc)}
+${(() => {   // (Dec 13, owner: "we haven't really utilized the county pages") Be ready, every ZIP code linked with its live count, the questions
+  const err = !!(snap.zips && snap.zips.error);
+  const zips = (ZIPS_BY_COUNTY[r.county.slug] || []).map(([zp, pl]) => { const f = forZip(zp, snap); return { zip: zp, place: (f && f.name) || pl || "", out: (f && f.out) || 0 }; })
+    .sort((a, b) => (b.out - a.out) || a.zip.localeCompare(b.zip));
+  const x = countyExtras({ origin, esc, county: r.county, zips, cos: companiesOf(r.county.slug), err });
+  return `<style>${ZQ_CSS}${CZ_CSS}</style>${readyAct(origin, "")}${x.grid}`; })()}
 ${historyBox(origin, r.county)}
 ${townsLine(origin, r.county.slug)}
+${(() => { const zips = (ZIPS_BY_COUNTY[r.county.slug] || []).map(([zp]) => ({ zip: zp, out: ((forZip(zp, snap) || {}).out) || 0 }));
+  const x = countyExtras({ origin, esc, county: r.county, zips, cos: companiesOf(r.county.slug), err: !!(snap.zips && snap.zips.error) }); return x.faq + x.ld; })()}
 <p class="src">${r.county.slug === "montgomery" || r.county.slug === "prince-georges" ? "" : "Water notices: Local Signals reads WSSC Water (Montgomery and Prince George's) only - check your own water utility. "}JSON: <a href="${origin}/api/signals?county=${r.county.slug}">/api/signals?county=${r.county.slug}</a></p>`, snap, { desc: `${r.county.name}: ${r.answer} ${evergreen(r.county.name + ", MD", [r.county.slug])}`, url: `${origin}/county/${r.county.slug}` });
 }
 // (Dec 4, owner: "Pick A") the ZIP page is the hub: what's happening now, how reliable power has been, the last 30 days, proof, alerts
@@ -1336,12 +1344,13 @@ ${EPISODE_JS}`, null, { desc: eps.length ? `Local Signals Weekly, ${md(eps[0].da
       if (request.method === "POST") { await stopOutreach(env, ost[1]).catch(() => false); return noStore(page(origin, "Unsubscribed - Local Signals", `<h1>You won't hear from us again</h1><p class="sub">Your address is off our list for good. Sorry for the bother.</p>`, null)); }
       return noStore(page(origin, "Unsubscribe - Local Signals", `<h1>No more emails from Local Signals?</h1><p class="sub">One tap and your address is off our list for good.</p><form method="post"><button type="submit" style="font:inherit;font-weight:700;background:#1a4480;color:#fff;border:0;border-radius:6px;padding:10px 18px;min-height:44px">Unsubscribe</button></form>`, null));
     }
-    if (path === "/outreach/list" || (["/outreach/add", "/outreach/approve"].includes(path) && request.method === "POST")) {   // the owner's (Morty) - same key as /stats
+    if (path === "/outreach/list" || (["/outreach/add", "/outreach/approve", "/outreach/skip"].includes(path) && request.method === "POST")) {   // the owner's (Morty) - same key as /stats
       const key = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
       if (!env.STATS_KEY || key !== env.STATS_KEY) return json({ error: "not allowed" }, 403);
       if (!env.DB) return json({ error: "no database bound" }, 500);
       if (path === "/outreach/list") return json({ on: outreachOn(env), rows: (await env.DB.prepare("SELECT id, ts, county, business, email, website, why, status, sent1, sent2 FROM outreach ORDER BY ts DESC LIMIT 300").all()).results || [] });
       if (path === "/outreach/approve") return json(await approveOutreach(env));
+      if (path === "/outreach/skip") { let b = {}; try { b = JSON.parse((await request.text()).slice(0, 200)); } catch (e) {} const r = await skipOutreach(env, b.id); return json(r, r.error ? 400 : 200); }
       let b = {};
       try { b = JSON.parse((await request.text()).slice(0, 60000)); } catch (e) {}
       return json(await addOutreach(env, b.rows));

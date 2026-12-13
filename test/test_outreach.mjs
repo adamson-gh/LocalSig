@@ -22,7 +22,7 @@ const TUE10 = Date.parse("2026-12-15T15:00:00Z");   // Tuesday 10 AM Maryland ti
 check("nothing goes out before he approves", (await outreachCheck(env, "https://ls.test", TUE10, fake)).sent === 0 && !sent.length);
 check("approve", (await (await own("/outreach/approve", {})).json()).approved === 7);
 check("no postal address -> nothing sent", (await outreachCheck({ ...env, OUTREACH_POSTAL: "" }, "https://ls.test", TUE10, fake)).off === true && !sent.length);
-check("weekends and evenings: nothing", (await outreachCheck(env, "https://ls.test", Date.parse("2026-12-19T15:00:00Z"), fake)).sent === 0 && (await outreachCheck(env, "https://ls.test", Date.parse("2026-12-15T23:00:00Z"), fake)).sent === 0);
+check("Monday, Friday, weekends and afternoons: nothing (Tue-Thu mornings only)", (await outreachCheck(env, "https://ls.test", Date.parse("2026-12-14T15:00:00Z"), fake)).sent === 0 && (await outreachCheck(env, "https://ls.test", Date.parse("2026-12-15T18:30:00Z"), fake)).sent === 0 && (await outreachCheck(env, "https://ls.test", Date.parse("2026-12-19T15:00:00Z"), fake)).sent === 0 && (await outreachCheck(env, "https://ls.test", Date.parse("2026-12-15T23:00:00Z"), fake)).sent === 0);
 let r = await outreachCheck(env, "https://ls.test", TUE10, fake);
 check("a few a day: " + DAILY, r.sent === DAILY && sent.length === DAILY, r);
 check("the same day again: none more", (await outreachCheck(env, "https://ls.test", TUE10 + 36e5, fake)).sent === 0);
@@ -44,5 +44,9 @@ await outreachCheck(env, "https://ls.test", TUE10 + 30 * 864e5, fake);
 check("never a third email", !sent.some(x => /Example Co 0/.test(x.text) || x.to[0] === "owner0@example.com"));
 check("an address on file is never added back (even after no-thanks)", (await (await own("/outreach/add", { rows: [rows[2]] })).json()).added === 0);
 check("the pitch text without a 'why' reads fine", !/undefined/.test(pitchText({ county: "howard", token: "a".repeat(32) }, "https://x", "PO Box 1").text));
+{ sql.prepare("INSERT INTO outreach (ts, county, business, email, status, token) VALUES ('2026-12-13', 'howard', 'Skip Me', 'skip@example.com', 'proposed', ?)").run("b".repeat(32));
+  const id = sql.prepare("SELECT id FROM outreach WHERE email = 'skip@example.com'").get().id;
+  check("skip: the owner takes one off before it's emailed; a sent one can't be skipped", (await own("/outreach/skip", { id })).status === 200 && sql.prepare("SELECT status FROM outreach WHERE id = ?").get(id).status === "skipped"
+    && (await own("/outreach/skip", { id: sql.prepare("SELECT id FROM outreach WHERE status = 'sent2'").get().id })).status === 400); }
 console.log(fail ? `TESTS FAILED: ${fail} failed, ${pass} passed` : `test_outreach ok (${pass})`);
 if (fail) process.exit(1);

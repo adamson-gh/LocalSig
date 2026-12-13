@@ -1,4 +1,7 @@
 # Changelog
+## 0.28.0 - 2026-12-13
+- County pages (owner: "we haven't really utilized the county pages"): Be ready card; "Every ZIP code in <county>" - each ZIP linked with its place name and live count, ones with outages first (so Google reaches every ZIP page from the site itself); the county's questions (power companies with outage numbers, out right now, how many ZIP codes, alerts) with FAQPage data.
+- Outreach sends Tuesday-Thursday, 9 AM-noon Maryland time (owner asked the best time; B2B studies agree on midweek mornings). The owner can skip one before it's emailed (/outreach/skip; Morty "outreach skip N").
 ## 0.27.0 - 2026-12-13
 - (and) "in in recent weeks" fixed in the outage-length answer (the period already says "in").
 - Search (owner: "start where is best"; Search Console: 34 pages indexed, 132 crawled but not indexed, town and ZIP pages around position 9-11): each ZIP page answers the questions people search, from its own numbers - the power company and how to report, whether it's out right now, how long outages here usually last, the last outage, alerts - as a short section and FAQPage structured data (src/zipfaq.js). Town pages get the same: their ZIP codes, out now, the power companies, alerts.
