@@ -94,9 +94,12 @@ export async function riverStatus(env, now = new Date()) {
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const md = day => MONTHS[+day.slice(5, 7) - 1] + " " + +day.slice(8, 10);
 /** The card on Montgomery and Prince George's pages, or "". */
-export function riverCard(s, esc = x => x) {
+export function riverCard(s, esc = x => x) {   // (Dec 13, owner) no source line; the two action steps each get an icon
   if (!s || !s.warning) return "";
   const rec = s.checked >= 3 ? ` So far this winter, Local Signals' own break records show breaks rose in the week after ${s.held} of ${s.checked} new lows.` : "";
   return `<div class="card" style="border-left:4px solid var(--warn)"><b>Water main breaks likely to rise</b> - The Potomac hit a new low for the season (${esc(String(Math.round(s.warning.f)))}°F on ${esc(md(s.warning.day))}). WSSC says water main breaks rise a few days after.${rec}
-<p class="todo"><b>What to do:</b> know where your home's main water shut-off valve is, and keep some drinking water on hand.</p><div class="src">Source: <a href="${GAUGE_PAGE}">USGS, Potomac River near Washington, DC</a> (water temperature) · WSSC Water on river temperature and breaks</div></div>`;
+<p class="rv-h"><b>What to do</b></p><ul class="rv">
+<li><span class="rv-i" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="M12 3v12M6 9h12M12 15v6M8 21h8"/></svg></span><span><b>Find your main water shut-off valve</b><small>Usually where the water line comes in: basement, utility room or crawl space. Make sure it turns.</small></span></li>
+<li><span class="rv-i" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5s6 6.6 6 11.2a6 6 0 0 1-12 0c0-4.6 6-11.2 6-11.2z"/><path d="M9.5 14.5a2.6 2.6 0 0 0 2.5 2.5"/></svg></span><span><b>Keep some drinking water on hand</b><small>About a gallon per person per day, for a day or two.</small></span></li></ul>
+<style>.rv-h{margin:12px 0 6px}.rv{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}.rv li{display:flex;gap:12px;align-items:flex-start}.rv-i{flex:none;width:40px;height:40px;border-radius:50%;background:var(--warnbg);color:var(--warn);display:flex;align-items:center;justify-content:center}.rv b{display:block}.rv small{font-size:14px;color:var(--mute)}</style></div>`;
 }

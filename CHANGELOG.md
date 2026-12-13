@@ -1,4 +1,6 @@
 # Changelog
+## 0.23.8 - 2026-12-13
+- Water main heads-up: the source line is gone (owner); "What to do" is two steps, each with an icon - find your main water shut-off valve (where it usually is; make sure it turns), keep some drinking water on hand (about a gallon per person per day).
 ## 0.23.7 - 2026-12-13
 - Be ready: removed the longest-outage "Plan for that" card (owner). The 2-day option stays in the length choices.
 ## 0.23.6 - 2026-12-13

@@ -18,6 +18,8 @@ check("shown for 5 days: day 0 to day 4", warningFor(season, "2026-12-02").age =
 check("a new season starts fresh: Oct 1 sets the bar, it isn't a warning", warningFor([...season, D("2027-10-01", 17)], "2027-10-02") === null);
 check("the card: the low, WSSC's pattern, what to do", /new low for the season \(45°F on Dec 2\)/.test(riverCard({ warning: warningFor(season, "2026-12-03"), held: 0, checked: 0 })) && /shut-off valve/.test(riverCard({ warning: warningFor(season, "2026-12-03"), held: 0, checked: 0 })));
 check("no 'how often it held' until 3 new lows are checked", !/So far/.test(riverCard({ warning: { day: "2026-12-02", f: 45.3 }, held: 1, checked: 2 })) && /2 of 3 new lows/.test(riverCard({ warning: { day: "2026-12-02", f: 45.3 }, held: 2, checked: 3 })));
+{ const rc = riverCard({ warning: warningFor(season, "2026-12-03"), held: 0, checked: 0 });   // (Dec 13, owner)
+  check("the card: no source line; two action steps, each with an icon", !/Source:/.test(rc) && !/USGS/.test(rc) && (rc.match(/class="rv-i"/g) || []).length === 2 && /Find your main water shut-off valve/.test(rc) && /Keep some drinking water on hand/.test(rc)); }
 check("no warning: no card", riverCard({ warning: null }) === "" && riverCard(null) === "");
 // the collector + status on an in-memory D1
 const sql = new DatabaseSync(":memory:"); sql.exec(readFileSync(new URL("../schema.sql", import.meta.url), "utf-8"));
