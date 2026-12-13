@@ -50,13 +50,16 @@ export function cardHtml({ origin, esc, zip, names = {}, card, rel, now = Date.n
     const me = r.k === zip, w = r.hours ? Math.max(2, Math.round(r.hours / max * 100)) : 0, lab = `${r.k}${names[r.k] ? " " + names[r.k] : ""}`;
     const inner = `<span class="zc-l"${me ? ' style="font-weight:700"' : ""}>${esc(lab)}</span><span class="zc-t"><b style="width:${w}%;background:${me ? "#1a4480" : "#8d9297"}"></b></span><span class="zc-v">${esc(r.hours ? hm(r.hours) : "0 h")}</span>`;
     return me ? `<div class="zc-r">${inner}</div>` : `<a class="zc-r" href="${origin}/zip/${esc(r.k)}">${inner}</a>`; }).join("")}</div>` : "";
+  // (Dec 12, owner: "keep it like you said") "Too many outages?" only where it fits: 3+ significant outages here, or the worse
+  // third for outage hours. Elsewhere the guide stays one step away, from "Out at your home?" -> "Does this keep happening?"
+  const often = !!rel && (Number(rel.outages) >= 3 || (Number(rel.hours) > 0 && Number(rel.better_hours_pct) <= 33));
   const report = d ? `<section class="zc-box"><h2 style="margin:0">How ${esc(zip)} stacks up</h2>
 <p class="zc-sub" style="margin-top:2px">${d.early ? `<span class="early">EARLY</span> Recent weeks · ${esc(EARLY_NOTE.toLowerCase().replace(/\.$/, ""))}` : `Over the last ${esc(String(rel.days))} days, per year`}</p>
 <p style="margin:0;font-size:18px;font-weight:600">${esc(rankText(rel.better_hours_pct, rel.hours, "ZIP codes"))}.</p>
 <div class="zc-scale" role="img" aria-label="${esc(String(rel.better_hours_pct))}% of Maryland ZIP codes had more outage hours"><i style="left:${Math.max(1, Math.min(99, +rel.better_hours_pct || 0))}%"></i></div><div class="zc-ends"><span>Most outage hours</span><span>Fewest</span></div>
 <div class="zc-tiles num"><div><b>${esc(String(d.outages))}</b><span>significant ${d.outages === 1 ? "outage" : "outages"}</span></div><div><b>${esc(hm(d.hours))}</b><span>with an outage</span></div><div><b>${rel.outages ? esc(hm(d.typical)) : "-"}</b><span>typical length</span></div></div>
 ${near}
-<div class="zc-btns">${share}<a class="zc-b2" href="${origin}/help/rights?zip=${esc(zip)}">Too many outages?</a><a class="zc-b2" href="${origin}/reliability">Compare with other places</a></div>
+<div class="zc-btns">${share}${often ? `<a class="zc-b2" href="${origin}/help/rights?zip=${esc(zip)}">Too many outages?</a>` : ""}<a class="zc-b2" href="${origin}/reliability">Compare with other places</a></div>
 <p class="src" style="margin:0">Plain counts compared with other ZIP codes, not a score. Significant = 25 or more customers out.</p></section>` : "";
   return `<style>.zc{display:flex;flex-direction:column;gap:16px;margin:18px 0}.zc-box{border:1px solid var(--line);border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:14px}
 .zc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}.zc-k{margin:0;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ok)}
@@ -69,7 +72,7 @@ ${near}
 .zc-r{display:flex;align-items:center;gap:10px;min-height:36px;color:var(--ink);text-decoration:none}a.zc-r:hover .zc-l{text-decoration:underline}.zc-l{width:150px;flex:none;font-size:14px}.zc-t{flex:1;height:12px;border-radius:6px;background:var(--band);overflow:hidden}
 .zc-t b{display:block;height:100%;border-radius:6px}.zc-v{width:64px;flex:none;text-align:right;font-size:14px;color:var(--soft);white-space:nowrap}.zc-btns{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .zc-b2{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border:2px solid var(--link);border-radius:6px;font-weight:700;text-decoration:none;box-sizing:border-box}
-.zc-btns>*{flex:1 1 200px}.zc-btns .share{width:100%}@media(max-width:480px){.zc-l{width:116px;font-size:13px}.zc-v{width:56px;font-size:13px}.zc-r{gap:8px}}</style>
+.zc-btns>*{flex:1 1 auto;white-space:nowrap}.zc-btns .share{width:100%}@media(max-width:480px){.zc-l{width:116px;font-size:13px}.zc-v{width:56px;font-size:13px}.zc-r{gap:8px}}</style>
 <div class="zc"><section class="zc-box"><div class="zc-top"><div>${head}</div>${s.record && !s.outNow ? `<div class="zc-rec"><span>Record here</span><b>${esc(plural(s.record, "day"))}</b></div>` : ""}</div>
 ${goal ? `<div><div class="zc-bar"><i style="width:${pct}%"></i></div><p class="zc-sub" style="font-size:14px">${goal}</p></div>` : ""}
 <div><div class="zc-leg" style="justify-content:space-between;margin-bottom:6px"><span>Last 30 days</span><span>today</span></div>

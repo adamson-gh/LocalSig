@@ -1,4 +1,6 @@
 # Changelog
+## 0.19.2 - 2026-12-12
+- ZIP report card: "Too many outages?" shows only where it fits - 3 or more significant outages, or the worse third for outage hours (owner: "keep it like you said"; in the first 30 days, 172 of 478 ZIPs had 3+). The guide stays reachable from "Out at your home?". The card's buttons no longer break their words ("Compare with other places").
 ## 0.19.1 - 2026-12-12
 - Be ready: a mini power station tile, the Jackery Explorer 300 (292 Wh, 300 W, 2 AC outlets, 7.5 lb, LiFePO4; owner's Amazon link), before the Explorer 1000 v2 - most answers without a fridge need 100-500 Wh. It can't start a fridge, so fridge answers still go to the 1000 v2.
 ## 0.19.0 - 2026-12-12

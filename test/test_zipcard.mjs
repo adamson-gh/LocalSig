@@ -33,5 +33,10 @@ check("no threshold number shown as an alert setting, only the plain definition"
 check("no card without data", cardHtml({ origin: "", esc, zip: "1", card: null, rel }) === "" && cardHtml({ origin: "", esc, zip: "1", card: { evs: [], began: null }, rel }) === "");
 const out = cardHtml({ origin: "", esc, zip: "20874", card, rel, now, outNow: true });
 check("out now: says so, no record race", /Power's out here now/.test(out) && !/to tie the record/.test(out));
+// (Dec 12, owner) "Too many outages?" only where it fits; the buttons don't break their words
+const quiet = cardHtml({ origin: "https://x.test", esc, zip: "20874", card, rel: { ...rel, outages: 1, better_hours_pct: 70 }, now });
+const worse = cardHtml({ origin: "https://x.test", esc, zip: "20874", card, rel: { ...rel, outages: 2, better_hours_pct: 20 }, now });
+check("Too many outages?: shown at 3+ outages or the worse third, not for a quiet ZIP", /Too many outages\?/.test(h) && /Too many outages\?/.test(worse) && !/Too many outages\?/.test(quiet) && /Compare with other places/.test(quiet));
+check("buttons keep their words on one line", /\.zc-btns>\*\{flex:1 1 auto;white-space:nowrap\}/.test(h));
 console.log(`${pass}/${pass + fail} pass`);
 if (fail) { console.log("ZIPCARD TESTS FAILED"); process.exit(1); }
