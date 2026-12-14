@@ -47,7 +47,7 @@ check("About links to it", /href="https:\/\/localsig\.test\/ready">how much back
   check("one tile per kind: power bank, small, medium, large, gas, whole-home", (f.match(/class="tile( tap)?"/g) || []).length === 7 && ["bank", "battery", "gas", "home"].every(k => f.includes(`data-kind="${k}"`)));
   check("tiles show from the start (options, not only a sale)", /<section id="fits" class="fits">/.test(f) && !/id="fits" hidden/.test(f));
   check("every tile has our own line drawing, same style, no images", (f.match(/<svg class="art" viewBox="0 0 72 72"/g) || []).length === 7 && !/<img/.test(f) && PRODUCTS.every(p => ART[p.id]));
-  check("each linked tile: Paid link, sponsored, straight to the store (never through a redirect of ours)", linked.every(p => f.includes(p.url) && /^https:\/\//.test(p.url) && !/localsignals\.org|workers\.dev/.test(p.url) && p.store) && (f.match(/<span class="paid">Paid link<\/span>/g) || []).length === linked.length && (f.match(/rel="sponsored noopener"/g) || []).length === linked.length);
+  check("each linked tile: Paid link, sponsored, straight to the store (never through a redirect of ours)", linked.every(p => (f.includes(p.url) || f.includes(p.url.replace(/&/g, "&amp;"))) && /^https:\/\//.test(p.url) && !/localsignals\.org|workers\.dev/.test(p.url) && p.store) && (f.match(/<span class="paid">Paid link<\/span>/g) || []).length === linked.length && (f.match(/rel="sponsored noopener"/g) || []).length === linked.length);
   check("whole-home has no product and no link", !/<a /.test(f.split('data-kind="home"')[1].split("</div>")[0]) && /electrician/.test(f));
   check("no prices anywhere in the tiles (Amazon's rule)", !/\$\s?\d/.test(f));
   check("the Associates statement is with the tiles", f.includes(ASSOCIATE_NOTE));

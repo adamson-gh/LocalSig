@@ -1,4 +1,6 @@
 # Changelog
+## 0.33.4 - 2026-12-14
+- The power bank pick is the Anker Power Bank (20K, 87W, Built-In USB-C Cable), linked straight to Anker (owner: "yes" - Anker approved Local Signals; "avoid amazon when possible"). Same fit as the Belkin it replaces: about 72 Wh, 87 W (65 W to one device), a built-in USB-C cable plus two ports, about 1 lb - checked on Anker's pages Dec 14. Labeled Paid link; clicks count as anker-20k-87w.
 ## 0.33.3 - 2026-12-14
 - The home map is bigger on a phone and looks modern (owner): edge to edge on phones (about 15% wider), a soft card with a shadow on wider screens, a light title with a green live dot instead of the navy bar, a subtle shadow under the shapes and a highlight on hover, and the legend as round dots in pills.
 ## 0.33.2 - 2026-12-14
