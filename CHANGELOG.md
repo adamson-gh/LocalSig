@@ -1,4 +1,6 @@
 # Changelog
+## 0.33.3 - 2026-12-14
+- The home map is bigger on a phone and looks modern (owner): edge to edge on phones (about 15% wider), a soft card with a shadow on wider screens, a light title with a green live dot instead of the navy bar, a subtle shadow under the shapes and a highlight on hover, and the legend as round dots in pills.
 ## 0.33.2 - 2026-12-14
 - DC on the home map (owner: "Do easy version"): the District drawn in its real place between Montgomery and Prince George's (same Census file and projection, FIPS 11001), labeled DC, shaded by its share out like the counties, and linked to /county/dc. The replay and the reliability and frost layers are Maryland's only, so the District shows gray while they're on.
 ## 0.33.1 - 2026-12-14
