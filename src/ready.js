@@ -93,11 +93,11 @@ export function readyBody({ origin, zip, place, typical, esc, longest, outNow = 
   return `<h1>Plan for the next power outage</h1>
 <p class="sub">Pick what you'd want running and for how long.</p>
 ${zip ? `<p class="now"><a href="${origin}/zip/${esc(zip)}">Power out right now? Here's what to do</a></p>` : `<p class="now"><a href="${origin}/help/just-me">Power out right now? Here's what to do</a></p>`}
-<div class="card"><p class="hint">Tap your answers. Your plan shows up below.</p><p><b>1. How long might the power be out?</b>${zip && Number(typical) > 0 ? ` Outages in ${where} have typically lasted about ${esc(hm(Number(typical), { long: true }))}.` : ""}</p>
+<div class="card"><p class="hint">Tap your answers. Your plan shows up below.</p><p><b>1. What needs to stay on?</b> <span class="src">Tap to add or take off. The checked ones are in your plan.</span></p>
+<div class="chips" id="dev">${DEVICES.map(d => `<button type="button" data-id="${d.id}" data-w="${d.w}"${d.ac ? ' data-ac="1"' : ""}${d.motor ? ' data-m="1"' : ""}${d.note ? ` data-note="${esc(d.note)}"` : ""} aria-pressed="${!!d.on}">${esc(d.name)}</button>`).join("")}</div>
+<p style="margin-top:16px"><b>2. How long might the power be out?</b>${zip && Number(typical) > 0 ? ` Outages in ${where} have typically lasted about ${esc(hm(Number(typical), { long: true }))}.` : ""}</p>
 ${"" /* (Dec 13, owner: "get rid of the plan for that card") the longest-outage note and its button are off the page (longestLine stays, unused here) */}
 <div class="chips" id="hrs">${ls.map(o => `<button type="button" data-h="${o.h}" aria-pressed="${o.h === first}">${esc(o.label)}</button>`).join("")}</div>
-<p style="margin-top:16px"><b>2. What would you keep on?</b> <span class="src">Tap to add or take off. The checked ones are in your plan.</span></p>
-<div class="chips" id="dev">${DEVICES.map(d => `<button type="button" data-id="${d.id}" data-w="${d.w}"${d.ac ? ' data-ac="1"' : ""}${d.motor ? ' data-m="1"' : ""}${d.note ? ` data-note="${esc(d.note)}"` : ""} aria-pressed="${!!d.on}">${esc(d.name)}</button>`).join("")}</div>
 <p style="margin:14px 0 0"><a class="seeplan" href="#free">See my plan &#8595;</a></p>${"" /* (Dec 13, owner's wife: "then wondered what to do") the next step, said */}
 </div>
 <!-- (Dec 12, owner: "the free tips seem disconnected" -> selling rule 2, the free answer first, inside the assessment) -->

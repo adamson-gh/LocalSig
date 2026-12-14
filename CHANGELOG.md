@@ -1,4 +1,6 @@
 # Changelog
+## 0.31.6 - 2026-12-14
+- Outage plan asks what first, then how long (owner: "more natural to pick what I want then pick for how long"): "1. What needs to stay on?" then "2. How long might the power be out?".
 ## 0.31.5 - 2026-12-14
 - Outage plan subtitle shortened (owner): "Pick what you'd want running and for how long."
 ## 0.31.4 - 2026-12-13
