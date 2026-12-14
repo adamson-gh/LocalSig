@@ -1,4 +1,6 @@
 # Changelog
+## 0.31.5 - 2026-12-14
+- Outage plan subtitle shortened (owner): "Pick what you'd want running and for how long."
 ## 0.31.4 - 2026-12-13
 - Alerts pitched in a tester's own reasons (she'd sign up for "the fridge and deep freezer" and because "one of us is always teleworking"): the alerts page opens "Know the moment your fridge, freezer or home office loses power, and when it's back"; who it's for starts with food in the fridge or freezer and working from home; the ZIP page's alert card and link say the same.
 ## 0.31.3 - 2026-12-13

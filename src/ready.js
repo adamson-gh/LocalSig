@@ -91,7 +91,7 @@ export function readyBody({ origin, zip, place, typical, esc, longest, outNow = 
   const typ = Number(typical) > 0 ? hm(Number(typical), { long: false }) : "";
   // (Dec 13, owner's wife didn't know what the page was; owner: "plan feels right") say what it is and that it's free, before the questions
   return `<h1>Plan for the next power outage</h1>
-<p class="sub">Pick what you'd want running and for how long. You'll see what you can do for free first, then whether a battery or generator would help, and what size. Free, nothing to sign up for.</p>
+<p class="sub">Pick what you'd want running and for how long.</p>
 ${zip ? `<p class="now"><a href="${origin}/zip/${esc(zip)}">Power out right now? Here's what to do</a></p>` : `<p class="now"><a href="${origin}/help/just-me">Power out right now? Here's what to do</a></p>`}
 <div class="card"><p class="hint">Tap your answers. Your plan shows up below.</p><p><b>1. How long might the power be out?</b>${zip && Number(typical) > 0 ? ` Outages in ${where} have typically lasted about ${esc(hm(Number(typical), { long: true }))}.` : ""}</p>
 ${"" /* (Dec 13, owner: "get rid of the plan for that card") the longest-outage note and its button are off the page (longestLine stays, unused here) */}
