@@ -1,4 +1,6 @@
 # Changelog
+## 0.32.1 - 2026-12-14
+- The best fit reads as a match (owner: "looks weak. It's supposed to be identifying a great match"): a navy "Your match" band, a big icon and headline, and a green checklist built from your answers - "Runs your fridge, Wi-Fi router and CPAP", "Covers your 1 day, with charge for about 33 h", "Strong enough to start a fridge or freezer" - above a larger button.
 ## 0.32.0 - 2026-12-14
 - Outage plan step 4 is the answer, not a shop (owner: "too noisy", "#4 should have the best fit presented as a widget/card", the other products "too distracting"): "4. Your best fit" is one card - what it's good for, the product, how long it runs for your answers, the button - with the other sizes folded under "Other sizes"; the battery size and Wh are small print under it. The whole-home card (quote, sponsor spot, Kohler when set) stands on its own after it, then Good to know. "What to look for" is gone, and so is the separate "Best fit:" line.
 ## 0.31.6 - 2026-12-14

@@ -67,6 +67,7 @@ check("About links to it", /href="https:\/\/localsig\.test\/ready">how much back
   check("spec lines by kind", specLine(PRODUCTS.find(p => p.kind === "bank")).includes("no wall outlet") && specLine({ kind: "home" }) === "");
   const on = readyBody({ origin: "o", zip: "20812", place: "", typical: 2, esc, longest: null, outNow: false });
   const off = readyBody({ origin: "o", zip: "20812", place: "", typical: 2, esc, longest: null, outNow: true });
+  check("the match card: a Your match band and a checklist of why it fits (owner: \"supposed to be identifying a great match\")", /class="mband"/.test(on) && /<ul class="mck"><\/ul>/.test(on) && /'Runs your '/.test(on) && /'Covers your '/.test(on));
   check("the best fit is the card itself - no separate Best fit line", !/<p class="bf" id="bf"/.test(on) && /best\.classList\.add\('best'\)/.test(on));
   check("the size word follows the best fit (a fridge needs a medium station even when the Wh fits a small one)", /var b=fits\(w,wh,ac,m\);if\(b&&b\.dataset\.kind!=='gas'\)/.test(on));
   check("tiles stay while this ZIP has an outage (owner, Dec 11)", /id="fits"/.test(on) && /id="fits"/.test(off));
