@@ -1,4 +1,6 @@
 # Changelog
+## 0.33.6 - 2026-12-14
+- The outage plan's match card is redesigned (owner: "looks amateur"): a quiet "Best match for your plan" pill instead of the colored band, the icon beside the product name, specs as four labeled numbers (capacity, output, outlets, weight), plain green checks instead of a tinted box, and a full-width button in the link color so it reads well in dark mode.
 ## 0.33.5 - 2026-12-14
 - "Asked for, not found" in the owner's stats lists only lookups that asked for something - not bots or blank forms that named no ZIP, county or text (they showed as "None", 60 a week); a blank search box is no longer logged as a miss.
 ## 0.33.4 - 2026-12-14
