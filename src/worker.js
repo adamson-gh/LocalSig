@@ -1527,7 +1527,7 @@ ${EPISODE_JS}`, null, { desc: eps.length ? `Local Signals Weekly, ${md(eps[0].da
     }
     if (path === "/api/where") {   // (Dec 9) the home page's box, answered on the same page
       const u = whereTo(url.searchParams.get("q"));
-      if (!u) log({ kind: "page", tool: "search", asked: url.searchParams.get("q"), status: "unknown" });   // (Dec 10) the search boxes' misses: what was typed
+      if (!u && String(url.searchParams.get("q") || "").trim()) log({ kind: "page", tool: "search", asked: url.searchParams.get("q"), status: "unknown" });   // (Dec 14) a blank box isn't a miss   // (Dec 10) the search boxes' misses: what was typed
       return json(u ? { url: origin + u } : { error: NOT_FOUND_MSG });
     }
     if (path === "/api/zip") {

@@ -1,4 +1,6 @@
 # Changelog
+## 0.33.5 - 2026-12-14
+- "Asked for, not found" in the owner's stats lists only lookups that asked for something - not bots or blank forms that named no ZIP, county or text (they showed as "None", 60 a week); a blank search box is no longer logged as a miss.
 ## 0.33.4 - 2026-12-14
 - The power bank pick is the Anker Power Bank (20K, 87W, Built-In USB-C Cable), linked straight to Anker (owner: "yes" - Anker approved Local Signals; "avoid amazon when possible"). Same fit as the Belkin it replaces: about 72 Wh, 87 W (65 W to one device), a built-in USB-C cable plus two ports, about 1 lb - checked on Anker's pages Dec 14. Labeled Paid link; clicks count as anker-20k-87w.
 ## 0.33.3 - 2026-12-14

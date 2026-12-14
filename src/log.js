@@ -97,7 +97,7 @@ export async function stats(request, env, json) {
     by_tool: await q(`SELECT tool, count(*) n FROM calls WHERE ts >= ? AND ${REAL_V} AND tool IS NOT NULL GROUP BY tool ORDER BY n DESC`),
     by_agent: await q(`SELECT coalesce(client, ua) agent, count(*) n FROM calls WHERE ts >= ? AND ${REAL_V} GROUP BY agent ORDER BY n DESC LIMIT 15`),
     top_counties: await q(`SELECT county, count(*) n FROM calls WHERE ts >= ? AND ${REAL_V} AND county IS NOT NULL GROUP BY county ORDER BY n DESC LIMIT 10`),
-    unknown_asks: await q(`SELECT coalesce(asked, county, 'ZIP ' || zip3 || '..') county, count(*) n FROM calls WHERE ts >= ? AND ${REAL} AND status = 'unknown' GROUP BY 1 ORDER BY n DESC LIMIT 10`),   // (Dec 11) a ZIP page that found nothing shows its first 3 digits   // (Dec 10) what was typed
+    unknown_asks: await q(`SELECT coalesce(asked, county, 'ZIP ' || zip3 || '..') county, count(*) n FROM calls WHERE ts >= ? AND ${REAL} AND status = 'unknown' AND coalesce(nullif(trim(asked), ''), county, zip3) IS NOT NULL GROUP BY 1 ORDER BY n DESC LIMIT 10`),   // (Dec 14) lookups that named nothing (bots, blank forms) aren't misses   // (Dec 11) a ZIP page that found nothing shows its first 3 digits   // (Dec 10) what was typed
     mcp_connects: await one(`SELECT count(*) n FROM calls WHERE ts >= ? AND kind = 'mcp_init' AND ${NOT_CRAWL} AND NOT ${PROBE_SQL}`),
     self_tests: await one(`SELECT count(*) n FROM calls WHERE ts >= ? AND coalesce(ua, '') LIKE '%${SELF_UA}%'`),
     probe_calls: await one(`SELECT count(*) n FROM calls WHERE ts >= ? AND ${PROBE_SQL}`),
