@@ -1,4 +1,6 @@
 # Changelog
+## 0.33.0 - 2026-12-14
+- Washington, DC (owner: "Go"): Pepco's outages by ZIP code in the District, from DC GIS's public layer (public domain; credited "Open Data DC"), read with Maryland's every 15 minutes. DC ZIP pages show live counts (and read their own feed, so they stand when Maryland's is down); /county/dc is the District's page with its total, its ZIP codes, weather alerts (the Weather Service read now covers MD and DC) and Pepco's report line; search finds "DC", "Washington, DC" and "District of Columbia" ("Washington" alone is still Washington County); the home table ends with a Washington, DC row; alerts work for DC ZIPs; every page credits both sources. Each reading is kept (dc_time, dc_zip) for DC history later. The District stays out of the Maryland map, rankings and sponsor spots for now.
 ## 0.32.2 - 2026-12-14
 - The people count leaves out Google's page testers (URL Inspection, Lighthouse, GoogleOther and the ad and shopping checkers): they run the page like a browser and were counting as new visitors. It applies to past days too, since the count is worked out when it's read.
 ## 0.32.1 - 2026-12-14

@@ -7,7 +7,11 @@ export const SRC = {
              page: "https://mdgeodata.md.gov/PowerOutages/", credit: "Power outage data: State of Maryland (MDEM, DoIT)" },
   zips: { name: "Maryland power outages by ZIP code (MD iMAP)", url: "https://services.arcgis.com/njFNhDsUCentVYJW/arcgis/rest/services/PowerOutage_ZIP_Codes_5_DigitDEV_Join/FeatureServer/0/query?where=outages%3E0&outFields=ZIPCODE1,ZIPName,outages,dt_stamp&returnGeometry=false&f=json&resultRecordCount=2000",
           page: "https://mdgeodata.md.gov/PowerOutages/", credit: "Power outage data: State of Maryland (MDEM, DoIT)" },
-  weather: { name: "National Weather Service", url: "https://api.weather.gov/alerts/active?area=MD", page: "https://www.weather.gov/" },
+  weather: { name: "National Weather Service", url: "https://api.weather.gov/alerts/active?area=MD,DC", page: "https://www.weather.gov/" },
+  // (Dec 14, owner: "Go" - add DC) Pepco's outages by ZIP code in the District, published by DC GIS (public domain, CC0; credit Open Data DC)
+  dc: { name: "District of Columbia power outages by ZIP code (DC GIS, from Pepco)",
+        url: "https://maps2.dcgis.dc.gov/dcgis/rest/services/DCGIS_APPS/PepcoPowerOutages2020/MapServer/1/query?where=1%3D1&outFields=ZIP,CUST_AFFECT,TOT_ZIP_CUSTS,KUBRA_TIMESTAMP&returnGeometry=false&f=json",
+        page: "https://opendata.dc.gov", credit: "DC power outage data: Open Data DC (DC GIS, from Pepco)" },
   water: { name: "WSSC Water", url: "https://www.wsscwater.com/news", page: "https://www.wsscwater.com/news" },
   grid: { name: "PJM Inside Lines", url: "https://insidelines.pjm.com/feed/", page: "https://insidelines.pjm.com/" },
 };
@@ -53,6 +57,22 @@ export function parseZips(d) {
     by[z] = { out: Math.round(num(a.outages)), name: a.ZIPName || "", as_of: at };
   }
   return by;
+}
+
+// (Dec 14) the District: {zips: {"20020": {out, name, as_of}}, total: {out, customers, percent, as_of}}. A row's ZIP can name more than one
+// ("20001, 20002"): each gets the row's count, the total counts it once. Customers: the DC Public Service Commission's count (Dec 2023).
+export const DC_CUSTOMERS = 345579;
+export function parseDc(d) {
+  const zips = {}; let out = 0, at = "";
+  for (const f of (d && d.features) || []) {
+    const a = f.attributes || {}, n = Math.round(num(a.CUST_AFFECT));
+    const t = a.KUBRA_TIMESTAMP ? eastern(new Date(Number(a.KUBRA_TIMESTAMP))) : "";
+    if (t > at) at = t;
+    if (!n) continue;
+    out += n;
+    for (const z of String(a.ZIP || "").split(/[^0-9]+/).filter(x => /^20[05]\d\d$/.test(x))) zips[z] = { out: n, name: "Washington", as_of: t };
+  }
+  return { zips, total: { out, customers: DC_CUSTOMERS, percent: Math.round(out / DC_CUSTOMERS * 10000) / 100, as_of: at } };
 }
 
 // active alerts, each with the counties it covers (SAME codes) - warnings, watches and advisories
@@ -134,8 +154,14 @@ export async function fetchAll(fetcher = fetch, { timeoutMs = SOURCE_TIMEOUT_MS,
       return { error: err };
     } finally { clearTimeout(timer); }
   };
-  const [o, z, w, wa, g] = await Promise.all([get("outages", "json"), get("zips", "json"), get("weather", "json"), get("water", "text"), get("grid", "text")]);
+  const [o, z, w, wa, g, dcr] = await Promise.all([get("outages", "json"), get("zips", "json"), get("weather", "json"), get("water", "text"), get("grid", "text"), get("dc", "json")]);
   const safe = (r, fn) => { if (r.error) return { error: r.error }; try { return { v: fn(r.data), ...(r.stale_at ? { stale_at: r.stale_at } : {}) }; } catch (e) { return { error: "unreadable" }; } };
-  return { outages: safe(o, parseOutages), zips: safe(z, parseZips), weather: safe(w, parseWeather), water: safe(wa, parseWater), grid: safe(g, parseGrid),
-           fetched: eastern(new Date()) };
+  const snap = { outages: safe(o, parseOutages), zips: safe(z, parseZips), weather: safe(w, parseWeather), water: safe(wa, parseWater), grid: safe(g, parseGrid),
+           dc: safe(dcr, parseDc), fetched: eastern(new Date()) };
+  // (Dec 14) the District rides along: its ZIPs beside Maryland's, its total as the "dc" area. If DC can't be read, Maryland is untouched.
+  if (snap.dc.v) {
+    if (snap.zips.v) Object.assign(snap.zips.v, snap.dc.v.zips);
+    if (snap.outages.v) snap.outages.v.dc = snap.dc.v.total;
+  }
+  return snap;
 }

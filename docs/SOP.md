@@ -250,6 +250,9 @@ sump pour/pump, drain rake. Several takes of one shot rotate by day. A new tip g
 - **Community names (Dec 13).** `AKA` in towns.js: ZIP -> the name people search when it isn't the postal one. Add one only
   where the community is that ZIP's main area; it leads the ZIP page's title and heading, and whereTo() finds it. Multi-ZIP towns
   stay in RAW (their own /town page).
+- **Washington, DC (Dec 14).** `DC` in counties.js (not in COUNTIES), `DC_ZIPS` in zipcounty.js, `SRC.dc` / `parseDc` in sources.js
+  (DC GIS PepcoPowerOutages2020 layer 1; customers 345,579 from the DC PSC). Readings stored by storeDc (dc_time, dc_zip) every 15 min.
+  Not yet: DC on the map, DC history and reliability. Dominion and NOVEC asked by email (Dec 14) about Northern Virginia.
 - **Card looks.** The embed page offers `CARD_LOOKS` (worker.js); add a look there. Previews use `?preview=1` and are not logged.
 - **HOA cards.** Card views are logged as `widget:<zip>` and taps through as `?ref=card-<zip>`; `/stats` lists `cards`
   and `card_taps` per ZIP (a ZIP is a public area, not a person).

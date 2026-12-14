@@ -9,6 +9,8 @@ const HTML = `<div class="alert-item alert-8252 color-red"><div><div><a href="/n
 let down = false;
 const fake = async u => {
   if (down) throw new Error("network");
+  if (u.includes("dcgis")) return new Response(JSON.stringify({ features: [{ attributes: { ZIP: "20020", CUST_AFFECT: 46, TOT_ZIP_CUSTS: 22233, KUBRA_TIMESTAMP: Date.UTC(2026, 11, 14, 10, 0) } },
+    { attributes: { ZIP: "20001, 20002", CUST_AFFECT: 12, TOT_ZIP_CUSTS: 40000, KUBRA_TIMESTAMP: Date.UTC(2026, 11, 14, 10, 0) } }] }));   // (Dec 14) made-up DC rows
   if (u.includes("opendata")) return new Response(JSON.stringify(ROWS));
   if (u.includes("arcgis")) return new Response(JSON.stringify({ features: [{ attributes: { ZIPCODE1: "21201", ZIPName: "Baltimore", outages: 310, dt_stamp: Date.UTC(2026, 10, 27, 13, 31) } }] }));
   if (u.includes("weather.gov")) return new Response(JSON.stringify(W1));
@@ -107,6 +109,20 @@ check("every source down: still answers, saying what couldn't be read (never 'al
   const h = await (await call("/zip/21122")).text();
   check("ZIP page: a share arrow in the status bar, labeled for screen readers", /<div class="bar"[^]*?class="shi noprint" aria-label="Share"[^]*?<\/div><div class="body">/.test(h));
   check("ZIP page: the community in the title and heading, the postal name under it", /<title>Pasadena \(/.test(h) && /· Pasadena<\/h1>/.test(h) && /Postal name:/.test(h) && /Pasadena \\(21122\\)|Pasadena/.test(h), (h.match(/<title>[^<]*/) || [""])[0]); }
+
+// (Dec 14, owner: "Go" - add DC) the District beside Maryland: its ZIPs live, a District page, search finds it, credit to Open Data DC
+{ down = false; const { whereTo } = await import("../src/worker.js"); const { parseDc } = await import("../src/sources.js");
+  const p = parseDc({ features: [{ attributes: { ZIP: "20001, 20002", CUST_AFFECT: 12, KUBRA_TIMESTAMP: 0 } }, { attributes: { ZIP: "20020", CUST_AFFECT: 46 } }, { attributes: { ZIP: "20011", CUST_AFFECT: 0 } }] });
+  check("DC: a row naming two ZIPs counts for each, once in the total; zero rows left out", p.zips["20001"].out === 12 && p.zips["20002"].out === 12 && p.zips["20020"].out === 46 && !p.zips["20011"] && p.total.out === 58 && p.total.percent > 0, p);
+  check("DC: search finds the District", whereTo("DC") === "/county/dc" && whereTo("Washington, DC") === "/county/dc" && whereTo("District of Columbia") === "/county/dc" && whereTo("Washington") === "/county/washington" && whereTo("Washington County") === "/county/washington");
+  const z = await (await call("/zip/20020")).text();
+  check("DC ZIP page: live count from DC GIS, Pepco's number, credited to Open Data DC", /46/.test(z) && /District of Columbia/.test(z) && /1-877-737-2662/.test(z) && /Open Data DC/.test(z), (z.match(/<h1[^]*?<\/h1>/) || [""])[0]);
+  const c = await (await call("/county/dc")).text();
+  check("District page: the District's total, its ZIP codes", /<h1>District of Columbia<\/h1>/.test(c) && /58/.test(c) && /\/zip\/20020/.test(c), [/<h1>District of Columbia<\/h1>/.test(c), /58/.test(c), /\/zip\/20020/.test(c), (c.match(/<h1[^>]*>[^<]*/)||[""])[0]]);
+  const mdz = await (await call("/zip/21201")).text();
+  const hm = await (await call("/")).text();
+  check("home: Washington, DC under the counties, linked", /<tr class="dc-row"><td><a href="https:\/\/localsig\.test\/county\/dc">Washington, DC<\/a>/.test(hm));
+  check("every page's footer credits both sources", /State of Maryland/.test(mdz) && /Open Data DC/.test(mdz)); }
 
 console.log(`${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

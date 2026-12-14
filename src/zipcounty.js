@@ -31,3 +31,8 @@ const RAW = {
   "worcester": [[1211,"Berlin"],[1213,"Bishopville"],[1229,"Girdletree"],[1241,"Newark"],[1242,"Ocean City"],[1251,"Pocomoke City"],[1262,"Showell"],[1263,"Snow Hill"],[1264,"Stockton"],[1272,"Whaleysville"]],
 };
 export const ZIPS_BY_COUNTY = Object.fromEntries(Object.entries(RAW).map(([c, a]) => [c, a.map(([n, t]) => [String(20600 + n), t])]));
+
+// (Dec 14, owner: "Go" - add DC) the District's ZIP codes with homes, all "Washington" by the Postal Service's name
+export const DC_ZIPS = ["20001", "20002", "20003", "20004", "20005", "20006", "20007", "20008", "20009", "20010", "20011", "20012", "20015", "20016",
+  "20017", "20018", "20019", "20020", "20024", "20032", "20036", "20037"];
+ZIPS_BY_COUNTY.dc = DC_ZIPS.map(z => [z, "Washington"]);

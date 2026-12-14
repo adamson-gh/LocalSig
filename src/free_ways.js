@@ -17,7 +17,7 @@ export const POWER_BY_COUNTY = {
   carroll: ["BGE", "Potomac Edison"], howard: ["BGE", "Potomac Edison"], harford: ["BGE", "Delmarva Power"],
   "baltimore-city": ["BGE"], "baltimore-county": ["BGE"], "anne-arundel": ["BGE"],
   calvert: ["SMECO", "BGE"], charles: ["SMECO"], "st-marys": ["SMECO"],
-  caroline: SHORE, cecil: SHORE, dorchester: SHORE, kent: SHORE, "queen-annes": SHORE, somerset: SHORE, talbot: SHORE, wicomico: SHORE, worcester: SHORE,
+  dc: ["Pepco"], caroline: SHORE, cecil: SHORE, dorchester: SHORE, kent: SHORE, "queen-annes": SHORE, somerset: SHORE, talbot: SHORE, wicomico: SHORE, worcester: SHORE,
 };
 export const POWER_SRC = "https://opc.maryland.gov/Consumer-Learning/Electricity/Your-Local-Electricity-Companies";
 
