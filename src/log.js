@@ -1,7 +1,9 @@
 import { surveyCounts } from "./survey.js";
 // What was asked, never who: no IPs, no accounts; a ZIP code is kept as its first 3 digits. A logging hiccup never costs an answer.
 export const CRAWLERS = ["ClaudeBot", "Claude-SearchBot", "GPTBot", "OAI-SearchBot", "Googlebot", "Google-Extended", "bingbot", "Applebot", "PerplexityBot",
-  "Meta-ExternalAgent", "Amazonbot", "Bytespider", "CCBot", "DuckAssistBot", "YandexBot", "Baiduspider", "AhrefsBot", "SemrushBot"];
+  "Meta-ExternalAgent", "Amazonbot", "Bytespider", "CCBot", "DuckAssistBot", "YandexBot", "Baiduspider", "AhrefsBot", "SemrushBot",
+  // (Dec 14, owner: "Yes" - keep the people count honest) Google's page testers run the page like a browser and would count as new people
+  "Google-InspectionTool", "GoogleOther", "Chrome-Lighthouse", "Google-PageRenderer", "Google-Read-Aloud", "AdsBot-Google", "Mediapartners-Google", "Storebot-Google"];
 export const SELF_UA = "localsig-self-test";   // the owner's fresh-agent test - counted on its own
 // (Dec 5, owner: "Yes all") the owner's own browsers: a cookie set by a link only Morty can make (from the stats key) - their visits are
 // counted on their own, not as visitors. It marks his browser only; nothing about anyone else changes.

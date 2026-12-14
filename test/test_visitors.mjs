@@ -13,3 +13,7 @@ globalThis.localStorage = { getItem() { throw 1; }, setItem() { throw 1; } }; ne
 const got = sent.map(x => JSON.parse(x).v || "");
 const ok = JSON.stringify(got) === JSON.stringify(["new", "", "back", ""]) && sent.every(x => Object.keys(JSON.parse(x)).every(k => "tczv".includes(k)));
 console.log(ok ? "test_visitors ok" : "FAIL test_visitors " + JSON.stringify(got)); if (!ok) process.exit(1);
+// (Dec 14, owner: "Yes") Google's page testers (URL Inspection, Lighthouse) run the script like a browser - they're crawlers, not people
+{ const { CRAWLERS } = await import("../src/log.js");
+  const ok2 = ["Google-InspectionTool", "Chrome-Lighthouse", "GoogleOther"].every(n => CRAWLERS.includes(n));
+  console.log(ok2 ? "test_visitors google testers ok" : "FAIL test_visitors google testers"); if (!ok2) process.exit(1); }

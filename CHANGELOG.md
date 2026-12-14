@@ -1,4 +1,6 @@
 # Changelog
+## 0.32.2 - 2026-12-14
+- The people count leaves out Google's page testers (URL Inspection, Lighthouse, GoogleOther and the ad and shopping checkers): they run the page like a browser and were counting as new visitors. It applies to past days too, since the count is worked out when it's read.
 ## 0.32.1 - 2026-12-14
 - The best fit reads as a match (owner: "looks weak. It's supposed to be identifying a great match"): a navy "Your match" band, a big icon and headline, and a green checklist built from your answers - "Runs your fridge, Wi-Fi router and CPAP", "Covers your 1 day, with charge for about 33 h", "Strong enough to start a fridge or freezer" - above a larger button.
 ## 0.32.0 - 2026-12-14
