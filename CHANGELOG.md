@@ -1,4 +1,6 @@
 # Changelog
+## 0.31.4 - 2026-12-13
+- Alerts pitched in a tester's own reasons (she'd sign up for "the fridge and deep freezer" and because "one of us is always teleworking"): the alerts page opens "Know the moment your fridge, freezer or home office loses power, and when it's back"; who it's for starts with food in the fridge or freezer and working from home; the ZIP page's alert card and link say the same.
 ## 0.31.3 - 2026-12-13
 - From a tester: the menu link to the home page says Map (was "Maryland" - she never found the map); the outage plan explains Wh ("watt-hours: how much energy a battery holds") and cites its food times (FoodSafety.gov, CDC); /prices reads less chatty ("Ways to lower your bill", "Weigh solar carefully", "Community solar for renters and condo owners", "Comment on rate requests", "Getting a solar quote").
 ## 0.31.2 - 2026-12-13

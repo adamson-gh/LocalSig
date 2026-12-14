@@ -491,7 +491,7 @@ export function whereTo(q) {
 export // (Dec 9, owner: "yes both") in the status box: the alert sign-up, bolder when the power is out - the moment people want it most
 // (Dec 11, owner: "not sure we want the 'Out at your home, but not here?' on an outage; even if it's a small one") only when nothing is out
 const alertLine = (origin, zips, out, county = "", anyOut = false) => (out ? `<p style="font-size:15px;margin:10px 0 0"><a href="${origin}/help/long-outage${county ? "?county=" + county : ""}">If it runs long: where to go</a> · <a href="${origin}/help/medical">medical equipment</a></p>`
-  : anyOut ? "" : `<p style="font-size:15px;margin:10px 0 0"><a href="${origin}/help/just-me${zips.length === 1 ? "?zip=" + zips[0] : ""}">Out at your home?</a></p>`) + `<p style="font-size:15px;margin:10px 0 0"><a href="${origin}/alerts?places=${zips.join(",")}" style="${out ? "font-weight:800" : "font-weight:600"}">${out ? "Get an alert when it's back, and the next time it goes out" : "Get an alert the next time power goes out here"}</a></p>`;
+  : anyOut ? "" : `<p style="font-size:15px;margin:10px 0 0"><a href="${origin}/help/just-me${zips.length === 1 ? "?zip=" + zips[0] : ""}">Out at your home?</a></p>`) + `<p style="font-size:15px;margin:10px 0 0"><a href="${origin}/alerts?places=${zips.join(",")}" style="${out ? "font-weight:800" : "font-weight:600"}">${out ? "Get an alert when it's back, and the next time it goes out" : "Get an alert if your fridge, freezer or Wi-Fi loses power here"}</a></p>`;
 export const NOT_FOUND_MSG = "That isn't a Maryland ZIP code, county or town we know. Maryland ZIP codes start 206 to 219; counties look like Montgomery or Baltimore City.";
 // a town that spans several ZIP codes: every ZIP's count on one page, each linked to its own page
 export function townPage(origin, town, snap) {
@@ -626,7 +626,7 @@ ${(() => {   // (Dec 13) the questions people search, from this ZIP's own number
   return `<style>${ZQ_CSS}</style>${f.html}${f.ld}`; })()}
 <h2 style="margin-bottom:0">More for ${zip}</h2>
 <a class="act" rel="nofollow" href="${origin}/evidence/${zip}">${SVGI.doc}<span><b>Need proof of an outage?</b><small>A printable record for a claim or complaint</small></span></a>
-<a class="act" href="${origin}/alerts">${SVGI.bell}<span><b>Get an alert when it goes out</b><small>On your phone, for up to 5 places</small></span></a>
+<a class="act" href="${origin}/alerts">${SVGI.bell}<span><b>Know when your fridge and Wi-Fi lose power</b><small>An alert when it goes out, and when it's back</small></span></a>
 <p class="src">Source: <a href="${esc(z.link)}" rel="noopener">${esc(z.source)}</a>. Counts are by ZIP code, not any one address.</p>`, snap, { desc: `${shareText} ${evergreen(place ? `${place}, MD ${z.zip}` : `ZIP ${z.zip}`, c ? [c.slug] : [])}`, url: `${origin}/zip/${z.zip}`, image: card ? `${origin}/og/zip/${z.zip}.png?v=${Math.floor(Date.now() / 18e5)}` : null });
 }
 async function cachedJson(ctx, key, make, maxAge = 900) {   // (Dec 4) the slow parts of the ZIP page (history, reliability) are kept 15 minutes at the edge
@@ -1038,14 +1038,16 @@ function alertsPage(origin, env) {
 .al-how{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 10px}.al-how button{font:inherit;font-weight:700;background:var(--bg);color:var(--link);border:2px solid var(--link);border-radius:6px;padding:8px 14px;min-height:44px;cursor:pointer}.al-how button[aria-pressed=true]{background:#1a4480;color:#fff}
 .al-go{font:inherit;font-weight:700;font-size:17px;background:#1a4480;color:#fff;border:0;border-radius:6px;padding:10px 20px;min-height:48px;cursor:pointer;margin-top:10px}</style>`;
   const body = `${css}<h1>Power outage alerts</h1>
-<p class="sub">Know when the power goes out at home, even when you're not there.</p>
+<p class="sub">Know the moment your fridge, freezer or home office loses power, and when it's back. Even when you're not home.</p>
 <div class="al-demo" aria-label="An example of the alerts"><div class="nt"><span class="ic" aria-hidden="true">!</span><div><b>Power out - ZIP 20874</b><small>340 customers without power in ZIP 20874.</small></div><i>6:12 PM</i></div>
 <div class="nt"><span class="ic" aria-hidden="true">&#10003;</span><div><b>Power back - ZIP 20874</b><small>Out about 2 hours.</small></div><i>8:27 PM</i></div></div>
 <p class="src" style="margin-top:-6px">An example. One when it goes out, one if it's still out after an hour, one when it's back.</p>
 <h2>Who it's for</h2>
-<ul class="al-who"><li><span aria-hidden="true">1</span><div>You're at work or away, and something at home needs power - a freezer, a sump pump, pets.</div></li>
-<li><span aria-hidden="true">2</span><div>A parent or relative who lives alone.</div></li><li><span aria-hidden="true">3</span><div>A rental or a second home.</div></li>
-<li><span aria-hidden="true">4</span><div>Someone at home depends on medical equipment.</div></li></ul>
+<ul class="al-who"><li><span aria-hidden="true">1</span><div>Food in a fridge or deep freezer: know when the clock starts, and keep the doors shut.</div></li>
+<li><span aria-hidden="true">2</span><div>Someone works from home and needs the internet.</div></li>
+<li><span aria-hidden="true">3</span><div>You're away, and something at home needs power - a sump pump, pets.</div></li>
+<li><span aria-hidden="true">4</span><div>A parent or relative who lives alone, a rental or a second home.</div></li>
+<li><span aria-hidden="true">5</span><div>Someone at home depends on medical equipment.</div></li></ul>
 ${on || em ? `<div class="al-box"><label for="al-places">Your ZIP code or county (up to ${MAX_PLACES})</label><input id="al-places" placeholder="e.g. 20874, Montgomery" autocomplete="postal-code">
 <div class="al-how" role="group" aria-label="How to tell you">${on ? `<button type="button" id="how-phone" aria-pressed="true">Phone notification</button>` : ""}${em ? `<button type="button" id="how-email" aria-pressed="${on ? "false" : "true"}">Email</button>` : ""}</div>
 ${on ? `<div id="al-phone"><div id="al-ios" style="display:none"><b>On iPhone, one step first:</b><ul class="steps"><li>Open this page in <b>Safari</b>, tap the Share button, then <b>Add to Home Screen</b>.</li><li>Open <b>Local Signals</b> from your Home Screen and come back to this page.</li></ul><p class="src">iPhones only let a site send notifications once it's on the Home Screen (iOS 16.4 or newer). Or choose Email.</p></div>
