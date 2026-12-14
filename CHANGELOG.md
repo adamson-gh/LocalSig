@@ -1,4 +1,6 @@
 # Changelog
+## 0.32.0 - 2026-12-14
+- Outage plan step 4 is the answer, not a shop (owner: "too noisy", "#4 should have the best fit presented as a widget/card", the other products "too distracting"): "4. Your best fit" is one card - what it's good for, the product, how long it runs for your answers, the button - with the other sizes folded under "Other sizes"; the battery size and Wh are small print under it. The whole-home card (quote, sponsor spot, Kohler when set) stands on its own after it, then Good to know. "What to look for" is gone, and so is the separate "Best fit:" line.
 ## 0.31.6 - 2026-12-14
 - Outage plan asks what first, then how long (owner: "more natural to pick what I want then pick for how long"): "1. What needs to stay on?" then "2. How long might the power be out?".
 ## 0.31.5 - 2026-12-14

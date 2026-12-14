@@ -5,7 +5,7 @@ const esc = s => String(s);
 const h = readyBody({ origin: "https://x", zip: "20874", place: "Germantown", typical: 1, esc, longest: null, outNow: 0, county: "montgomery" });
 // (Dec 12, owner: rule 2 now - the free answer first, inside the assessment, before the size and the picks)
 const F = "What's covered for free first";
-assert.ok(h.indexOf(F) > 0 && h.indexOf(F) < h.indexOf("What's left to power") && h.indexOf(F) < h.indexOf("Paid link"), "the free answer comes before the size and any paid link");
+assert.ok(h.indexOf(F) > 0 && h.indexOf(F) < h.indexOf("4. Your best fit") && h.indexOf(F) < h.indexOf("Paid link"), "the free answer comes before the size and any paid link");
 assert.ok(/case'phones':return\['free'/.test(h) && /case'fridge':return H<=4\?\['free'/.test(h), "phones always have a free answer; the fridge does for short outages");
 assert.ok(/you may not need to buy anything/.test(h), "it says so when nothing needs buying");
 assert.ok(!/Free ways through an outage first/.test(h), "the separate free box is gone (owner, Dec 12)");

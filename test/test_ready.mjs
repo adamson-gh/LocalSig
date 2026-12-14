@@ -35,7 +35,8 @@ check("About links to it", /href="https:\/\/localsig\.test\/ready">how much back
   const esc = x => String(x);
   const body = readyBody({ origin: "https://x.test", zip: "20812", place: "Clarksburg", typical: 2, esc, longest: L });
   check("no Plan for that card on the page (owner, Dec 13); the 2-day option is still there", !/class="worst"/.test(body) && !/Plan for that/.test(body) && /data-h="48"/.test(body));
-  check("what to look for: Wh, 500 W, LiFePO4, solar", /What to look for/.test(body) && /500 W or more/.test(body) && /LiFePO4/.test(body) && /solar input/.test(body));
+  // (Dec 14, owner: the page "starts looking too noisy") step 4 is the best-fit card; other sizes fold away; What to look for is gone
+  check("step 4: one best-fit card, other sizes folded, the whole-home card on its own, no What to look for", /4\. Your best fit/.test(body) && /class="fits one"/.test(body) && /class="more" aria-expanded="false"/.test(body) && /id="fits-home" class="fits home"/.test(body) && !/What to look for/.test(body) && body.indexOf("Good to know") < body.indexOf('id="ess"'));
   check("typical reads in words, no decimals", /typically lasted about 2 hours\./.test(body), body.slice(0, 600));
   check("no longest: no callout", !/class="worst"/.test(readyBody({ origin: "o", zip: "", place: "", typical: 0, esc, longest: null }))); }
 // (Dec 8, owner: drawn tiles, "the one that suits them would be highlighted") Ways to keep power on: every kind shown, our own
@@ -44,7 +45,7 @@ check("About links to it", /href="https:\/\/localsig\.test\/ready">how much back
   const f = fitsHtml(esc);
   const linked = PRODUCTS.filter(p => p.url);
   check("one tile per kind: power bank, small, medium, large, gas, whole-home", (f.match(/class="tile( tap)?"/g) || []).length === 7 && ["bank", "battery", "gas", "home"].every(k => f.includes(`data-kind="${k}"`)));
-  check("tiles show from the start (options, not only a sale)", /<section id="fits">/.test(f) && !/id="fits" hidden/.test(f));
+  check("tiles show from the start (options, not only a sale)", /<section id="fits" class="fits">/.test(f) && !/id="fits" hidden/.test(f));
   check("every tile has our own line drawing, same style, no images", (f.match(/<svg class="art" viewBox="0 0 72 72"/g) || []).length === 7 && !/<img/.test(f) && PRODUCTS.every(p => ART[p.id]));
   check("each linked tile: Paid link, sponsored, straight to the store (never through a redirect of ours)", linked.every(p => f.includes(p.url) && /^https:\/\//.test(p.url) && !/localsignals\.org|workers\.dev/.test(p.url) && p.store) && (f.match(/<span class="paid">Paid link<\/span>/g) || []).length === linked.length && (f.match(/rel="sponsored noopener"/g) || []).length === linked.length);
   check("whole-home has no product and no link", !/<a /.test(f.split('data-kind="home"')[1].split("</div>")[0]) && /electrician/.test(f));
@@ -53,8 +54,8 @@ check("About links to it", /href="https:\/\/localsig\.test\/ready">how much back
   check("specs and the checked date show", /292 Wh · 300 W · 2 wall outlets · 7\.5 lb/.test(f) && /1,070 Wh · 1,500 W \(3,000 W surge\) · 3 wall outlets · 23\.8 lb/.test(f) && /3,500 W running \(4,500 W starting\) · gasoline or propane/.test(f) && !/Specs from the maker/.test(f), f.slice(0, 600));   // (Dec 10, owner) the checked line is off the page
   check("the gas tile says outdoors only, 20 ft, in red, and what it can't run - said once, not again in the reason", (f.match(/20[ \u00a0]ft/g) || []).length === 1 && /<p class="safe">Outdoors only, 20\u00a0ft\u00a0away\.<\/p>/.test(f) && /no central air or heat pump/.test(f) && !/hours a tank at light load/.test(f));
   check("choice buttons match the tile buttons: navy outline, square-ish, filled when picked (Dec 8, owner)", /\.chips button\{[^}]*border:2px solid (#1a4480|var\(--link\));border-radius:6px/.test(READY_CSS) && /\.chips button\[aria-pressed=true\]\{background:var\(--brand,#1a4480\)/.test(READY_CSS));
-  check("phones: two tiles side by side, specs and reasons tucked away (Dec 8: 'two side by side on the iphone')", /@media \(max-width:600px\)\{#fits \.tiles\{grid-template-columns:1fr 1fr/.test(READY_CSS) && /#fits \.ps,#fits \.pw\{display:none\}/.test(READY_CSS));
-  check("buttons side by side sit at the same height: the link row is pushed to the tile's bottom (Dec 8, owner)", /#fits \.tile\{[^}]*display:flex;flex-direction:column/.test(READY_CSS) && /#fits \.tile \.pl\{margin-top:auto/.test(READY_CSS));
+  check("phones: two tiles side by side, specs and reasons tucked away (Dec 8: 'two side by side on the iphone')", /@media \(max-width:600px\)\{\.fits \.tiles\{grid-template-columns:1fr 1fr/.test(READY_CSS) && /\.fits \.ps,\.fits \.pw\{display:none\}/.test(READY_CSS) && /\.fits\.one:not\(\.all\) \.tile:not\(\.best\)\{display:none\}/.test(READY_CSS));
+  check("buttons side by side sit at the same height: the link row is pushed to the tile's bottom (Dec 8, owner)", /\.fits \.tile\{[^}]*display:flex;flex-direction:column/.test(READY_CSS) && /\.fits \.tile \.pl\{margin-top:auto/.test(READY_CSS));
   check("the gas tile's safety line shows on phones too", /<p class="safe">Outdoors only, 20\u00a0ft\u00a0away\.<\/p>/.test(f) && !/#fits[^}]*\.safe\{display:none/.test(READY_CSS));
   check("Dec 10 lineup: Jackery small, DELTA 3 Max medium, DELTA 3 Ultra large (TITAN swapped out)", PRODUCTS.filter(p => p.kind === "battery").map(p => p.id + ":" + p.label).join() === "jackery-300:Mini power station,jackery-1000-v2:Small power station,ecoflow-d3max:Medium power station,ecoflow-d3ultra:Large power station" && /3,072 Wh · 3,600 W \(7,200 W surge\) · 4 wall outlets · 72\.1 lb/.test(f) && !/TITAN/.test(f), f.match(/3,072[^<]*/));
   { const { essentialsHtml, DEVICES: DV } = await import("../src/ready.js"); const { ESSENTIALS } = await import("../src/products.js");
@@ -66,7 +67,7 @@ check("About links to it", /href="https:\/\/localsig\.test\/ready">how much back
   check("spec lines by kind", specLine(PRODUCTS.find(p => p.kind === "bank")).includes("no wall outlet") && specLine({ kind: "home" }) === "");
   const on = readyBody({ origin: "o", zip: "20812", place: "", typical: 2, esc, longest: null, outNow: false });
   const off = readyBody({ origin: "o", zip: "20812", place: "", typical: 2, esc, longest: null, outNow: true });
-  check("a Best fit line up by the answer points down to the pick", /<p class="bf" id="bf"/.test(on) && /'Best fit: '/.test(on) && /j\.href='#fits'/.test(on));
+  check("the best fit is the card itself - no separate Best fit line", !/<p class="bf" id="bf"/.test(on) && /best\.classList\.add\('best'\)/.test(on));
   check("the size word follows the best fit (a fridge needs a medium station even when the Wh fits a small one)", /var b=fits\(w,wh,ac,m\);if\(b&&b\.dataset\.kind!=='gas'\)/.test(on));
   check("tiles stay while this ZIP has an outage (owner, Dec 11)", /id="fits"/.test(on) && /id="fits"/.test(off));
   check("the page marks the best fit (smallest battery that covers, else gas) and counts clicks by id only", /function fits\(w,wh,ac,m\)/.test(on) && /if\(!best&&w>0\)best=gas/.test(on) && /g\.textContent=g\.dataset\.order/.test(on) && /data-order="Order on Amazon"/.test(on) && /sendBeacon\('\/api\/click',a\.dataset\.id\)/.test(on));
