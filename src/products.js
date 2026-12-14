@@ -7,30 +7,30 @@
 // - specs from the maker's spec sheet (or a big retailer's copy of it), with the date checked; `why` is one plain reason
 // kind: bank (no wall outlet), battery (power station), gas (inverter generator), home (installed; no product, no link)
 export const PRODUCTS = [
-  { id: "belkin-22k", kind: "bank", label: "Power bank", name: "Belkin UltraCharge 22K", wh: 79, w: 120, ac: 0, lbs: 1,
+  { id: "belkin-22k", good: "Good for phones and a laptop", kind: "bank", label: "Power bank", name: "Belkin UltraCharge 22K", wh: 79, w: 120, ac: 0, lbs: 1,
     why: "Charges phones and a laptop for a day or two; no wall outlet", store: "Amazon", url: "https://link.amazon/B0dXl005v", checked: "2026-12-08" },
   // (Dec 12, owner: "replace or add it" - added) a mini tile before the small one: most answers without a fridge need 100-500 Wh.
   // Jackery's page, checked Dec 12: 292 Wh LiFePO4, 300 W rated (surge not stated), 2 AC outlets, 7.5 lb. Under 500 W, so the
   // calculator says "Can't start a fridge" there - fridge answers still land on the Explorer 1000 v2.
-  { id: "jackery-300", kind: "battery", label: "Mini power station", name: "Jackery Explorer 300", wh: 292, w: 300, ac: 2, lbs: 7.5,
+  { id: "jackery-300", good: "Good for Wi-Fi, a CPAP and lights", kind: "battery", label: "Mini power station", name: "Jackery Explorer 300", wh: 292, w: 300, ac: 2, lbs: 7.5,
     why: "Wi-Fi, a CPAP and lights through a night; too small to start a fridge", store: "Amazon", url: "https://link.amazon/B0g2SOHGz", checked: "2026-12-12" },
   // (Dec 10, owner: "also want a jackery in there") the small tile: Jackery's own spec sheet, checked Dec 10 - 1,070 Wh LiFePO4,
   // 1,500 W rated / 3,000 W surge, 3 AC outlets, about 23.8 lb (Amazon's title says 1024Wh; the maker says 1,070)
-  { id: "jackery-1000-v2", kind: "battery", label: "Small power station", name: "Jackery Explorer 1000 v2", wh: 1070, w: 1500, surge: 3000, ac: 3, lbs: 23.8,
+  { id: "jackery-1000-v2", good: "Good for a fridge, Wi-Fi and phones", kind: "battery", label: "Small power station", name: "Jackery Explorer 1000 v2", wh: 1070, w: 1500, surge: 3000, ac: 3, lbs: 23.8,
     why: "Runs a fridge, recharges from the wall in about an hour", store: "Amazon", url: "https://link.amazon/B08j00b7S", checked: "2026-12-10" },
-  { id: "ecoflow-d3max", kind: "battery", label: "Medium power station", name: "EcoFlow DELTA 3 Max", wh: 2048, w: 2400, surge: 4800, ac: 4, lbs: 44.8,
+  { id: "ecoflow-d3max", good: "Good for a fridge and more", kind: "battery", label: "Medium power station", name: "EcoFlow DELTA 3 Max", wh: 2048, w: 2400, surge: 4800, ac: 4, lbs: 44.8,
     why: "A fridge and more for a day or longer; add a solar panel for a second day", store: "Amazon", url: "https://link.amazon/B0aZPhMTy", checked: "2026-12-08" },
   // (Dec 10, owner: "i don't need to keep the titan ... swap it with a better product") the large tile: 3 kWh that a household can
   // still move, for the long tail (a day-plus outage after a storm). Specs: EcoFlow / Adorama spec sheet (EFDELTA3U-US), checked Dec 10.
   // No link until EcoFlow's CJ program approves (then its CJ link, store "EcoFlow").
-  { id: "ecoflow-d3ultra", kind: "battery", label: "Large power station", name: "EcoFlow DELTA 3 Ultra", wh: 3072, w: 3600, surge: 7200, ac: 4, lbs: 72.1,
+  { id: "ecoflow-d3ultra", good: "Good for a fridge, freezer, Wi-Fi and CPAP", kind: "battery", label: "Large power station", name: "EcoFlow DELTA 3 Ultra", wh: 3072, w: 3600, surge: 7200, ac: 4, lbs: 72.1,
     why: "A fridge, a freezer, Wi-Fi and a CPAP for most of a day; recharge by solar for more. 120 V only: no central air or heat pump", store: "Amazon", url: "https://link.amazon/B0d39TiW7", checked: "2026-12-10" },
   // (Dec 10, owner: dual fuel - propane keeps for years, gasoline goes stale) Champion's own comparison table on Amazon, checked Dec 10:
   // 4,500 W starting / 3,500 W running, electric start, 2.25 gal: 14 h on gas / 21 h on propane at 25% load, 99.2 lb, CO Shield
-  { id: "champion-4500df", kind: "gas", label: "Gas generator", name: "Champion 4500W Dual Fuel", w: 3500, surge: 4500, ac: 3, lbs: 99.2, tankH: 14, fuel: "gasoline or propane",
+  { id: "champion-4500df", good: "Good for a fridge, freezer and lights", kind: "gas", label: "Gas generator", name: "Champion 4500W Dual Fuel", w: 3500, surge: 4500, ac: 3, lbs: 99.2, tankH: 14, fuel: "gasoline or propane",
     why: "Runs on propane too, which keeps for years. Shuts itself off if carbon monoxide builds up.", store: "Amazon", url: "https://link.amazon/B07gSHseS", checked: "2026-12-10" },
-  { id: "whole-home", kind: "home", label: "Whole-home backup", name: "",
-    short: "Runs heat and central air too. An electrician sizes and installs it.",
+  { id: "whole-home", good: "Good for the whole house, heat and AC too", kind: "home", label: "Whole-home backup", name: "",
+    short: "An electrician sizes and installs it.",
     why: "A standby generator or home battery wired to your panel runs heat and central air too. An electrician sizes and installs it." },
 ];
 // (Dec 10, owner: "do an overview if we are selecting the right products for the visitors" -> rule said back -> "Yes go!") the

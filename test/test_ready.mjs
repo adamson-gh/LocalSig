@@ -105,7 +105,7 @@ check("About links to it", /href="https:\/\/localsig\.test\/ready">how much back
   check("the quote form stays while this ZIP is out (owner, Dec 11)", /id="quote"/.test(readyBody({ origin: "o", zip: "20812", place: "", typical: 2, esc, longest: null, outNow: true }))); }
 // (Dec 12, owner: "make the entire product cards tappable but you can leave the existing Amazon button too")
 { const { fitsHtml, essentialsHtml, READY_CSS: RC } = await import("../src/ready.js"); const e = x => String(x); const fh = fitsHtml(e), eh = essentialsHtml(e);
-  check("product cards with a link are tappable; the whole-home card (two links) isn't", /class="tile tap" data-kind="battery"/.test(fh) && /class="tile" data-kind="home"/.test(fh) && /class="go main"/.test(fh));
+  check("product cards with a link are tappable; the whole-home card (two links) isn't", /class="tile tap" title="[^"]*" data-kind="battery"/.test(fh) && /class="tile" title="[^"]*" data-kind="home"/.test(fh) && /class="gf">Good for/.test(fh) && /class="go main"/.test(fh));
   check("the whole card is the link: the button stretches over it, extra links stay on top", /\.tile\.tap \.go\.main::after[^{]*\{content:"";position:absolute;inset:0/.test(RC) && /#ess \.ec\.tap a:not\(\.main\)\{position:relative;z-index:1\}/.test(RC) && /class="ec tap"/.test(eh)); }
 // (Dec 12) the page's own script must parse - an apostrophe in the free answers broke the calculator once
 { const { readyBody: rb } = await import("../src/ready.js"); const pg = rb({ origin: "https://x", zip: "20874", place: "Germantown", typical: 4.25, esc: x => String(x), county: "montgomery", low: 36 });
