@@ -533,7 +533,7 @@ ${(() => {   // (Dec 13, owner: "we haven't really utilized the county pages") B
     .sort((a, b) => (b.out - a.out) || a.zip.localeCompare(b.zip));
   const x = countyExtras({ origin, esc, county: r.county, zips, cos: companiesOf(r.county.slug), err });
   return `<style>${ZQ_CSS}${CZ_CSS}</style>${readyAct(origin, "")}${x.grid}`; })()}
-${historyBox(origin, r.county)}
+${r.county.dc ? "" : historyBox(origin, r.county)}${"" /* (Dec 14) the District's history comes once its readings build up */}
 ${townsLine(origin, r.county.slug)}
 ${(() => { const zips = (ZIPS_BY_COUNTY[r.county.slug] || []).map(([zp]) => ({ zip: zp, out: ((forZip(zp, snap) || {}).out) || 0 }));
   const x = countyExtras({ origin, esc, county: r.county, zips, cos: companiesOf(r.county.slug), err: r.county.dc ? !(snap.dc && snap.dc.v) : !!(snap.zips && snap.zips.error) }); return x.faq + x.ld; })()}
@@ -593,7 +593,7 @@ function zipPage(origin, z, snap, x = {}) {
     homeCard = homeStepsHtml({ origin, esc, zip: z.zip, county: cslug, since, low, near, open: z.out >= SIGNIFICANT, share: shareSteps, checked: when(snap.fetched).replace(/^\w{3} \w{3} \d{1,2}, /, "") });
   }
   const aka = AKA[z.zip] && AKA[z.zip] !== place ? AKA[z.zip] : "";   // (Dec 13) the community name people search, beside the postal one
-  return page(origin, `${aka ? aka + (place ? " (" + place + ")" : "") + ", MD " : place ? place + ", MD " : "ZIP "}${z.zip} power outage now - Local Signals`, `<h1 class="zh">${zip}${aka ? " · " + esc(aka) : place ? " · " + esc(place) : ""}</h1>${aka && place ? `<p class="sub" style="margin:-4px 0 6px">Postal name: ${esc(place)}</p>` : ""}
+  return page(origin, `${aka ? aka + (place ? " (" + place + ")" : "") + ", MD " : place ? place + (/^20[05]\d\d$/.test(z.zip) ? ", DC " : ", MD ") : "ZIP "}${z.zip} power outage now - Local Signals`, `<h1 class="zh">${zip}${aka ? " · " + esc(aka) : place ? " · " + esc(place) : ""}</h1>${aka && place ? `<p class="sub" style="margin:-4px 0 6px">Postal name: ${esc(place)}</p>` : ""}
 <p class="sub">${c ? `<a href="${origin}/county/${c.slug}">${esc(c.name)}</a> · ` : ""}${town ? `<a href="${origin}/town/${town.slug}">All of ${esc(town.name)}</a> · ` : ""}checked ${esc(when(snap.fetched))}</p>
 <section class="status zs" style="border-color:${st[0]}"><div class="bar" style="background:${st[0]}">${st[1]}${st[2]}${shareIcon(shareText, `${origin}/zip/${z.zip}`)}</div><div class="body">
 ${z.out === 0 && !zErr ? `<p class="zs-h" style="color:${st[0]}">Power is on</p>` : ""}${z.out > 0 ? `<p class="big num">${fmtN(z.out)} <span style="font-size:16px;font-weight:600">${z.out === 1 ? "customer" : "customers"} out</span></p>` : ""}
@@ -1741,7 +1741,7 @@ ${EPISODE_JS}`, null, { desc: eps.length ? `Local Signals Weekly, ${md(eps[0].da
       const more = env && env.DB ? await cachedJson(ctx, `${origin}/__zip_more/${r.zip}`, async () => ({ hist: await zipHistory(env, r.zip, 30), rel: await reliabilityOf(env, "zip", r.zip),
         card: await zipCardData(env, r.zip, nearPick(r, pl.county).map(x => x[0])).catch(() => null) })) : {};
       // (Dec 6) during an outage: how long ones like it lasted, the food clock, the cold-weather card (src/outage_help.js)
-      const help = r.out > 0 && env && env.DB ? await cachedJson(ctx, `${origin}/__help/${r.zip}/${r.out}/${Math.floor(Date.now() / 9e5)}`, async () => {
+      const help = r.out > 0 && env && env.DB && !(pl.county && pl.county.dc) ? await cachedJson(ctx, `${origin}/__help/${r.zip}/${r.out}/${Math.floor(Date.now() / 9e5)}`, async () => {
         try { return await outageHelp(env, r, pl.county, s, Date.now(), more.hist); } catch (e) { return null; } }) : null;
       const restore = help ? help.restore : null;
       const river = pl.county && pl.county.wssc && env && env.DB ? await cachedJson(ctx, `${origin}/__river`, async () => { try { return await riverStatus(env); } catch (e) { return null; } }) : null;

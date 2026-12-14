@@ -120,6 +120,7 @@ check("every source down: still answers, saying what couldn't be read (never 'al
   const c = await (await call("/county/dc")).text();
   check("District page: the District's total, its ZIP codes", /<h1>District of Columbia<\/h1>/.test(c) && /58/.test(c) && /\/zip\/20020/.test(c), [/<h1>District of Columbia<\/h1>/.test(c), /58/.test(c), /\/zip\/20020/.test(c), (c.match(/<h1[^>]*>[^<]*/)||[""])[0]]);
   const mdz = await (await call("/zip/21201")).text();
+  check("DC titles say DC, no Maryland history link or estimate", /<title>Washington, DC 20020 power outage now/.test(z) && /District's outage feed/.test(z) && /<title>Washington, DC power outages now/.test(c) && !/\/history\/county\/dc/.test(c) && !/How long it may last/.test(z));
   const hm = await (await call("/")).text();
   check("home: Washington, DC under the counties, linked", /<tr class="dc-row"><td><a href="https:\/\/localsig\.test\/county\/dc">Washington, DC<\/a>/.test(hm));
   check("every page's footer credits both sources", /State of Maryland/.test(mdz) && /Open Data DC/.test(mdz)); }
