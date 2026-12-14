@@ -88,6 +88,26 @@ brand approves deep links (EcoFlow, Jackery), its Amazon links are swapped for b
 
 **Affiliate networks (Dec 11, 2026):** CJ (Bluetti, Jackery), Impact (Anker, Home Depot, Lowe's), Awin (EcoFlow). Impact owns-the-site proof is a meta tag plus comment in the page head (`src/worker.js`). Never add a network's tracking or link-rewriting script; links are added by hand on Be ready, under the rules above.
 
+## 1b. Where to share an outage (Dec 14, 2026, owner: "keep these urls and post copy to be prepared")
+
+Share only during a real event, say it's the owner's site, link the county or ZIP page people need, never paid links.
+
+**Southern Maryland (Calvert, St. Mary's, Charles)**
+- Forum: Southern Maryland Community Forums, "Life in Southern Maryland" (major events and emergencies fit; no politics, nothing general). Rules: https://forums.somd.com/threads/readme-now-important-information-on-posting-in-the-life-in-so-md-forum.343098/ . Not the PSA forum (non-profits, churches, schools, government only). Owner's account made Dec 14 - post a couple of ordinary replies before any link; best as a reply in an existing storm/outage thread.
+- News tip (no account): TheBayNet (thebaynet.com) - its tip text line and email are on its site. Sent once Dec 14 (Calvert, ~720 out).
+- Pages: https://localsignals.org/county/calvert · https://localsignals.org/county/st-marys · https://localsignals.org/county/charles
+
+Forum post (title, then body):
+> **Live power outage counts for Calvert, St. Mary's and Charles (free)**
+> I built a free site that shows how many homes are out by county and ZIP, updated every 15 minutes from the utilities: localsignals.org/county/calvert (also /county/st-marys, /county/charles). No sign-up. For restore times, check SMECO's or BGE's outage map.
+
+Short reply in an outage thread:
+> Live count by ZIP, updated every 15 minutes (my free site, no sign-up): localsignals.org/county/calvert
+
+News tip email - subject: "Tip: about [N] [County] homes without power tonight"; body: the count and time, "also showing on PowerOutage.us" when it is, the county page link, "It's my site: no sign-up and no ads on the outage pages."
+
+Check the count on the page and on PowerOutage.us before posting - they can differ (Dec 14: Caroline 782 vs 161).
+
 ## 2. The weekly episode (Local Signals Weekly)
 
 About 90 seconds, published Sunday evening or Monday morning.
