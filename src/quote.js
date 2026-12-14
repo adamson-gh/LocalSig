@@ -99,8 +99,8 @@ export const QUOTE_CSS = `#quote h2{margin:0 0 4px}#quote>.src{margin:0 0 10px}#
 /** (Dec 12) the solar spot on /prices: why it's worth a look now, the honest catch, and the same request form with a ZIP box. */
 export function solarQuoteHtml(esc) {
   const sel = d => `<label>${esc(d.label)}${d.need ? " *" : ""} <select name="${d.k}"${d.need ? " required" : ""}><option value="">Choose</option>${d.opts.map(o => `<option value="${o[0]}">${esc(o[1])}</option>`).join("")}</select></label>`;
-  return `<section id="quote" class="card"><h2>Thinking about solar?</h2>
-<p class="src">With prices this high, panels pay back sooner. Since 2026 there's no federal tax credit for panels you buy, so ask installers about leases and power-purchase agreements too. Renting? Community solar, above, is your way in.</p>
+  return `<section id="quote" class="card"><h2>Getting a solar quote</h2>
+<p class="src">Higher electricity prices shorten the time panels take to pay for themselves. Since 2026 there's no federal tax credit for panels you buy, so ask installers about leases and power-purchase agreements too. Renters can use community solar, above.</p>
 <ul class="src qf2"><li><b>A date to know:</b> Maryland's current net metering - full credit for the power your panels send back - closes to new customers in mid-2027.</li>
 <li><b>Lower or moderate income?</b> The state's Solar Access Program pays $750 per kW, up to $7,500, through a participating installer. Applications close May 31, 2027. <a href="https://energy.maryland.gov/residential/Pages/incentives/Maryland-Solar-Access-Program.aspx" rel="noopener">Maryland Energy Administration</a></li></ul>
 <form id="qf" novalidate><div class="qg"><label class="w2">Name <input name="name" maxlength="80" autocomplete="name" required></label>

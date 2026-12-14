@@ -95,15 +95,15 @@ ${n.length ? `<div class="pw-n"><p class="pw-k">Notable this month</p>${n.map(x 
 <h2>Coming up</h2>
 ${ev.ahead.length ? `<ul class="pw-e">${ev.ahead.map(e => `<li><small>${esc(dayText(e))}</small><b>${esc(e.title)}</b>${esc(e.text)} <small>${a(e.src, e.srcName)}</small></li>`).join("")}</ul>` : `<p class="src">Nothing scheduled that Local Signals tracks.</p>`}
 ${ev.behind.length ? `<details class="card"><summary><b>What already happened</b></summary><ul class="pw-e">${ev.behind.map(e => `<li><small>${esc(dayText(e))}</small><b>${esc(e.title)}</b>${esc(e.text)} <small>${a(e.src, e.srcName)}</small></li>`).join("")}</ul></details>` : ""}
-<h2>Your best moves</h2>
+<h2>Ways to lower your bill</h2>
 <ol class="pw-m">
 <li><b>Check who supplies your power.</b> Your bill shows the utility's "price to compare." If you buy from a separate supplier, compare its rate with that every few months - supplier rates often run higher. ${a("https://www.mdelectricchoice.com/", "Maryland Electric Choice (PSC)")}</li>
 <li><b>Ask about budget billing.</b> It evens out the big winter, summer and fall-spring swings into one steady amount, so a capacity-cost month doesn't land all at once.</li>
 <li><b>Use less in the expensive months.</b> Your utility's EmPOWER Maryland programs offer rebates on smart thermostats, insulation and home energy checks.</li>
-<li><b>Get help if bills are hard.</b> <a href="${origin}/help/bill">Energy assistance and payment plans</a> - free, and worth asking before a shut-off notice.</li>
-<li><b>Consider solar - with your eyes open.</b> The 30% federal tax credit ended for systems homeowners buy and install after 2025; leased systems and power-purchase agreements can still get it through the installer. Maryland still credits the power your panels send back at the full retail rate, and income-qualified homes can get state rebates. ${a("https://energy.maryland.gov/residential/Pages/incentives/Maryland-Solar-Access-Program.aspx", "Maryland Solar Access Program")} · ${a("https://www.energysage.com/solar/solar-tax-credit-explained/", "EnergySage")}</li>
-<li><b>No roof? Community solar.</b> Renters and condo owners can subscribe to a share of a solar farm and get bill credits - typically 5 to 10% off. ${a("https://psc.maryland.gov/?p=1890", "Maryland PSC")}</li>
-<li><b>Have your say.</b> BGE customers can comment to the PSC on the delivery-rate request before the decision. ${a("https://psc.maryland.gov/online-services/file-a-public-comment/", "File a public comment")}</li></ol>`;
+<li><b>Help if bills are hard to pay.</b> <a href="${origin}/help/bill">Energy assistance and payment plans</a> - free, and worth asking before a shut-off notice.</li>
+<li><b>Weigh solar carefully.</b> The 30% federal tax credit ended for systems homeowners buy and install after 2025; leased systems and power-purchase agreements can still get it through the installer. Maryland still credits the power your panels send back at the full retail rate, and income-qualified homes can get state rebates. ${a("https://energy.maryland.gov/residential/Pages/incentives/Maryland-Solar-Access-Program.aspx", "Maryland Solar Access Program")} · ${a("https://www.energysage.com/solar/solar-tax-credit-explained/", "EnergySage")}</li>
+<li><b>Community solar for renters and condo owners.</b> Renters and condo owners can subscribe to a share of a solar farm and get bill credits - typically 5 to 10% off. ${a("https://psc.maryland.gov/?p=1890", "Maryland PSC")}</li>
+<li><b>Comment on rate requests.</b> BGE customers can comment to the PSC on the delivery-rate request before the decision. ${a("https://psc.maryland.gov/online-services/file-a-public-comment/", "File a public comment")}</li></ol>`;
 }
 
 /** One line for the home page, linking to the analysis - the notable line when there is one. */

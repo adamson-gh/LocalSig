@@ -101,9 +101,10 @@ ${"" /* (Dec 13, owner: "get rid of the plan for that card") the longest-outage 
 <p style="margin:14px 0 0"><a class="seeplan" href="#free">See my plan &#8595;</a></p>${"" /* (Dec 13, owner's wife: "then wondered what to do") the next step, said */}
 </div>
 <!-- (Dec 12, owner: "the free tips seem disconnected" -> selling rule 2, the free answer first, inside the assessment) -->
-<section class="fr" id="free" aria-live="polite"><div class="fr-h"><p>Your plan</p><h2>3. What's covered for free first</h2></div><div class="fr-l" id="fl"></div></section>
+<section class="fr" id="free" aria-live="polite"><div class="fr-h"><p>Your plan</p><h2>3. What's covered for free first</h2></div><div class="fr-l" id="fl"></div><p class="src" style="margin:0 14px 12px">Food times: fridge about 4 hours, full freezer about 48 (half-full about 24), doors closed. Sources: <a href="https://www.foodsafety.gov/food-safety-charts/food-safety-during-power-outage" rel="noopener">FoodSafety.gov</a>, <a href="https://www.cdc.gov/food-safety/foods/keep-food-safe-after-emergency.html" rel="noopener">CDC</a>.</p></section>
 <div class="card left"><p><b>4. What's left to power</b></p>
 <div class="need" aria-live="polite"><div>You'd need about<b id="wh"></b></div><div>That's<b id="sz" style="font-size:18px"></b></div></div>
+<p class="src" style="margin:4px 0 0">Wh means watt-hours: how much energy a battery holds. 1,000 Wh runs a 100-watt device for about 10 hours.</p>
 <p class="bf" id="bf" aria-live="polite"></p>
 <p class="src" id="rn"></p></div>
 ${fitsHtml(esc, PRODUCTS, county, sponsor, kohler)}

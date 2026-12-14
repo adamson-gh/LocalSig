@@ -1,4 +1,6 @@
 # Changelog
+## 0.31.3 - 2026-12-13
+- From a tester: the menu link to the home page says Map (was "Maryland" - she never found the map); the outage plan explains Wh ("watt-hours: how much energy a battery holds") and cites its food times (FoodSafety.gov, CDC); /prices reads less chatty ("Ways to lower your bill", "Weigh solar carefully", "Community solar for renters and condo owners", "Comment on rate requests", "Getting a solar quote").
 ## 0.31.2 - 2026-12-13
 - Product tiles say what each one powers first (owner: "go with #3" - fewer words): a bold "Good for ..." line (phones and a laptop; Wi-Fi, a CPAP and lights; a fridge, Wi-Fi and phones ...), then the name and how long it runs for your answers. Specs are small grey print, and the longer explanation shows on hover, on computers too.
 ## 0.31.1 - 2026-12-13

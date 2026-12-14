@@ -26,7 +26,7 @@ check("page: tiles", /21\.5¢<\/b><span>per kWh in Maryland, September 2026/.tes
 check("page: the bill sentence", /<b>\$194<\/b>/.test(h) && /\$21 a month more<\/b>, or about \$252 a year/.test(h));
 check("page: why prices rose - capacity, delivery, plants kept open - with sources", /Power-plant "capacity" costs/.test(h) && /Delivery rates/.test(h) && /reliability must-run/.test(h) && /insidelines\.pjm\.com/.test(h) && /opc\.maryland\.gov/.test(h));
 check("page: coming up and what already happened", /<h2>Coming up<\/h2>/.test(h) && /Early 2027<\/small><b>Decision on BGE/.test(h) && /What already happened/.test(h));
-check("page: best moves, free ones first, solar honest about the ended tax credit, community solar", h.indexOf("Check who supplies your power") < h.indexOf("Consider solar") && /mdelectricchoice\.com/.test(h) && /tax credit ended for systems homeowners buy and install after 2025/.test(h) && /Community solar/.test(h) && /help\/bill/.test(h));
+check("page: best moves, free ones first, solar honest about the ended tax credit, community solar", h.indexOf("Check who supplies your power") < h.indexOf("Weigh solar carefully") && /mdelectricchoice\.com/.test(h) && /tax credit ended for systems homeowners buy and install after 2025/.test(h) && /Community solar/.test(h) && /help\/bill/.test(h));
 check("page: no paid links in the analysis", !/Paid link|rel="sponsored"/.test(h));
 check("home line: price, two-year change, link", /Maryland homes paid 21\.5¢ per kWh in September 2026, up 12% in two years\./.test(homePriceLine("https://x.test", rows, esc)) && /href="https:\/\/x\.test\/prices"/.test(homePriceLine("https://x.test", rows, esc)));
 check("home line: the notable line leads when there is one", /A new high/.test(homePriceLine("https://x.test", rowsOf([...MD.slice(0, 23), 23.6], [...US.slice(0, 23), 18.3]), esc)));
@@ -34,7 +34,7 @@ check("no data, no analysis", analysisHtml("", [], esc) === "" && homePriceLine(
 // (Dec 12, owner: "yeah let's put the solar spot in")
 { const { solarQuoteHtml, readQuote } = await import("../src/quote.js"); const { pricesBody } = await import("../src/prices.js");
   const sq = solarQuoteHtml(esc), pb = pricesBody("https://x.test", rows, esc);
-  check("solar spot: on /prices after the best moves, with its honest catch", pb.indexOf("Thinking about solar?") > pb.indexOf("Your best moves") && /no federal tax credit for panels you buy/.test(sq) && /Free, no obligation/.test(sq) && /closes to new customers in mid-2027/.test(sq) && /up to \$7,500/.test(sq) && /May 31, 2027/.test(sq));
+  check("solar spot: on /prices after the best moves, with its honest catch", pb.indexOf("Getting a solar quote") > pb.indexOf("Ways to lower your bill") && /no federal tax credit for panels you buy/.test(sq) && /Free, no obligation/.test(sq) && /closes to new customers in mid-2027/.test(sq) && /up to \$7,500/.test(sq) && /May 31, 2027/.test(sq));
   check("solar spot: the same consent rule - one installer, name first", /one licensed solar installer serving my area/.test(sq) && /Local Signals will tell me the installer&#39;s name first/.test(sq));
   check("solar spot: its script parses", (() => { try { new Function(sq.match(/<script>([\s\S]*?)<\/script>/)[1]); return true; } catch (e) { return false; } })());
   const q = readQuote({ service: "solar", name: "A", contact: "a@example.com", method: "email", consent: true, zip: "20874", own: "own", roof: "sun", bill: "200", cover: "whole" });
