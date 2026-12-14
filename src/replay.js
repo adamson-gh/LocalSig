@@ -91,10 +91,10 @@ var sum=document.getElementById("rp-sum"),sum2=document.getElementById("rp-sum-m
 // (Dec 10, owner: "take a beat before a quick fade in") the card waits 0.6 s, then fades in over 0.3 s
 var fadeT=null;
 function live(){s.value=s.max;if(D&&D.summary){clearTimeout(fadeT);[sum,sum2].forEach(function(e){if(e){e.innerHTML="<b>Last 24 hours</b><br>";e.appendChild(document.createTextNode(D.summary));e.style.transition="none";e.style.opacity="0";e.hidden=false;}});
-  fadeT=setTimeout(function(){[sum,sum2].forEach(function(e){if(e){e.style.transition="opacity .3s ease-out";e.style.opacity="1";}});},600);}for(var k in paths)paths[k].setAttribute("fill",paths[k].getAttribute("data-live"));
+  fadeT=setTimeout(function(){[sum,sum2].forEach(function(e){if(e){e.style.transition="opacity .3s ease-out";e.style.opacity="1";}});},600);}var dcl=fig.querySelector("path.dcp");if(dcl)dcl.setAttribute("fill",dcl.getAttribute("data-live"));for(var k in paths)paths[k].setAttribute("fill",paths[k].getAttribute("data-live"));
   if(D){tag.hidden=false;tag.style.background="#00703c";tag.querySelector("b").textContent="LIVE";tag.querySelector("span").textContent="now";}else tag.hidden=true;
   lab.innerHTML="<b>Live</b> – drag left to replay the last 24 hours";s.setAttribute("aria-valuetext","Live");}
-function show(i){var st=D.steps[i];if(!st){live();return;}D.slugs.forEach(function(k,j){if(paths[k])paths[k].setAttribute("fill",shade(st.p[j]));});
+function show(i){var st=D.steps[i];if(!st){live();return;}var dcp=fig.querySelector("path.dcp");if(dcp)dcp.setAttribute("fill",G);D.slugs.forEach(function(k,j){if(paths[k])paths[k].setAttribute("fill",shade(st.p[j]));});
   clearTimeout(fadeT);[sum,sum2].forEach(function(e){if(e)e.hidden=true;});var w=when(st.t);tag.hidden=false;tag.style.background="#1a4480";tag.querySelector("b").textContent="REPLAY";tag.querySelector("span").textContent=w;lab.innerHTML="<b>Replay</b> – "+w;s.setAttribute("aria-valuetext","Replay, "+w);}
 function stop(){clearTimeout(timer);clearInterval(anim);timer=anim=null;}
 function back(){stop();timer=setTimeout(function(){if(still){live();return;}

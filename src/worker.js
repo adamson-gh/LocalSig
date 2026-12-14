@@ -15,7 +15,7 @@ import { subscribe as alertSubscribe, unsubscribe as alertStop, mine as alertMin
 import { zipHistory, countyHistory, countyZips, cached, isZip, mdWhen, mdDay, readSignup, saveSignup, isStale, mostlyTag } from "./history.js";
 import { parseRange, zipRecord, countyRecord, MAX_DAYS } from "./evidence.js";
 import { PUBLIC_SANS_WOFF2 } from "./font.js";
-import { MD_PATHS, MAP_W, MAP_H } from "./mdmap.js";
+import { MD_PATHS, MAP_W, MAP_H, DC_PATH, DC_LABEL } from "./mdmap.js";
 import { replayData, replayBar } from "./replay.js";
 import { layersData, layersBar, layersScript, nightOf } from "./layers.js";
 import { frostSignup, frostConfirm, frostStop, frostCheck, frostLine, frostChange } from "./frost.js";
@@ -382,8 +382,12 @@ const COUNTY_LABELS = { garrett: ["Garrett", 46, 64], allegany: ["Allegany", 134
   kent: ["Kent", 552, 106], "queen-annes": ["Queen Anne's", 557, 142], talbot: ["Talbot", 540, 202], caroline: ["Caroline", 587, 180],
   dorchester: ["Dorchester", 560, 262], wicomico: ["Wicomico", 622, 282], somerset: ["Somerset", 603, 336], worcester: ["Worcester", 660, 318] };
 const countyLabels = () => `<g class="cl" aria-hidden="true" pointer-events="none" text-anchor="middle" font-weight="700" fill="#1b1b1b" stroke="#fff" stroke-width="2.6" stroke-linejoin="round" paint-order="stroke">${Object.values(COUNTY_LABELS).map(([n, x, y, z]) => `<text x="${x}" y="${y + 3}"${z ? ` style="font-size:${z}px"` : ""}>${esc(n)}</text>`).join("")}</g>`;
-function mdMap(origin, rows, replay = false, banner = "") {
+function mdMap(origin, rows, replay = false, banner = "", dc = null) {
   const by = Object.fromEntries(rows.map(r => [r.slug, r]));
+  // (Dec 14, owner: "Do easy version") the District in its spot, shaded by its own share out; no data-slug, so the replay and the
+  // reliability / frost layers (Maryland's only) leave it alone - their scripts gray it while they show something else
+  const dcShape = dc ? (() => { const lab = `Washington, DC: ${dc.percent == null ? "can't read the numbers" : dc.percent + "% without power (" + Number(dc.out).toLocaleString("en-US") + ")"}`;
+    return `<a href="${origin}/county/dc" aria-label="${esc(lab)}"><path class="dcp" d="${DC_PATH}" fill="${shadeOf(dc.percent)}" data-live="${shadeOf(dc.percent)}" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"><title>${esc(lab)}</title></path><text x="${DC_LABEL[0]}" y="${DC_LABEL[1] + 3}" text-anchor="middle" font-weight="700" fill="#1b1b1b" stroke="#fff" stroke-width="2.4" paint-order="stroke" style="font-size:8px" pointer-events="none">DC</text></a>`; })() : "";
   const shapes = Object.entries(MD_PATHS).map(([slug, d]) => { const r = by[slug] || { name: slug, percent: null, out: null };
     const label = `${r.name}: ${r.percent === null ? "can't read the numbers" : r.percent + "% without power (" + Number(r.out).toLocaleString("en-US") + ")"}`;
     return `<a href="${origin}/county/${slug}" aria-label="${esc(label)}"><path data-slug="${slug}" d="${d}" fill="${shadeOf(r.percent)}" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"><title>${esc(label)}</title></path></a>`; }).join("");
@@ -396,7 +400,7 @@ function mdMap(origin, rows, replay = false, banner = "") {
   const sumBox = replay ? `<div id="rp-sum-map" class="rp-summ" hidden></div>` : "";
   return `${replay ? layersBar() : ""}<style>.rp-summ{background:var(--bg);border-left:4px solid var(--link);border-radius:4px;padding:8px 10px;font-size:14px;line-height:1.35;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 #rp-sum-map{position:absolute;left:0;top:40%;width:38%}.ly-note:empty{display:none}.cl text{font-size:10px;font-family:inherit}@media (max-width:640px){.cl text{font-size:13px}.cl text[style]{font-size:10px!important}.rp-tag{top:auto!important;bottom:10px}}.map-banner{margin:-10px -10px 10px;padding:9px 14px;background:#1a4480;color:#fff;border-radius:6px 6px 0 0;font-size:18px;line-height:1.2;font-weight:800;letter-spacing:.08em}@media (max-width:640px){.map-banner{font-size:15px;padding:8px 12px}}@media (max-width:640px){#rp-sum-map{display:none!important}}@media (min-width:641px){#rp-sum{display:none!important}}</style>
-<figure style="margin:8px 0 4px;background:var(--band);border-radius:6px;padding:10px;position:relative">${banner ? `<h1 class="map-banner">${esc(banner)}</h1>` : ""}<div style="position:relative">${tag}<svg viewBox="0 0 ${MAP_W} ${MAP_H}" width="100%" style="display:block;height:auto" role="group" aria-label="Map of Maryland counties shaded by the share of customers without power">${shapes}${countyLabels()}</svg>${sumBox}</div>
+<figure style="margin:8px 0 4px;background:var(--band);border-radius:6px;padding:10px;position:relative">${banner ? `<h1 class="map-banner">${esc(banner)}</h1>` : ""}<div style="position:relative">${tag}<svg viewBox="0 0 ${MAP_W} ${MAP_H}" width="100%" style="display:block;height:auto" role="group" aria-label="Map of Maryland counties shaded by the share of customers without power">${shapes}${dcShape}${countyLabels()}</svg>${sumBox}</div>
 <figcaption style="display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--soft);margin-top:8px">${key}</figcaption></figure>
 ${replay ? replayBar(SHADES, "#c9ccd0") : ""}
 <p class="src ly-note"></p>${replay ? layersScript() : ""}`;
@@ -441,7 +445,7 @@ function homePage(origin, snap, news = null, ab = "", ep = null, dshort = null, 
   // (Dec 4, owner: "Pick A") the ZIP box first - most people come about one place - then the counties
   return page(origin, "Maryland Power Outage Map, Live by ZIP Code - Local Signals", `<!-- (Dec 11, owner: "adjust the size of heading and turn it into a banner along the top of the map") the heading is the map's banner -->
 <!-- (Dec 9, owner: "yes") the map is the centre of the home page: right under the heading; the search is the menu box on every page -->
-${mdMap(origin, rows, true, "MARYLAND POWER OUTAGE MAP")}${ab === "b" ? `<p class="src">Maryland only - other states aren't covered.</p>` : ""}
+${mdMap(origin, rows, true, "MARYLAND POWER OUTAGE MAP", (() => { const d = forCounty("dc", snap), pw = d && d.signals.find(x => x.kind === "power"); return pw ? { percent: pw.percent, out: pw.out } : null; })())}${ab === "b" ? `<p class="src">Maryland only - other states aren't covered.</p>` : ""}
 ${zipBox(origin, "Your ZIP code: power now, how reliable it's been, alerts", "e.g. 20874", "box-home")}
 ${shortHtml(dshort)}${ep && ep.video_id ? "" : epLine(origin, ep)}${grid ? `<p class="src"><b>Grid (PJM, the whole region):</b> ${esc(grid.text.replace(/ - outages here are local.*$/, "."))}</p>` : ""}
 <table><tr><th>County</th><th>Without power</th><th>Weather &amp; water alerts</th></tr>${rows.map(r => `<tr><td><a href="${origin}/county/${r.slug}">${esc(r.name)}</a></td><td class="num">${r.percent === null ? "?" : esc(r.percent) + "% (" + esc(Number(r.out).toLocaleString("en-US")) + ")"} ${lvl(r.level)}</td><td>${alerts(r.slug)}</td></tr>`).join("")}${(() => {   // (Dec 14, owner: "Go" - add DC) the District under Maryland's counties

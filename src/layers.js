@@ -71,7 +71,8 @@ function step(S,v){if(v===null||v===undefined)return GRAY;for(var i=0;i<S.length
 function key(S,extra){return S.map(function(x){return '<span style="display:inline-flex;align-items:center;gap:5px"><i style="width:14px;height:14px;border-radius:2px;background:'+x[1]+';border:1px solid #c6cace"></i>'+x[2]+'</span>';}).join("")+(extra||"");}
 var NOD='<span style="display:inline-flex;align-items:center;gap:5px"><i style="width:14px;height:14px;border-radius:2px;background:'+GRAY+';border:1px solid #c6cace"></i>no reading</span>';
 function ttl(k,t){var p=paths[k];var e=p.querySelector("title");if(e)e.textContent=t;if(p.parentNode)p.parentNode.setAttribute("aria-label",t);}
-function paint(){for(var k in paths){var p=paths[k];
+function paint(){var dcp=fig.querySelector("path.dcp");if(dcp){dcp.style.fill="";dcp.setAttribute("fill",mode==="power"?dcp.getAttribute("data-live"):GRAY);}${"" /* (Dec 14) the District has only live outages so far */}
+for(var k in paths){var p=paths[k];
  if(mode==="power"){p.style.fill="";p.setAttribute("fill",p.getAttribute("data-live"));ttl(k,p.getAttribute("data-ttl"));}
  else if(mode==="rel"){var h=D.rel?D.rel.by[k]:null;h=(h===undefined&&D.rel)?0:h;p.style.fill="";p.setAttribute("fill",step(REL,h));ttl(k,NAMES[k]+": "+(h===null||h===undefined?"no reading":h+" hours without power in notable outages, "+D.rel.period));}
  else{var c=D.cold?D.cold.by[k]:null,f=step(COLD,c);p.setAttribute("fill",f.indexOf("var(")===0?"#f0f0f0":f);p.style.fill=f;ttl(k,NAMES[k]+": "+(c===null||c===undefined?"no forecast":(c<=28?"hard freeze":c<=32?"freeze":c<=36?"frost possible":"no frost")+" "+(D.cold.night||"tonight")+" (low "+c+"°F)"));}

@@ -1,4 +1,6 @@
 # Changelog
+## 0.33.2 - 2026-12-14
+- DC on the home map (owner: "Do easy version"): the District drawn in its real place between Montgomery and Prince George's (same Census file and projection, FIPS 11001), labeled DC, shaded by its share out like the counties, and linked to /county/dc. The replay and the reliability and frost layers are Maryland's only, so the District shows gray while they're on.
 ## 0.33.1 - 2026-12-14
 - DC pages say DC: titles read "Washington, DC 20020" and "Washington, DC power outages now"; the steps card says "the District's outage feed"; no Maryland-based "how long it may last" estimate or empty history link on District pages until DC's own readings build up.
 ## 0.33.0 - 2026-12-14

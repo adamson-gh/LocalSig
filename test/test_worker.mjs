@@ -25,7 +25,7 @@ check("home: title, ZIP box, no checked-time line (Dec 10, owner), all 24 areas,
       (home.match(/href="https:\/\/localsig\.test\/county\//g) || []).length >= 24 && home.split("<table>")[1].indexOf("Montgomery County") < home.split("<table>")[1].indexOf("Allegany County"));
 // (Dec 5, owner: "Build county map") the map: all 24 shapes, each a link with its number, a legend, shaded by the share out
 const mapSvg = (home.split("<svg viewBox=\"0 0 720")[1] || "").split("</svg>")[0];
-check("home map: 24 linked counties with their share out, a legend", (mapSvg.match(/<a href="https:\/\/localsig\.test\/county\//g) || []).length === 24 &&
+check("home map: 24 linked counties and the District (Dec 14), with their share out, a legend", (mapSvg.match(/<a href="https:\/\/localsig\.test\/county\//g) || []).length === 25 && /<path class="dcp"/.test(mapSvg) && (mapSvg.match(/data-slug=/g) || []).length === 24 &&
       /aria-label="Montgomery County: 2.52% without power \(9,847\)"/.test(mapSvg) && home.includes("5% or more") && home.includes("can't read"), mapSvg.slice(0, 300));
 check("home map: Montgomery (2.5%) is the notable shade; a county the feed lacks is gray", /aria-label="Montgomery County[^"]*"><path data-slug="montgomery" d="[^"]*" fill="#e2632b"/.test(mapSvg) && /fill="#c9ccd0"/.test(mapSvg));
 check("home: real example links for agents reading the page", /<a href="https:\/\/localsig\.test\/api\/signals\?county=montgomery">/.test(home));
