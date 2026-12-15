@@ -1,4 +1,6 @@
 # Changelog
+## 0.35.11 - 2026-12-15
+- Be ready's "Your plan" section calmed down to match (owner): no bright blue header or heavy border - a soft rounded panel with a quiet "Your plan" label; each item a white rounded card; the labels read in sentence case as small soft pills ("Free option", "Battery optional", "Needs battery"); "Count it anyway" is a pill button.
 ## 0.35.10 - 2026-12-15
 - The water main heads-up in the new look (owner): a rounded card like the side panel's, a small amber "Water heads-up" label, the headline, the reason in one quiet line, and the two steps with smaller round icons. Same words and steps; no thick border.
 ## 0.35.9 - 2026-12-15
