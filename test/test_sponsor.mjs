@@ -31,14 +31,14 @@ check("/sponsor polish (Dec 13): facts up top, counties open, steps, price card,
 check("the checkbox sits with its text (no 44 px input height)", /#join \.qc input\{flex:none;width:20px;height:20px;min-height:0/.test(pg) && /name="agree"><span>/.test(pg));
 check("/sponsor/thanks", /you're subscribed/.test(await (await go("/sponsor/thanks")).text()));
 check("a bot's sign-up isn't kept", (await post({ ...good, website2: "x" })).status === 200 && sql.prepare("SELECT count(*) n FROM sponsor_requests").get().n === 1);
-const ready = async () => (await go("/ready?zip=20850")).text();
+const ready = async () => (await go("/quote?zip=20850")).text();   // (Dec 15, owner) the sponsor spot moved from Be ready to the quote page
 let r = await ready();
-check("Be ready: pending isn't shown; the empty spot offers 'Sponsor this spot'", !/Example Electric/.test(r) && /href="\/sponsor\?county=montgomery">Sponsor this spot/.test(r));
+check("quote page: pending isn't shown, and visitors see no sponsor pitch", !/Example Electric/.test(r) && !/Sponsor this spot/.test(r) && /id="quote"/.test(r));
 check("owner list needs the key", (await go("/sponsor/list")).status === 403 && (await (await go("/sponsor/list", { headers: { authorization: "Bearer k" } })).json()).sponsors.length === 1);
 const decide = (id, status) => go("/sponsor/decide", { method: "POST", headers: { authorization: "Bearer k", "content-type": "application/json" }, body: JSON.stringify({ id, status }) });
 check("approve", (await decide(1, "approved")).status === 200);
 r = await ready();
-check("Be ready: the approved sponsor shows, labeled, with call and site", /<span class="sp">Sponsored<\/span> <b>Example Electric<\/b>/.test(r) && /href="tel:3015550100"/.test(r) && !/Sponsor this spot/.test(r));
+check("quote page: the approved sponsor shows, labeled, with call and site", /<span class="sp">Sponsored<\/span> <b>Example Electric<\/b>/.test(r) && /href="tel:3015550100"/.test(r) && !/Sponsor this spot/.test(r));
 check("a second sponsor for a taken county is refused", (await post({ ...good, business: "Other Co" })).status === 400);
 check("/sponsor shows the county as taken", /value="montgomery" disabled[^>]*>Montgomery County \(taken\)/.test(await (await go("/sponsor")).text()));
 check("ended: the spot comes down", (await decide(1, "ended")).status === 200 && !/Example Electric/.test(await ready()));

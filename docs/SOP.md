@@ -339,6 +339,8 @@ sump pour/pump, drain rake. Several takes of one shot rotate by day. A new tip g
   for a town at 1,000+ out or a county at "act now".
   Home (Dec 15): stateWx/homeSide in src/home_base.js; homeWx in src/worker.js reads every county's latest sky_hour row and
   tonight's low (kept 15 minutes). The map keeps the owner's green-to-red colors (Dec 12).
+  Be ready and /quote (Dec 15): readyBody and quotePageBody in src/ready.js; the county sponsor spot now shows on /quote only
+  (approvedSponsor, then SPONSORS); the sponsor sign-up page's wording still names Be ready until ship 5.
 - **Menu shows where you are (Dec 14, a tester).** markNav in src/worker.js, applied with the canonical tag to every page:
   the current section's menu link is bold and underlined with aria-current="page".
 - **Search on every page.** Every page, home included, has the same small "ZIP, town or county" box under the menu

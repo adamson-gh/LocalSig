@@ -1,6 +1,6 @@
 // (Dec 7, owner: "Yes") the backup power calculator: two taps, typical averages, plain sizes. node test/test_ready.mjs
 import W from "../src/worker.js";
-import { whNeeded, sizeOf, lengths, DEVICES, longestLine, planFor, readyBody, fitsHtml, specLine, READY_CSS } from "../src/ready.js";
+import { whNeeded, sizeOf, lengths, DEVICES, longestLine, planFor, readyBody, quotePageBody, fitsHtml, specLine, READY_CSS } from "../src/ready.js";
 import { PRODUCTS, ASSOCIATE_NOTE, PAID_NOTE, storeWords, ART, SPONSORS, sponsorIds } from "../src/products.js";
 let pass = 0, fail = 0;
 const check = (name, ok, got) => { if (ok) pass++; else { fail++; console.log("  FAIL", name, got === undefined ? "" : String(got).slice(0, 300)); } };
@@ -36,7 +36,9 @@ check("About links to it", /href="https:\/\/localsig\.test\/ready">how much back
   const body = readyBody({ origin: "https://x.test", zip: "20812", place: "Clarksburg", typical: 2, esc, longest: L });
   check("no Plan for that card on the page (owner, Dec 13); the 2-day option is still there", !/class="worst"/.test(body) && !/Plan for that/.test(body) && /data-h="48"/.test(body));
   // (Dec 14, owner: the page "starts looking too noisy") step 4 is the best-fit card; other sizes fold away; What to look for is gone
-  check("step 4: one best-fit card, other sizes folded, the whole-home card on its own, no What to look for", /4\. Your best fit/.test(body) && /class="fits one"/.test(body) && /class="more" aria-expanded="false"/.test(body) && /id="fits-home" class="fits home"/.test(body) && !/What to look for/.test(body) && body.indexOf("Good to know") < body.indexOf('id="ess"'));
+  // (Dec 15, owner: the calmer design) the whole-home card and the seven extras left this page: a quote link, three "good to have" links
+  check("step 4: one best-fit card, other sizes folded; whole-home is a link to /quote; three good-to-have links; free basics first", /4\. Your best fit/.test(body) && /class="fits one"/.test(body) && /class="more" aria-expanded="false"/.test(body) && !/id="fits-home"/.test(body) && !/What to look for/.test(body)
+    && /href="https:\/\/localsig\.test\/quote\?zip=\d{5}"|href="[^"]*\/quote(\?zip=\d{5})?"/.test(body) && (body.match(/data-id="(co-alarm|led-lantern|weather-radio)"/g) || []).length === 3 && body.indexOf("The free basics") < body.indexOf("4. Your best fit"));
   check("typical reads in words, no decimals", /typically lasted about 2 hours\./.test(body), body.slice(0, 600));
   check("no longest: no callout", !/class="worst"/.test(readyBody({ origin: "o", zip: "", place: "", typical: 0, esc, longest: null }))); }
 // (Dec 8, owner: drawn tiles, "the one that suits them would be highlighted") Ways to keep power on: every kind shown, our own
@@ -103,9 +105,10 @@ check("About links to it", /href="https:\/\/localsig\.test\/ready">how much back
   check("the optional phone only rides with email", !("phone" in (readQuote({ ...B, contact: "3015550100", method: "call", own: "own", phone2: "3015550101" }).details || {})));
   check("a bot's hidden field: thanked, nothing kept", readQuote({ website: "x", name: "P" }).spam === true);
   const esc = x => String(x);
-  const pg = readyBody({ origin: "o", zip: "20812", place: "", typical: 2, esc, longest: null, county: "montgomery" });
-  check("the form: consent box naming one installer and the email first, 90 days, Get a quote on the whole-home tile", /id="quote"/.test(pg) && /Share my request with one licensed installer serving my county/.test(pg) && /tell me the installer's name first/.test(pg) && /Kept 90 days, then deleted/.test(pg) && /href="#quote">Get a quote<\/a><span class="paid">Free, no obligation<\/span>/.test(pg) && /lining up licensed installers county by county/.test(pg) && !/will be in touch/.test(pg) && !/keep this link/.test(pg) && (pg.match(/<select name=/g) || []).length === 5 && !/medical|health/i.test(pg.split('id="quote"')[1].split("</section>")[0]));
-  check("the quote form stays while this ZIP is out (owner, Dec 11)", /id="quote"/.test(readyBody({ origin: "o", zip: "20812", place: "", typical: 2, esc, longest: null, outNow: true }))); }
+  // (Dec 15, owner: "move it to quote page") the form lives on /quote now
+  const pg = quotePageBody({ origin: "o", esc, zip: "20812", county: "montgomery", countyName: "Montgomery County", typical: 2 });
+  check("the form on /quote: consent box naming one installer and the email first, 90 days, honest wording, size-smaller note", /id="quote"/.test(pg) && /Share my request with one licensed installer serving my county/.test(pg) && /tell me the installer's name first/.test(pg) && /Kept 90 days, then deleted/.test(pg) && /lining up licensed installers county by county/.test(pg) && !/will be in touch/.test(pg) && !/keep this link/.test(pg) && (pg.match(/<select name=/g) || []).length === 5 && /Size a smaller option first/.test(pg));
+  check("Be ready points to the quote page, even while this ZIP is out", /\/quote\?zip=20812/.test(readyBody({ origin: "o", zip: "20812", place: "", typical: 2, esc, longest: null, outNow: true }))); }
 // (Dec 12, owner: "make the entire product cards tappable but you can leave the existing Amazon button too")
 { const { fitsHtml, essentialsHtml, READY_CSS: RC } = await import("../src/ready.js"); const e = x => String(x); const fh = fitsHtml(e), eh = essentialsHtml(e);
   check("product cards with a link are tappable; the whole-home card (two links) isn't", /class="tile tap" title="[^"]*" data-kind="battery"/.test(fh) && /class="tile" title="[^"]*" data-kind="home"/.test(fh) && /class="gf">Good for/.test(fh) && /class="go main"/.test(fh));

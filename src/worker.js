@@ -72,7 +72,7 @@ addEventListener('touchend',function(){if(y0!==null&&pull>130){ind.textContent='
 const MOVED_NOTE = `<div class="card" style="border:2px solid #c05600"><b>Local Signals has moved to localsignals.org.</b> This app is on the old address, so its links open outside it. To move it:
 <ol class="steps" style="margin:8px 0 0"><li>Tap <b>Stop alerts</b> below, so you don't get every alert twice.</li><li>Delete this app: press and hold its icon, then Remove App.</li>
 <li>In Safari, open <b>localsignals.org</b>, tap Share, then Add to Home Screen.</li><li>Open the new app and turn alerts on again.</li></ol></div>`;
-import { readyBody, READY_CSS, longestLine } from "./ready.js";
+import { readyBody, READY_CSS, longestLine, quotePageBody } from "./ready.js";
 import { ESSENTIALS, PRODUCTS, ASSOCIATE_NOTE, hasAmazon, sponsorIds } from "./products.js";
 import { hm } from "./hours.js";
 import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText, busyBin, restoreFor, rankText, rankShort, EARLY_NOTE, SIGNIFICANT } from "./reliability.js";
@@ -1427,6 +1427,17 @@ ${EPISODE_JS}`, null, { desc: eps.length ? `Local Signals Weekly, ${md(eps[0].da
       const r = await saveQuote(env, q, county).catch(() => ({ error: "That didn't go through - please try again." }));
       return json(r.error ? { error: r.error } : { ok: true, token: r.token }, r.error ? 429 : 200);
     }
+    // (Dec 15, owner: "move it to quote page") the whole-home quote page: the form, the county's sponsor beside it, a "size smaller first" note
+    if (path === "/quote" && request.method !== "POST") {
+      const zq = (url.searchParams.get("zip") || "").trim(), zr = /^2[01]\d{3}$/.test(zq) ? zq : "";
+      const pl0 = zr ? placeOf(zr) || {} : {}, qc = pl0.county ? pl0.county.slug : (url.searchParams.get("county") || "").replace(/[^a-z-]/g, "");
+      log({ kind: "page", tool: "quote", zip: zr || undefined, county: qc || undefined });
+      const rel = zr && env && env.DB ? await reliabilityOf(env, "zip", zr).catch(() => null) : null;
+      const sp = qc && env && env.DB ? await cachedJson(ctx, `${origin}/__sponsor/${qc}`, async () => ({ v: await approvedSponsor(env, qc) }), 300).then(x => x && x.v).catch(() => null) : null;
+      return page(origin, "Whole-home backup quote - Local Signals", `<style>${READY_CSS}${QUOTE_CSS}</style>` + quotePageBody({ origin, esc, zip: zr, place: pl0.place || "", county: qc,
+        countyName: pl0.county ? pl0.county.name : "", sponsor: sp, kohler: env && /^https:\/\//.test(env.KOHLER_URL || "") ? env.KOHLER_URL : "", typical: rel && rel.outages ? rel.typical : 0 }), null,
+        { wide: true, desc: "Ask for a whole-home backup quote: a standby generator or home battery, from a licensed installer serving your county.", url: `${origin}/quote` });
+    }
     const qrm = /^\/quote\/remove\/([0-9a-f]{32})$/.exec(path);
     if (qrm) {
       if (request.method === "POST") {
@@ -1801,8 +1812,11 @@ ${EPISODE_JS}`, null, { desc: eps.length ? `Local Signals Weekly, ${md(eps[0].da
       log({ kind: "page", tool: "ready", zip: zr || undefined, county: rc || undefined });   // (Dec 9) by county, for the sponsor pitch
       const outNow = zr ? ((forZip(zr, await snapFn()) || {}).out || 0) >= ZIP_FEW : false;
       const rlow = rc && env && env.DB ? await cachedJson(ctx, `${origin}/__low/${rc}`, async () => ({ v: await tonightLow(env, rc) }), 900).then(x => x && Number.isFinite(x.v) ? x.v : null).catch(() => null) : null;   // (Dec 11) for the free ways   // (Dec 8) no product picks while this ZIP is out
-      return page(origin, "Plan for the next power outage - Local Signals", `<style>${READY_CSS}${QUOTE_CSS}</style>` + readyBody({ origin, kohler: env && /^https:\/\//.test(env.KOHLER_URL || "") ? env.KOHLER_URL : "", county: rc, countyName: zr ? (((placeOf(zr) || {}).county || {}).name || "") : "", low: rlow, sponsor: rc && env && env.DB ? await cachedJson(ctx, `${origin}/__sponsor/${rc}`, async () => ({ v: await approvedSponsor(env, rc) }), 300).then(x => x && x.v).catch(() => null) : null, zip: zr, place: zr ? placeOf(zr).place : "", typical: rel && rel.outages ? rel.typical : 0, esc, outNow, longest: longestLine(lg, t => new Date(t).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/New_York" })) }), null,
-        { desc: "Make a free outage plan: pick what you'd keep running, see the free ways first, then what battery or generator size would cover the rest.", url: `${origin}/ready${zr ? "?zip=" + zr : ""}` });
+      const rhd = await hbData(env, ctx, origin, rc, false), rsk = rhd.sky && Date.now() - Date.parse(rhd.sky.hour) < 3 * 36e5 ? rhd.sky : null;
+      const rsnap = rc ? await snapFn() : null;
+      const rkind = wxKind(rsk, rlow, (() => { try { const ws = rc ? forCounty(rc, rsnap).signals.find(x => x.kind === "weather") : null; return ws && ws.level !== "ok" && ws.level !== "unknown" ? ws.text : ""; } catch (e) { return ""; } })(), +new Date().toLocaleString("en-US", { timeZone: "America/New_York", hour: "numeric", hour12: false }) % 24);
+      return page(origin, "Plan for the next power outage - Local Signals", `<style>${READY_CSS}${QUOTE_CSS}</style>` + readyBody({ origin, kind: rkind, sky: rsk, kohler: env && /^https:\/\//.test(env.KOHLER_URL || "") ? env.KOHLER_URL : "", county: rc, countyName: zr ? (((placeOf(zr) || {}).county || {}).name || "") : "", low: rlow, sponsor: rc && env && env.DB ? await cachedJson(ctx, `${origin}/__sponsor/${rc}`, async () => ({ v: await approvedSponsor(env, rc) }), 300).then(x => x && x.v).catch(() => null) : null, zip: zr, place: zr ? placeOf(zr).place : "", typical: rel && rel.outages ? rel.typical : 0, esc, outNow, longest: longestLine(lg, t => new Date(t).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/New_York" })) }), null,
+        { wide: true, desc: "Make a free outage plan: pick what you'd keep running, see the free ways first, then what battery or generator size would cover the rest.", url: `${origin}/ready${zr ? "?zip=" + zr : ""}` });
     }
     if (path === "/sitemap.xml") {   // (Dec 7) for search engines on the new address: the pages people search for - every county and ZIP code
       const urls = ["/", "/news", "/prices", "/data", ...DATA_FILES.map(f => "/data/" + slugOf(f.name)), "/help", ...GUIDES.map(g => "/help/" + g.slug), "/about", "/alerts", "/reliability", "/ready", "/weekly", "/agents", ...COUNTIES.flatMap(c => [`/county/${c.slug}`, `/history/county/${c.slug}`]), ...TOWNS.map(x => `/town/${x.slug}`),
