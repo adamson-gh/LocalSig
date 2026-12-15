@@ -1,4 +1,6 @@
 # Changelog
+## 0.34.1 - 2026-12-15
+- Town and county pages get the home-base look (owner: "Keep going"): the weather banner with a calm badge ("Normal · 141 homes out" when a county is all clear), a map of the place's own ZIP codes with the ones around it in grey, one line on how many are out, and the side panel (Be ready steps; "while the power is out" only in a major outage, since most of a town or county still has power). Everything below is unchanged.
 ## 0.34.0 - 2026-12-14
 - ZIP pages are the visitor's home base (owner: "YES" to the redesign): a Weather Desk banner whose color and icon follow the area's weather (the hourly sky archive, tonight's low and the county's weather alert; the moon on clear nights), the power status as one badge, and "Around you" - the nearby ZIP codes on the map, green or amber, each tappable, with one line answering "is it just me, or the neighborhood?". A side panel (stacked under "Around you" on phones) has the weather, two Be ready steps for the weather - or what to do while the power is out - one how-to and today's Short. Wider layout on these pages; gentle load effects that turn off for reduced motion. ZIP center points: the Census Bureau's 2024 Gazetteer (public domain), kept with the ZIP table in src/zipcounty.js. Everything below the new top is unchanged.
 ## 0.33.9 - 2026-12-14

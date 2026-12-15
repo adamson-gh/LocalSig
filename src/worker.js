@@ -21,7 +21,7 @@ import { layersData, layersBar, layersScript, nightOf } from "./layers.js";
 import { frostSignup, frostConfirm, frostStop, frostCheck, frostLine, frostChange } from "./frost.js";
 import { collectPotholes } from "./potholes.js";
 import { recordDay } from "./nuggets.js";
-import { ZIPS_BY_COUNTY } from "./zipcounty.js";
+import { ZIPS_BY_COUNTY, DC_ZIPS } from "./zipcounty.js";
 import { TOWNS, townBySlug, townOfZip, townsInCounty, AKA, akaZip } from "./towns.js";
 import { newsData, newsHtml } from "./news.js";
 import { collectPrices, priceRows, pricesBody } from "./prices.js";
@@ -31,7 +31,20 @@ import { GUIDES, guideBody, helpHub } from "./help.js";
 import { health } from "./health.js";
 import { quiet, flush, crash, browser as browserError, BROWSER_JS } from "./errors.js";   // (Dec 11, owner: "yes proceed") errors we can see
 import { updateForecast, updateSky } from "./forecast.js";
-import { HB_CSS, banner as hbBanner, side as hbSide, badge as hbBadge, around as hbAround, areaLine as hbAreaLine, areaSvg as hbAreaSvg, wxKind } from "./home_base.js";
+import { HB_CSS, banner as hbBanner, side as hbSide, badge as hbBadge, badgeText as hbBadgeText, around as hbAround, aroundSet as hbAroundSet, areaLine as hbAreaLine, groupLine as hbGroupLine, areaSvg as hbAreaSvg, wxKind } from "./home_base.js";
+// (Dec 15, ship 2) the home-base pieces a town or county page shares with the ZIP page: weather feel, banner, "Around" card, side panel
+function hbGroup(origin, { slug, kicker, name, zips, snap, x, out, badgeHtml, title }) {
+  const sig = slug ? ((() => { try { return forCounty(slug, snap); } catch (e) { return null; } })() || { signals: [] }).signals : [];
+  const hour = +new Date().toLocaleString("en-US", { timeZone: "America/New_York", hour: "numeric", hour12: false }) % 24;
+  const ws = sig.find(s0 => s0.kind === "weather"), warn = ws && ws.level !== "ok" && ws.level !== "unknown" ? short(ws.text, 60) : "";
+  const sky = x.sky && Date.now() - Date.parse(x.sky.hour) < 3 * 36e5 ? x.sky : null, low = Number.isFinite(x.low) ? x.low : null;
+  const kind = wxKind(sky, low, warn, hour);
+  const a = hbAroundSet(zips, zz => { const r0 = forZip(zz, snap); return r0 ? r0.out : 0; });
+  const top = h1 => hbBanner({ kind, kicker, h1, badgeHtml, sky, updated: snap.fetched ? `Updated ${when(snap.fetched).replace(/^\w{3} \w{3} \d{1,2}, /, "")} · every 15 min` : "" });
+  const around = a ? `<section class="hb-card hb-in" style="animation-delay:.04s"><div class="hb-h">${esc(title)}</div>${hbAreaSvg(a, slug, origin, ZIP_FEW)}<p style="margin:10px 0 0;font-size:15px">${esc(hbGroupLine(a, name))}</p><div class="hb-leg"><span><i style="background:#22A06B"></i>Power on</span><span><i style="background:#F59E0B"></i>Some homes out</span><span><i style="background:#CBD5E1"></i>Nearby, not in ${esc(name)}</span><span>Tap a dot for that ZIP</span></div></section>` : "";
+  const side = hbSide({ origin, kind, place: name, sky, low, warn, out, zip: "", howto: out > 0 ? { url: `${origin}/help/long-outage`, title: "A long outage: where to go" } : { url: `${origin}/help/just-me`, title: "Power out, but the map shows nothing?" }, short: x.short ? shortHtml(x.short) : "" });
+  return { top, around, side, sideM: side.replace('class="hb-side hb-side-d"', 'class="hb-side hb-side-m"'), css: `<style>${HB_CSS}</style>` };
+}
 // (Dec 6, Glama build: "Cannot find package 'qrcode-generator'") loaded only when a printable record is made - the stdio
 // server (bin/localsig-stdio.mjs, run straight from git without installing) never needs it
 let QR = null;
@@ -509,7 +522,7 @@ export const NOT_FOUND_MSG = "That isn't a Maryland ZIP code, county or town we 
 // one-line "Right now" answer right under the heading
 export const NOW_TOWNS = new Set(["gaithersburg", "silver-spring", "germantown", "rockville"]);
 export const UPD = "updated every 15 minutes";
-export function townPage(origin, town, snap) {
+export function townPage(origin, town, snap, x = {}) {
   const rows = town.zips.map(z => forZip(z, snap) || { zip: z, out: 0 }), total = rows.reduce((a, r) => a + (r.out || 0), 0);
   const err = snap.zips && snap.zips.error, outZ = rows.filter(r => r.out > 0).length;
   const st = err ? ["#565c65", SVGI.bolt, "Outage numbers can't be read right now"] : total >= 1000 ? ["#b50909", SVGI.bolt, "Major outage"]
@@ -520,7 +533,10 @@ export function townPage(origin, town, snap) {
     : `No customers reported without power in any of ${town.name}'s ${rows.length} ZIP codes right now.`;
   // (Dec 14, owner: "yes") titles and headings match how people search ("power outage gaithersburg md today update" - Search Console)
   const nowLine = NOW_TOWNS.has(town.slug) && !err ? `<p class="nowl"><b>Right now in ${esc(town.name)}:</b> ${total > 0 ? `${fmtN(total)} ${total === 1 ? "customer" : "customers"} without power` : "no customers reported without power"} · as of ${esc(when(snap.fetched).replace(/^\w{3} \w{3} \d{1,2}, /, ""))}</p>` : "";
-  return page(origin, `${where} power outage today - ${UPD} - Local Signals`, `<h1>${esc(town.name)}, MD power outage today</h1>${nowLine}
+  const hb = hbGroup(origin, { slug: slugs[0] || "", kicker: `Your area · ${town.counties.map(c => c.name).join(" · ")}`, name: town.name, zips: town.zips, snap, x, out: err || total < 1000 ? 0 : total,   // a town-wide page: "what to do while out" only in a major outage
+    badgeHtml: err ? hbBadgeText("unknown", "Can't read outage numbers right now") : total === 0 ? hbBadgeText("ok", "Power is on") : hbBadgeText(total >= 1000 ? "bad" : "warn", `${fmtN(total)} ${total === 1 ? "home" : "homes"} without power`),
+    title: `Around ${town.name}` });
+  return page(origin, `${where} power outage today - ${UPD} - Local Signals`, `${hb.top(`<h1>${esc(town.name)}, MD power outage today</h1>`)}${hb.css}<div class="hb-grid"><div>${hb.around}${hb.sideM}${nowLine}
 <p class="sub">${town.counties.map(c => `<a href="${origin}/county/${c.slug}">${esc(c.name)}</a>`).join(" · ")} · checked ${esc(when(snap.fetched))} · ${UPD}</p>
 <section class="status" style="border-color:${st[0]}"><div class="bar" style="background:${st[0]}">${st[1]}${st[2]}${shareIcon(`${where}: ${line}`, `${origin}/town/${town.slug}`)}</div><div class="body">
 ${total > 0 ? `<p class="big num">${fmtN(total)} <span style="font-size:16px;font-weight:600">${total === 1 ? "customer" : "customers"} out</span></p>` : ""}<p>${esc(line)}</p>${alertLine(origin, town.zips.slice(0, 5), total >= ZIP_FEW, slugs[0] || "", total > 0)}</div></section>
@@ -531,11 +547,17 @@ ${shareButton(`${where}: ${line}`, `${origin}/town/${town.slug}`)}
 ${total >= ZIP_FEW ? `<h2>What to do</h2>${outBlock()}` : `<details class="card"><summary><b>If your power goes out</b></summary>${outBlock(null)}</details>`}
 ${(() => { const seen = new Set(), cos = slugs.flatMap(s0 => companiesOf(s0)).filter(x => !seen.has(x.name) && seen.add(x.name));   // (Dec 13) the questions people search
   const f = townFaq({ origin, esc, town, cos, now: err ? "" : total > 0 ? `Yes, ${cust(total)} without power across ${outZ} of its ${rows.length} ZIP codes.` : "No, no customers are reported without power right now." });
-  return `<style>${ZQ_CSS}</style>${f.html}${f.ld}`; })()}`,
-    snap, { desc: `${where}: ${line} ${evergreen(where, slugs)}`, url: `${origin}/town/${town.slug}` });
+  return `<style>${ZQ_CSS}</style>${f.html}${f.ld}`; })()}</div>${hb.side}</div>`,
+    snap, { wide: true, desc: `${where}: ${line} ${evergreen(where, slugs)}`, url: `${origin}/town/${town.slug}` });
 }
-function countyPage(origin, r, snap, river = null, low = null, ep = null) {
-  return page(origin, `${r.county.dc ? "Washington, DC" : r.county.name + ", MD"} power outage today - ${UPD} - Local Signals`, `<h1>${esc(r.county.name)} power outage today</h1><p class="sub">${lvl(r.status === "all clear" ? "ok" : r.status === "act now" ? "major" : r.status === "can't tell" ? "unknown" : "notable")} ${esc(r.answer)}</p>
+function countyPage(origin, r, snap, river = null, low = null, ep = null, x = {}) {
+  const co = r.county.dc ? (snap.dc && snap.dc.v ? { out: Object.values(snap.dc.v.zips || {}).reduce((a, z) => a + (z.out || 0), 0) } : null) : snap.outages && snap.outages.v && snap.outages.v[r.county.slug];
+  const cout = co ? co.out || 0 : 0, czips = r.county.dc ? DC_ZIPS : (ZIPS_BY_COUNTY[r.county.slug] || []).map(z => z[0]);
+  const hb = hbGroup(origin, { slug: r.county.slug, kicker: r.county.dc ? "Your area · Washington, DC" : "Your area · Maryland", name: r.county.name, zips: czips, snap, x: { ...x, low }, out: r.status === "act now" ? cout : 0,
+    badgeHtml: !co ? hbBadgeText("unknown", "Can't read outage numbers right now") : cout === 0 ? hbBadgeText("ok", "No outages reported")
+      : r.status === "all clear" ? hbBadgeText("ok", `Normal · ${fmtN(cout)} ${cout === 1 ? "home" : "homes"} out`) : hbBadgeText(r.status === "act now" ? "bad" : "warn", `${fmtN(cout)} ${cout === 1 ? "home" : "homes"} without power`),
+    title: `ZIP codes in ${r.county.name}` });
+  return page(origin, `${r.county.dc ? "Washington, DC" : r.county.name + ", MD"} power outage today - ${UPD} - Local Signals`, `${hb.top(`<h1>${esc(r.county.name)} power outage today</h1>`)}${hb.css}<div class="hb-grid"><div>${hb.around}${hb.sideM}<p class="sub">${lvl(r.status === "all clear" ? "ok" : r.status === "act now" ? "major" : r.status === "can't tell" ? "unknown" : "notable")} ${esc(r.answer)}</p>
 ${shareButton(`${r.county.name}: ${r.answer}`, `${origin}/county/${r.county.slug}`)}${epLine(origin, ep)}
 ${r.signals.map(s => `<div class="card">${lvl(s.level)}<b>${esc({ power: "Power", weather: "Weather", water: "Water", grid: "Grid" }[s.kind])}</b>: ${esc(s.text)}
 ${s.what_to_do ? `<p class="todo"><b>What to do:</b> ${esc(s.what_to_do)}</p>` : ""}${s.kind === "power" && (s.level === "notable" || s.level === "major") ? outBlock() : ""}<div class="src">Source: <a href="${esc(s.link)}" rel="noopener">${esc(s.source)}</a></div></div>`).join("")}
@@ -552,7 +574,7 @@ ${r.county.dc ? "" : historyBox(origin, r.county)}${"" /* (Dec 14) the District'
 ${townsLine(origin, r.county.slug)}
 ${(() => { const zips = (ZIPS_BY_COUNTY[r.county.slug] || []).map(([zp]) => ({ zip: zp, out: ((forZip(zp, snap) || {}).out) || 0 }));
   const x = countyExtras({ origin, esc, county: r.county, zips, cos: companiesOf(r.county.slug), err: r.county.dc ? !(snap.dc && snap.dc.v) : !!(snap.zips && snap.zips.error) }); return x.faq + x.ld; })()}
-<p class="src">${r.county.slug === "montgomery" || r.county.slug === "prince-georges" ? "" : "Water notices: Local Signals reads WSSC Water (Montgomery and Prince George's) only - check your own water utility. "}JSON: <a href="${origin}/api/signals?county=${r.county.slug}">/api/signals?county=${r.county.slug}</a></p>`, snap, { desc: `${r.county.name}: ${r.answer} ${evergreen(r.county.name + ", MD", [r.county.slug])}`, url: `${origin}/county/${r.county.slug}` });
+<p class="src">${r.county.slug === "montgomery" || r.county.slug === "prince-georges" ? "" : "Water notices: Local Signals reads WSSC Water (Montgomery and Prince George's) only - check your own water utility. "}JSON: <a href="${origin}/api/signals?county=${r.county.slug}">/api/signals?county=${r.county.slug}</a></p></div>${hb.side}</div>`, snap, { wide: true, desc: `${r.county.name}: ${r.answer} ${evergreen(r.county.name + ", MD", [r.county.slug])}`, url: `${origin}/county/${r.county.slug}` });
 }
 // (Dec 4, owner: "Pick A") the ZIP page is the hub: what's happening now, how reliable power has been, the last 30 days, proof, alerts
 const placeOf = zip => { for (const [slug, zs] of Object.entries(ZIPS_BY_COUNTY)) { const f = zs.find(x => x[0] === zip); if (f) return { county: AREAS.find(c => c.slug === slug) || null, place: f[1] || "" }; } return { county: null, place: "" }; };
@@ -661,6 +683,14 @@ ${(() => {   // (Dec 13) the questions people search, from this ZIP's own number
 <a class="act" rel="nofollow" href="${origin}/evidence/${zip}">${SVGI.doc}<span><b>Need proof of an outage?</b><small>A printable record for a claim or complaint</small></span></a>
 <a class="act" href="${origin}/alerts">${SVGI.bell}<span><b>Know when your fridge and Wi-Fi lose power</b><small>An alert when it goes out, and when it's back</small></span></a>
 <p class="src">Source: <a href="${esc(z.link)}" rel="noopener">${esc(z.source)}</a>. Counts are by ZIP code, not any one address.</p></div>${hbSideHtml}</div>`, snap, { wide: true, desc: `${shareText} ${evergreen(place ? `${place}, MD ${z.zip}` : `ZIP ${z.zip}`, c ? [c.slug] : [])}`, url: `${origin}/zip/${z.zip}`, image: card ? `${origin}/og/zip/${z.zip}.png?v=${Math.floor(Date.now() / 18e5)}` : null });
+}
+// (Dec 15, ship 2) a town's or county's latest sky (sky_hour), tonight's low (towns) and today's Short, each kept 15 minutes at the edge
+async function hbData(env, ctx, origin, slug, withLow) {
+  if (!env || !env.DB) return {};
+  const sky = slug ? await cachedJson(ctx, `${origin}/__sky/${slug}`, async () => { try { return await env.DB.prepare("SELECT temp_f, sky_pct, wx, hour FROM sky_hour WHERE county = ? ORDER BY hour DESC LIMIT 1").bind(slug).first(); } catch (e) { return null; } }).catch(() => null) : null;
+  const short0 = await cachedJson(ctx, `${origin}/__short`, async () => await latestShort(env)).catch(() => null);
+  const low = withLow && slug ? await cachedJson(ctx, `${origin}/__low/${slug}`, async () => ({ v: await tonightLow(env, slug) }), 900).then(v => v && Number.isFinite(v.v) ? v.v : null).catch(() => null) : null;
+  return { sky, short: short0, low };
 }
 async function cachedJson(ctx, key, make, maxAge = 900) {   // (Dec 4) the slow parts of the ZIP page (history, reliability) are kept 15 minutes at the edge
   const c = typeof caches !== "undefined" && caches.default;
@@ -1826,14 +1856,16 @@ ${EPISODE_JS}`, null, { desc: eps.length ? `Local Signals Weekly, ${md(eps[0].da
     if (tm && townBySlug(tm[1])) {
       const s = await snapFn(), tw = townBySlug(tm[1]);
       log({ kind: "page", tool: "town", county: tw.counties[0] ? tw.counties[0].slug : undefined, status: "ok" });
-      return townPage(origin, tw, s);
+      const c0 = tw.counties[0] ? tw.counties[0].slug : null;
+      return townPage(origin, tw, s, await hbData(env, ctx, origin, c0, true));
     }
     const m = /^\/county\/([a-z-]+)$/.exec(path);
     if (m) {
       const s = await snapFn(), r = forCounty(findCounty(m[1]) || m[1], s);
       log({ kind: "page", tool: "county", county: r ? r.county.slug : m[1], status: r ? r.status : "unknown" });
       if (r) return countyPage(origin, r, s, WATER_COUNTIES.includes(r.county.slug) && env && env.DB ? await cachedJson(ctx, `${origin}/__river`, async () => { try { return await riverStatus(env); } catch (e) { return null; } }) : null,
-        env && env.DB ? await cachedJson(ctx, `${origin}/__low/${r.county.slug}`, async () => ({ v: await tonightLow(env, r.county.slug) }), 900).then(x => x && Number.isFinite(x.v) ? x.v : null).catch(() => null) : null, await latestEp());
+        env && env.DB ? await cachedJson(ctx, `${origin}/__low/${r.county.slug}`, async () => ({ v: await tonightLow(env, r.county.slug) }), 900).then(x => x && Number.isFinite(x.v) ? x.v : null).catch(() => null) : null, await latestEp(),
+        await hbData(env, ctx, origin, r.county.slug, false));
     }
     return page(origin, "Not found - Local Signals", `<h1>Not found</h1><p><a href="${origin}/">Maryland counties</a></p>`, null);
   },

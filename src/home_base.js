@@ -88,6 +88,30 @@ export function around(zip, outOf, half = [45, 25]) {
     .map(([z, p]) => ({ zip: z, x: p[0], y: p[1], out: Number(outOf(z)) || 0, me: z === zip }));
   return { box, pts };
 }
+/** (Dec 15, ship 2) a group of ZIP codes - a town's or a county's - with the ZIPs around it: [{.., me: in the group}], group: true. */
+export function aroundSet(zips, outOf) {
+  const mine = zips.filter(z => ZIP_XY[z]);
+  if (!mine.length) return null;
+  const xs = mine.map(z => ZIP_XY[z][0]), ys = mine.map(z => ZIP_XY[z][1]);
+  let [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  let w = Math.max(40, (x1 - x0) * 1.3 + 12), h = Math.max(22, (y1 - y0) * 1.3 + 10);
+  if (w / h < 1.8) w = h * 1.8; else h = w / 1.8;   // the map's 9:5 shape
+  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, box = [cx - w / 2, cy - h / 2, w, h], set = new Set(mine);
+  const pts = Object.entries(ZIP_XY).filter(([z, p]) => p[0] >= box[0] && p[0] <= box[0] + w && p[1] >= box[1] && p[1] <= box[1] + h)
+    .map(([z, p]) => ({ zip: z, x: p[0], y: p[1], out: Number(outOf(z)) || 0, me: set.has(z) }));
+  return { box, pts, group: true };
+}
+export function groupLine(a, name) {
+  if (!a) return "";
+  const mine = a.pts.filter(p => p.me), hit = mine.filter(p => p.out > 0), total = mine.reduce((s, p) => s + p.out, 0);
+  return hit.length ? `${hit.length} of ${name}'s ${mine.length} ZIP codes ${hit.length === 1 ? "has" : "have"} homes out (${fmt(total)} in all).`
+    : `Power is on across all ${mine.length} of ${name}'s ZIP codes.`;
+}
+/** A badge with its own words: kind ok, warn, bad or unknown. */
+export function badgeText(kind, text) {
+  const c = { ok: ["#DCFCE7", "#14532D", "#16A34A"], warn: ["#FEF3C7", "#78350F", "#D97706"], bad: ["#FEE2E2", "#7F1D1D", "#DC2626"] }[kind] || ["#E5E7EB", "#1F2937", "#6B7280"];
+  return `<span class="hb-badge" style="background:${c[0]};color:${c[1]}"><span style="background:${c[2]}"></span>${esc(text)}</span>`;
+}
 export function areaLine(a) {
   if (!a) return "";
   const me = a.pts.find(p => p.me), others = a.pts.filter(p => !p.me), hit = others.filter(p => p.out > 0), total = a.pts.reduce((s, p) => s + p.out, 0);
@@ -101,7 +125,12 @@ export function areaSvg(a, county, origin, few) {
   const [x0, y0, w, h] = a.box, k = w / 90;   // sizes scale with the box (90 map units wide by default)
   const shapes = Object.entries(MD_PATHS).map(([s, d]) => `<path d="${d}" fill="${s === county ? "#E2E8F0" : "#F1F5F9"}" stroke="#FFFFFF" stroke-width="${0.35 * k}" stroke-linejoin="round"/>`).join("")
     + `<path d="${DC_PATH}" fill="${county === "dc" ? "#E2E8F0" : "#F1F5F9"}" stroke="#FFFFFF" stroke-width="${0.5 * k}"/>`;
-  const dot = p => {
+  const dot = a.group ? p => {   // a town's or county's own ZIPs stand out; the ones around it are small and grey
+    const fill = !p.me ? "#CBD5E1" : p.out >= few ? "#DC2626" : p.out > 0 ? "#F59E0B" : "#22A06B";
+    const right = p.x > x0 + w * 0.68, t = `${p.zip}: ${p.out > 0 ? fmt(p.out) + " out" : "power on"}`;
+    const lab = p.me && p.out > 0 ? `${p.zip} · ${fmt(p.out)} out` : "";
+    return `<a href="${origin}/zip/${p.zip}" aria-label="${esc(t)}">${p.me && p.out > 0 ? `<circle cx="${p.x}" cy="${p.y}" r="${1.9 * k}" fill="${p.out >= few ? "rgba(220,38,38,.22)" : "rgba(245,158,11,.25)"}"/>` : ""}<circle cx="${p.x}" cy="${p.y}" r="${(p.me ? 1.05 : 0.7) * k}" fill="${fill}" stroke="#FFFFFF" stroke-width="${0.3 * k}"><title>${esc(t)}</title></circle>${lab ? `<text x="${right ? p.x - 1.6 * k : p.x + 1.6 * k}" y="${p.y + 0.6 * k}"${right ? ' text-anchor="end"' : ""} font-size="${1.55 * k}" font-weight="600" fill="#0F172A">${esc(lab)}</text>` : ""}</a>`;
+  } : p => {
     const fill = p.me ? (p.out >= few ? "#DC2626" : "#14213D") : p.out > 0 ? "#F59E0B" : "#22A06B";
     const right = p.x > x0 + w * 0.68, tx = right ? p.x - (p.me ? 2.2 : 1.6) * k : p.x + (p.me ? 2.2 : 1.6) * k;
     const lab = p.me ? `You · ${p.zip}${p.out > 0 ? " · " + fmt(p.out) + " out" : ""}` : p.out > 0 ? `${p.zip} · ${fmt(p.out)} out` : "";
@@ -118,7 +147,7 @@ export const HB_CSS = `.wide{max-width:1180px}
 .hb{border-radius:16px;color:#fff;padding:22px 24px;position:relative;overflow:hidden;margin:12px 0 18px;transition:background-color .9s ease}
 .hb-bg{position:absolute;right:-16px;top:-26px;opacity:.2}.hb>*:not(.hb-bg){position:relative}
 .hb-k{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#C9D3E6}
-.hb h1.zh{color:#fff;margin:4px 0 0;font-size:34px}.hb h1.zh .zh-t{color:#C9D3E6}
+.hb h1{color:#fff;margin:4px 0 0;font-size:34px;line-height:1.15}.hb h1.zh{color:#fff;margin:4px 0 0;font-size:34px}.hb h1.zh .zh-t{color:#C9D3E6}
 .hb-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:12px}
 .hb-badge{display:inline-flex;align-items:center;gap:7px;font-size:15px;font-weight:700;padding:6px 12px;border-radius:999px}.hb-badge>span{width:9px;height:9px;border-radius:50%}
 .hb-wx{display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:600}.hb-up{font-size:13px;color:#C9D3E6}
@@ -155,7 +184,7 @@ ${tonight ? `<div style="font-size:15px;margin-top:10px">${esc(tonight)}</div>` 
   return `<aside class="hb-side ${cls}">${weather}
 <div class="hb-card hb-in" style="animation-delay:.12s"><div class="hb-h">${out > 0 ? "While the power is out" : "Be ready tonight"}</div>
 ${st.map((t, i) => `<div class="hb-step"><b>${i + 1}</b><span>${esc(t)}</span></div>`).join("")}
-<p style="margin:12px 0 0"><a href="${origin}/ready?zip=${esc(zip)}" style="font-weight:600">Make your outage plan →</a></p></div>
+<p style="margin:12px 0 0"><a href="${origin}/ready${zip ? "?zip=" + esc(zip) : ""}" style="font-weight:600">Make your outage plan →</a></p></div>
 ${howto ? `<div class="hb-card hb-in" style="animation-delay:.19s"><div class="src" style="margin:0">How-to</div><a href="${esc(howto.url)}" style="font-size:16px;font-weight:600">${esc(howto.title)}</a></div>` : ""}
 ${short ? `<div class="hb-in" style="animation-delay:.26s">${short}</div>` : ""}</aside>`;
 }

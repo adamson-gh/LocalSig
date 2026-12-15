@@ -34,7 +34,7 @@ check("ZIP heading and status in the newer type: big ZIP, 'Power is on' when not
 { const cp = await (await W.fetch(new Request("https://localsignals.org/county/montgomery"), {}, { waitUntil: () => {} }, feed(310))).text();   // (Dec 13, owner: county pages)
   const links = new Set((cp.match(/href="https:\/\/localsignals\.org\/zip\/\d{5}"/g) || []));
   check("county page: Be ready, every ZIP code linked (out ones first, with their count), questions and FAQPage data", /class="rdy"/.test(cp) && /Every ZIP code in Montgomery County/.test(cp) && links.size > 30
-    && cp.indexOf('href="https://localsignals.org/zip/20850"') < cp.indexOf('href="https://localsignals.org/zip/20812"') && /20850<\/b> Rockville <span class="cz-out">310 out<\/span>/.test(cp)
+    && cp.slice(cp.indexOf("Every ZIP code in Montgomery County")).indexOf('href="https://localsignals.org/zip/20850"') < cp.slice(cp.indexOf("Every ZIP code in Montgomery County")).indexOf('href="https://localsignals.org/zip/20812"') && /20850<\/b> Rockville <span class="cz-out">310 out<\/span>/.test(cp)
     && /Who is the power company in Montgomery County\?/.test(cp) && /Yes, 310 customers without power across 1 of its/.test(cp) && /"@type":"FAQPage"/.test(cp), links.size); }
 check("steps: no generic What to do list during an outage", !/<h2>What to do<\/h2>/.test(many));
 check("steps: Share these steps, with the steps as the text", /Share these steps<\/button>/.test(many) && /data-text="Power(&#39;|')s out in ZIP 20850[^"]*If it(&#39;|')s your home, here(&#39;|')s what you can do:[^"]*1\. Report it: Pepco/.test(many));
