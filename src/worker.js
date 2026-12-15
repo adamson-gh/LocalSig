@@ -31,6 +31,7 @@ import { GUIDES, guideBody, helpHub } from "./help.js";
 import { health } from "./health.js";
 import { quiet, flush, crash, browser as browserError, BROWSER_JS } from "./errors.js";   // (Dec 11, owner: "yes proceed") errors we can see
 import { updateForecast, updateSky } from "./forecast.js";
+import { HB_CSS, banner as hbBanner, side as hbSide, badge as hbBadge, around as hbAround, areaLine as hbAreaLine, areaSvg as hbAreaSvg, wxKind } from "./home_base.js";
 // (Dec 6, Glama build: "Cannot find package 'qrcode-generator'") loaded only when a printable record is made - the stdio
 // server (bin/localsig-stdio.mjs, run straight from git without installing) never needs it
 let QR = null;
@@ -347,8 +348,8 @@ function page(origin, title, body, snap, meta = {}) {
   const desc = meta.desc || "Power outages, weather alerts, water notices, and grid alerts for any Maryland ZIP code or county – and what to do about each.", ogt = meta.title || title.replace(/ - Local Signals.*$/, "");
   return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="impact-site-verification" value="41c51b1c-8e54-49ec-8da0-a7804bf295c2"><!-- Impact-Site-Verification: 41c51b1c-8e54-49ec-8da0-a7804bf295c2 -->${BROWSER_JS}${THEME_JS}<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <title>${esc(title)}</title><link rel="manifest" href="${origin}/manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#1a4480"><meta name="description" content="${esc(desc)}"><meta property="og:site_name" content="Local Signals"><meta property="og:type" content="website"><meta property="og:title" content="${esc(ogt)}"><meta property="og:description" content="${esc(desc)}">${meta.url ? `<meta property="og:url" content="${esc(meta.url)}">` : ""}${meta.image ? `<meta property="og:image" content="${esc(meta.image)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">` : `<meta property="og:image" content="${origin}/apple-touch-icon.png">`}<meta name="twitter:card" content="summary"><style>${CSS}</style></head><body>
-<header><div class="in"><a class="mark" href="${origin}/">${GLYPH}<span>Local Signals</span></a><nav><a href="${origin}/">Map</a><a href="${origin}/alerts">Alerts</a><a href="${origin}/evidence">Records</a><a href="${origin}/about">About</a><a href="${origin}/agents">For agents</a></nav>${searchBar(origin, meta.hint)}</div></header>
-<main class="in">${BACK_BTN}${origin === "https://" + OLD_HOST ? MOVED_NOTE : ""}${snap && snap.outages && snap.outages.stale_at ? `<p class="stale" role="status" style="background:var(--warnbg);border-radius:8px;padding:10px 14px">The state's live outage feed isn't answering right now. Outage numbers here are from its last reading, ${esc(when(snap.outages.stale_at))}.</p>` : ""}${dashes(body)}</main><footer><div class="in">
+<header><div class="in${meta.wide ? " wide" : ""}"><a class="mark" href="${origin}/">${GLYPH}<span>Local Signals</span></a><nav><a href="${origin}/">Map</a><a href="${origin}/alerts">Alerts</a><a href="${origin}/evidence">Records</a><a href="${origin}/about">About</a><a href="${origin}/agents">For agents</a></nav>${searchBar(origin, meta.hint)}</div></header>
+<main class="in${meta.wide ? " wide" : ""}">${BACK_BTN}${origin === "https://" + OLD_HOST ? MOVED_NOTE : ""}${snap && snap.outages && snap.outages.stale_at ? `<p class="stale" role="status" style="background:var(--warnbg);border-radius:8px;padding:10px 14px">The state's live outage feed isn't answering right now. Outage numbers here are from its last reading, ${esc(when(snap.outages.stale_at))}.</p>` : ""}${dashes(body)}</main><footer><div class="in">
 <!-- (Dec 9, owner: "The bottom of this page just all blends together") the links in three groups people can scan, then the small print -->
 <nav class="fcols" aria-label="More from Local Signals"><div><b>For you</b><a href="${origin}/alerts">Outage alerts</a><a href="${origin}/help">Help</a><a href="${origin}/ready">Outage plan</a><a href="${origin}/weekly">Weekly episode</a></div>
 <div><b>The data</b><a href="${origin}/reliability">Reliability by county</a><a href="${origin}/evidence">Outage records</a><a href="${origin}/prices">Electricity prices</a><a href="${origin}/data">Free data</a><a href="${origin}/news">The Local Signal</a></div>
@@ -607,7 +608,22 @@ function zipPage(origin, z, snap, x = {}) {
     homeCard = homeStepsHtml({ origin, esc, zip: z.zip, county: cslug, since, low, near, open: z.out >= SIGNIFICANT, share: shareSteps, checked: when(snap.fetched).replace(/^\w{3} \w{3} \d{1,2}, /, "") });
   }
   const aka = AKA[z.zip] && AKA[z.zip] !== place ? AKA[z.zip] : "";   // (Dec 13) the community name people search, beside the postal one
-  return page(origin, `${aka ? aka + (place ? " (" + place + ")" : "") + ", MD " : place ? place + (/^20[05]\d\d$/.test(z.zip) ? ", DC " : ", MD ") : "ZIP "}${z.zip} power outage today - ${UPD} - Local Signals`, `<h1 class="zh">${zip}${aka ? " · " + esc(aka) : place ? " · " + esc(place) : ""}<span class="zh-t">power outage today</span></h1>${aka && place ? `<p class="sub" style="margin:-4px 0 6px">Postal name: ${esc(place)}</p>` : ""}
+  // (Dec 14, owner: "YES") home base: the Weather Desk banner (color and icon follow the area's weather), the power badge, "Around you"
+  // (nearby ZIP codes on the map) and the side panel (weather, Be ready or what to do while out, a how-to, today's Short) - src/home_base.js
+  const hbHour = +new Date().toLocaleString("en-US", { timeZone: "America/New_York", hour: "numeric", hour12: false }) % 24;
+  const wsig = sig.find(s0 => s0.kind === "weather"), hbWarn = wsig && wsig.level !== "ok" && wsig.level !== "unknown" ? short(wsig.text, 60) : "";
+  const hbSky = x.sky && Date.now() - Date.parse(x.sky.hour) < 3 * 36e5 ? x.sky : null;
+  const hbK = wxKind(hbSky, Number.isFinite(x.low) ? x.low : null, hbWarn, hbHour);
+  const hbA = hbAround(z.zip, zz => { const r0 = forZip(zz, snap); return r0 ? r0.out : 0; });
+  const hbPlace = aka || place;
+  const hbTop = hbBanner({ kind: hbK, kicker: c ? `Your area · ${c.name}` : "Your area", h1: "%%H1%%", badgeHtml: hbBadge(z.out, zErr, ZIP_FEW), sky: hbSky,
+    updated: snap.fetched ? `Updated ${when(snap.fetched).replace(/^\w{3} \w{3} \d{1,2}, /, "")} · every 15 min` : "" });
+  const hbAroundHtml = hbA && hbA.pts.length > 1 ? `<section class="hb-card hb-in" style="animation-delay:.04s"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap"><div class="hb-h" style="margin:0">Around you</div><span class="src" style="margin:0">Is it just you, or the neighborhood?</span></div>
+${hbAreaSvg(hbA, c ? c.slug : "", origin, ZIP_FEW)}<p style="margin:10px 0 0;font-size:15px">${esc(hbAreaLine(hbA))}</p><div class="hb-leg"><span><i style="background:#22A06B"></i>Power on</span><span><i style="background:#F59E0B"></i>Some homes out</span><span><i style="background:#14213D"></i>You</span><span>Tap a dot for that ZIP</span></div></section>` : "";
+  const hbSideHtml = hbSide({ origin, kind: hbK, place: hbPlace, sky: hbSky, low: Number.isFinite(x.low) ? x.low : null, warn: hbWarn, out: zErr ? 0 : z.out, zip: z.zip,
+    howto: z.out > 0 ? { url: `${origin}/help/long-outage`, title: "A long outage: where to go" } : { url: `${origin}/help/just-me`, title: "Power out, but the map shows nothing?" },
+    short: x.short ? shortHtml(x.short) : "" });
+  return page(origin, `${aka ? aka + (place ? " (" + place + ")" : "") + ", MD " : place ? place + (/^20[05]\d\d$/.test(z.zip) ? ", DC " : ", MD ") : "ZIP "}${z.zip} power outage today - ${UPD} - Local Signals`, `${hbTop.replace("%%H1%%", `<h1 class="zh">${zip}${aka ? " · " + esc(aka) : place ? " · " + esc(place) : ""}<span class="zh-t">power outage today</span></h1>`)}<style>${HB_CSS}.hb-grid .status .bar{display:none}.hb-grid .status{border-width:1px!important;border-radius:14px}</style><div class="hb-grid"><div>${hbAroundHtml}${hbSideHtml.replace('class="hb-side hb-side-d"', 'class="hb-side hb-side-m"')}${aka && place ? `<p class="sub" style="margin:-4px 0 6px">Postal name: ${esc(place)}</p>` : ""}
 <p class="sub">${c ? `<a href="${origin}/county/${c.slug}">${esc(c.name)}</a> · ` : ""}${town ? `<a href="${origin}/town/${town.slug}">All of ${esc(town.name)}</a> · ` : ""}checked ${esc(when(snap.fetched))} · ${UPD}</p>
 <section class="status zs" style="border-color:${st[0]}"><div class="bar" style="background:${st[0]}">${st[1]}${st[2]}${shareIcon(shareText, `${origin}/zip/${z.zip}`)}</div><div class="body">
 ${z.out === 0 && !zErr ? `<p class="zs-h" style="color:${st[0]}">Power is on</p>` : ""}${z.out > 0 ? `<p class="big num">${fmtN(z.out)} <span style="font-size:16px;font-weight:600">${z.out === 1 ? "customer" : "customers"} out</span></p>` : ""}
@@ -644,7 +660,7 @@ ${(() => {   // (Dec 13) the questions people search, from this ZIP's own number
 <h2 style="margin-bottom:0">More for ${zip}</h2>
 <a class="act" rel="nofollow" href="${origin}/evidence/${zip}">${SVGI.doc}<span><b>Need proof of an outage?</b><small>A printable record for a claim or complaint</small></span></a>
 <a class="act" href="${origin}/alerts">${SVGI.bell}<span><b>Know when your fridge and Wi-Fi lose power</b><small>An alert when it goes out, and when it's back</small></span></a>
-<p class="src">Source: <a href="${esc(z.link)}" rel="noopener">${esc(z.source)}</a>. Counts are by ZIP code, not any one address.</p>`, snap, { desc: `${shareText} ${evergreen(place ? `${place}, MD ${z.zip}` : `ZIP ${z.zip}`, c ? [c.slug] : [])}`, url: `${origin}/zip/${z.zip}`, image: card ? `${origin}/og/zip/${z.zip}.png?v=${Math.floor(Date.now() / 18e5)}` : null });
+<p class="src">Source: <a href="${esc(z.link)}" rel="noopener">${esc(z.source)}</a>. Counts are by ZIP code, not any one address.</p></div>${hbSideHtml}</div>`, snap, { wide: true, desc: `${shareText} ${evergreen(place ? `${place}, MD ${z.zip}` : `ZIP ${z.zip}`, c ? [c.slug] : [])}`, url: `${origin}/zip/${z.zip}`, image: card ? `${origin}/og/zip/${z.zip}.png?v=${Math.floor(Date.now() / 18e5)}` : null });
 }
 async function cachedJson(ctx, key, make, maxAge = 900) {   // (Dec 4) the slow parts of the ZIP page (history, reliability) are kept 15 minutes at the edge
   const c = typeof caches !== "undefined" && caches.default;
@@ -1771,7 +1787,10 @@ ${EPISODE_JS}`, null, { desc: eps.length ? `Local Signals Weekly, ${md(eps[0].da
       const restore = help ? help.restore : null;
       const river = pl.county && pl.county.wssc && env && env.DB ? await cachedJson(ctx, `${origin}/__river`, async () => { try { return await riverStatus(env); } catch (e) { return null; } }) : null;
       const low = pl.county && env && env.DB ? await cachedJson(ctx, `${origin}/__low/${pl.county.slug}`, async () => ({ v: await tonightLow(env, pl.county.slug) }), 900).then(x => x && Number.isFinite(x.v) ? x.v : null).catch(() => null) : null;   // (Dec 10) tonight's frost level
-      return zipPage(origin, r, s, { county: pl.county, place: pl.place, cr: pl.county ? forCounty(pl.county.slug, s) : null, ...more, river, restore, help, low, email: emailOn(env) });
+      // (Dec 14) home base: the county's latest sky and temperature (sky_hour) and today's Short, each kept 15 minutes at the edge
+      const sky = pl.county && env && env.DB ? await cachedJson(ctx, `${origin}/__sky/${pl.county.slug}`, async () => { try { return await env.DB.prepare("SELECT temp_f, sky_pct, wx, hour FROM sky_hour WHERE county = ? ORDER BY hour DESC LIMIT 1").bind(pl.county.slug).first(); } catch (e) { return null; } }).catch(() => null) : null;
+      const shortV = env && env.DB ? await cachedJson(ctx, `${origin}/__short`, async () => await latestShort(env)).catch(() => null) : null;
+      return zipPage(origin, r, s, { county: pl.county, place: pl.place, cr: pl.county ? forCounty(pl.county.slug, s) : null, ...more, river, restore, help, low, sky, short: shortV, email: emailOn(env) });
     }
     // (Dec 5, the D1 read limit) crawlers stay off the pages that read the most: records, the API, MCP
     if (path === "/robots.txt") return new Response("User-agent: *\nDisallow: /evidence\nDisallow: /data/files/\nDisallow: /widget/\nDisallow: /weekly/\nDisallow: /api/\nDisallow: /mcp\nDisallow: /reliability/rebuild\nDisallow: /access/list\nDisallow: /owner/\nDisallow: /health/report\nSitemap: " + SITE + "/sitemap.xml\n",

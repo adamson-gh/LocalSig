@@ -1,0 +1,35 @@
+// (Dec 14, owner: "YES") the ZIP page as home base: weather feel, the badge, "Around you", the side panel. node test/test_home_base.mjs
+import * as H from "../src/home_base.js";
+import { ZIP_XY } from "../src/zipcounty.js";
+import W from "../src/worker.js";
+let pass = 0, fail = 0;
+const check = (n, c, d) => { if (c) pass++; else { fail++; console.log("  FAIL " + n, d === undefined ? "" : String(d).slice(0, 300)); } };
+check("ZIP points for Maryland and DC", Object.keys(ZIP_XY).length > 500 && ZIP_XY["20874"] && ZIP_XY["21201"] && ZIP_XY["20001"]);
+check("weather feel: storms beat everything", H.wxKind({ wx: "thunderstorms", temp_f: 80 }, null, "", 15) === "storm");
+check("snow, rain, heat, freezing, cloudy, clear, night", H.wxKind({ wx: "snow" }) === "snow" && H.wxKind({ wx: "rain_showers" }) === "rain" && H.wxKind({ temp_f: 95 }) === "heat"
+  && H.wxKind({ temp_f: 34, sky_pct: 10 }, 18) === "freezing" && H.wxKind({ temp_f: 50, sky_pct: 90 }) === "cloudy" && H.wxKind({ temp_f: 50, sky_pct: 5 }, 40, "", 13) === "clear" && H.wxKind({ temp_f: 50, sky_pct: 5 }, 40, "", 21) === "night");
+check("a weather alert sets the feel", H.wxKind(null, null, "Winter Storm Warning") === "snow" && H.wxKind(null, null, "Excessive Heat Warning") === "heat");
+check("sky in words", H.skyWords({ sky_pct: 80 }) === "Cloudy" && H.skyWords({ wx: "snow" }) === "Snow" && H.skyWords(null) === "");
+check("steps: ready vs out, by weather", /fridge/.test(H.steps("freezing", true)[0]) && /generator indoors/.test(H.steps("freezing", true)[1]) && /faucet/.test(H.steps("freezing", false)[1]));
+check("badge", /Power is on/.test(H.badge(0, false, 25)) && /A few homes out · 3/.test(H.badge(3, false, 25)) && /Power is out · 412 homes/.test(H.badge(412, false, 25)) && /Can't read/.test(H.badge(0, true, 25)));
+const a = H.around("20874", z => ({ "20877": 6, "20886": 3 })[z] || 0);
+check("around: you, and neighbors inside the box", a && a.pts.find(p => p.me && p.zip === "20874") && a.pts.length > 5);
+check("area line, power on", /^2 of \d+ nearby ZIP codes have homes out \(9 in all\)\. Yours is fine\.$/.test(H.areaLine(a)), H.areaLine(a));
+const b = H.around("20874", z => ({ "20874": 412, "20877": 6 })[z] || 0);
+check("area line, out with neighbors", H.areaLine(b) === "It's not just you: your ZIP and 1 nearby is out, 418 homes in all.", H.areaLine(b));
+check("area line, only you", H.areaLine(H.around("20874", z => z === "20874" ? 30 : 0)) === "Just your ZIP so far: the ZIP codes around you have power.");
+const svg = H.areaSvg(b, "montgomery", "https://x.test", 25);
+check("map: you in red when out, neighbors link to their pages, labels", /fill="#DC2626"/.test(svg) && /href="https:\/\/x.test\/zip\/20877"/.test(svg) && /You · 20874 · 412 out/.test(svg) && !/href="https:\/\/x.test\/zip\/20874"/.test(svg));
+const sd = H.side({ origin: "https://x.test", kind: "freezing", place: "Germantown", sky: { temp_f: 27, sky_pct: 5 }, low: 18, warn: "", out: 0, zip: "20874", howto: { url: "/help/just-me", title: "T" }, short: "" });
+check("side: weather, low, hard freeze, steps, plan link", /27°/.test(sd) && /Tonight(&#39;|')s low 18°\. Hard freeze\./.test(sd) && /Be ready tonight/.test(sd) && /ready\?zip=20874/.test(sd) && /No weather alerts/.test(sd));
+check("side: an alert glows", /hb-hot/.test(H.side({ origin: "", kind: "snow", warn: "Winter Storm Warning", out: 5, zip: "20874" })) && /While the power is out/.test(H.side({ origin: "", kind: "snow", warn: "x", out: 5, zip: "20874" })));
+check("banner: the weather's color, the h1 passed whole", /background:#173A5E/.test(H.banner({ kind: "freezing", kicker: "K", h1: "<h1>X</h1>", badgeHtml: "", sky: null, updated: "" })) && /<h1>X<\/h1>/.test(H.banner({ kind: "clear", kicker: "", h1: "<h1>X</h1>" })));
+check("reduced motion turns the effects off", /prefers-reduced-motion:reduce\)\{\.hb-in,\.hb-hot\{animation:none\}/.test(H.HB_CSS));
+// the page itself
+const feed = async u => u.includes("arcgis") ? new Response(JSON.stringify({ features: [{ attributes: { ZIPCODE1: "20874", ZIPName: "Germantown", outages: 412, dt_stamp: Date.UTC(2026, 11, 15, 2) } }, { attributes: { ZIPCODE1: "20877", ZIPName: "Gaithersburg", outages: 6, dt_stamp: Date.UTC(2026, 11, 15, 2) } }] }))
+  : u.includes("opendata") ? new Response(JSON.stringify([{ area: "Montgomery", outages: "418", customers: "391132", percent_out: "0.1", dt_stamp: "2026-12-14T21:00:00.000" }])) : new Response("{}");
+const h = await (await W.fetch(new Request("https://localsignals.org/zip/20874"), {}, { waitUntil: () => {} }, feed)).text();
+check("ZIP page: banner, badge, Around you, the side panel (desktop and phone copies), wide layout", /class="hb"/.test(h) && /Power is out · 412 homes/.test(h) && /Around you/.test(h)
+  && /hb-side hb-side-d/.test(h) && /hb-side hb-side-m/.test(h) && /<main class="in wide">/.test(h) && /While the power is out/.test(h));
+check("ZIP page: the h1 is still the search heading", /<h1 class="zh">20874 · Germantown<span class="zh-t">power outage today<\/span><\/h1>/.test(h));
+console.log(`${pass}/${pass + fail} pass`); if (fail) process.exit(1);

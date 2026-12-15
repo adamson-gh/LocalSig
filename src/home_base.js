@@ -1,0 +1,161 @@
+// (Dec 14, owner: "YES" to the redesign, ZIP pages first) every ZIP page as the visitor's home base: a Weather Desk banner whose color
+// and icon follow the area's weather (sky_hour + tonight's low + the county's weather alert), the power status as one badge, an
+// "Around you" map of nearby ZIP codes (is it just me, or the neighborhood?), and a side panel - weather, Be ready steps matched to
+// the weather (or what to do while the power is out), one how-to, today's Short. Pure: everything comes in as data.
+import { MD_PATHS, DC_PATH } from "./mdmap.js";
+import { ZIP_XY } from "./zipcounty.js";
+
+const esc = x => String(x == null ? "" : x).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const fmt = n => Number(n || 0).toLocaleString("en-US");
+
+/** The sky in words, from the hour's NWS reading. */
+export function skyWords(s) {
+  const w = String((s && s.wx) || "");
+  if (/thunder/.test(w)) return "Thunderstorms";
+  if (/freezing|ice|sleet/.test(w)) return "Freezing rain";
+  if (/snow/.test(w)) return "Snow";
+  if (/rain|drizzle/.test(w)) return "Rain";
+  if (/fog/.test(w)) return "Fog";
+  const p = s && Number.isFinite(s.sky_pct) ? s.sky_pct : null;
+  return p == null ? "" : p >= 70 ? "Cloudy" : p >= 30 ? "Partly cloudy" : "Clear";
+}
+/** Which weather the page should feel like: storm, snow, rain, heat, freezing, cloudy or clear (night: clear shows the moon). */
+export function wxKind(s, low, warn, hour = 12) {
+  const w = String((s && s.wx) || ""), a = String(warn || "").toLowerCase(), t = s && Number.isFinite(s.temp_f) ? s.temp_f : null;
+  if (/thunder/.test(w) || /thunderstorm|tornado|hurricane|tropical/.test(a)) return "storm";
+  if (/snow|freezing|ice|sleet/.test(w) || /winter|snow|ice|blizzard/.test(a)) return "snow";
+  if (/rain|drizzle/.test(w) || /flood|wind/.test(a)) return "rain";
+  if ((t != null && t >= 90) || /heat/.test(a)) return "heat";
+  if ((Number.isFinite(low) && low <= 25) || (t != null && t <= 25) || /freeze|frost|cold|chill/.test(a)) return "freezing";
+  if (s && Number.isFinite(s.sky_pct) && s.sky_pct >= 70) return "cloudy";
+  return hour < 6 || hour >= 17 ? "night" : "clear";
+}
+// band = the banner color, tint = the icon on it, ink = the icon on white
+export const WX = {
+  clear: { band: "#14213D", tint: "#FBBF24", ink: "#B45309" }, night: { band: "#141C33", tint: "#E2E8F0", ink: "#475569" },
+  cloudy: { band: "#2E3A4E", tint: "#CBD5E1", ink: "#64748B" }, rain: { band: "#1E3A5F", tint: "#93C5FD", ink: "#1D4ED8" },
+  snow: { band: "#33475E", tint: "#E0F2FE", ink: "#0369A1" }, storm: { band: "#261F3D", tint: "#C4B5FD", ink: "#6D28D9" },
+  freezing: { band: "#173A5E", tint: "#BAE6FD", ink: "#0369A1" }, heat: { band: "#5B2A16", tint: "#FDBA74", ink: "#C2410C" },
+};
+const ICON = {
+  clear: '<circle cx="24" cy="24" r="9"/><path d="M24 4v6M24 38v6M4 24h6M38 24h6M9.9 9.9l4.2 4.2M33.9 33.9l4.2 4.2M9.9 38.1l4.2-4.2M33.9 14.1l4.2-4.2"/>',
+  night: '<path d="M33 30a13 13 0 0 1-15-19 14 14 0 1 0 19 15 13 13 0 0 1-4 4z"/>',
+  cloudy: '<path d="M14 36h20a8 8 0 0 0 0-16 11 11 0 0 0-21-2A9 9 0 0 0 14 36z"/>',
+  rain: '<path d="M14 30h20a8 8 0 0 0 0-16 11 11 0 0 0-21-2A9 9 0 0 0 14 30z"/><path d="M17 35l-2 6M25 35l-2 6M33 35l-2 6"/>',
+  snow: '<path d="M24 6v36M8.4 15l31.2 18M8.4 33l31.2-18M19 9l5 4 5-4M19 39l5-4 5 4"/>',
+  storm: '<path d="M14 28h20a8 8 0 0 0 0-16 11 11 0 0 0-21-2A9 9 0 0 0 14 28z"/><path d="M25 30l-5 8h7l-4 7"/>',
+  freezing: '<path d="M20 28V9a4 4 0 0 1 8 0v19a8 8 0 1 1-8 0z"/><path d="M24 22v10"/><circle cx="24" cy="34" r="3"/>',
+};
+ICON.heat = ICON.clear;
+export const wxIcon = (kind, size, color, cls = "") => `<svg class="${cls}" width="${size}" height="${size}" viewBox="0 0 48 48" fill="none" stroke="${color}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[kind] || ICON.clear}</svg>`;
+
+// Be ready steps by weather (power on), and while the power is out (one general, one for the weather)
+const READY = {
+  freezing: ["Charge phones and a power bank before bed.", "Let a faucet drip if pipes run along an outside wall."],
+  snow: ["Heavy snow brings down branches: charge up tonight.", "Clear snow from a heat pump's outdoor unit."],
+  storm: ["Charge everything now, before the storm.", "Bring in loose things from outside."],
+  rain: ["Gusts can bring down lines: charge phones now.", "Stay 30 feet from any downed wire."],
+  heat: ["High demand strains the grid: charge up early.", "Know your nearest cooling center."],
+};
+const READY_CALM = ["Charge a power bank so it's ready.", "Know where your flashlight is."];
+const OUT = {
+  freezing: "Close doors to unused rooms to hold heat. Never run a grill or generator indoors.",
+  snow: "Close doors to unused rooms to hold heat. Never run a grill or generator indoors.",
+  heat: "Drink water, and head to a cooling center if it gets too hot inside.",
+  storm: "Stay away from downed wires, and report them to the power company.",
+  rain: "Stay away from downed wires, and report them to the power company.",
+};
+export function steps(kind, out) {
+  return out ? ["Keep the fridge and freezer closed: food stays safe about 4 hours.", OUT[kind] || "Unplug electronics so the surge when power returns can't hurt them."]
+    : READY[kind] || READY_CALM;
+}
+
+/** The badge for the power status. */
+export function badge(out, err, few) {
+  const b = (bg, ink, dot, t) => `<span class="hb-badge" style="background:${bg};color:${ink}"><span style="background:${dot}"></span>${t}</span>`;
+  if (err) return b("#E5E7EB", "#1F2937", "#6B7280", "Can't read outage numbers right now");
+  if (!out) return b("#DCFCE7", "#14532D", "#16A34A", "Power is on");
+  if (out < few) return b("#FEF3C7", "#78350F", "#D97706", `A few homes out · ${fmt(out)}`);
+  return b("#FEE2E2", "#7F1D1D", "#DC2626", `Power is out · ${fmt(out)} ${out === 1 ? "home" : "homes"}`);
+}
+
+/** Nearby ZIP codes on the map around `zip`: [{zip, x, y, out, me}] inside the view box, and the box. */
+export function around(zip, outOf, half = [45, 25]) {
+  const c = ZIP_XY[zip];
+  if (!c) return null;
+  const [hx, hy] = half, box = [c[0] - hx, c[1] - hy, hx * 2, hy * 2];
+  const pts = Object.entries(ZIP_XY).filter(([z, p]) => p[0] >= box[0] && p[0] <= box[0] + box[2] && p[1] >= box[1] && p[1] <= box[1] + box[3])
+    .map(([z, p]) => ({ zip: z, x: p[0], y: p[1], out: Number(outOf(z)) || 0, me: z === zip }));
+  return { box, pts };
+}
+export function areaLine(a) {
+  if (!a) return "";
+  const me = a.pts.find(p => p.me), others = a.pts.filter(p => !p.me), hit = others.filter(p => p.out > 0), total = a.pts.reduce((s, p) => s + p.out, 0);
+  if (me && me.out > 0) return hit.length ? `It's not just you: your ZIP and ${hit.length} nearby ${hit.length === 1 ? "is" : "are"} out, ${fmt(total)} homes in all.`
+    : "Just your ZIP so far: the ZIP codes around you have power.";
+  return hit.length ? `${hit.length} of ${others.length} nearby ZIP codes ${hit.length === 1 ? "has" : "have"} homes out (${fmt(total)} in all). Yours is fine.`
+    : `Power is on all around you: no outages in the ${others.length} nearby ZIP codes.`;
+}
+export function areaSvg(a, county, origin, few) {
+  if (!a) return "";
+  const [x0, y0, w, h] = a.box, k = w / 90;   // sizes scale with the box (90 map units wide by default)
+  const shapes = Object.entries(MD_PATHS).map(([s, d]) => `<path d="${d}" fill="${s === county ? "#E2E8F0" : "#F1F5F9"}" stroke="#FFFFFF" stroke-width="${0.35 * k}" stroke-linejoin="round"/>`).join("")
+    + `<path d="${DC_PATH}" fill="${county === "dc" ? "#E2E8F0" : "#F1F5F9"}" stroke="#FFFFFF" stroke-width="${0.5 * k}"/>`;
+  const dot = p => {
+    const fill = p.me ? (p.out >= few ? "#DC2626" : "#14213D") : p.out > 0 ? "#F59E0B" : "#22A06B";
+    const right = p.x > x0 + w * 0.68, tx = right ? p.x - (p.me ? 2.2 : 1.6) * k : p.x + (p.me ? 2.2 : 1.6) * k;
+    const lab = p.me ? `You · ${p.zip}${p.out > 0 ? " · " + fmt(p.out) + " out" : ""}` : p.out > 0 ? `${p.zip} · ${fmt(p.out)} out` : "";
+    const ring = p.me ? `<circle cx="${p.x}" cy="${p.y}" r="${2.8 * k}" fill="${p.out >= few ? "rgba(220,38,38,.22)" : "rgba(20,33,61,.16)"}"/>` : p.out > 0 ? `<circle cx="${p.x}" cy="${p.y}" r="${1.9 * k}" fill="rgba(245,158,11,.25)"/>` : "";
+    const t = `${p.zip}: ${p.out > 0 ? fmt(p.out) + " out" : "power on"}`;
+    const body = `${ring}<circle cx="${p.x}" cy="${p.y}" r="${(p.me ? 1.35 : 0.95) * k}" fill="${fill}" stroke="#FFFFFF" stroke-width="${0.3 * k}"><title>${esc(t)}</title></circle>${lab ? `<text x="${tx}" y="${p.y + 0.6 * k}"${right ? ' text-anchor="end"' : ""} font-size="${(p.me ? 2 : 1.55) * k}" font-weight="${p.me ? 700 : 600}" fill="#0F172A">${esc(lab)}</text>` : ""}`;
+    return p.me ? body : `<a href="${origin}/zip/${p.zip}" aria-label="${esc(t)}">${body}</a>`;
+  };
+  const pts = a.pts.slice().sort((p, q) => (p.me - q.me) || (p.out - q.out));   // you on top
+  return `<svg viewBox="${x0} ${y0} ${w} ${h}" preserveAspectRatio="xMidYMid slice" class="hb-map" role="img" aria-label="Map of the ZIP codes around you">${shapes}${pts.map(dot).join("")}</svg>`;
+}
+
+export const HB_CSS = `.wide{max-width:1180px}
+.hb{border-radius:16px;color:#fff;padding:22px 24px;position:relative;overflow:hidden;margin:12px 0 18px;transition:background-color .9s ease}
+.hb-bg{position:absolute;right:-16px;top:-26px;opacity:.2}.hb>*:not(.hb-bg){position:relative}
+.hb-k{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#C9D3E6}
+.hb h1.zh{color:#fff;margin:4px 0 0;font-size:34px}.hb h1.zh .zh-t{color:#C9D3E6}
+.hb-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:12px}
+.hb-badge{display:inline-flex;align-items:center;gap:7px;font-size:15px;font-weight:700;padding:6px 12px;border-radius:999px}.hb-badge>span{width:9px;height:9px;border-radius:50%}
+.hb-wx{display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:600}.hb-up{font-size:13px;color:#C9D3E6}
+.hb-grid{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:24px;align-items:start}
+.hb-side-m{display:none}@media (max-width:900px){.hb-grid{grid-template-columns:minmax(0,1fr)}.hb-side-d{display:none}.hb-side-m{display:block}}
+.hb-card{border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 16px;background:var(--bg)}
+.hb-h{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);margin:0 0 8px}
+.hb-map{width:100%;height:auto;aspect-ratio:9/5;display:block;background:#F8FAFC;border-radius:10px}@media (max-width:600px){.hb-map{aspect-ratio:1/1}}
+.hb-leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin-top:8px}.hb-leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.hb-side .hb-card{background:var(--panel,#F6F7F9);border:0}
+.hb-step{display:flex;gap:10px;margin-top:10px;font-size:15px;line-height:1.45}.hb-step b{width:22px;height:22px;border-radius:50%;background:#14213D;color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;flex:none}
+.hb-alert{display:inline-block;font-size:12px;font-weight:600;padding:4px 9px;border-radius:999px;margin-top:8px}
+@keyframes hbup{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}.hb-in{animation:hbup .55s cubic-bezier(.2,.7,.2,1) both}
+@keyframes hbping{0%{box-shadow:0 0 0 0 rgba(245,158,11,.55)}100%{box-shadow:0 0 0 10px rgba(245,158,11,0)}}.hb-hot{animation:hbping 1.8s ease-out 3}
+@media (prefers-reduced-motion:reduce){.hb-in,.hb-hot{animation:none}.hb{transition:none}}`;
+
+/** The banner. h1 is the page's own heading, passed in whole. */
+export function banner({ kind, kicker, h1, badgeHtml, sky, updated }) {
+  const W = WX[kind] || WX.clear, sw = sky && (Number.isFinite(sky.temp_f) || skyWords(sky));
+  return `<section class="hb" style="background:${W.band}">${wxIcon(kind, 150, W.tint, "hb-bg")}
+<div class="hb-k">${esc(kicker)}</div>${h1}
+<div class="hb-row">${badgeHtml}${sw ? `<span class="hb-wx">${wxIcon(kind, 22, W.tint)}${Number.isFinite(sky.temp_f) ? Math.round(sky.temp_f) + "°" : ""}${Number.isFinite(sky.temp_f) && skyWords(sky) ? " · " : ""}${esc(skyWords(sky))}</span>` : ""}<span class="hb-up">${esc(updated)}</span></div></section>`;
+}
+
+/** The side panel. */
+export function side({ origin, kind, place, sky, low, warn, out, zip, howto, short, cls = "hb-side-d" }) {
+  const W = WX[kind] || WX.clear, hot = !!warn, st = steps(kind, out > 0);
+  const tonight = Number.isFinite(low) ? `Tonight's low ${Math.round(low)}°${low <= 28 ? ". Hard freeze." : "."}` : "";
+  const weather = (sky && (Number.isFinite(sky.temp_f) || skyWords(sky))) || tonight || warn ? `<div class="hb-card hb-in" style="animation-delay:.05s">
+<div style="display:flex;align-items:center;gap:12px">${wxIcon(kind, 34, W.ink)}<div>${sky && Number.isFinite(sky.temp_f) ? `<div style="font-size:22px;font-weight:700">${Math.round(sky.temp_f)}°</div>` : ""}<div style="font-size:14px;color:var(--mute)">${esc(skyWords(sky) || "Weather")}${place ? " in " + esc(place) : ""}</div></div></div>
+${tonight ? `<div style="font-size:15px;margin-top:10px">${esc(tonight)}</div>` : ""}
+<div class="hb-alert${hot ? " hb-hot" : ""}" style="background:${hot ? "#FEF3C7" : "#ECFDF5"};color:${hot ? "#92400E" : "#065F46"}">${esc(warn || "No weather alerts")}</div>
+<div class="src" style="margin-top:8px">National Weather Service</div></div>` : "";
+  return `<aside class="hb-side ${cls}">${weather}
+<div class="hb-card hb-in" style="animation-delay:.12s"><div class="hb-h">${out > 0 ? "While the power is out" : "Be ready tonight"}</div>
+${st.map((t, i) => `<div class="hb-step"><b>${i + 1}</b><span>${esc(t)}</span></div>`).join("")}
+<p style="margin:12px 0 0"><a href="${origin}/ready?zip=${esc(zip)}" style="font-weight:600">Make your outage plan →</a></p></div>
+${howto ? `<div class="hb-card hb-in" style="animation-delay:.19s"><div class="src" style="margin:0">How-to</div><a href="${esc(howto.url)}" style="font-size:16px;font-weight:600">${esc(howto.title)}</a></div>` : ""}
+${short ? `<div class="hb-in" style="animation-delay:.26s">${short}</div>` : ""}</aside>`;
+}
