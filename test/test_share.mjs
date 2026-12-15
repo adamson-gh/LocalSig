@@ -19,7 +19,7 @@ check("the description tag matches, not the site-wide line", /out in ZIP 21201/.
 const q = await (await get("/zip/20850")).text();
 check("quiet ZIP: 'No reported power outages ... right now'", /data-text="No reported power outages in ZIP 20850[^"]* right now\."/.test(q));
 const c = await (await get("/county/montgomery")).text();
-check("county page: share with its status", /class="share" data-text="Montgomery County: [^"]+" data-url="https:\/\/localsig.test\/county\/montgomery"/.test(c) && /^Montgomery County: /.test(og(c, "og:description") || ""));
+check("county page: share with its status", /class="shi noprint" aria-label="Share" title="Share" data-text="Montgomery County: [^"]+" data-url="https:\/\/localsig.test\/county\/montgomery"/.test(c) && /^Montgomery County: /.test(og(c, "og:description") || ""));
 const home = await (await get("/about")).text();
 check("other pages keep the site-wide preview", /Power outages, weather alerts/.test(og(home, "og:description") || "") && og(home, "og:image") === "https://localsig.test/apple-touch-icon.png");
 const b = shareButton('a "quoted" <tag>', "https://x.test/?a=1&b=2");

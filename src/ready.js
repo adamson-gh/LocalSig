@@ -1,7 +1,7 @@
 import { POWER_BY_COUNTY, lineOf } from "./free_ways.js";   // (Dec 12) the free answers name the county's power companies
 import { PRODUCTS, ASSOCIATE_NOTE, PAID_NOTE, storeWords, hasAmazon, ART, SPONSORS, ESSENTIALS, ESS_ART } from "./products.js";
 import { hm } from "./hours.js";
-import { HB_CSS, banner as hbBanner, wxIcon, WX, skyWords } from "./home_base.js";
+import { HB_CSS, FORM_CSS, banner as hbBanner, wxIcon, WX, skyWords } from "./home_base.js";
 import { quoteHtml } from "./quote.js";
 // (Dec 7, owner: "Yes") Be ready: how much backup power would you need? Two taps - how long (from the ZIP's own typical outage)
 // and what to keep running (typical averages built in). Nobody types watts. No products yet: a slot for labeled paid links later.
@@ -116,7 +116,7 @@ export function readyBody({ origin, zip, place, typical, esc, longest, outNow = 
   const good = GOOD.map(id => ESSENTIALS.find(p => p.id === id)).filter(p => p && p.url);
   // (Dec 15, owner: "remove ... weather widget on be ready page") no tonight card here; the banner still follows the weather
   const side = `<aside class="hb-side">
-${good.length ? `<div class="hb-card hb-in" style="animation-delay:.16s"><div class="hb-h">Good to have</div>${good.map(p => `<div style="display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:15px"><span>${esc(p.what || p.name)}</span><span id="ess"><a href="${esc(p.url)}" target="_blank" rel="sponsored noopener" data-id="${esc(p.id)}" style="font-weight:600;white-space:nowrap">See one</a> <span class="paid">Paid link</span></span></div>`).join("")}
+${good.length ? `<div class="hb-card hb-in" style="animation-delay:.16s"><div class="hb-h">Good to have</div>${good.map(p => `<div style="display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:15px"><span>${esc(p.what || p.name)}</span><span id="ess" style="white-space:nowrap;flex:none"><a href="${esc(p.url)}" target="_blank" rel="sponsored noopener" data-id="${esc(p.id)}" style="font-weight:600;white-space:nowrap">See one</a> <span class="paid">Paid link</span></span></div>`).join("")}
 <p class="src" style="margin:8px 0 0">${esc(PAID_NOTE)}${good.some(p => p.store === "Amazon") ? " " + esc(ASSOCIATE_NOTE) : ""}</p></div>` : ""}
 <a class="hb-card hb-in" style="animation-delay:.22s;display:flex;justify-content:space-between;align-items:center;text-decoration:none;color:inherit" href="${origin}/quote${zip ? "?zip=" + esc(zip) : ""}"><span><span class="src" style="margin:0;display:block">Whole-home backup</span><b style="font-size:16px">Ask for a whole-home quote</b></span><span aria-hidden="true" style="font-size:20px">→</span></a>
 <p><a href="${origin}/${zip ? "zip/" + esc(zip) : "help/just-me"}" style="font-weight:600">Power out right now? What to do →</a></p></aside>`;
@@ -202,7 +202,7 @@ export function quotePageBody({ origin, esc, zip = "", place = "", county = "", 
 <p class="spn" style="font-size:18px;margin:8px 0 2px"><span class="sp">Sponsored</span> <b>${esc(sp.name)}</b></p><p class="src" style="margin:0">${esc(sp.line)}</p>
 <p class="pl"><a class="go" href="tel:${esc(String(sp.phone).replace(/[^\d]/g, ""))}" rel="sponsored" data-id="sponsor-${esc(county)}-call">Call ${esc(sp.phone)}</a><a class="go2" href="${esc(sp.url)}" target="_blank" rel="sponsored noopener" data-id="sponsor-${esc(county)}-site">Visit their site</a></p></div>`
     : /^https:\/\//.test(kohler) ? `<div class="hb-card hb-in"><p class="pl kq" style="margin:0"><a class="go2" href="${esc(kohler)}" target="_blank" rel="sponsored noopener" data-id="kohler-quote">Homeowner? Free Kohler standby quote</a><span class="paid">Paid link</span></p></div>` : "";
-  return `${top}<style>${HB_CSS}#quote>h2{display:none}</style><div class="hb-grid"><div>${quoteHtml(esc, zip, county)}${zip ? `<p><a href="${origin}/zip/${esc(zip)}">Back to ZIP ${esc(zip)}${place ? " (" + esc(place) + ")" : ""}</a></p>` : ""}</div>
+  return `${top}<style>${HB_CSS}${FORM_CSS}#quote>h2{display:none}</style><div class="hb-grid"><div>${quoteHtml(esc, zip, county).replace('<section id="quote" class="card">', '<section id="quote" class="card hb-form">').replace("A standby generator or home battery wired to your panel. ", "")}${zip ? `<p><a href="${origin}/zip/${esc(zip)}">Back to ZIP ${esc(zip)}${place ? " (" + esc(place) + ")" : ""}</a></p>` : ""}</div>
 <aside class="hb-side">${spot}<div class="hb-card hb-in" style="animation-delay:.1s"><div class="hb-h">Before you ask</div><p style="margin:0;font-size:15px;line-height:1.5">${typLong ? `Outages here usually last about ${esc(typLong)}. ` : ""}For a typical outage, most homes are covered by a small power station. Whole-home backup makes sense if outages here run long, or someone depends on power.</p>
 <p style="margin:10px 0 0"><a href="${origin}/ready${zip ? "?zip=" + esc(zip) : ""}" style="font-weight:600">Size a smaller option first →</a></p></div>
 <script>document.querySelectorAll('a[data-id]').forEach(function(a){a.addEventListener('click',function(){try{navigator.sendBeacon('/api/click',a.dataset.id)}catch(e){}})})</script></aside></div>`;

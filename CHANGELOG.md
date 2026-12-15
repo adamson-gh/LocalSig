@@ -1,4 +1,8 @@
 # Changelog
+## 0.36.0 - 2026-12-15
+- County pages get the ZIP page's principles (owner): the heading is the county's name; share in the banner's corner; "Report an outage" (the county's power companies, call or report online) and "Get alerts" under the badge; the weather / frost / water / grid rows (linked to their source when there's a notice) and the water main heads-up move into the side panel's weather card. The badge no longer says "Normal" (owner: "is it supposed to be normal when that many are out?"): it gives the count and the county's share, amber as soon as any ZIP has 25+ out, red at "act now". Town pages get the share button and the two buttons too.
+- The quote form and the sponsor sign-up form in the new look: a soft rounded panel, full-width rounded fields, the contact choice as pills, a navy button; the quote page drops the sentence the banner already says; the sponsor preview reads "Installer in your county".
+- Be ready: "See one · Paid link" stays on one line beside each "Good to have" item.
 ## 0.35.11 - 2026-12-15
 - Be ready's "Your plan" section calmed down to match (owner): no bright blue header or heavy border - a soft rounded panel with a quiet "Your plan" label; each item a white rounded card; the labels read in sentence case as small soft pills ("Free option", "Battery optional", "Needs battery"); "Count it anyway" is a pill button.
 ## 0.35.10 - 2026-12-15

@@ -1,4 +1,4 @@
-import { HB_CSS, banner as hbBanner } from "./home_base.js";
+import { HB_CSS, FORM_CSS, banner as hbBanner } from "./home_base.js";
 // (Dec 13, owner: "yes that sounds right") the county sponsor sign-up, so no one has to call anyone. Rule, as agreed:
 // sponsors sign up on /sponsor, pay through the owner's PayPal subscription link, and their spot goes live only after the owner
 // approves it in Morty (declined = the owner refunds in PayPal). One sponsor per county, on the quote page (Be ready's whole-home tile until Dec 15), labeled
@@ -84,7 +84,7 @@ export function sponsorBody({ origin, esc, views = [], taken = [], pick = "" }) 
   // works, why they trust it, and the price beside it. The public view counts are gone; sponsors get a private monthly count instead.
   const hero = hbBanner({ kind: "clear", kicker: "For licensed installers", h1: "<h1>Sponsor your county</h1>", badgeHtml: "", sky: null, updated: "" })
     .replace(/<svg class="hb-bg"[\s\S]*?<\/svg>/, "").replace('<div class="hb-row">', '<p style="margin:8px 0 0;font-size:19px;font-weight:700;max-width:680px;line-height:1.35">Be the installer homeowners see when they ask for a quote.</p><p style="margin:6px 0 0;font-size:16px;color:#DCE3EF;max-width:640px;line-height:1.5">One sponsor per county, on the Local Signals quote page. Homeowners call or visit you directly.</p><div class="hb-row" style="display:none">');
-  return `${hero}<style>${HB_CSS}</style><div class="hb-grid"><div>
+  return `${hero}<style>${HB_CSS}${FORM_CSS}</style><div class="hb-grid"><div>
 <section class="card"><h2>What homeowners see</h2>
 <div class="sp-demo" aria-label="How the spot looks"><p class="kind">Installer in your county</p><p><span class="sp">Sponsored</span> <b>Your Business Name</b></p><p class="src">Installs standby generators and home batteries</p><p><span class="go">Call 301-555-0100</span> <span class="go2">Visit their site</span></p></div>
 <p class="src">Beside the whole-home quote form, shown only to visitors whose ZIP is in your county. Always labeled Sponsored.</p></section>
@@ -101,9 +101,9 @@ export function sponsorBody({ origin, esc, views = [], taken = [], pick = "" }) 
 <details><summary>Can I change what my spot says?</summary><p>Yes. Reply to our email with the new wording and we'll update it.</p></details>
 <details><summary>What if my county is taken?</summary><p>One sponsor per county keeps the spot yours alone. If it frees up, it opens here again.</p></details>
 <details><summary>Do you share visitors' details with me?</summary><p>No. Local Signals keeps nothing about who visitors are. You get counts, and people contact you directly.</p></details></section>
-<section class="card" id="join"><p class="pp-n">Step 1 of 2</p><h2>Your spot</h2>
+<section class="card hb-form" id="join"><p class="pp-n">Step 1 of 2</p><h2>Your spot</h2>
 <p class="src">As you type, the preview shows what homeowners will see.</p>
-<div class="sp-demo sp-live" aria-live="polite"><p class="kind">Whole-home backup</p><p><span class="sp">Sponsored</span> <b id="pvn">Your Business Name</b></p><p class="src" id="pvl">One line about what you install</p><p><span class="go" id="pvp">Call your number</span> <span class="go2">Visit their site</span></p></div>
+<div class="sp-demo sp-live" aria-live="polite"><p class="kind">Installer in your county</p><p><span class="sp">Sponsored</span> <b id="pvn">Your Business Name</b></p><p class="src" id="pvl">One line about what you install</p><p><span class="go" id="pvp">Call your number</span> <span class="go2">Visit their site</span></p></div>
 <form id="spf" novalidate><div class="qg">
 <label class="w2">County <select name="county" required><option value="">Choose</option>${opts}</select></label>
 <label class="w2">Business name <input name="business" maxlength="80" required></label>

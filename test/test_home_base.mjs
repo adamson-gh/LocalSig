@@ -37,7 +37,8 @@ check("banner: share in the corner, Report an outage (main during an outage) wit
 const tw = await (await W.fetch(new Request("https://localsignals.org/town/gaithersburg"), {}, { waitUntil: () => {} }, feed)).text();
 check("town page: banner, its ZIPs on the map, a calm badge, Be ready (not 'while out') under 1,000", /class="hb"/.test(tw) && /Around Gaithersburg/.test(tw) && /<h1>Gaithersburg, MD power outage today<\/h1>/.test(tw) && /Be ready tonight/.test(tw) && /<main class="in wide">/.test(tw));
 const cp = await (await W.fetch(new Request("https://localsignals.org/county/montgomery"), {}, { waitUntil: () => {} }, feed)).text();
-check("county page: banner, its ZIPs, 'Normal' when the county is all clear", /ZIP codes in Montgomery County/.test(cp) && /Normal · 418 homes out/.test(cp) && /Be ready tonight/.test(cp) && /<h1>Montgomery County power outage today<\/h1>/.test(cp), (cp.match(/hb-badge[^>]*>[\s\S]{0,120}/) || [])[0]);
+check("county page: banner with share and Report an outage, its ZIPs, the count and share of the county (amber when a ZIP has 25+ out), rows in the weather card", /ZIP codes in Montgomery County/.test(cp) && /418 homes out · 0\.1% of the county/.test(cp) && /background:#FEF3C7/.test(cp) && /<h1>Montgomery County<\/h1>/.test(cp)
+  && /class="hb-share"/.test(cp) && /<summary>Report an outage<\/summary>/.test(cp) && /class="hb-rows"/.test(cp) && !/Normal · /.test(cp), (cp.match(/hb-badge[^>]*>[\s\S]{0,120}/) || [])[0]);
 // (Dec 15, ship 3) the home page
 const hp = await (await W.fetch(new Request("https://localsignals.org/"), {}, { waitUntil: () => {} }, feed)).text();
 check("home: the banner with the statewide count, a calm badge, weather across Maryland, hardest hit, the map's heading kept", /class="hb"/.test(hp) && /418 homes without power/.test(hp) && /Normal · 0\.11% of Maryland/.test(hp)

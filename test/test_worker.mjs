@@ -118,7 +118,7 @@ check("every source down: still answers, saying what couldn't be read (never 'al
   const z = await (await call("/zip/20020")).text();
   check("DC ZIP page: live count from DC GIS, Pepco's number, credited to Open Data DC", /46/.test(z) && /District of Columbia/.test(z) && /1-877-737-2662/.test(z) && /Open Data DC/.test(z), (z.match(/<h1[^]*?<\/h1>/) || [""])[0]);
   const c = await (await call("/county/dc")).text();
-  check("District page: the District's total, its ZIP codes", /<h1>District of Columbia power outage today<\/h1>/.test(c) && /58/.test(c) && /\/zip\/20020/.test(c), [/<h1>District of Columbia power outage today<\/h1>/.test(c), /58/.test(c), /\/zip\/20020/.test(c), (c.match(/<h1[^>]*>[^<]*/)||[""])[0]]);
+  check("District page: the District's total, its ZIP codes", /<h1>District of Columbia<\/h1>/.test(c) && /58/.test(c) && /\/zip\/20020/.test(c), [/<h1>District of Columbia<\/h1>/.test(c), /58/.test(c), /\/zip\/20020/.test(c), (c.match(/<h1[^>]*>[^<]*/)||[""])[0]]);
   const mdz = await (await call("/zip/21201")).text();
   check("DC titles say DC, no Maryland history link or estimate", /<title>Washington, DC 20020 power outage today/.test(z) && /District's outage feed/.test(z) && /<title>Washington, DC power outage today/.test(c) && !/\/history\/county\/dc/.test(c) && !/How long it may last/.test(z));
   const hm = await (await call("/")).text();

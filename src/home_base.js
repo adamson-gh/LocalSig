@@ -236,7 +236,14 @@ ${top.length ? `<div class="hb-card hb-in" style="animation-delay:.1s"><div clas
 const telOf = p => String(p).split(/[;(]/)[0].replace(/[A-Z]/gi, ch => "22233344455566677778889999"["abcdefghijklmnopqrstuvwxyz".indexOf(ch.toLowerCase())] || "").replace(/[^\d]/g, "");
 export function actions({ origin, zip, cos, alerts, out }) {
   const rep = `<details class="hb-dd${out ? " pri" : ""}"><summary>Report an outage</summary><div class="hb-pop">${cos.length ? `${cos.length > 1 ? `<p class="src" style="margin:0 0 4px">Yours is the one on your bill.</p>` : ""}${cos.map(c => `<div class="hb-co"><b>${esc(c.name)}</b><span><a href="tel:${telOf(c.phone)}">Call ${esc(c.phone.split(/;/)[0])}</a>${c.map ? `<a href="${esc(c.map)}" target="_blank" rel="noopener">Report online</a>` : ""}</span></div>`).join("")}`
-    : `<p style="margin:0">Call the power company on your bill.</p>`}<p style="margin:8px 0 0"><a href="${origin}/help/just-me?zip=${esc(zip)}">Out at home, but nothing on the map?</a></p></div></details>`;
+    : `<p style="margin:0">Call the power company on your bill.</p>`}<p style="margin:8px 0 0"><a href="${origin}/help/just-me${zip ? "?zip=" + esc(zip) : ""}">Out at home, but nothing on the map?</a></p></div></details>`;
   const al = `<details class="hb-dd"><summary>Get alerts</summary><div class="hb-pop">${alerts}</div></details>`;
   return `<div class="hb-acts">${rep}${al}</div>`;
 }
+
+// (Dec 15, owner: "apply new design to Get a whole home backup quote ... and the sponsor sign-up page") the forms in the new look
+export const FORM_CSS = `.hb-form.hb-form{border:0;background:var(--band);border-radius:14px;padding:18px}.hb-form label{font-size:14px;font-weight:600}
+.hb-form input:not([type=radio]):not([type=checkbox]),.hb-form select{width:100%!important;max-width:none!important;min-height:48px;border:1px solid var(--line)!important;border-radius:10px!important;padding:0 12px!important;background:var(--bg);font:inherit;box-sizing:border-box;margin-top:6px}
+.hb-form .qm label{border:1.5px solid var(--line);border-radius:999px;padding:0 14px;min-height:42px;background:var(--bg);font-weight:600;margin:6px 8px 0 0!important}.hb-form .qm label:has(input:checked){border-color:#14213D;background:#14213D;color:#fff}
+.hb-form .qm input{accent-color:#fff}.hb-form .qc{font-weight:400}.hb-form button[type=submit],.hb-form form>button,.hb-form #qf button{background:#14213D!important;color:#fff;border:0;border-radius:10px!important;min-height:48px;padding:0 22px;font-weight:700}
+@media (max-width:560px){.hb-form form>button,.hb-form button[type=submit]{width:100%}}`;
