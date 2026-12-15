@@ -445,16 +445,27 @@ function nearPick(z, county) {
 function nearbyZips(origin, z, snap, county, cardShown = false) {   // (Dec 12, owner: "yes") the card's next-door bars replace the tiles; the box stays
   if (!county) return "";
   const pick = nearPick(z, county);
-  if (cardShown) return zipBox(origin, "Check another ZIP code", "ZIP, town or county", "box-zip");
+  if (cardShown) return "";   // (Dec 15, owner: "move ZIP Code check search to the bottom of the page") the box is now at the bottom
   if (!pick.length) return "";
   const st = n => { const r = snap && !snap.zips.error ? forZip(n, snap) : null; const o = r ? r.out || 0 : null;
     return o === null ? "" : o === 0 ? `<small style="color:var(--ok)">power on</small>` : o < ZIP_FEW ? `<small style="color:var(--warn)">a few out</small>` : `<small style="color:var(--bad)">${fmtN(o)} out</small>`; };
-  return `<h2>Other ZIP codes in ${esc(county.name)}</h2><div class="nz" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:8px 0">${pick.map(([n, t]) => `<a href="${origin}/zip/${n}" style="display:flex;flex-direction:column;gap:2px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);text-decoration:none;color:inherit;min-height:44px"><b style="color:var(--link)">${n}</b><span style="font-size:14px">${esc(t || "")}</span>${st(n)}</a>`).join("")}</div>
-${zipBox(origin, "Check another ZIP code", "ZIP, town or county", "box-zip")}`;
+  return `<h2>Other ZIP codes in ${esc(county.name)}</h2><div class="nz" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:8px 0">${pick.map(([n, t]) => `<a href="${origin}/zip/${n}" style="display:flex;flex-direction:column;gap:2px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);text-decoration:none;color:inherit;min-height:44px"><b style="color:var(--link)">${n}</b><span style="font-size:14px">${esc(t || "")}</span>${st(n)}</a>`).join("")}</div>`;
 }
 // (Dec 11, owner: "yes add them") the newest weekly episode, linked from the home and county pages while it's this week's (8 days)
 const epLine = (origin, ep, now = Date.now()) => ep && ep.day && (now - Date.parse(ep.day + "T12:00:00Z")) / 864e5 <= 8
   ? `<p class="src" style="font-size:15px"><a href="${origin}/weekly#w${ep.day}" style="font-weight:700">\u25B6 This week in Maryland outages: the one-minute episode</a></p>` : "";
+// (Dec 15) the home page's lower sections in the Weather Desk look: rounded quiet cards, navy buttons, level pills
+const HL_CSS = `.hl .hb-card{margin:0 0 16px}.hl .hb-card p{margin:0;line-height:1.5;font-size:15px}
+.hl-co{padding:16px 16px 12px}.hl-t th{border-bottom:1px solid var(--line);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}.hl-t td{border-bottom:1px solid var(--line);padding:10px 10px 10px 0}.hl-t tr:last-child td{border-bottom:0}
+.hl-t td:first-child a{font-weight:700;text-decoration:none}.hl-t td:first-child a:hover{text-decoration:underline}.hl-t .dc-row td{border-top:1px dashed var(--line)}
+.hl .lvl{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:700;background:#ECFDF5;color:#065F46;border:0}.hl .lvl.minor,.hl .lvl.notable{background:#FEF3C7;color:#92400E}.hl .lvl.major{background:#FEE2E2;color:#991B1B}.hl .lvl.unknown{background:var(--band);color:var(--soft)}
+.hl-pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}.hl-pair .hb-card{background:var(--band);border:0}@media (max-width:640px){.hl-pair{grid-template-columns:1fr;gap:0}.hl-t td,.hl-t th{font-size:14px}}
+.hl .sc,.hl .wk{background:var(--band);border:0;border-radius:14px;margin:0 0 16px}.hl .sc .t,.hl .wk .t{background:linear-gradient(#14213D,#2b3d66);border-radius:10px}
+.hl .sc button,.hl .wk button{background:#14213D;border-radius:10px}
+.hl .news{border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 16px;background:var(--bg)}.hl .news h2{font-size:20px}
+.hl-pair:has(>.hb-card:only-child){grid-template-columns:1fr}
+.hb-grid form.zb{background:var(--band)!important;border:0!important;border-radius:14px!important}.hb-grid form.zb input{border-width:1.5px!important;border-radius:10px!important}.hb-grid form.zb button{background:#14213D!important;border-radius:10px!important}
+.hb-grid #rp-sum{background:var(--band);box-shadow:none;border-left:4px solid #14213D;border-radius:12px;padding:10px 14px}`;
 function homePage(origin, snap, news = null, ab = "", ep = null, dshort = null, prices = [], hw = null) {   // dshort: not "short" - that is the text shortener used below
   const rows = statewide(snap).sort((a, b) => (b.percent ?? -1) - (a.percent ?? -1));
   // (Nov 28: in the fresh-agent test, agents that only read pages answered weather, water and grid questions from this page alone -
@@ -482,18 +493,28 @@ function homePage(origin, snap, news = null, ab = "", ep = null, dshort = null, 
     : hbBadgeText(tPct < 2 ? "warn" : "bad", `${tPct.toFixed(2)}% of Maryland`);
   const hTopHtml = hbBanner({ kind: hWx.kind, kicker: "Maryland power · right now", h1: `<div style="font-size:30px;font-weight:800;letter-spacing:-.01em;margin-top:4px;line-height:1.15">${known.length ? `${fmtN(tOut)} ${tOut === 1 ? "home" : "homes"} without power` : "Maryland power right now"}</div>`,
     badgeHtml: hBadge + `<span class="hb-wx">${esc(hWx.line)}</span>`, sky: null, updated: snap.fetched ? `Updated ${when(snap.fetched).replace(/^\w{3} \w{3} \d{1,2}, /, "")} · every 15 min` : "" });
-  const hSide = homeSide({ origin, wx: hWx, top: hTop });
+  const hAsOf = snap.fetched ? when(snap.fetched).replace(/^\w{3} \w{3} \d{1,2}, /, "") : "";
+  const hSide = homeSide({ origin, wx: hWx, top: hTop, asOf: hAsOf });
+  // (Dec 15, owner: "swap locations with last 24 hour blurb and ZIP Code search box below it") the replay's "Last 24 hours" text
+  // moves from under the slider to under the ZIP box
+  const hMap = mdMap(origin, rows, true, "MARYLAND POWER OUTAGE MAP", (() => { const d = forCounty("dc", snap), pw = d && d.signals.find(x => x.kind === "power"); return pw ? { percent: pw.percent, out: pw.out } : null; })());
+  const hSum = (hMap.match(/<p id="rp-sum"[^>]*><\/p>/) || [""])[0];
+  const hPrice = homePriceLine(origin, prices, esc);
   return page(origin, "Maryland Power Outage Map, Live by ZIP Code - Local Signals", `${hTopHtml}<style>${HB_CSS}</style><div class="hb-grid"><div><!-- (Dec 11, owner: "adjust the size of heading and turn it into a banner along the top of the map") the heading is the map's banner -->
 <!-- (Dec 9, owner: "yes") the map is the centre of the home page: right under the heading; the search is the menu box on every page -->
-${mdMap(origin, rows, true, "MARYLAND POWER OUTAGE MAP", (() => { const d = forCounty("dc", snap), pw = d && d.signals.find(x => x.kind === "power"); return pw ? { percent: pw.percent, out: pw.out } : null; })())}${ab === "b" ? `<p class="src">Maryland only - other states aren't covered.</p>` : ""}
-${zipBox(origin, "Your ZIP code: power now, how reliable it's been, alerts", "e.g. 20874", "box-home")}${hSide.replace('class="hb-side hb-side-d"', 'class="hb-side hb-side-m"')}
-${shortHtml(dshort)}${ep && ep.video_id ? "" : epLine(origin, ep)}${grid ? `<p class="src"><b>Grid (PJM, the whole region):</b> ${esc(grid.text.replace(/ - outages here are local.*$/, "."))}</p>` : ""}
-<table><tr><th>County</th><th>Without power</th><th>Weather &amp; water alerts</th></tr>${rows.map(r => `<tr><td><a href="${origin}/county/${r.slug}">${esc(r.name)}</a></td><td class="num">${r.percent === null ? "?" : esc(r.percent) + "% (" + esc(Number(r.out).toLocaleString("en-US")) + ")"} ${lvl(r.level)}</td><td>${alerts(r.slug)}</td></tr>`).join("")}${(() => {   // (Dec 14, owner: "Go" - add DC) the District under Maryland's counties
+${hSum ? hMap.replace(hSum, "") : hMap}${ab === "b" ? `<p class="src">Maryland only - other states aren't covered.</p>` : ""}
+${zipBox(origin, "Your ZIP code: power now, how reliable it's been, alerts", "e.g. 20874", "box-home")}${hSum.replace('style="margin:-7px 0 29px"', 'style="margin:4px 0 18px"')}${hSide.replace('class="hb-side hb-side-d"', 'class="hb-side hb-side-m"')}
+<div class="hl"><style>${HL_CSS}</style><!-- (Dec 15, owner: "update the entire remaining lower sections of the map page") the Weather Desk look -->
+${shortHtml(dshort)}${ep && ep.video_id ? "" : epLine(origin, ep)}
+<section class="hb-card hl-co"><div class="hb-h">Every county · power right now</div>
+<table class="hl-t"><tr><th>County</th><th>Without power</th><th>Weather &amp; water alerts</th></tr>${rows.map(r => `<tr><td><a href="${origin}/county/${r.slug}">${esc(r.name)}</a></td><td class="num">${r.percent === null ? "?" : esc(r.percent) + "% (" + esc(Number(r.out).toLocaleString("en-US")) + ")"} ${lvl(r.level)}</td><td>${alerts(r.slug)}</td></tr>`).join("")}${(() => {   // (Dec 14, owner: "Go" - add DC) the District under Maryland's counties
   const d = forCounty("dc", snap), pw = d && d.signals.find(x => x.kind === "power");
   return pw ? `<tr class="dc-row"><td><a href="${origin}/county/dc">Washington, DC</a></td><td class="num">${pw.percent == null ? "?" : esc(pw.percent) + "% (" + esc(Number(pw.out).toLocaleString("en-US")) + ")"} ${lvl(pw.level)}</td><td>${alerts("dc")}</td></tr>` : ""; })()}</table>
-${homePriceLine(origin, prices, esc)}${weeklyCardHtml(origin, ep)}<!-- (Dec 12, owner: the weekly episode below the county list, tap to play, past episodes linked) -->
+<p class="src" style="margin:10px 0 0">Tap a county for its towns and ZIP codes${hAsOf ? ` · as of ${esc(hAsOf)}` : ""}.</p></section>
+${grid || hPrice ? `<div class="hl-pair">${grid ? `<div class="hb-card"><div class="hb-h">The grid · PJM, the whole region</div><p>${esc(grid.text.replace(/ - outages here are local.*$/, "."))}</p></div>` : ""}${hPrice ? `<div class="hb-card"><div class="hb-h">Electricity prices</div><p>${hPrice.replace(/^<p[^>]*><b>Electricity prices:<\/b>\s*/, "").replace(/<\/p>\s*$/, "")}</p></div>` : ""}</div>` : ""}
+${weeklyCardHtml(origin, ep)}<!-- (Dec 12, owner: the weekly episode below the county list, tap to play, past episodes linked) -->
 ${newsHtml(origin, news, esc)}
-</div>${hSide}</div>
+</div></div>${hSide}</div>
 `, snap, { wide: true, hint: "20874 or Germantown" });
 }
 // (Dec 9, owner: "start with #1" - organic traffic) titles and descriptions read like what people search during an outage
@@ -717,6 +738,7 @@ ${recent.length ? `<table><tr><th>Started</th><th>Lasted</th><th style="text-ali
 <h2 style="margin-bottom:0">More for ${zip}</h2>
 <a class="act" rel="nofollow" href="${origin}/evidence/${zip}">${SVGI.doc}<span><b>Need proof of an outage?</b><small>A printable record for a claim or complaint</small></span></a>
 <a class="act" href="${origin}/alerts">${SVGI.bell}<span><b>Know when your fridge and Wi-Fi lose power</b><small>An alert when it goes out, and when it's back</small></span></a>
+${zipBox(origin, "Check another ZIP code", "ZIP, town or county", "box-zip")}
 <p class="src">Source: <a href="${esc(z.link)}" rel="noopener">${esc(z.source)}</a>. Counts are by ZIP code, not any one address.</p></div>${hbSideHtml}</div>`, snap, { wide: true, desc: `${shareText} ${evergreen(place ? `${place}, MD ${z.zip}` : `ZIP ${z.zip}`, c ? [c.slug] : [])}`, url: `${origin}/zip/${z.zip}`, image: card ? `${origin}/og/zip/${z.zip}.png?v=${Math.floor(Date.now() / 18e5)}` : null });
 }
 // (Dec 15, owner: "make these look more like the newest design") a help guide in the new look: its heading and first line become the

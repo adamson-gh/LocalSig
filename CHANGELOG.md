@@ -1,4 +1,7 @@
 # Changelog
+## 0.36.1 - 2026-12-15
+- Map page (owner): the ZIP search box now sits right under the map, with the "Last 24 hours" summary below it. "Hardest hit" now reads "Hardest hit by power outages", with "Counties with the most homes out right now, as of <time>" and "out now" under each number. The lower sections use the new look: the county list is one rounded card with level pills and an "as of" line; the grid and electricity prices are soft tiles; the Short, weekly episode and news cards are rounded, with navy buttons.
+- ZIP pages (owner): "Check another ZIP code" moved to the bottom of the page, just above the source line.
 ## 0.36.0 - 2026-12-15
 - County pages get the ZIP page's principles (owner): the heading is the county's name; share in the banner's corner; "Report an outage" (the county's power companies, call or report online) and "Get alerts" under the badge; the weather / frost / water / grid rows (linked to their source when there's a notice) and the water main heads-up move into the side panel's weather card. The badge no longer says "Normal" (owner: "is it supposed to be normal when that many are out?"): it gives the count and the county's share, amber as soon as any ZIP has 25+ out, red at "act now". Town pages get the share button and the two buttons too.
 - The quote form and the sponsor sign-up form in the new look: a soft rounded panel, full-width rounded fields, the contact choice as pills, a navy button; the quote page drops the sentence the banner already says; the sponsor preview reads "Installer in your county".

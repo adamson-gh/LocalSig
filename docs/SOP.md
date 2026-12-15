@@ -338,7 +338,7 @@ sump pour/pump, drain rake. Several takes of one shot rotate by day. A new tip g
   hbGroup in src/worker.js (aroundSet/groupLine in src/home_base.js); their side panel says "while the power is out" only
   for a town at 1,000+ out or a county at "act now".
   Home (Dec 15): stateWx/homeSide in src/home_base.js; homeWx in src/worker.js reads every county's latest sky_hour row and
-  tonight's low (kept 15 minutes). The map uses the Weather Desk colors (Dec 15, owner): gray for normal, yellow to red for outages, callouts on the top two counties.
+  tonight's low (kept 15 minutes). The map uses the Weather Desk colors (Dec 15, owner): gray for normal, yellow to red for outages, callouts on the top two counties. Under the map (Dec 15): the ZIP box, then the replay's "Last 24 hours" text (moved out of replayBar's spot by homePage), then on phones the side panel; the lower sections sit in `.hl` (HL_CSS in worker.js). The ZIP page's "Check another ZIP code" box is at the bottom, above the source line.
   Be ready and /quote (Dec 15): readyBody and quotePageBody in src/ready.js; the county sponsor spot now shows on /quote only
   (approvedSponsor, then SPONSORS). The sponsor sign-up (src/sponsor.js, Dec 15) sells the quote-page spot and shows no public view counts.
 - **"4" means 1 to 4 (Dec 15, owner).** Some utilities report any small ZIP outage as exactly 4 (Baltimore City: 11,584 fours, no
