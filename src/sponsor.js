@@ -1,6 +1,7 @@
+import { HB_CSS, banner as hbBanner } from "./home_base.js";
 // (Dec 13, owner: "yes that sounds right") the county sponsor sign-up, so no one has to call anyone. Rule, as agreed:
 // sponsors sign up on /sponsor, pay through the owner's PayPal subscription link, and their spot goes live only after the owner
-// approves it in Morty (declined = the owner refunds in PayPal). One sponsor per county, on Be ready's whole-home tile, labeled
+// approves it in Morty (declined = the owner refunds in PayPal). One sponsor per county, on the quote page (Be ready's whole-home tile until Dec 15), labeled
 // Sponsored. Business details only (name, one line, phone, website, an email to reach them) - nothing about site visitors.
 import { COUNTIES } from "./counties.js";
 
@@ -79,29 +80,22 @@ export function sponsorBody({ origin, esc, views = [], taken = [], pick = "" }) 
   const open = COUNTIES.length - taken.length;
   const opts = COUNTIES.map(c => `<option value="${c.slug}"${taken.includes(c.slug) ? " disabled" : ""}${c.slug === pick && !taken.includes(c.slug) ? " selected" : ""}>${esc(c.name)}${taken.includes(c.slug) ? " (taken)" : ""}</option>`).join("");
   const ok = `<svg class="sp-ok" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#00703c"/><path d="m5.5 10.2 3 3 6-6.4" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-  return `<div class="sp-hero"><h1>Sponsor your county</h1>
-<p class="sub">Put your business in front of Maryland homeowners at the moment they decide they need backup power.</p>
-<ul class="sp-facts"><li><b>$${PRICE}</b> a month</li><li><b>One</b> installer per county</li><li><b>Cancel</b> anytime</li></ul>
-<p><a class="sp-cta" href="#join">Claim your county</a></p><p class="src sp-open">${esc(String(open))} of ${COUNTIES.length} counties still open</p></div>
+  // (Dec 15, owner: "update the sponsor sign up page" + the spot moved to the quote page) the calm layout: what homeowners see, how it
+  // works, why they trust it, and the price beside it. The public view counts are gone; sponsors get a private monthly count instead.
+  const hero = hbBanner({ kind: "clear", kicker: "For licensed installers", h1: "<h1>Sponsor your county</h1>", badgeHtml: "", sky: null, updated: "" })
+    .replace(/<svg class="hb-bg"[\s\S]*?<\/svg>/, "").replace('<div class="hb-row">', '<p style="margin:8px 0 0;font-size:19px;font-weight:700;max-width:680px;line-height:1.35">Be the installer homeowners see when they ask for a quote.</p><p style="margin:6px 0 0;font-size:16px;color:#DCE3EF;max-width:640px;line-height:1.5">One sponsor per county, on the Local Signals quote page. Homeowners call or visit you directly.</p><div class="hb-row" style="display:none">');
+  return `${hero}<style>${HB_CSS}</style><div class="hb-grid"><div>
 <section class="card"><h2>What homeowners see</h2>
-<div class="sp-two"><div class="sp-demo" aria-label="How the spot looks"><p class="kind">Whole-home backup</p><p><span class="sp">Sponsored</span> <b>Your Business Name</b></p><p class="src">Installs standby generators and home batteries in your county</p><p><span class="go">Call 301-555-0100</span> <span class="go2">Visit their site</span></p></div>
-<ul class="sp-list"><li>${ok}<span><b>At the right moment.</b> On Be ready, our backup power calculator, right after a homeowner finds out a whole-home system is what they need.</span></li>
-<li>${ok}<span><b>Only you.</b> One sponsor per county, shown only to visitors whose ZIP is in it.</span></li>
-<li>${ok}<span><b>See what it brings.</b> A monthly count of views, calls and website taps.</span></li></ul></div></section>
-<section class="card"><h2>Who sees it</h2>
-<div class="sp-stats"><div><b>${esc(String(total))}</b><span>Be ready views in the last 30 days</span></div>${top ? `<div><b>${esc(String(top.n))}</b><span>of them in ${esc(name(top.county))}</span></div>` : ""}<div><b>24/7</b><span>outage status for every Maryland ZIP code</span></div></div>
-<p class="src">Local Signals is new and growing. Founding sponsors keep their price as it grows.</p></section>
+<div class="sp-demo" aria-label="How the spot looks"><p class="kind">Installer in your county</p><p><span class="sp">Sponsored</span> <b>Your Business Name</b></p><p class="src">Installs standby generators and home batteries</p><p><span class="go">Call 301-555-0100</span> <span class="go2">Visit their site</span></p></div>
+<p class="src">Beside the whole-home quote form, shown only to visitors whose ZIP is in your county. Always labeled Sponsored.</p></section>
 <section class="card"><h2>How it works</h2><ol class="sp-steps">
 <li><b>Tell us what your spot says</b><span>Business name, one line, phone and website. About 3 minutes.</span></li>
 <li><b>Subscribe with PayPal</b><span>$${PRICE} a month, PayPal or any card.</span></li>
 <li><b>We review it and it goes live</b><span>Within 2 business days. Not a fit? A full refund.</span></li></ol></section>
-<section class="card"><h2>Why homeowners trust the spot</h2><ul class="sp-list">
-<li>${ok}<span><b>The free answer comes first.</b> If a phone power bank is enough, Be ready says so - the people who reach you need a whole-home system.</span></li>
+<section class="card"><h2>Why homeowners trust it</h2><ul class="sp-list">
+<li>${ok}<span><b>Free help comes first.</b> Be ready sizes the small options first, so the people who ask for a quote want a whole-home system.</span></li>
 <li>${ok}<span><b>Always labeled Sponsored,</b> and never on outage numbers, records or rankings.</span></li>
 <li>${ok}<span><b>Nothing about visitors is kept or sold.</b> People call or visit you directly.</span></li></ul></section>
-<section class="card sp-price"><p class="pp-n">Founding sponsor</p><p class="sp-amt"><b>$${PRICE}</b> / month</p>
-<ul class="sp-list"><li>${ok}<span>Price locked for 6 months</span></li><li>${ok}<span>Month to month - cancel anytime in PayPal; your spot comes down at the end of the paid month</span></li><li>${ok}<span>Full refund if we don't approve it</span></li></ul>
-<p><a class="sp-cta" href="#join">Claim your county</a></p></section>
 <section class="card"><h2>Questions</h2>
 <details><summary>How soon does my spot go live?</summary><p>Within 2 business days of signing up. We email you when it's up.</p></details>
 <details><summary>Can I change what my spot says?</summary><p>Yes. Reply to our email with the new wording and we'll update it.</p></details>
@@ -121,6 +115,10 @@ export function sponsorBody({ origin, esc, views = [], taken = [], pick = "" }) 
 <input name="website2" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
 <label class="qc"><input type="checkbox" name="agree"><span>I'm a licensed installer serving this county, and I agree to the rules above.</span></label>
 <button type="submit">Continue to payment</button> <span id="spr" role="status" class="src"></span></form></section>
+</div><aside class="hb-side"><section class="card sp-price" style="border:2px solid #14213D"><p class="pp-n">Founding sponsor</p><p class="sp-amt"><b>$${PRICE}</b> / month</p>
+<ul class="sp-list"><li>${ok}<span>Price locked for 6 months</span></li><li>${ok}<span>Month to month - cancel anytime in PayPal; your spot comes down at the end of the paid month</span></li><li>${ok}<span>A private monthly count of views, calls and website taps</span></li><li>${ok}<span>Full refund if we don't approve it</span></li></ul>
+<p><a class="sp-cta" href="#join">Claim your county</a></p><p class="src sp-open">${esc(String(open))} of ${COUNTIES.length} counties still open</p></section></aside></div>
+
 <script>(function(){var f=document.getElementById("spf"),r=document.getElementById("spr"),plan=${JSON.stringify(PAYPAL_PLAN_ID)},cid=${JSON.stringify(PAYPAL_CLIENT_ID)};
 function pv(id,v,d){document.getElementById(id).textContent=v.trim()||d}
 f.business.oninput=function(){pv("pvn",f.business.value,"Your Business Name")};f.line.oninput=function(){pv("pvl",f.line.value,"One line about what you install")};f.phone.oninput=function(){pv("pvp",f.phone.value?"Call "+f.phone.value:"","Call your number")};
@@ -137,7 +135,7 @@ if(plan&&j.token)pay(j.token,b);else f.innerHTML="<p><b>Thanks - we have your de
 /** /sponsor/thanks - where PayPal sends a new sponsor back. */
 export function thanksBody(origin) {
   return `<h1>Thank you - you're subscribed</h1><p class="sub">Your $${PRICE}/month PayPal subscription is set up. We'll review your spot within 2 business days and email you when it's live. Not a fit? You get a full refund.</p>
-<p>You can cancel anytime from your PayPal account; your spot comes down at the end of the paid month.</p><p><a href="${origin}/ready">See Be ready</a> · <a href="${origin}/">Local Signals home</a></p>`;
+<p>You can cancel anytime from your PayPal account; your spot comes down at the end of the paid month.</p><p><a href="${origin}/quote">See the quote page</a> · <a href="${origin}/">Local Signals home</a></p>`;
 }
 export const SPONSOR_CSS = `.sp-hero{margin:4px 0 18px}.sp-hero .sub{font-size:18px;max-width:640px}.sp-facts{list-style:none;padding:0;margin:14px 0;display:flex;flex-wrap:wrap;gap:8px}.sp-facts li{background:var(--okbg);color:var(--ink);border-radius:999px;padding:7px 14px;font-size:15px}.sp-facts b{color:var(--ok)}
 a.sp-cta{display:inline-block;font-weight:700;font-size:17px;background:#00703c;color:#fff;border-radius:8px;padding:12px 22px;text-decoration:none;margin-right:10px}a.sp-cta:hover{background:#005c31}.sp-open{margin:-6px 0 0}

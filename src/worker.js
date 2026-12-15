@@ -1487,7 +1487,7 @@ ${EPISODE_JS}`, null, { desc: eps.length ? `Local Signals Weekly, ${md(eps[0].da
       const views = env && env.DB ? await cachedJson(ctx, `${origin}/__sponsor_views`, async () => ((await env.DB.prepare(`SELECT coalesce(county, '') county, count(*) n FROM calls WHERE kind = 'seen' AND tool = 'ready' AND ts >= ? AND coalesce(ua, '') NOT IN ('${OWNER_UA}', '${BURST_UA}', '${SELF_UA}') GROUP BY county ORDER BY n DESC`).bind(since).all()).results || []), 3600).catch(() => []) : [];
       const taken = await takenCounties(env).catch(() => []);
       const pick = (url.searchParams.get("county") || "").replace(/[^a-z-]/g, "");
-      return page(origin, "Sponsor your county - Local Signals", `<style>${QUOTE_CSS}${SPONSOR_CSS}</style>` + sponsorBody({ origin, esc, views, taken, pick }), null, { desc: "One labeled spot on Local Signals' backup power calculator, one installer per Maryland county.", url: `${origin}/sponsor` });
+      return page(origin, "Sponsor your county - Local Signals", `<style>${QUOTE_CSS}${SPONSOR_CSS}</style>` + sponsorBody({ origin, esc, views, taken, pick }), null, { wide: true, desc: "One labeled spot beside Local Signals' whole-home quote form, one installer per Maryland county.", url: `${origin}/sponsor` });
     }
     if (path === "/sponsor/list" || (path === "/sponsor/decide" && request.method === "POST")) {   // the owner's (Morty) - same key as /stats
       const key = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
