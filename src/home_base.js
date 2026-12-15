@@ -155,6 +155,11 @@ export const HB_CSS = `.wide{max-width:1180px}
 .hb-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:12px}
 .hb-badge{display:inline-flex;align-items:center;gap:7px;font-size:15px;font-weight:700;padding:6px 12px;border-radius:999px}.hb-badge>span{width:9px;height:9px;border-radius:50%}
 .hb-wx{display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:600}.hb-up{font-size:13px;color:#C9D3E6}
+.hb-share{position:absolute!important;top:12px;right:12px}.hb-share .shi{min-width:44px;min-height:44px;justify-content:center}
+.hb-acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:flex-start}.hb-dd{flex:1 1 220px}.hb-dd>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 16px;border-radius:10px;border:1.5px solid rgba(255,255,255,.75);color:#fff;font-weight:700;font-size:16px}
+.hb-dd>summary::-webkit-details-marker{display:none}.hb-dd.pri>summary{background:#fff;color:#14213D;border-color:#fff}.hb-dd[open]>summary{border-radius:10px 10px 0 0}
+.hb-pop{background:var(--bg);color:var(--ink);border-radius:0 0 10px 10px;padding:12px 14px;font-size:15px}.hb-pop a{color:var(--link)}.hb-co{padding:8px 0;border-top:1px solid var(--line)}.hb-co:first-child{border-top:0}.hb-co b{display:block}
+.hb-co span{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:2px}
 .hb-grid{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:24px;align-items:start}
 .hb-side-m{display:none}@media (max-width:900px){.hb-grid{grid-template-columns:minmax(0,1fr)}.hb-side-d{display:none}.hb-side-m{display:block}}
 .hb-card{border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 16px;background:var(--bg)}
@@ -169,11 +174,12 @@ export const HB_CSS = `.wide{max-width:1180px}
 @media (prefers-reduced-motion:reduce){.hb-in,.hb-hot{animation:none}.hb{transition:none}}`;
 
 /** The banner. h1 is the page's own heading, passed in whole. */
-export function banner({ kind, kicker, h1, badgeHtml, sky, updated }) {
+// (Dec 15, owner: "yes") share: the share button for the top-right corner; actions: buttons under the badge (Report an outage, Get alerts)
+export function banner({ kind, kicker, h1, badgeHtml, sky, updated, share = "", actions = "" }) {
   const W = WX[kind] || WX.clear, sw = sky && (Number.isFinite(sky.temp_f) || skyWords(sky));
   return `<section class="hb" style="background:${W.band}">${wxIcon(kind, 150, W.tint, "hb-bg")}
 <div class="hb-k">${esc(kicker)}</div>${h1}
-<div class="hb-row">${badgeHtml}${sw ? `<span class="hb-wx">${wxIcon(kind, 22, W.tint)}${Number.isFinite(sky.temp_f) ? Math.round(sky.temp_f) + "°" : ""}${Number.isFinite(sky.temp_f) && skyWords(sky) ? " · " : ""}${esc(skyWords(sky))}</span>` : ""}<span class="hb-up">${esc(updated)}</span></div></section>`;
+<div class="hb-row">${badgeHtml}${sw ? `<span class="hb-wx">${wxIcon(kind, 22, W.tint)}${Number.isFinite(sky.temp_f) ? Math.round(sky.temp_f) + "°" : ""}${Number.isFinite(sky.temp_f) && skyWords(sky) ? " · " : ""}${esc(skyWords(sky))}</span>` : ""}<span class="hb-up">${esc(updated)}</span></div>${actions}${share ? `<div class="hb-share">${share}</div>` : ""}</section>`;
 }
 
 /** The side panel. */
@@ -223,4 +229,14 @@ ${top.length ? `<div class="hb-card hb-in" style="animation-delay:.1s"><div clas
 <div class="hb-card hb-in" style="animation-delay:.15s"><div class="hb-h">Be ready tonight</div>${st.map((t, i) => `<div class="hb-step"><b>${i + 1}</b><span>${esc(t)}</span></div>`).join("")}
 <p style="margin:12px 0 0"><a href="${origin}/ready" style="font-weight:600">Make your outage plan →</a></p></div>
 <div class="hb-card hb-in" style="animation-delay:.2s"><div class="src" style="margin:0">How-to</div><a href="${origin}/help/just-me" style="font-size:16px;font-weight:600">Power out, but the map shows nothing?</a></div></aside>`;
+}
+
+/** (Dec 15, owner: "a report power out button ... near the top"; "include a link to the power company so people could report it online too")
+ cos: [{name, phone, map}] - the ZIP's power companies. alerts: the alert links and email box. out: outage -> Report is the main button. */
+const telOf = p => String(p).split(/[;(]/)[0].replace(/[A-Z]/gi, ch => "22233344455566677778889999"["abcdefghijklmnopqrstuvwxyz".indexOf(ch.toLowerCase())] || "").replace(/[^\d]/g, "");
+export function actions({ origin, zip, cos, alerts, out }) {
+  const rep = `<details class="hb-dd${out ? " pri" : ""}"><summary>Report an outage</summary><div class="hb-pop">${cos.length ? `${cos.length > 1 ? `<p class="src" style="margin:0 0 4px">Yours is the one on your bill.</p>` : ""}${cos.map(c => `<div class="hb-co"><b>${esc(c.name)}</b><span><a href="tel:${telOf(c.phone)}">Call ${esc(c.phone.split(/;/)[0])}</a>${c.map ? `<a href="${esc(c.map)}" target="_blank" rel="noopener">Report online</a>` : ""}</span></div>`).join("")}`
+    : `<p style="margin:0">Call the power company on your bill.</p>`}<p style="margin:8px 0 0"><a href="${origin}/help/just-me?zip=${esc(zip)}">Out at home, but nothing on the map?</a></p></div></details>`;
+  const al = `<details class="hb-dd"><summary>Get alerts</summary><div class="hb-pop">${alerts}</div></details>`;
+  return `<div class="hb-acts">${rep}${al}</div>`;
 }

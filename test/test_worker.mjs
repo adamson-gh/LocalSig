@@ -108,7 +108,7 @@ check("every source down: still answers, saying what couldn't be read (never 'al
   check("community names: one ZIP each, none a town page already", new Set(Object.values(AKA)).size === Object.keys(AKA).length && !Object.values(AKA).some(n => TOWNS.some(t => t.name === n)));
   const h = await (await call("/zip/21122")).text();
   check("ZIP page: a share arrow in the status bar, labeled for screen readers", /<div class="bar"[^]*?class="shi noprint" aria-label="Share"[^]*?<\/div><div class="body">/.test(h));
-  check("ZIP page: the community in the title and heading, the postal name under it", /<title>Pasadena \(/.test(h) && /· Pasadena<span class="zh-t">power outage today<\/span><\/h1>/.test(h) && /Postal name:/.test(h) && /Pasadena \\(21122\\)|Pasadena/.test(h), (h.match(/<title>[^<]*/) || [""])[0]); }
+  check("ZIP page: the community in the title and heading, the postal name under it", /<title>Pasadena \(/.test(h) && /· Pasadena<\/h1>/.test(h) && /Postal name:/.test(h) && /Pasadena \\(21122\\)|Pasadena/.test(h), (h.match(/<title>[^<]*/) || [""])[0]); }
 
 // (Dec 14, owner: "Go" - add DC) the District beside Maryland: its ZIPs live, a District page, search finds it, credit to Open Data DC
 { down = false; const { whereTo } = await import("../src/worker.js"); const { parseDc } = await import("../src/sources.js");

@@ -16,7 +16,7 @@ check("bill help: how to apply, and no shut-off notice needed", /MarylandBenefit
 check("medical: honest that certification doesn't mean faster restoration", /doesn(&#39;|')t put your home first in line/.test(med) || /doesn't put your home first in line/.test(med));
 check("long outage: the county's own lines when the county is known", /Your county:<\/b> Call 311/.test(await txt("/help/long-outage?county=montgomery")) && !/Your county:/.test(await txt("/help/long-outage")));
 const on = await txt("/zip/20874", 0), out = await txt("/zip/20874", 400);
-check("ZIP page, power on: 'is it just me?' in the status box", /href="https:\/\/ls.test\/help\/just-me\?zip=\d{5}">Out at your home\?<\/a>/.test(on));
+check("ZIP page, power on: 'is it just me?' under Report an outage (Dec 15)", /<summary>Report an outage<\/summary>[\s\S]{0,1500}href="https:\/\/ls.test\/help\/just-me\?zip=\d{5}">Out at home, but nothing on the map\?<\/a>/.test(on));
 { const home = await txt("/", 0);
   check("home: a big ZIP box under the map (owner, Dec 11: his wife never saw the header search)", /class="zb noprint"[^>]*action="https:\/\/ls.test\/zip"/.test(home) && home.indexOf('class="zb noprint"') > home.indexOf("MARYLAND POWER OUTAGE MAP"));
   check("each search box says which it is (owner, Dec 12)", /name="from" value="header"/.test(home) && /name="from" value="box-home"/.test(home) && /name="from" value="box-zip"/.test(on));

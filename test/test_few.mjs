@@ -19,8 +19,9 @@ check("1 out: the steps card starts closed", /<details class="wd">/.test(one) &&
 check("steps: Montgomery's three power companies to tap, not all seven", /<small>Pepco<\/small><b>1-877-737-2662<\/b>/.test(many) && /<small>Potomac Edison<\/small>/.test(many) && /<small>BGE<\/small>/.test(many) && !/SMECO|Choptank|Easton Utilities/.test(many.slice(many.indexOf('class="wd"'), many.indexOf("</details>", many.indexOf('class="wd"')))));
 check("status: no 'as of' time on the page during an outage (Dec 12)", !/customers? without power in ZIP 20850 \(Rockville\) as of/.test(one + many) && /without power in ZIP 20850 \(Rockville\)\./.test(many));
 // (Dec 15, owner: "yes") the banner carries the status: power on -> an "Alerts for <ZIP>" card; out -> the box without the big count
-check("power on: an 'Alerts for 20850' card, no big 'Power is on' box; out: the banner counts, the box keeps the details", /<h1 class="zh">20850 · Rockville<span class="zh-t">power outage today<\/span><\/h1>/.test(none) && /class="hb-card zs-alerts"><div class="hb-h">Alerts for 20850<\/div>/.test(none) && !/class="zs-h"/.test(none)
-  && /Power is out · 310 homes/.test(many) && !/class="big num">310 /.test(many) && /class="status zs"/.test(many) && !/zs-alerts/.test(many));
+// (Dec 15, owner: "yes") the banner carries the status, Report an outage and Get alerts; power on: no box; out: the box keeps the details
+check("power on: no status box, the banner's buttons; out: the banner counts, the box keeps the details", /<h1 class="zh">20850 · Rockville<\/h1>/.test(none) && /<summary>Get alerts<\/summary>/.test(none) && !/class="status zs"/.test(none) && !/class="zs-h"/.test(none)
+  && /Power is out · 310 homes/.test(many) && !/class="big num">310 /.test(many) && /class="status zs"/.test(many) && /<details class="hb-dd pri"><summary>Report an outage/.test(many));
 // (Dec 13, owner) the water heads-up right under the status card; Be ready as an action step with a battery badge
 { const src = (await import("node:fs")).readFileSync(new URL("../src/worker.js", import.meta.url), "utf-8");
   // (Dec 15, owner's printout) the rows and the river heads-up live in the side panel's weather card (beside on a computer, under "Around you" on a phone)

@@ -31,7 +31,8 @@ const feed = async u => u.includes("arcgis") ? new Response(JSON.stringify({ fea
 const h = await (await W.fetch(new Request("https://localsignals.org/zip/20874"), {}, { waitUntil: () => {} }, feed)).text();
 check("ZIP page: banner, badge, Around you, the side panel (desktop and phone copies), wide layout", /class="hb"/.test(h) && /Power is out · 412 homes/.test(h) && /Around you/.test(h)
   && /hb-side hb-side-d/.test(h) && /hb-side hb-side-m/.test(h) && /<main class="in wide">/.test(h) && /While the power is out/.test(h));
-check("ZIP page: the h1 is still the search heading", /<h1 class="zh">20874 · Germantown<span class="zh-t">power outage today<\/span><\/h1>/.test(h));
+check("ZIP page: the heading is the place; the tab title keeps 'power outage today'", /<h1 class="zh">20874 · Germantown<\/h1>/.test(h) && /<title>Germantown, MD 20874 power outage today/.test(h));
+check("banner: share in the corner, Report an outage (main during an outage) with call and report-online links, Get alerts", /class="hb-share"><button type="button" class="shi/.test(h) && /<details class="hb-dd pri"><summary>Report an outage<\/summary>/.test(h) && /Report online<\/a>/.test(h) && /href="tel:18777372662"/.test(h) && /<summary>Get alerts<\/summary>/.test(h));
 // (Dec 15, ship 2) town and county pages
 const tw = await (await W.fetch(new Request("https://localsignals.org/town/gaithersburg"), {}, { waitUntil: () => {} }, feed)).text();
 check("town page: banner, its ZIPs on the map, a calm badge, Be ready (not 'while out') under 1,000", /class="hb"/.test(tw) && /Around Gaithersburg/.test(tw) && /<h1>Gaithersburg, MD power outage today<\/h1>/.test(tw) && /Be ready tonight/.test(tw) && /<main class="in wide">/.test(tw));
