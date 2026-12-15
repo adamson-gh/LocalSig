@@ -85,7 +85,7 @@ check("llms.txt mentions reliability", (await (await get("/llms.txt")).text()).i
 // (Dec 4, owner: "Pick A") the ZIP page as the hub, in the Civic look
 const zh = await (await get("/zip/21201")).text();
 check("ZIP hub: status banner, county link, reliability, last 30 days, proof and alerts links", (zh.includes('class="status zs"') || zh.includes('<summary>Get alerts</summary>')) && zh.includes('class="hb"') && zh.includes("/county/baltimore-city") && zh.includes("How 21201 stacks up") && zh.includes('class="zc-big"') && zh.includes("Record here") && !zh.includes("How reliable is power here?") &&
-  zh.includes(">EARLY<") && zh.includes("Last 30 days") && zh.includes('href="https://ls.test/evidence/21201"') && zh.includes('href="https://ls.test/alerts"') && zh.includes("/history/21201"), zh.slice(0, 300));
+  zh.includes(">EARLY<") && zh.includes("Last 30 days") && zh.includes('href="https://ls.test/evidence?for=21201"') && zh.includes('href="https://ls.test/alerts"') && zh.includes("/history/21201"), zh.slice(0, 300));
 check("ZIP hub: link-preview picture and no duplicate tiles (Dec 12)", /og:image" content="https:\/\/ls.test\/og\/zip\/21201.png\?v=\d+"/.test(zh) && zh.includes("summary_large_image") && !zh.includes("Other ZIP codes in") && zh.includes("Check another ZIP code"));
 check("ZIP hub: /zip?zip= and /zip/ give the same page", (await (await get("/zip?zip=21201")).text()).includes("How 21201 stacks up"));   // (Dec 12) the report card replaced the old heading
 const zr = await get("/zip?zip=montgomery", { redirect: "manual" });
@@ -112,7 +112,7 @@ check("...the history page says the archive isn't available, not an error", (awa
 check("...a record says so too", (await (await getB("/evidence/21201?from=" + iso(NOW - 3 * 864e5).slice(0, 10) + "&to=" + iso(NOW - 864e5).slice(0, 10))).text()).includes("archive isn't available"));
 const rb2 = await (await get("/robots.txt")).text();
 check("robots.txt keeps crawlers off records, the API and MCP", /Disallow: \/evidence/.test(rb2) && /Disallow: \/api\//.test(rb2) && /Disallow: \/mcp/.test(rb2));
-check("links to records are nofollow", zh.includes('rel="nofollow" href="https://ls.test/evidence/21201"'));
+check("links to records are nofollow", zh.includes('rel="nofollow" href="https://ls.test/evidence?for=21201"'));
 const { hourly, lastEvents } = await import("../src/reliability.js");
 out("21205", T.length - 3, 3, 40);   // an outage in the last hour
 const hr = await hourly(env, NOW + 6e4);

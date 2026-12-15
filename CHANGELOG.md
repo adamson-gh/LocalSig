@@ -1,4 +1,7 @@
 # Changelog
+## 0.36.2 - 2026-12-15
+- "Need proof of an outage?" (ZIP page, ZIP and county history pages) now opens the records form with the ZIP or county already filled in (`/evidence?for=<zip>` or `?for=county/<slug>`), so people pick their own dates, instead of jumping straight to a 30-day record (owner).
+- Records on iPhone: the print address opens in iPhone's in-app viewer, where the page's Print button did nothing (owner). That button is hidden there now, and the steps say to tap the Share icon in the bar at the bottom of the screen, then Print.
 ## 0.36.1 - 2026-12-15
 - Map page (owner): the ZIP search box now sits right under the map, with the "Last 24 hours" summary below it. "Hardest hit" now reads "Hardest hit by power outages", with "Counties with the most homes out right now, as of <time>" and "out now" under each number. The lower sections use the new look: the county list is one rounded card with level pills and an "as of" line; the grid and electricity prices are soft tiles; the Short, weekly episode and news cards are rounded, with navy buttons.
 - ZIP pages (owner): "Check another ZIP code" moved to the bottom of the page, just above the source line.

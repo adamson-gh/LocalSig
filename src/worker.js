@@ -736,7 +736,7 @@ ${recent.length ? `<table><tr><th>Started</th><th>Lasted</th><th style="text-ali
   : `<p>No outages in this ZIP in the last 30 days.</p>`}
 <p><a href="${origin}/history/${zip}">Outage history for ZIP ${zip}</a></p>` : `<p><a href="${origin}/history/${zip}">Outage history for ZIP ${zip}</a></p>`}
 <h2 style="margin-bottom:0">More for ${zip}</h2>
-<a class="act" rel="nofollow" href="${origin}/evidence/${zip}">${SVGI.doc}<span><b>Need proof of an outage?</b><small>A printable record for a claim or complaint</small></span></a>
+<a class="act" rel="nofollow" href="${origin}/evidence?for=${zip}">${SVGI.doc}<span><b>Need proof of an outage?</b><small>A printable record for a claim or complaint</small></span></a>
 <a class="act" href="${origin}/alerts">${SVGI.bell}<span><b>Know when your fridge and Wi-Fi lose power</b><small>An alert when it goes out, and when it's back</small></span></a>
 ${zipBox(origin, "Check another ZIP code", "ZIP, town or county", "box-zip")}
 <p class="src">Source: <a href="${esc(z.link)}" rel="noopener">${esc(z.source)}</a>. Counts are by ZIP code, not any one address.</p></div>${hbSideHtml}</div>`, snap, { wide: true, desc: `${shareText} ${evergreen(place ? `${place}, MD ${z.zip}` : `ZIP ${z.zip}`, c ? [c.slug] : [])}`, url: `${origin}/zip/${z.zip}`, image: card ? `${origin}/og/zip/${z.zip}.png?v=${Math.floor(Date.now() / 18e5)}` : null });
@@ -1023,7 +1023,7 @@ function historyPage(origin, h, rel = null, w = null) {
   return page(origin, `ZIP ${h.zip} power outage history - Local Signals`, `<h1>Power outage history · ZIP ${z}</h1><!--LIVE-->
 <p class="sub">Since ${esc(mdDate(h.from))} - ${fmtN(h.days)} days of readings, every 15 minutes. The state's own feed keeps about 3 weeks; Local Signals keeps every reading.</p>
 ${relCard(origin, rel, "ZIP codes")}
-${proofCard(`${origin}/evidence/${h.zip}`)}
+${proofCard(`${origin}/evidence?for=${h.zip}`)}
 <div style="display:flex;flex-wrap:wrap;gap:10px;margin:12px 0">
 ${stat(fmtN(h.outages), h.outages === 1 ? "outage" : "outages")}
 ${stat(dur(h.hours_out), "without power in all")}
@@ -1046,7 +1046,7 @@ ${signupCard(origin, "")}`, null);
   return page(origin, `${h.name} power outage history - Local Signals`, `<h1>Power outage history · ${n}</h1><!--LIVE-->
 <p class="sub">Since ${esc(mdDate(h.from))} - ${fmtN(h.days)} days of readings, every 15 minutes, for ${fmtN(h.customers)} customers. An outage here means 1% of the county's customers or 1,000 customers out, or more; a few out somewhere is normal.</p>
 ${relCard(origin, rel, "counties")}
-${proofCard(`${origin}/evidence/county/${h.county}`)}
+${proofCard(`${origin}/evidence?for=county/${h.county}`)}
 <div style="display:flex;flex-wrap:wrap;gap:10px;margin:12px 0">
 ${stat(fmtN(h.outages), h.outages === 1 ? "outage" : "outages")}
 ${stat(dur(h.hours_out), "at that level in all")}
@@ -1132,9 +1132,9 @@ function evidencePage(origin, d) {
 <div class="printonly qr">${qrSvg(d.links.page)}<span>Scan to open this record online and check it: the same record number (${esc(d.id)}) and fingerprint mean it hasn't been changed.</span></div>
 <div class="printonly"><h2>Filled in by the person using this record</h2><table class="fill"><tr><th>Name</th><td></td></tr><tr><th>Address</th><td></td></tr><tr><th>Power company and account or outage report number</th><td></td></tr><tr><th>What happened (food lost, work missed...)</th><td></td></tr></table>
 <p class="src">Local Signals shows outages for a whole ZIP code or county, not one address - the power company's outage report number ties it to yours.</p></div>
-<p class="noprint"><button type="button" onclick="(b=>{const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&amp;&amp;navigator.maxTouchPoints>1),app=navigator.standalone===true||(window.matchMedia&amp;&amp;matchMedia('(display-mode: standalone)').matches);if(ios&amp;&amp;app&amp;&amp;location.hostname!=='${PRINT_HOST}'){location.href='https://${PRINT_HOST}'+location.pathname+location.search}else print()})(this)">Print or save as PDF</button> <button type="button" class="share" data-text="${esc(shareText)}" data-url="${esc(d.links.page)}" onclick="(async b=>{const x={title:'Local Signals',text:b.dataset.text,url:b.dataset.url};try{if(navigator.share){await navigator.share(x);return}await navigator.clipboard.writeText(x.text+' '+x.url);b.textContent='Link copied'}catch(e){if(e&&e.name!=='AbortError'){b.textContent='Copy failed - use the address bar'}}})(this)">Share</button> &nbsp; <a rel="nofollow noopener" target="_blank" href="${esc(d.links.csv)}">Download the readings (CSV)</a> · <a rel="nofollow noopener" target="_blank" href="${esc(d.links.json)}">JSON</a> · <a href="${origin}/evidence">Another record</a></p>
-<div id="pn" class="noprint card" style="display:none"><b>To print:</b> tap <b>Share</b> at the bottom of this screen, then <b>Print</b> (or <b>Save to Files</b> for a PDF). Tap <b>X</b> at the top to go back to Local Signals.</div>
-<script>if(location.hostname==='${PRINT_HOST}'&&/iPad|iPhone|iPod/.test(navigator.userAgent)){var n=document.getElementById('pn');n.style.display='block'}</script>
+<p class="noprint"><button type="button" id="pb" onclick="(b=>{const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&amp;&amp;navigator.maxTouchPoints>1),app=navigator.standalone===true||(window.matchMedia&amp;&amp;matchMedia('(display-mode: standalone)').matches);if(ios&amp;&amp;app&amp;&amp;location.hostname!=='${PRINT_HOST}'){location.href='https://${PRINT_HOST}'+location.pathname+location.search}else print()})(this)">Print or save as PDF</button> <button type="button" class="share" data-text="${esc(shareText)}" data-url="${esc(d.links.page)}" onclick="(async b=>{const x={title:'Local Signals',text:b.dataset.text,url:b.dataset.url};try{if(navigator.share){await navigator.share(x);return}await navigator.clipboard.writeText(x.text+' '+x.url);b.textContent='Link copied'}catch(e){if(e&&e.name!=='AbortError'){b.textContent='Copy failed - use the address bar'}}})(this)">Share</button> &nbsp; <a rel="nofollow noopener" target="_blank" href="${esc(d.links.csv)}">Download the readings (CSV)</a> · <a rel="nofollow noopener" target="_blank" href="${esc(d.links.json)}">JSON</a> · <a href="${origin}/evidence">Another record</a></p>
+<div id="pn" class="noprint card" style="display:none"><b>To print:</b> tap the <b>Share icon</b> in the bar at the bottom of your screen (the square with an arrow), then <b>Print</b> (or <b>Save to Files</b> for a PDF). Tap <b>X</b> at the top to go back to Local Signals.</div>
+<script>if(location.hostname==='${PRINT_HOST}'&&(/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))){var n=document.getElementById('pn'),pb=document.getElementById('pb');n.style.display='block';n.style.borderLeft='4px solid #14213D';if(pb)pb.style.display='none'}</script>
 ${live ? `<p class="sub"><b>This range includes today</b>, so the record changes as new readings arrive. A record for past days stays the same${d.range.from <= yday ? ` - for an insurance claim or other proof, use <a href="${esc(base)}?from=${d.range.from}&amp;to=${yday}">this record through ${esc(mdDate(yday + "T12:00:00Z"))}</a>` : ""}.</p>` : ""}
 <h2>Summary</h2><table class="ev">
 ${row("Outages", `${fmtN(s.outages)} <span class="src">(${esc(d.outage_means)})</span>`)}
@@ -1154,16 +1154,16 @@ ${d.gaps.count ? `<h2>Gaps</h2><p class="src">No reading was kept for these stre
 <h2>How to cite</h2><div class="card cite">${esc(d.citation)}</div>
 <h2>What this record does and doesn't show</h2><ul class="steps">${d.limits.map(t => `<li>${esc(t)}</li>`).join("")}</ul>`, null, { desc: shareText, url: d.links.page });
 }
-function evidenceAsk(origin, msg) {
-  const today = mdDay(Date.now());
+function evidenceAsk(origin, msg, pre = "") {
+  const today = mdDay(Date.now()), preZip = isZip(pre) ? pre : "", preCo = /^county\/([a-z-]+)$/.exec(pre) ? pre.slice(7) : "";
   return page(origin, "Power outage records - Local Signals", `<h1>Power outage records</h1>
 <p class="sub">A printable record of what the State of Maryland's outage feed reported for a ZIP code or county over up to ${MAX_DAYS} days - with the source, any gaps, a fingerprint anyone can check, and a citation. For an insurance claim, a complaint or a report.</p>
 ${msg ? `<p class="sub" style="color:var(--bad)">${esc(msg)}</p>` : ""}
 
 <div class="card"><form class="recform" action="${origin}/evidence" method="get">
-<label>ZIP code <input name="zip" inputmode="numeric" pattern="2[01][0-9]{3}" placeholder="21201"></label>
+<label>ZIP code <input name="zip" inputmode="numeric" pattern="2[01][0-9]{3}" placeholder="21201"${preZip ? ` value="${preZip}"` : ""}></label>
 <p class="or">or</p>
-<label>County <select name="county"><option value="">Choose a county</option>${COUNTIES.map(c => `<option value="${c.slug}">${esc(c.name)}</option>`).join("")}</select></label>
+<label>County <select name="county"><option value="">Choose a county</option>${COUNTIES.map(c => `<option value="${c.slug}"${c.slug === preCo ? " selected" : ""}>${esc(c.name)}</option>`).join("")}</select></label>
 <div class="two"><label>From <input type="date" name="from" max="${today}"></label><label>To <input type="date" name="to" max="${today}"></label></div>
 <button>Make the record</button><p class="src" style="margin:0">Leave the dates empty for the last 30 days.</p></form></div>`, null);
 }
@@ -1717,7 +1717,8 @@ ${EPISODE_JS}`, null, { desc: eps.length ? `Local Signals Weekly, ${md(eps[0].da
     if (ev) {
       const sp = url.searchParams, fmt = ["csv", "json"].includes(sp.get("format")) ? sp.get("format") : "";
       const asked = ev[1] || ((sp.get("zip") || "").trim() ? sp.get("zip").trim() : sp.get("county") ? "county/" + sp.get("county") : "");
-      if (!asked) return evidenceAsk(origin, "");
+      // (Dec 15, owner: "the button that got me there should've taken me to this other record request page") ?for= opens the form filled in
+      if (!asked) return evidenceAsk(origin, "", sp.get("for") || "");
       const c = asked.startsWith("county/") ? findCounty(asked.slice(7)) : null;
       if (asked.startsWith("county/") ? !c : !isZip(asked)) {
         log({ kind: fmt ? "api" : "page", tool: "evidence", status: "unknown" });

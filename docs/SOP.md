@@ -446,3 +446,6 @@ day + kind + page + error, with a count. Only the page, the error's name and its
 - **Part left off a page:** a quiet fallback (outage help, water history, the water line, QR codes) - the page still works without it.
 `/health/report` flags each kind whenever it happened in the last day, with the top few. Morty's nightly check passes that on, and the
 morning readout says it. Nothing is sent to anyone else.
+
+
+**Records links (Dec 15):** "Need proof of an outage?" links go to `/evidence?for=<zip>` or `?for=county/<slug>`, which shows the records form filled in (evidenceAsk's `pre`). Anything else in `for` shows the empty form. On print.localsignals.org on iPhone/iPad, the Print button (#pb) is hidden and #pn shows the Share-icon steps, because window.print() does nothing in the in-app viewer.
