@@ -330,6 +330,8 @@ sump pour/pump, drain rake. Several takes of one shot rotate by day. A new tip g
   Maryland ZIPs or town names the site should know; out-of-state ZIPs need nothing.
 - **Owner's browser.** Visits from the owner's marked browser don't count as visitors; Morty gives the marking link.
 
+- **Menu shows where you are (Dec 14, a tester).** markNav in src/worker.js, applied with the canonical tag to every page:
+  the current section's menu link is bold and underlined with aria-current="page".
 - **Search on every page.** Every page, home included, has the same small "ZIP, town or county" box under the menu
   (searchBar in worker.js; home passes the hint "20874 or Germantown"). The home page leads with the map. It uses /api/where like the home box and shows
   the not-found line in place. It is not sticky on purpose: on a phone it would cover the page.

@@ -1,4 +1,6 @@
 # Changelog
+## 0.33.9 - 2026-12-14
+- The menu shows where you are (a tester, via the owner): the current section's link - Map on the home page, Alerts, Records, About, For agents and their sub-pages - is bold and underlined, and marked for screen readers (aria-current). ZIP, county and town pages mark nothing.
 ## 0.33.8 - 2026-12-14
 - Sky and temperature archive (owner: "start sky and temp archive"): every hour, each county's temperature, sky cover, rain or snow chance and the strongest weather named (snow, rain, thunderstorms...) from its National Weather Service grid cell, kept in sky_hour. Nothing shown yet; it will drive the Weather Desk banner's color and icon.
 ## 0.33.7 - 2026-12-14

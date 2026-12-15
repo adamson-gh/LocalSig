@@ -289,7 +289,7 @@ const CSS = `.fc{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px
 ${DARK_CSS}
 *{box-sizing:border-box}body{margin:0;font:16px/1.45 "Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg)}a{color:var(--link)}a:hover{color:var(--linkh)}
 .in{max-width:760px;margin:0 auto;padding:0 18px}header{border-bottom:1px solid var(--line);background:var(--bg)}header .in{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;justify-content:space-between;padding:12px 18px}.hs{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 2px}.hs input{flex:1 1 160px;min-width:0;font:inherit;font-size:17px;padding:8px 12px;border:2px solid #565c65;border-radius:6px;min-height:44px;box-sizing:border-box}.hs button{font:inherit;font-weight:700;padding:0 18px;min-height:44px;border:0;border-radius:6px;background:#1a4480;color:#fff;cursor:pointer}.hs-err{flex-basis:100%;margin:0;color:var(--bad);font-size:15px}
-.mark{display:flex;align-items:center;gap:8px;color:var(--ink);text-decoration:none;font-weight:800;font-size:19px;letter-spacing:-.01em}nav{display:flex;flex-wrap:wrap;gap:4px 14px}nav a{color:var(--soft);font-size:14px;text-decoration:none}nav a:hover{text-decoration:underline}
+.mark{display:flex;align-items:center;gap:8px;color:var(--ink);text-decoration:none;font-weight:800;font-size:19px;letter-spacing:-.01em}nav{display:flex;flex-wrap:wrap;gap:4px 14px}nav a{color:var(--soft);font-size:14px;text-decoration:none}nav a:hover{text-decoration:underline}nav a[aria-current="page"]{color:var(--ink,#1b1b1b);font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
 h1{font-size:28px;line-height:1.15;font-weight:800;margin:22px 0 6px}h2{font-size:20px;font-weight:800;margin:28px 0 8px}.sub{color:var(--mute);margin:0 0 16px}
 .card{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:12px 14px;margin:12px 0}
 .lvl{display:inline-block;font-size:11px;font-weight:700;padding:1px 6px;border-radius:3px;margin-right:6px;text-transform:uppercase;letter-spacing:.04em;vertical-align:1px}
@@ -1164,11 +1164,18 @@ export function seenScript(row) {
 }
 // (Dec 10, Search Console: "Duplicate without user-selected canonical") every page names its one real address: localsignals.org +
 // the path, no query (?ref=, ?zip= on /ready, the old workers.dev host and the print host all point at the same page)
+// (Dec 14, a tester via the owner) the menu shows where you are: the link for the current section is bold and underlined,
+// and carries aria-current="page" for screen readers
+export const NAV_OF = path => path === "/" ? "/" : ["/alerts", "/evidence", "/about", "/agents"].find(p => path === p || path.startsWith(p + "/")) || null;
+export function markNav(html, path) {
+  const cur = NAV_OF(path); if (!cur) return html;
+  return html.replace(/<nav>[\s\S]*?<\/nav>/, nav => nav.replace(new RegExp(`(<a href="[^"]*?${cur === "/" ? "/" : cur.replace(/\//g, "\\/")}")>`), '$1 aria-current="page">'));
+}
 export async function withCanonical(res, request) {
   if (!res || res.status !== 200 || !/text\/html/.test(res.headers.get("content-type") || "")) return res;
   const html = await res.text(), path = new URL(request.url).pathname.replace(/\/+$/, "") || "/";
   const tag = `<link rel="canonical" href="${SITE}${path === "/" ? "/" : path}">`, h = new Headers(res.headers); h.delete("content-length");
-  return new Response(/rel="canonical"/.test(html) ? html : html.replace(/<head>/, "<head>" + tag), { status: res.status, headers: h });
+  return new Response(markNav(/rel="canonical"/.test(html) ? html : html.replace(/<head>/, "<head>" + tag), path), { status: res.status, headers: h });
 }
 export async function withSeen(res, row) {
   if (!res || res.status !== 200 || !/text\/html/.test(res.headers.get("content-type") || "")) return res;
