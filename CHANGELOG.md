@@ -1,4 +1,6 @@
 # Changelog
+## 0.35.10 - 2026-12-15
+- The water main heads-up in the new look (owner): a rounded card like the side panel's, a small amber "Water heads-up" label, the headline, the reason in one quiet line, and the two steps with smaller round icons. Same words and steps; no thick border.
 ## 0.35.9 - 2026-12-15
 - The new look on the help guides and Be ready's calculator (owner: "make these two look more like the newest design style"): every help guide opens with the navy banner (heading and first line in it), numbered steps become rounded cards with a navy number, and the "Make the next outage easier" band is quieter; on Be ready the device and length choices are rounded pills (navy when picked), "See my plan" is a navy button and the cards are rounded.
 ## 0.35.8 - 2026-12-15
