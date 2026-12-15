@@ -1,4 +1,6 @@
 # Changelog
+## 0.35.6 - 2026-12-15
+- Be ready (owner's phone): the best-match spec boxes no longer spill past the card - four even columns on a computer, two by two on a phone, long values wrap ("gasoline or propane"); the "Back to ZIP" link and the tonight weather card are gone from the page.
 ## 0.35.5 - 2026-12-15
 - ZIP pages, from the owner's marked-up printouts: the weather / frost / water / grid rows and the water main heads-up moved into the side panel's weather card (beside the map on a computer, right under "Around you" on a phone); the streak and "How it stacks up" sit side by side on a computer, with Be ready after them; the 30-day chart and recent outages moved below the questions.
 ## 0.35.4 - 2026-12-15

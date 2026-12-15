@@ -104,8 +104,6 @@ export function basicsRows(kind) {
     ["Phones", "Charge tonight. In an outage your car charges them: outside, never in a closed garage."], warm,
     ["Medical devices", "If someone at home depends on one, register with your power company as a medical-needs customer."]];
 }
-const TONIGHT_TIP = { freezing: "A hard freeze is when outages hurt most. Charge phones and a power bank before bed.", snow: "Heavy snow brings down branches. Charge up tonight.",
-  storm: "Storms are the top cause of outages here. Charge everything now.", rain: "Gusty rain can bring down lines. Charge phones now.", heat: "High demand strains the grid. Charge up early in the day." };
 export function readyBody({ origin, zip, place, typical, esc, longest, outNow = 0, county = "", countyName = "", low = null, sponsor = null, kohler = "", kind = "clear", sky = null }) {
   const ls = lengths(typical), first = ls[0].h;
   const where = zip ? `ZIP ${esc(zip)}${place ? " (" + esc(place) + ")" : ""}` : "";
@@ -115,15 +113,15 @@ export function readyBody({ origin, zip, place, typical, esc, longest, outNow = 
   const W0 = WX[kind] || WX.clear, typLong = Number(typical) > 0 ? hm(Number(typical), { long: true }) : "";
   const top = hbBanner({ kind, kicker: zip ? `Be ready · ${place ? place + " " : ""}${zip}` : "Be ready · Maryland", h1: `<h1>Your outage plan</h1>`, badgeHtml: "", sky: null, updated: "" })
     .replace('<div class="hb-row">', `<p style="margin:8px 0 0;font-size:17px;color:#DCE3EF;max-width:640px;line-height:1.5">${typLong ? `Outages here usually last about ${esc(typLong)}. ` : ""}Most of what helps is free. Start there.</p><div class="hb-row" style="display:none">`);
-  const tonight = Number.isFinite(low) ? `Tonight's low ${Math.round(low)}°${low <= 28 ? ". Hard freeze." : "."}` : sky && skyWords(sky) ? skyWords(sky) : "";
   const good = GOOD.map(id => ESSENTIALS.find(p => p.id === id)).filter(p => p && p.url);
-  const side = `<aside class="hb-side">${tonight ? `<div class="hb-card hb-in" style="animation-delay:.1s"><div style="display:flex;align-items:center;gap:12px">${wxIcon(kind, 34, W0.ink)}<div><div class="src" style="margin:0">Tonight${place ? " in " + esc(place) : ""}</div><div style="font-size:18px;font-weight:700">${esc(tonight)}</div></div></div>
-<p style="margin:10px 0 0;font-size:15px">${esc(TONIGHT_TIP[kind] || "A calm night: a good time to charge a power bank and check your flashlight.")}</p></div>` : ""}
+  // (Dec 15, owner: "remove ... weather widget on be ready page") no tonight card here; the banner still follows the weather
+  const side = `<aside class="hb-side">
 ${good.length ? `<div class="hb-card hb-in" style="animation-delay:.16s"><div class="hb-h">Good to have</div>${good.map(p => `<div style="display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:15px"><span>${esc(p.what || p.name)}</span><span id="ess"><a href="${esc(p.url)}" target="_blank" rel="sponsored noopener" data-id="${esc(p.id)}" style="font-weight:600;white-space:nowrap">See one</a> <span class="paid">Paid link</span></span></div>`).join("")}
 <p class="src" style="margin:8px 0 0">${esc(PAID_NOTE)}${good.some(p => p.store === "Amazon") ? " " + esc(ASSOCIATE_NOTE) : ""}</p></div>` : ""}
 <a class="hb-card hb-in" style="animation-delay:.22s;display:flex;justify-content:space-between;align-items:center;text-decoration:none;color:inherit" href="${origin}/quote${zip ? "?zip=" + esc(zip) : ""}"><span><span class="src" style="margin:0;display:block">Whole-home backup</span><b style="font-size:16px">Ask for a whole-home quote</b></span><span aria-hidden="true" style="font-size:20px">→</span></a>
 <p><a href="${origin}/${zip ? "zip/" + esc(zip) : "help/just-me"}" style="font-weight:600">Power out right now? What to do →</a></p></aside>`;
-  return `${top}<style>${HB_CSS}.bs-row{display:flex;gap:14px;padding:14px 0;border-top:1px solid var(--line)}.bs-row b{display:block;font-size:16px}.bs-row span{font-size:15px;color:var(--soft);line-height:1.5}</style>
+  return `${top}<style>${HB_CSS}.bs-row{display:flex;gap:14px;padding:14px 0;border-top:1px solid var(--line)}.bs-row b{display:block;font-size:16px}.bs-row span{font-size:15px;color:var(--soft);line-height:1.5}
+.fits .tile .mst.mst.mst.mst{grid-template-columns:repeat(4,minmax(0,1fr))}.fits .tile .mst.mst.mst.mst dd{white-space:normal;overflow-wrap:anywhere}@media (max-width:560px){.fits .tile .mst.mst.mst.mst{grid-template-columns:repeat(2,minmax(0,1fr))}.fits .tile .mst.mst.mst.mst div+div{border-left:0}.fits .tile .mst.mst.mst.mst div:nth-child(even){border-left:1px solid var(--line)}.fits .tile .mst.mst.mst.mst div:nth-child(n+3){border-top:1px solid var(--line)}}</style>
 <div class="hb-grid"><div>
 <section class="hb-card hb-in"><div class="hb-h">The free basics</div>${basicsRows(kind).map(([t, d]) => `<div class="bs-row"><div><b>${esc(t)}</b><span>${esc(d)}</span></div></div>`).join("")}</section>
 <h2 style="margin:22px 0 4px">Want backup power?</h2><p class="src" style="margin:0 0 10px">Optional. Pick what you'd keep on, and we'll size it.</p>
@@ -142,7 +140,6 @@ ${fitsHtml(esc, PRODUCTS.filter(p => p.kind !== "home"), county, sponsor, kohler
 <p class="src need-s" aria-live="polite">You'd need about <b id="wh"></b> of battery: <b id="sz"></b>. Wh means watt-hours, how much energy a battery holds.</p>
 <p class="src" id="rn"></p>
 <p class="src">${esc(PAID_NOTE)}${hasAmazon(PRODUCTS) ? " " + esc(ASSOCIATE_NOTE) : ""}</p></div>
-${zip ? `<p><a href="${origin}/zip/${esc(zip)}">Back to ${where}</a></p>` : ""}
 </div>${side}</div>
 <script>(function(){var H=${first};function on(b){return b.getAttribute('aria-pressed')==='true'}
 var TYP=${JSON.stringify(typ)},LOW=${Number.isFinite(low) ? low : "null"},COS=${JSON.stringify(cos)},MED=${JSON.stringify(origin + "/help/medical")},CNT={};

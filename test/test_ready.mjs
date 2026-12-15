@@ -18,7 +18,8 @@ const r = await get("/ready?zip=20850");
 check("/ready answers with the two steps and no typed numbers", /2\. How long might the power be out\?/.test(r) && /1\. What needs to stay on\?/.test(r) && r.indexOf("1. What needs to stay on?") < r.indexOf("2. How long might the power be out?") && /class="seeplan" href="#free">See my plan/.test(r) && !/<input/.test(r.split("<main")[1].split('id="quote"')[0]));
 // (Dec 11, owner) Good to know keeps medical devices and carbon monoxide; the estimates and heaters-and-pumps bullets are gone
 check("notes: medical devices, carbon monoxide", !/Space heaters/.test(r) && !/These are estimates/.test(r) && /medical-needs customer/.test(r) && /carbon monoxide/.test(r));
-check("back link to the ZIP", /href="https:\/\/localsig\.test\/zip\/20850">Back to ZIP 20850/.test(r));
+check("no back link and no tonight card (Dec 15, owner)", !/Back to ZIP 20850/.test(r) && !/Tonight in /.test(r));
+check("spec boxes fit the card: 4 even columns, 2 x 2 on a phone (Dec 15, owner)", r.includes(".fits .tile .mst.mst.mst.mst{grid-template-columns:repeat(4,minmax(0,1fr))}") && r.includes("@media (max-width:560px){.fits .tile .mst.mst.mst.mst{grid-template-columns:repeat(2,minmax(0,1fr))}"));
 check("the page says why: outlets and start-up power", /at least 500 W of output/.test(r) && /wall outlets \(AC\)/.test(r));
 check("paid links only inside the tiles, each marked", (r.match(/<span class="paid">Paid link<\/span>/g) || []).length === (r.match(/rel="sponsored noopener"/g) || []).length && !/sponsored/.test(r.split('id="fits"')[0]));
 check("a bad zip is ignored", !/Back to/.test(await get("/ready?zip=<x>")));
