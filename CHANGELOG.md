@@ -1,4 +1,6 @@
 # Changelog
+## 0.33.7 - 2026-12-14
+- Titles and headings match how people search (owner: "yes" - Search Console showed "power outage gaithersburg md today update" and the like): town, county and ZIP pages read "<place> power outage today" and say "updated every 15 minutes". Gaithersburg, Silver Spring, Germantown and Rockville get a "Right now in <town>" line with the count and time under the heading.
 ## 0.33.6 - 2026-12-14
 - The outage plan's match card is redesigned (owner: "looks amateur"): a quiet "Best match for your plan" pill instead of the colored band, the icon beside the product name, specs as four labeled numbers (capacity, output, outlets, weight), plain green checks instead of a tinted box, and a full-width button in the link color so it reads well in dark mode.
 ## 0.33.5 - 2026-12-14

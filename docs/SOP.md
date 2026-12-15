@@ -304,7 +304,13 @@ sump pour/pump, drain rake. Several takes of one shot rotate by day. A new tip g
   The civic line (`CIVIC`) is fixed text from the public record, dated: update its text, date and sources when the
   Public Service Commission decides something new (a rate case, new standards). Facts only - who decided what and
   when - never whether it was right. Keep the item under 100 words (test_news.mjs checks).
-- **Search titles and town pages (Dec 9).** Page titles lead with the place and "power outage now", the way people
+- **Search titles (Dec 14, owner: "yes").** Search Console showed people type "power outage <town> md today update"; town,
+  county and ZIP titles and headings now lead with "<place> power outage today" and say "updated every 15 minutes".
+  Gaithersburg, Silver Spring, Germantown and Rockville (page 5 for their own searches) get a "Right now in <town>"
+  line under the heading (NOW_TOWNS in src/worker.js). Re-check their positions in Search Console in about two weeks.
+  Second count: Cloudflare Web Analytics is on (automatic setup, bots excluded); compare its visits with the owner
+  stats' people count weekly - Edge on Windows 11 there is mostly the owner.
+- **Search titles and town pages (Dec 9; wording updated Dec 14).** Page titles lead with the place and "power outage now", the way people
   search. Descriptions: live status first, then what the page offers; power companies named only where CARD_UTILS
   has the county. Town pages come from src/towns.js (the State's ZIP names shared by 2+ ZIPs). A new county's
   utilities go in CARD_UTILS only when its service areas are clear.

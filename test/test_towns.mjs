@@ -18,17 +18,17 @@ const desc = h => (h.match(/<meta name="description" content="([^"]*)"/) || [])[
 check("23 towns, each in a county, Baltimore left to its own page", TOWNS.length === 23 && TOWNS.every(t => t.counties.length) && !TOWNS.some(t => t.slug === "baltimore"));
 check("a ZIP knows its town; a county lists its towns", townOfZip("20774").slug === "upper-marlboro" && !townOfZip("20607") && townsInCounty("montgomery").map(t => t.slug).includes("silver-spring"));
 const t = await (await get("/town/upper-marlboro")).text();
-check("town page: a title like the search", title(t) === "Upper Marlboro, MD power outages now - Local Signals", title(t));
+check("town page: a title like the search", title(t) === "Upper Marlboro, MD power outage today - updated every 15 minutes - Local Signals", title(t));
 check("town page: the total across its ZIPs, and each ZIP linked with its count", /95 <span[^>]*>customers out/.test(t) && /across 1 of Upper Marlboro(&#39;|')s 2 ZIP codes/.test(t)
   && /href="https:\/\/localsig.test\/zip\/20772">20772<\/a><\/td><td class="num">95/.test(t) && /href="https:\/\/localsig.test\/zip\/20774">20774<\/a><\/td><td class="num">0/.test(t), t.slice(t.indexOf("<main"), t.indexOf("<main") + 1500));
 check("town page: its county, and a description naming the power companies", /href="https:\/\/localsig.test\/county\/prince-georges">Prince George(&#39;|')s County/.test(t) && /from Pepco, BGE and SMECO/.test(desc(t)), desc(t));
 check("an unknown town is not a page", (await get("/town/atlantis")).status === 404 || /Not found/.test(await (await get("/town/atlantis")).text()));
 const z = await (await get("/zip/20772")).text();
-check("ZIP page: title leads with the town, and links to the whole town", title(z) === "Upper Marlboro, MD 20772 power outage now - Local Signals" && /href="https:\/\/localsig.test\/town\/upper-marlboro">All of Upper Marlboro/.test(z), title(z));
+check("ZIP page: title leads with the town, and links to the whole town", title(z) === "Upper Marlboro, MD 20772 power outage today - updated every 15 minutes - Local Signals" && /href="https:\/\/localsig.test\/town\/upper-marlboro">All of Upper Marlboro/.test(z), title(z));
 const z1 = await (await get("/zip/20607")).text();
-check("a one-ZIP town: no town link", title(z1) === "Accokeek, MD 20607 power outage now - Local Signals" && !/All of /.test(z1), title(z1));
+check("a one-ZIP town: no town link", title(z1) === "Accokeek, MD 20607 power outage today - updated every 15 minutes - Local Signals" && !/All of /.test(z1), title(z1));
 const c = await (await get("/county/prince-georges")).text();
-check("county page: a title like the search, its towns linked", title(c) === "Prince George's County, MD power outages now - Local Signals" && /href="https:\/\/localsig.test\/town\/upper-marlboro">Upper Marlboro/.test(c), title(c));
+check("county page: a title like the search, its towns linked", title(c) === "Prince George's County, MD power outage today - updated every 15 minutes - Local Signals" && /href="https:\/\/localsig.test\/town\/upper-marlboro">Upper Marlboro/.test(c), title(c));
 check("county description: status first, then what the page offers", /^Prince George(&#39;|')s County: /.test(desc(c)) && /how long outages here usually last/.test(desc(c)), desc(c));
 const f = await (await get("/county/garrett")).text();
 check("a county without clear service areas names no power company", !/ from (Pepco|BGE|Potomac Edison)/.test(desc(f)), desc(f));

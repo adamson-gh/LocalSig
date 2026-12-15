@@ -108,7 +108,7 @@ check("every source down: still answers, saying what couldn't be read (never 'al
   check("community names: one ZIP each, none a town page already", new Set(Object.values(AKA)).size === Object.keys(AKA).length && !Object.values(AKA).some(n => TOWNS.some(t => t.name === n)));
   const h = await (await call("/zip/21122")).text();
   check("ZIP page: a share arrow in the status bar, labeled for screen readers", /<div class="bar"[^]*?class="shi noprint" aria-label="Share"[^]*?<\/div><div class="body">/.test(h));
-  check("ZIP page: the community in the title and heading, the postal name under it", /<title>Pasadena \(/.test(h) && /· Pasadena<\/h1>/.test(h) && /Postal name:/.test(h) && /Pasadena \\(21122\\)|Pasadena/.test(h), (h.match(/<title>[^<]*/) || [""])[0]); }
+  check("ZIP page: the community in the title and heading, the postal name under it", /<title>Pasadena \(/.test(h) && /· Pasadena<span class="zh-t">power outage today<\/span><\/h1>/.test(h) && /Postal name:/.test(h) && /Pasadena \\(21122\\)|Pasadena/.test(h), (h.match(/<title>[^<]*/) || [""])[0]); }
 
 // (Dec 14, owner: "Go" - add DC) the District beside Maryland: its ZIPs live, a District page, search finds it, credit to Open Data DC
 { down = false; const { whereTo } = await import("../src/worker.js"); const { parseDc } = await import("../src/sources.js");
@@ -118,9 +118,9 @@ check("every source down: still answers, saying what couldn't be read (never 'al
   const z = await (await call("/zip/20020")).text();
   check("DC ZIP page: live count from DC GIS, Pepco's number, credited to Open Data DC", /46/.test(z) && /District of Columbia/.test(z) && /1-877-737-2662/.test(z) && /Open Data DC/.test(z), (z.match(/<h1[^]*?<\/h1>/) || [""])[0]);
   const c = await (await call("/county/dc")).text();
-  check("District page: the District's total, its ZIP codes", /<h1>District of Columbia<\/h1>/.test(c) && /58/.test(c) && /\/zip\/20020/.test(c), [/<h1>District of Columbia<\/h1>/.test(c), /58/.test(c), /\/zip\/20020/.test(c), (c.match(/<h1[^>]*>[^<]*/)||[""])[0]]);
+  check("District page: the District's total, its ZIP codes", /<h1>District of Columbia power outage today<\/h1>/.test(c) && /58/.test(c) && /\/zip\/20020/.test(c), [/<h1>District of Columbia power outage today<\/h1>/.test(c), /58/.test(c), /\/zip\/20020/.test(c), (c.match(/<h1[^>]*>[^<]*/)||[""])[0]]);
   const mdz = await (await call("/zip/21201")).text();
-  check("DC titles say DC, no Maryland history link or estimate", /<title>Washington, DC 20020 power outage now/.test(z) && /District's outage feed/.test(z) && /<title>Washington, DC power outages now/.test(c) && !/\/history\/county\/dc/.test(c) && !/How long it may last/.test(z));
+  check("DC titles say DC, no Maryland history link or estimate", /<title>Washington, DC 20020 power outage today/.test(z) && /District's outage feed/.test(z) && /<title>Washington, DC power outage today/.test(c) && !/\/history\/county\/dc/.test(c) && !/How long it may last/.test(z));
   const hm = await (await call("/")).text();
   check("home: Washington, DC under the counties, linked", /<tr class="dc-row"><td><a href="https:\/\/localsig\.test\/county\/dc">Washington, DC<\/a>/.test(hm));
   check("every page's footer credits both sources", /State of Maryland/.test(mdz) && /Open Data DC/.test(mdz)); }
