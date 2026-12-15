@@ -711,6 +711,18 @@ ${recent.length ? `<table><tr><th>Started</th><th>Lasted</th><th style="text-ali
 <a class="act" href="${origin}/alerts">${SVGI.bell}<span><b>Know when your fridge and Wi-Fi lose power</b><small>An alert when it goes out, and when it's back</small></span></a>
 <p class="src">Source: <a href="${esc(z.link)}" rel="noopener">${esc(z.source)}</a>. Counts are by ZIP code, not any one address.</p></div>${hbSideHtml}</div>`, snap, { wide: true, desc: `${shareText} ${evergreen(place ? `${place}, MD ${z.zip}` : `ZIP ${z.zip}`, c ? [c.slug] : [])}`, url: `${origin}/zip/${z.zip}`, image: card ? `${origin}/og/zip/${z.zip}.png?v=${Math.floor(Date.now() / 18e5)}` : null });
 }
+// (Dec 15, owner: "make these look more like the newest design") a help guide in the new look: its heading and first line become the
+// banner; numbered steps become cards with a navy number; the Be ready band and cards get the rounded, quieter style
+const GUIDE_CSS = `.hb-guide ol.steps{list-style:none;counter-reset:hs;padding:0;margin:16px 0}.hb-guide ol.steps>li{counter-increment:hs;position:relative;padding:14px 16px 14px 54px;margin:0 0 10px;border:1px solid var(--line);border-radius:14px;background:var(--bg);line-height:1.5}
+.hb-guide ol.steps>li::before{content:counter(hs);position:absolute;left:16px;top:15px;width:26px;height:26px;border-radius:50%;background:#14213D;color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
+.hb-guide ol.steps>li>b:first-child{display:block;margin-bottom:2px}.hb-guide .card{border-radius:14px}.hb-guide .rb{background:var(--band);border:0;border-radius:14px}.hb-guide .rb a{background:#14213D;border-radius:10px}`;
+export function hbGuide(html) {
+  const m = /^\s*<h1>([\s\S]*?)<\/h1>\s*(?:<p class="sub">([\s\S]*?)<\/p>)?/.exec(html);
+  if (!m) return html;
+  const top = hbBanner({ kind: "clear", kicker: "Help", h1: `<h1>${m[1]}</h1>`, badgeHtml: "", sky: null, updated: "" }).replace(/<svg class="hb-bg"[\s\S]*?<\/svg>/, "")
+    .replace('<div class="hb-row">', `${m[2] ? `<p style="margin:8px 0 0;font-size:16px;color:#DCE3EF;line-height:1.5">${m[2]}</p>` : ""}<div class="hb-row" style="display:none">`);
+  return `${top}<style>${HB_CSS}${GUIDE_CSS}</style><div class="hb-guide">${html.slice(m.index + m[0].length)}</div>`;
+}
 // (Dec 15, ship 3) every county's latest sky and tonight's low, for the home page's weather across Maryland
 async function homeWx(env, ctx, origin) {
   if (!env || !env.DB) return null;
@@ -1783,7 +1795,7 @@ ${EPISODE_JS}`, null, { desc: eps.length ? `Local Signals Weekly, ${md(eps[0].da
       const gz = /^\d{5}$/.test(url.searchParams.get("zip") || "") ? url.searchParams.get("zip") : "", gp = gz ? placeOf(gz) : null;
       const cty = gp && gp.county ? gp.county : findCounty(url.searchParams.get("county") || "");
       const grel = gp && gp.county && gd.slug === "rights" ? await cachedJson(ctx, `${origin}/__rel/${gz}`, async () => ({ v: await reliabilityOf(env, "zip", gz) }), 900).then(x => x && x.v).catch(() => null) : null;
-      return page(origin, `${gd.title} - Local Signals`, guideBody(gd.slug, origin, esc, { county: cty ? cty.slug : "", zip: gp && gp.county ? gz : "", place: gp ? gp.place : "", rel: grel }), null, { desc: gd.title + " - a short guide from Local Signals, Maryland." }); }
+      return page(origin, `${gd.title} - Local Signals`, hbGuide(guideBody(gd.slug, origin, esc, { county: cty ? cty.slug : "", zip: gp && gp.county ? gz : "", place: gp ? gp.place : "", rel: grel })), null, { desc: gd.title + " - a short guide from Local Signals, Maryland." }); }
     if (path === "/prices") { log({ kind: "page", tool: "prices" });
       return page(origin, "Maryland electricity prices by month - Local Signals", pricesBody(origin, await priceRows(env), esc), null, { desc: "Maryland's average residential electricity price by month, against the U.S. average, from the U.S. Energy Information Administration." }); }
     if (path === "/news") { log({ kind: "page", tool: "news" }); const n = await newsFn();

@@ -1,4 +1,6 @@
 # Changelog
+## 0.35.9 - 2026-12-15
+- The new look on the help guides and Be ready's calculator (owner: "make these two look more like the newest design style"): every help guide opens with the navy banner (heading and first line in it), numbered steps become rounded cards with a navy number, and the "Make the next outage easier" band is quieter; on Be ready the device and length choices are rounded pills (navy when picked), "See my plan" is a navy button and the cards are rounded.
 ## 0.35.8 - 2026-12-15
 - ZIP banner (owner: "yes"): the heading is just the place ("20874 · Germantown"; "power outage today" stays in the tab title for search); a share button in the top-right corner (the phone's share sheet, or copy the link); two buttons under the badge - "Report an outage" (the ZIP's power companies, each with Call and Report online) and "Get alerts" (phone and email sign-up). They replace the separate Alerts card. During an outage "Report an outage" is the main button and the box under the banner keeps since when, the estimate and what to do.
 ## 0.35.7 - 2026-12-15
