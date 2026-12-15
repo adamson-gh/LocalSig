@@ -1,4 +1,6 @@
 # Changelog
+## 0.35.5 - 2026-12-15
+- ZIP pages, from the owner's marked-up printouts: the weather / frost / water / grid rows and the water main heads-up moved into the side panel's weather card (beside the map on a computer, right under "Around you" on a phone); the streak and "How it stacks up" sit side by side on a computer, with Be ready after them; the 30-day chart and recent outages moved below the questions.
 ## 0.35.4 - 2026-12-15
 - "1 to 4", not "4" (owner: "yes"): in the archive, 50,791 of 175,469 ZIP readings are exactly 4 - Baltimore City has 14 ones, no twos or threes, and 11,584 fours - so some utilities (BGE clearly) report any small outage as 4. A ZIP or town at exactly 4 now reads "1 to 4 customers" (1–4 on the big number, map labels and ZIP lists), and sums that include a 4 say "up to". Still counted as a few homes out.
 - EcoFlow approved Local Signals: the DELTA 3 Max (medium) and DELTA 3 Ultra (large) on Be ready now link to EcoFlow's own store through the owner's CJ links, marked Paid link. CJ's tracking image is left off.

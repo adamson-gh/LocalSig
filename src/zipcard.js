@@ -61,7 +61,7 @@ export function cardHtml({ origin, esc, zip, names = {}, card, rel, now = Date.n
 ${near}
 <div class="zc-btns">${share}${often ? `<a class="zc-b2" href="${origin}/help/rights?zip=${esc(zip)}">Too many outages?</a>` : ""}<a class="zc-b2" href="${origin}/reliability">Compare with other places</a></div>
 <p class="src" style="margin:0">Plain counts compared with other ZIP codes, not a score. Significant means a group of homes out, not just one or two.</p></section>` : "";
-  return `<style>.zc .rdy{margin:0}.zc{display:flex;flex-direction:column;gap:16px;margin:18px 0}.zc-box{border:1px solid var(--line);border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:14px}
+  return `<style>.zc-pair{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}@media (min-width:900px){.zc-pair{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}.zc .rdy{margin:0}.zc{display:flex;flex-direction:column;gap:16px;margin:18px 0}.zc-box{border:1px solid var(--line);border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:14px}
 .zc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}.zc-k{margin:0;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ok)}
 .zc-big{margin:4px 0 0;font-size:48px;font-weight:800;line-height:1}.zc-sub{margin:6px 0 0;font-size:15px;color:var(--soft)}.zc-rec{background:var(--okbg);border-radius:10px;padding:10px 14px;text-align:center}
 .zc-rec span{display:block;font-size:13px;font-weight:600;color:var(--soft)}.zc-rec b{font-size:24px;color:var(--ok)}.zc-bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden}.zc-bar i{display:block;height:100%;border-radius:6px;background:var(--ok)}
@@ -73,10 +73,10 @@ ${near}
 .zc-t b{display:block;height:100%;border-radius:6px}.zc-v{width:64px;flex:none;text-align:right;font-size:14px;color:var(--soft);white-space:nowrap}.zc-btns{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .zc-b2{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border:2px solid var(--link);border-radius:6px;font-weight:700;text-decoration:none;box-sizing:border-box}
 .zc-btns>*{flex:1 1 auto;white-space:nowrap}.zc-btns .share{width:100%}@media(max-width:480px){.zc-l{width:116px;font-size:13px}.zc-v{width:56px;font-size:13px}.zc-r{gap:8px}}</style>
-<div class="zc"><section class="zc-box"><div class="zc-top"><div>${head}</div>${s.record && !s.outNow ? `<div class="zc-rec"><span>Record here</span><b>${esc(plural(s.record, "day"))}</b></div>` : ""}</div>
+<div class="zc"><div class="zc-pair"><section class="zc-box"><div class="zc-top"><div>${head}</div>${s.record && !s.outNow ? `<div class="zc-rec"><span>Record here</span><b>${esc(plural(s.record, "day"))}</b></div>` : ""}</div>
 ${goal ? `<div><div class="zc-bar"><i style="width:${pct}%"></i></div><p class="zc-sub" style="font-size:14px">${goal}</p></div>` : ""}
 <div><div class="zc-leg" style="justify-content:space-between;margin-bottom:6px"><span>Last 30 days</span><span>today</span></div>
 <div class="zc-sq" role="img" aria-label="Last 30 days: significant outages on ${nOut} ${nOut === 1 ? "day" : "days"}">${sq}</div>
 <div class="zc-leg" style="margin-top:6px"><span><i style="background:#70b77e"></i>Power on</span><span><i style="background:#c05600"></i>An outage</span>${s.squares.some(x => x.before) ? `<span><i style="background:var(--line)"></i>Before records began</span>` : ""}</div></div></section>
-${between}${report}</div>`;
+${report}</div>${between}</div>`;   // (Dec 15, owner's printout) the streak and "stacks up" side by side on a computer; Be ready after them
 }

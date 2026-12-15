@@ -31,7 +31,8 @@ check("this ZIP first in next door, not a link; neighbors link", /Outage hours n
 check("share and links", /Share 20874's card/.test(h) && /help\/rights\?zip=20874/.test(h) && /\/reliability"/.test(h));
 check("no threshold number shown as an alert setting, only the plain definition", !/threshold/i.test(h));
 { const hb = cardHtml({ origin: "https://x.test", esc, zip: "20874", names: {}, card, rel, now, between: "<a class=\"rdy\">BE-READY</a>" });   // (Dec 13, owner)
-  check("Be ready goes between the streak and How 20874 stacks up", hb.indexOf("Last 30 days") < hb.indexOf("BE-READY") && hb.indexOf("BE-READY") < hb.indexOf("How 20874 stacks up")); }
+  // (Dec 15, owner's printout) the streak and "stacks up" sit side by side on a computer; Be ready comes after both
+  check("the streak and How 20874 stacks up side by side, Be ready after them", /class="zc-pair"/.test(hb) && hb.indexOf("Last 30 days") < hb.indexOf("How 20874 stacks up") && hb.indexOf("How 20874 stacks up") < hb.indexOf("BE-READY") && /@media \(min-width:900px\)\{\.zc-pair\{grid-template-columns:repeat\(2/.test(hb)); }
 check("no threshold in the report card's words (owner: users never see it)", !/25 or more/.test(h) && /a group of homes out, not just one or two/.test(h));
 check("no card without data", cardHtml({ origin: "", esc, zip: "1", card: null, rel }) === "" && cardHtml({ origin: "", esc, zip: "1", card: { evs: [], began: null }, rel }) === "");
 const out = cardHtml({ origin: "", esc, zip: "20874", card, rel, now, outNow: true });

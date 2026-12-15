@@ -161,7 +161,7 @@ export const HB_CSS = `.wide{max-width:1180px}
 .hb-h{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);margin:0 0 8px}
 .hb-map{width:100%;height:auto;aspect-ratio:9/5;display:block;background:#F8FAFC;border-radius:10px}@media (max-width:600px){.hb-map{aspect-ratio:1/1}}
 .hb-leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin-top:8px}.hb-leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
-.hb-side .hb-card{background:var(--band,#F6F7F9);border:0}
+.hb-side .hb-card{background:var(--band,#F6F7F9);border:0}.hb-rows{margin-top:10px}.hb-rows>div{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:14px}.hb-side .card{margin:0 0 16px}
 .hb-step{display:flex;gap:10px;margin-top:10px;font-size:15px;line-height:1.45}.hb-step b{width:22px;height:22px;border-radius:50%;background:#14213D;color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;flex:none}
 .hb-alert{display:inline-block;font-size:12px;font-weight:600;padding:4px 9px;border-radius:999px;margin-top:8px}
 @keyframes hbup{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}.hb-in{animation:hbup .55s cubic-bezier(.2,.7,.2,1) both}
@@ -177,15 +177,17 @@ export function banner({ kind, kicker, h1, badgeHtml, sky, updated }) {
 }
 
 /** The side panel. */
-export function side({ origin, kind, place, sky, low, warn, out, zip, howto, short, cls = "hb-side-d" }) {
+// (Dec 15, owner's marked-up printout) rows: the page's weather / frost / water / grid lines, shown inside the weather card in place of the
+// alert chip (frost: the frost line already says tonight's low); river: the water main heads-up card, right under it
+export function side({ origin, kind, place, sky, low, warn, out, zip, howto, short, cls = "hb-side-d", rows = "", river = "", frost = false }) {
   const W = WX[kind] || WX.clear, hot = !!warn, st = steps(kind, out > 0);
   const tonight = Number.isFinite(low) ? `Tonight's low ${Math.round(low)}°${low <= 28 ? ". Hard freeze." : "."}` : "";
-  const weather = (sky && (Number.isFinite(sky.temp_f) || skyWords(sky))) || tonight || warn ? `<div class="hb-card hb-in" style="animation-delay:.05s">
+  const weather = (sky && (Number.isFinite(sky.temp_f) || skyWords(sky))) || tonight || warn || rows ? `<div class="hb-card hb-in" style="animation-delay:.05s">
 <div style="display:flex;align-items:center;gap:12px">${wxIcon(kind, 34, W.ink)}<div>${sky && Number.isFinite(sky.temp_f) ? `<div style="font-size:22px;font-weight:700">${Math.round(sky.temp_f)}°</div>` : ""}<div style="font-size:14px;color:var(--mute)">${esc(skyWords(sky) || "Weather")}${place ? " in " + esc(place) : ""}</div></div></div>
-${tonight ? `<div style="font-size:15px;margin-top:10px">${esc(tonight)}</div>` : ""}
-<div class="hb-alert${hot ? " hb-hot" : ""}" style="background:${hot ? "#FEF3C7" : "#ECFDF5"};color:${hot ? "#92400E" : "#065F46"}">${esc(warn || "No weather alerts")}</div>
+${tonight && !(rows && frost) ? `<div style="font-size:15px;margin-top:10px">${esc(tonight)}</div>` : ""}
+${rows ? `<div class="hb-rows">${rows}</div>` : `<div class="hb-alert${hot ? " hb-hot" : ""}" style="background:${hot ? "#FEF3C7" : "#ECFDF5"};color:${hot ? "#92400E" : "#065F46"}">${esc(warn || "No weather alerts")}</div>`}
 <div class="src" style="margin-top:8px">National Weather Service</div></div>` : "";
-  return `<aside class="hb-side ${cls}">${weather}
+  return `<aside class="hb-side ${cls}">${weather}${river ? `<div class="hb-in" style="animation-delay:.08s">${river}</div>` : ""}
 <div class="hb-card hb-in" style="animation-delay:.12s"><div class="hb-h">${out > 0 ? "While the power is out" : "Be ready tonight"}</div>
 ${st.map((t, i) => `<div class="hb-step"><b>${i + 1}</b><span>${esc(t)}</span></div>`).join("")}
 <p style="margin:12px 0 0"><a href="${origin}/ready${zip ? "?zip=" + esc(zip) : ""}" style="font-weight:600">Make your outage plan →</a></p></div>
