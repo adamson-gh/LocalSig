@@ -43,4 +43,8 @@ check("home: the banner with the statewide count, a calm badge, weather across M
   && /Weather across Maryland/.test(hp) && /Hardest hit/.test(hp) && /<h1 class="map-banner">MARYLAND POWER OUTAGE MAP/.test(hp) && /<main class="in wide">/.test(hp), (hp.match(/hb-badge[^>]*>[\s\S]{0,100}/) || [])[0]);
 check("weather across Maryland: the most serious kind, and how many counties", H.stateWx([{ name: "A", sky: { wx: "snow" } }, { name: "B", sky: { wx: "snow" } }, { name: "C", low: 10 }]).line === "Snow or ice in 2 counties"
   && H.stateWx([{ name: "A", sky: { sky_pct: 10 } }], 13).line === "Calm weather" && H.stateWx([{ name: "A", warn: "Winter Storm Warning" }]).alerts[0].name === "A");
+// (Dec 15) one county's snow names the snow, but the state's feel follows most counties
+{ const many = Array.from({ length: 24 }, (_, i) => ({ name: "C" + i, sky: { sky_pct: 90 } })); many[0] = { name: "Garrett", warn: "Winter Weather Advisory" };
+  const w = H.stateWx(many, 13); check("one snowy county: the line says it, the banner and steps stay cloudy", w.line === "Snow or ice in 1 county" && w.kind === "cloudy", JSON.stringify(w)); }
+check("dark mode: side cards use the page's band color", /\.hb-side \.hb-card\{background:var\(--band/.test(H.HB_CSS));
 console.log(`${pass}/${pass + fail} pass`); if (fail) process.exit(1);

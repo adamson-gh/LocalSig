@@ -478,14 +478,14 @@ function homePage(origin, snap, news = null, ab = "", ep = null, dshort = null, 
   return page(origin, "Maryland Power Outage Map, Live by ZIP Code - Local Signals", `${hTopHtml}<style>${HB_CSS}</style><div class="hb-grid"><div><!-- (Dec 11, owner: "adjust the size of heading and turn it into a banner along the top of the map") the heading is the map's banner -->
 <!-- (Dec 9, owner: "yes") the map is the centre of the home page: right under the heading; the search is the menu box on every page -->
 ${mdMap(origin, rows, true, "MARYLAND POWER OUTAGE MAP", (() => { const d = forCounty("dc", snap), pw = d && d.signals.find(x => x.kind === "power"); return pw ? { percent: pw.percent, out: pw.out } : null; })())}${ab === "b" ? `<p class="src">Maryland only - other states aren't covered.</p>` : ""}
-${zipBox(origin, "Your ZIP code: power now, how reliable it's been, alerts", "e.g. 20874", "box-home")}
+${zipBox(origin, "Your ZIP code: power now, how reliable it's been, alerts", "e.g. 20874", "box-home")}${hSide.replace('class="hb-side hb-side-d"', 'class="hb-side hb-side-m"')}
 ${shortHtml(dshort)}${ep && ep.video_id ? "" : epLine(origin, ep)}${grid ? `<p class="src"><b>Grid (PJM, the whole region):</b> ${esc(grid.text.replace(/ - outages here are local.*$/, "."))}</p>` : ""}
 <table><tr><th>County</th><th>Without power</th><th>Weather &amp; water alerts</th></tr>${rows.map(r => `<tr><td><a href="${origin}/county/${r.slug}">${esc(r.name)}</a></td><td class="num">${r.percent === null ? "?" : esc(r.percent) + "% (" + esc(Number(r.out).toLocaleString("en-US")) + ")"} ${lvl(r.level)}</td><td>${alerts(r.slug)}</td></tr>`).join("")}${(() => {   // (Dec 14, owner: "Go" - add DC) the District under Maryland's counties
   const d = forCounty("dc", snap), pw = d && d.signals.find(x => x.kind === "power");
   return pw ? `<tr class="dc-row"><td><a href="${origin}/county/dc">Washington, DC</a></td><td class="num">${pw.percent == null ? "?" : esc(pw.percent) + "% (" + esc(Number(pw.out).toLocaleString("en-US")) + ")"} ${lvl(pw.level)}</td><td>${alerts("dc")}</td></tr>` : ""; })()}</table>
 ${homePriceLine(origin, prices, esc)}${weeklyCardHtml(origin, ep)}<!-- (Dec 12, owner: the weekly episode below the county list, tap to play, past episodes linked) -->
 ${newsHtml(origin, news, esc)}
-${hSide.replace('class="hb-side hb-side-d"', 'class="hb-side hb-side-m"')}</div>${hSide}</div>
+</div>${hSide}</div>
 `, snap, { wide: true, hint: "20874 or Germantown" });
 }
 // (Dec 9, owner: "start with #1" - organic traffic) titles and descriptions read like what people search during an outage

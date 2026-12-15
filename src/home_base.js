@@ -157,7 +157,7 @@ export const HB_CSS = `.wide{max-width:1180px}
 .hb-h{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);margin:0 0 8px}
 .hb-map{width:100%;height:auto;aspect-ratio:9/5;display:block;background:#F8FAFC;border-radius:10px}@media (max-width:600px){.hb-map{aspect-ratio:1/1}}
 .hb-leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin-top:8px}.hb-leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
-.hb-side .hb-card{background:var(--panel,#F6F7F9);border:0}
+.hb-side .hb-card{background:var(--band,#F6F7F9);border:0}
 .hb-step{display:flex;gap:10px;margin-top:10px;font-size:15px;line-height:1.45}.hb-step b{width:22px;height:22px;border-radius:50%;background:#14213D;color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;flex:none}
 .hb-alert{display:inline-block;font-size:12px;font-weight:600;padding:4px 9px;border-radius:999px;margin-top:8px}
 @keyframes hbup{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}.hb-in{animation:hbup .55s cubic-bezier(.2,.7,.2,1) both}
@@ -197,9 +197,14 @@ const STATE_LINE = { storm: n => `Storms in ${n} ${n === 1 ? "county" : "countie
 /** counties: [{slug, name, sky, low, warn}] -> {kind, line, alerts: [{name, text}]} */
 export function stateWx(counties, hour = 12) {
   const ks = counties.map(c => ({ ...c, kind: wxKind(c.sky, c.low, c.warn, hour) }));
-  const kind = RANK.find(k => ks.some(c => c.kind === k)) || (hour < 6 || hour >= 17 ? "night" : "clear");
-  const n = ks.filter(c => c.kind === kind).length;
-  return { kind, line: STATE_LINE[kind](n), alerts: ks.filter(c => c.warn).slice(0, 3).map(c => ({ name: c.name, text: c.warn })) };
+  const top = RANK.find(k => ks.some(c => c.kind === k)) || (hour < 6 || hour >= 17 ? "night" : "clear");
+  const n = ks.filter(c => c.kind === top).length;
+  // (Dec 15, owner's phone: one county's snow made the whole state's banner and steps snowy) the feel - color, icon, Be ready steps -
+  // takes the most serious weather only when at least a quarter of the counties have it; otherwise the most common one
+  const cnt = k => ks.filter(c => c.kind === k).length, broad = RANK.find(k => cnt(k) * 4 >= ks.length)
+    || RANK.slice().sort((a, b) => cnt(b) - cnt(a))[0];
+  const kind = n * 4 >= ks.length ? top : broad;
+  return { kind, line: STATE_LINE[top](n), alerts: ks.filter(c => c.warn).slice(0, 3).map(c => ({ name: c.name, text: c.warn })) };
 }
 /** The home page's side panel: weather across Maryland, the hardest-hit counties, Be ready, a how-to. */
 export function homeSide({ origin, wx, top, cls = "hb-side-d" }) {

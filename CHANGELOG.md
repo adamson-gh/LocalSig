@@ -1,4 +1,6 @@
 # Changelog
+## 0.35.2 - 2026-12-15
+- Fixes from the owner's phone: in dark mode the side-panel cards were light with light text (now they use the page's own card color); one county's snow advisory turned the whole state's banner and Be ready steps snowy (now the banner and steps follow the weather a quarter or more of the counties have, and the line still names the most serious one); on phones the home page's weather, hardest-hit and Be ready cards sit right under the ZIP box instead of at the very bottom.
 ## 0.35.1 - 2026-12-15
 - The sponsor sign-up page in the new look (owner: "update the sponsor sign up page"): "Be the installer homeowners see when they ask for a quote", the spot as it appears beside the quote form, how it works, why homeowners trust it, and the $49 founding price card beside it with a private monthly count of views, calls and website taps. The public "Who sees it" view counts are gone. The thank-you page links to the quote page.
 ## 0.35.0 - 2026-12-15
