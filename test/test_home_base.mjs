@@ -47,4 +47,5 @@ check("weather across Maryland: the most serious kind, and how many counties", H
 { const many = Array.from({ length: 24 }, (_, i) => ({ name: "C" + i, sky: { sky_pct: 90 } })); many[0] = { name: "Garrett", warn: "Winter Weather Advisory" };
   const w = H.stateWx(many, 13); check("one snowy county: the line says it, the banner and steps stay cloudy", w.line === "Snow or ice in 1 county" && w.kind === "cloudy", JSON.stringify(w)); }
 check("dark mode: side cards use the page's band color", /\.hb-side \.hb-card\{background:var\(--band/.test(H.HB_CSS));
+check("home map: the two counties with the most homes out get a callout", /<g class="co"[^>]*>[\s\S]{0,200}Montgomery 418<\/text>/.test(hp) && (hp.match(/<g class="co"/g) || []).length === 1);
 console.log(`${pass}/${pass + fail} pass`); if (fail) process.exit(1);

@@ -338,7 +338,7 @@ sump pour/pump, drain rake. Several takes of one shot rotate by day. A new tip g
   hbGroup in src/worker.js (aroundSet/groupLine in src/home_base.js); their side panel says "while the power is out" only
   for a town at 1,000+ out or a county at "act now".
   Home (Dec 15): stateWx/homeSide in src/home_base.js; homeWx in src/worker.js reads every county's latest sky_hour row and
-  tonight's low (kept 15 minutes). The map keeps the owner's green-to-red colors (Dec 12).
+  tonight's low (kept 15 minutes). The map uses the Weather Desk colors (Dec 15, owner): gray for normal, yellow to red for outages, callouts on the top two counties.
   Be ready and /quote (Dec 15): readyBody and quotePageBody in src/ready.js; the county sponsor spot now shows on /quote only
   (approvedSponsor, then SPONSORS). The sponsor sign-up (src/sponsor.js, Dec 15) sells the quote-page spot and shows no public view counts.
 - **Menu shows where you are (Dec 14, a tester).** markNav in src/worker.js, applied with the canonical tag to every page:

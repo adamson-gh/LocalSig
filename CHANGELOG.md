@@ -1,4 +1,6 @@
 # Changelog
+## 0.35.3 - 2026-12-15
+- The home map in the Weather Desk colors (owner: "the map I thought I was getting"): normal counties are a quiet light gray, outages show in yellow, amber, orange and red, darker as it gets worse; the legend and the replay use the same steps. The 24 printed county names give way to a dark callout on the two counties with the most homes out (100+), hidden during the replay; every county still names itself on hover and to screen readers.
 ## 0.35.2 - 2026-12-15
 - Fixes from the owner's phone: in dark mode the side-panel cards were light with light text (now they use the page's own card color); one county's snow advisory turned the whole state's banner and Be ready steps snowy (now the banner and steps follow the weather a quarter or more of the counties have, and the line still names the most serious one); on phones the home page's weather, hardest-hit and Be ready cards sit right under the ZIP box instead of at the very bottom.
 ## 0.35.1 - 2026-12-15

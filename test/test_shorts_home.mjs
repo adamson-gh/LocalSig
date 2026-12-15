@@ -11,7 +11,9 @@ assert.ok(!/<iframe[^>]*src=/.test(h.split("<script>")[0]) && !/ytimg/.test(h), 
 assert.equal(shortHtml(s, now + 40 * 36e5), "", "gone after a day and a half");
 const feed = async u => new Response(u.includes("arcgis") ? JSON.stringify({ features: [] }) : "{}", { status: 200 });
 const home = await (await W.fetch(new Request("https://ls.test/"), {}, { waitUntil: () => {} }, feed)).text();
-assert.ok(/<g class="cl"[\s\S]*>Montgomery<\/text>/.test(home) && />Prince George&#39;s<\/text>|>Prince George's<\/text>/.test(home) && />Garrett<\/text>/.test(home), "county names on the map");
+// (Dec 15, owner: "the map I thought I was getting") the Weather Desk map: no printed county names; each county still names itself on
+// hover and to screen readers, and the two counties with the most homes out (100+) get a dark callout
+assert.ok(!/<g class="cl"/.test(home) && /aria-label="Montgomery County: /.test(home) && /aria-label="Garrett County: /.test(home), "counties named for screen readers, no printed names");
 // (Dec 12, owner) the weekly episode below the county list: tap to play (no autostart), past episodes linked
 { const { weeklyCardHtml } = await import("../src/episodes.js");
   const w = weeklyCardHtml("https://ls.test", { day: "2026-12-07", video_id: "abc_DEF-123", title: "Week of storms | Local Signals" });

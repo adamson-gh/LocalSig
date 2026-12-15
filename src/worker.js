@@ -385,7 +385,9 @@ const lvl = l => `<span class="lvl ${esc(l)}">${esc({ ok: "normal", notable: "no
 // notable (1%) and major (5%) levels are the two darkest steps; gray = the State's numbers couldn't be read. Each county links to its page.
 // (Dec 12, owner: "Go with green to red") green is power on, then yellow, orange and red as more customers are out - darker as it
 // gets worse, so the steps differ in lightness too, and the legend and county pages say the numbers (never color alone)
-const SHADES = [[0.1, "#3f9e5f", "under 0.1%"], [0.5, "#f3d34a", "0.1 to 0.5%"], [1, "#f5a742", "0.5 to 1%"], [5, "#e2632b", "1 to 5%"], [Infinity, "#b3261e", "5% or more"]];
+// (Dec 15, owner: "the map I thought I was getting" - the Weather Desk design) normal is a quiet light gray, so outages stand out in
+// yellow, amber, orange and red, darker as it gets worse (the steps differ in lightness too; the legend says the numbers)
+const SHADES = [[0.1, "#e9ecf0", "under 0.1%"], [0.5, "#fde68a", "0.1 to 0.5%"], [1, "#fbbf24", "0.5 to 1%"], [5, "#f59e0b", "1 to 5%"], [Infinity, "#c2410c", "5% or more"]];
 const shadeOf = p => p === null || p === undefined ? "#c9ccd0" : SHADES.find(x => p < x[0])[1];
 // (Dec 12, owner: "label the counties on the home page map") each county's name at the centre of its largest piece (worked out from
 // MD_PATHS once), nudged where the centre falls on water or a neighbour; a white halo keeps it readable on any shade. Not clickable.
@@ -395,6 +397,12 @@ const COUNTY_LABELS = { garrett: ["Garrett", 46, 64], allegany: ["Allegany", 134
   "anne-arundel": ["Anne Arundel", 466, 150], charles: ["Charles", 398, 258], calvert: ["Calvert", 474, 245, 8.5], "st-marys": ["St. Mary's", 466, 300],
   kent: ["Kent", 552, 106], "queen-annes": ["Queen Anne's", 557, 142], talbot: ["Talbot", 540, 202], caroline: ["Caroline", 587, 180],
   dorchester: ["Dorchester", 560, 262], wicomico: ["Wicomico", 622, 282], somerset: ["Somerset", 603, 336], worcester: ["Worcester", 660, 318] };
+// (Dec 15, the Weather Desk design) in place of 24 county names: a dark callout on the two counties with the most homes out (100+);
+// hidden while the replay shows another hour. Every county still names itself on hover and to screen readers.
+const callouts = rows => rows.filter(r => r.out >= 100 && COUNTY_LABELS[r.slug]).sort((a, b) => b.out - a.out).slice(0, 2).map(r => {
+  const [, x, y] = COUNTY_LABELS[r.slug], name = r.name.replace(/ County$/, ""), t = `${name} ${Number(r.out).toLocaleString("en-US")}`, w = t.length * 6.4 + 14, left = x + w + 16 > 716;
+  return `<g class="co" aria-hidden="true" pointer-events="none"><rect x="${left ? x - w - 10 : x + 10}" y="${y - 10}" width="${w}" height="20" rx="4" fill="#111827"/><text x="${left ? x - w - 3 : x + 17}" y="${y + 4}" font-size="11.5" font-weight="700" fill="#fff">${esc(t)}</text></g>`;
+}).join("");
 const countyLabels = () => `<g class="cl" aria-hidden="true" pointer-events="none" text-anchor="middle" font-weight="700" fill="#1b1b1b" stroke="#fff" stroke-width="2.6" stroke-linejoin="round" paint-order="stroke">${Object.values(COUNTY_LABELS).map(([n, x, y, z]) => `<text x="${x}" y="${y + 3}"${z ? ` style="font-size:${z}px"` : ""}>${esc(n)}</text>`).join("")}</g>`;
 function mdMap(origin, rows, replay = false, banner = "", dc = null) {
   const by = Object.fromEntries(rows.map(r => [r.slug, r]));
@@ -412,13 +420,13 @@ function mdMap(origin, rows, replay = false, banner = "", dc = null) {
   // summary sits in the empty lower-left of the map (Virginia / West Virginia) on wide screens; on a phone it's a card under the slider
   const sumBox = replay ? `<div id="rp-sum-map" class="rp-summ" hidden></div>` : "";
   return `${replay ? layersBar() : ""}<style>.rp-summ{background:var(--bg);border-left:4px solid var(--link);border-radius:4px;padding:8px 10px;font-size:14px;line-height:1.35;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
-#rp-sum-map{position:absolute;left:0;top:40%;width:38%}.ly-note:empty{display:none}.cl text{font-size:10px;font-family:inherit}@media (max-width:640px){.cl text{font-size:13px}.cl text[style]{font-size:10px!important}.rp-tag{top:auto!important;bottom:10px}}${"" /* (Dec 14, owner: "make the entire map slightly bigger to maximize the screen on the iPhone ... look modern") a soft card with a
+#rp-sum-map{position:absolute;left:0;top:40%;width:38%}.ly-note:empty{display:none}.mapc:has(.rp-tag:not([hidden])) .co{display:none}@media (max-width:640px){.co{transform-box:fill-box;transform-origin:center;transform:scale(1.6)}}.cl text{font-size:10px;font-family:inherit}@media (max-width:640px){.cl text{font-size:13px}.cl text[style]{font-size:10px!important}.rp-tag{top:auto!important;bottom:10px}}${"" /* (Dec 14, owner: "make the entire map slightly bigger to maximize the screen on the iPhone ... look modern") a soft card with a
    shadow, a light title with a live dot, thin borders, round legend dots; edge to edge on a phone */}.mapc{margin:10px 0 6px;padding:14px 14px 12px;position:relative;background:linear-gradient(180deg,var(--band),var(--bg));border:1px solid var(--line);border-radius:18px;box-shadow:0 10px 28px rgba(16,24,40,.08),0 2px 6px rgba(16,24,40,.05)}
 .mapc svg{filter:drop-shadow(0 2px 3px rgba(16,24,40,.14))}.mapc svg a path{transition:filter .15s}.mapc svg a:hover path,.mapc svg a:focus path{filter:brightness(1.08) saturate(1.1)}
 .map-banner{display:flex;align-items:center;gap:8px;margin:0 0 6px;padding:0;background:none;color:var(--ink);font-size:14px;line-height:1.2;font-weight:800;letter-spacing:.1em}.map-banner::before{content:"";width:9px;height:9px;border-radius:50%;background:#2e9e5b;box-shadow:0 0 0 4px rgba(46,158,91,.18);flex:none}
 .mkey{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;font-size:12px;color:var(--soft)}.mk{display:inline-flex;align-items:center;gap:6px;padding:3px 9px 3px 6px;border-radius:999px;background:var(--bg);border:1px solid var(--line)}.mk i{width:10px;height:10px;border-radius:50%;flex:none}
 @media (max-width:640px){.mapc{margin:8px -18px 6px;padding:12px 4px 10px;border-radius:0;border-left:0;border-right:0;box-shadow:none}.map-banner,.mkey{margin-left:12px;margin-right:12px}.map-banner{font-size:13px}}@media (max-width:640px){#rp-sum-map{display:none!important}}@media (min-width:641px){#rp-sum{display:none!important}}</style>
-<figure class="mapc">${banner ? `<h1 class="map-banner">${esc(banner)}</h1>` : ""}<div style="position:relative">${tag}<svg viewBox="0 0 ${MAP_W} ${MAP_H}" width="100%" style="display:block;height:auto" role="group" aria-label="Map of Maryland counties shaded by the share of customers without power">${shapes}${dcShape}${countyLabels()}</svg>${sumBox}</div>
+<figure class="mapc">${banner ? `<h1 class="map-banner">${esc(banner)}</h1>` : ""}<div style="position:relative">${tag}<svg viewBox="0 0 ${MAP_W} ${MAP_H}" width="100%" style="display:block;height:auto" role="group" aria-label="Map of Maryland counties shaded by the share of customers without power">${shapes}${dcShape}${callouts(rows)}</svg>${sumBox}</div>
 <figcaption class="mkey">${key}</figcaption></figure>
 ${replay ? replayBar(SHADES, "#c9ccd0") : ""}
 <p class="src ly-note"></p>${replay ? layersScript() : ""}`;
