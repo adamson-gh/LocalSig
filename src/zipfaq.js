@@ -37,7 +37,7 @@ export function townFaq({ origin, esc, town, cos = [], now = "" }) {
 export function countyExtras({ origin, esc, county, zips = [], cos = [], err = false }) {
   const outZ = zips.filter(z => z.out > 0), total = outZ.reduce((a, z) => a + z.out, 0);
   const grid = `<section class="card"><h2>Every ZIP code in ${esc(county.name)}</h2><p class="src">${zips.length} ZIP codes. Tap one for how long outages there usually last, its last 30 days and alerts.</p>
-<ul class="cz">${zips.map(z => `<li><a href="${origin}/zip/${z.zip}"><b>${esc(z.zip)}</b> ${esc(z.place || "")}${!err && z.out > 0 ? ` <span class="cz-out">${esc(String(z.out))} out</span>` : ""}</a></li>`).join("")}</ul></section>`;
+<ul class="cz">${zips.map(z => `<li><a href="${origin}/zip/${z.zip}"><b>${esc(z.zip)}</b> ${esc(z.place || "")}${!err && z.out > 0 ? ` <span class="cz-out">${z.out === 4 ? "1–4" : esc(String(z.out))} out</span>` : ""}</a></li>`).join("")}</ul></section>`;
   const qa = [];
   if (cos.length) qa.push([`Who is the power company in ${county.name}?`, (cos.length === 1 ? `${cos[0].name} serves ${county.name}.` : `${county.name} is served by ${cos.slice(0, -1).map(c => c.name).join(", ")} and ${cos[cos.length - 1].name} - yours is the one on your bill.`) + ` To report an outage: ${cos.map(c => `${c.name} ${c.phone}`).join("; ")}.`]);
   if (!err) qa.push([`Is the power out in ${county.name} right now?`, total > 0 ? `Yes, ${total} ${total === 1 ? "customer" : "customers"} without power across ${outZ.length} of its ${zips.length} ZIP codes. Local Signals checks every 15 minutes.` : `No, no customers are reported without power in any of its ${zips.length} ZIP codes right now. Local Signals checks every 15 minutes.`]);

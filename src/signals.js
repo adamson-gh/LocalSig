@@ -112,7 +112,7 @@ export function forZip(z, snap) {
   const r = dc ? feed.v && feed.v.zips[zip] : feed.v && feed.v[zip];
   return { zip, name: r ? r.name : "", out: r ? r.out : 0, as_of: r ? r.as_of : "",
     answer: feed.error ? `Outage numbers by ZIP code couldn't be read right now.` :
-      r ? `${fmt(r.out)} ${r.out === 1 ? "customer" : "customers"} without power in ZIP ${zip}${r.name ? " (" + r.name + ")" : ""}${r.as_of ? " as of " + when(r.as_of) : ""}.` :
+      r ? `${r.out === 4 ? "1 to 4 customers" : fmt(r.out) + (r.out === 1 ? " customer" : " customers")} without power in ZIP ${zip}${r.name ? " (" + r.name + ")" : ""}${r.as_of ? " as of " + when(r.as_of) : ""}.` :
           `No customers reported without power in ZIP ${zip} right now.`,
     what_to_do: r && r.out >= 50 ? ADVICE.power : "", if_out: ADVICE.power_out, report: UTILITIES, ...(isDc(zip) ? { source: SRC.dc.name, link: SRC.dc.page, credit: SRC.dc.credit } : { source: SRC.zips.name, link: SRC.zips.page, credit: SRC.zips.credit }), checked: snap.fetched };
 }

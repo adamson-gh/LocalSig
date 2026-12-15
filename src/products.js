@@ -23,12 +23,15 @@ export const PRODUCTS = [
   { id: "jackery-1000-v2", good: "Good for a fridge, Wi-Fi and phones", kind: "battery", label: "Small power station", name: "Jackery Explorer 1000 v2", wh: 1070, w: 1500, surge: 3000, ac: 3, lbs: 23.8,
     why: "Runs a fridge, recharges from the wall in about an hour", store: "Amazon", url: "https://link.amazon/B08j00b7S", checked: "2026-12-10" },
   { id: "ecoflow-d3max", good: "Good for a fridge and more", kind: "battery", label: "Medium power station", name: "EcoFlow DELTA 3 Max", wh: 2048, w: 2400, surge: 4800, ac: 4, lbs: 44.8,
-    why: "A fridge and more for a day or longer; add a solar panel for a second day", store: "Amazon", url: "https://link.amazon/B0aZPhMTy", checked: "2026-12-08" },
+    why: "A fridge and more for a day or longer; add a solar panel for a second day", store: "EcoFlow",
+    // (Dec 15, owner: EcoFlow approved Local Signals on CJ) EcoFlow's own store through the owner's CJ link; CJ's 1x1 tracking image is left off (no trackers on the site)
+    url: "https://www.tkqlhce.com/click-101953763-15809174?url=https%3A%2F%2Fus.ecoflow.com%2Fproducts%2Fecoflow-delta-3-max-portable-power-station-2048wh%3Fvariant%3D55917252083785%26utm_source%3Dcj%26utm_medium%3Daffiliate%26utm_campaign%3Decoflow&cjsku=55917252083785", checked: "2026-12-15" },
   // (Dec 10, owner: "i don't need to keep the titan ... swap it with a better product") the large tile: 3 kWh that a household can
   // still move, for the long tail (a day-plus outage after a storm). Specs: EcoFlow / Adorama spec sheet (EFDELTA3U-US), checked Dec 10.
-  // No link until EcoFlow's CJ program approves (then its CJ link, store "EcoFlow").
+  // (Dec 15) EcoFlow approved: its CJ link, store "EcoFlow" (was Amazon).
   { id: "ecoflow-d3ultra", good: "Good for a fridge, freezer, Wi-Fi and CPAP", kind: "battery", label: "Large power station", name: "EcoFlow DELTA 3 Ultra", wh: 3072, w: 3600, surge: 7200, ac: 4, lbs: 72.1,
-    why: "A fridge, a freezer, Wi-Fi and a CPAP for most of a day; recharge by solar for more. 120 V only: no central air or heat pump", store: "Amazon", url: "https://link.amazon/B0d39TiW7", checked: "2026-12-10" },
+    why: "A fridge, a freezer, Wi-Fi and a CPAP for most of a day; recharge by solar for more. 120 V only: no central air or heat pump", store: "EcoFlow",
+    url: "https://www.kqzyfj.com/click-101953763-15809174?url=https%3A%2F%2Fus.ecoflow.com%2Fproducts%2Fecoflow-delta-3-ultra-portable-power-station-3072wh%3Fvariant%3D55609357140041%26utm_source%3Dcj%26utm_medium%3Daffiliate%26utm_campaign%3Decoflow&cjsku=55609357140041", checked: "2026-12-15" },
   // (Dec 10, owner: dual fuel - propane keeps for years, gasoline goes stale) Champion's own comparison table on Amazon, checked Dec 10:
   // 4,500 W starting / 3,500 W running, electric start, 2.25 gal: 14 h on gas / 21 h on propane at 25% load, 99.2 lb, CO Shield
   { id: "champion-4500df", good: "Good for a fridge, freezer and lights", kind: "gas", label: "Gas generator", name: "Champion 4500W Dual Fuel", w: 3500, surge: 4500, ac: 3, lbs: 99.2, tankH: 14, fuel: "gasoline or propane",

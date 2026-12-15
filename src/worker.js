@@ -552,17 +552,17 @@ export function townPage(origin, town, snap, x = {}) {
     : total >= ZIP_FEW ? ["#c05600", SVGI.bolt, "Power out for some customers"] : total > 0 ? ["#565c65", SVGI.bolt, "A few homes out"] : ["#00703c", SVGI.check, "No outages reported"];
   const where = `${town.name}, MD`, slugs = town.counties.map(c => c.slug);
   const line = err ? "Outage numbers by ZIP code couldn't be read right now." : total > 0
-    ? `${fmtN(total)} ${total === 1 ? "customer" : "customers"} without power across ${outZ} of ${town.name}'s ${rows.length} ZIP codes.`
+    ? `${cust(total)} without power across ${outZ} of ${town.name}'s ${rows.length} ZIP codes.`
     : `No customers reported without power in any of ${town.name}'s ${rows.length} ZIP codes right now.`;
   // (Dec 14, owner: "yes") titles and headings match how people search ("power outage gaithersburg md today update" - Search Console)
-  const nowLine = NOW_TOWNS.has(town.slug) && !err ? `<p class="nowl"><b>Right now in ${esc(town.name)}:</b> ${total > 0 ? `${fmtN(total)} ${total === 1 ? "customer" : "customers"} without power` : "no customers reported without power"} · as of ${esc(when(snap.fetched).replace(/^\w{3} \w{3} \d{1,2}, /, ""))}</p>` : "";
+  const nowLine = NOW_TOWNS.has(town.slug) && !err ? `<p class="nowl"><b>Right now in ${esc(town.name)}:</b> ${total > 0 ? `${cust(total)} without power` : "no customers reported without power"} · as of ${esc(when(snap.fetched).replace(/^\w{3} \w{3} \d{1,2}, /, ""))}</p>` : "";
   const hb = hbGroup(origin, { slug: slugs[0] || "", kicker: `Your area · ${town.counties.map(c => c.name).join(" · ")}`, name: town.name, zips: town.zips, snap, x, out: err || total < 1000 ? 0 : total,   // a town-wide page: "what to do while out" only in a major outage
-    badgeHtml: err ? hbBadgeText("unknown", "Can't read outage numbers right now") : total === 0 ? hbBadgeText("ok", "Power is on") : hbBadgeText(total >= 1000 ? "bad" : "warn", `${fmtN(total)} ${total === 1 ? "home" : "homes"} without power`),
+    badgeHtml: err ? hbBadgeText("unknown", "Can't read outage numbers right now") : total === 0 ? hbBadgeText("ok", "Power is on") : hbBadgeText(total >= 1000 ? "bad" : "warn", `${total === 4 ? "1 to 4" : fmtN(total)} ${total === 1 ? "home" : "homes"} without power`),
     title: `Around ${town.name}` });
   return page(origin, `${where} power outage today - ${UPD} - Local Signals`, `${hb.top(`<h1>${esc(town.name)}, MD power outage today</h1>`)}${hb.css}<div class="hb-grid"><div>${hb.around}${hb.sideM}${nowLine}
 <p class="sub">${town.counties.map(c => `<a href="${origin}/county/${c.slug}">${esc(c.name)}</a>`).join(" · ")} · checked ${esc(when(snap.fetched))} · ${UPD}</p>
 <section class="status" style="border-color:${st[0]}"><div class="bar" style="background:${st[0]}">${st[1]}${st[2]}${shareIcon(`${where}: ${line}`, `${origin}/town/${town.slug}`)}</div><div class="body">
-${total > 0 ? `<p class="big num">${fmtN(total)} <span style="font-size:16px;font-weight:600">${total === 1 ? "customer" : "customers"} out</span></p>` : ""}<p>${esc(line)}</p>${alertLine(origin, town.zips.slice(0, 5), total >= ZIP_FEW, slugs[0] || "", total > 0)}</div></section>
+${total > 0 ? `<p class="big num">${num4(total)} <span style="font-size:16px;font-weight:600">${total === 1 ? "customer" : "customers"} out</span></p>` : ""}<p>${esc(line)}</p>${alertLine(origin, town.zips.slice(0, 5), total >= ZIP_FEW, slugs[0] || "", total > 0)}</div></section>
 ${shareButton(`${where}: ${line}`, `${origin}/town/${town.slug}`)}
 <h2>By ZIP code</h2>
 <table><tr><th>ZIP code</th><th>Without power</th><th></th></tr>${rows.map(r => `<tr><td><a href="${origin}/zip/${r.zip}">${esc(r.zip)}</a></td><td class="num">${err ? "?" : fmtN(r.out || 0)}</td><td><a href="${origin}/history/${r.zip}">history</a></td></tr>`).join("")}</table>
@@ -624,7 +624,7 @@ function zipPage(origin, z, snap, x = {}) {
   const d = describe(rel, "ZIP codes");
   const where = `ZIP ${z.zip}${place ? " (" + place + ")" : ""}`;
   const shareText = zErr ? `Power, weather and water for ${where}` : z.out > 0
-    ? `Power's out in ${where}: ${fmtN(z.out)} ${z.out === 1 ? "customer" : "customers"}${z.as_of ? " as of " + mdWhen(z.as_of).replace(/^[A-Z][a-z]{2} \d+, \d{4}, /, "") : ""}.${x.restore ? ` Outages like this were usually over within ${dur(x.restore.typical)}.` : ""}`
+    ? `Power's out in ${where}: ${cust(z.out)}${z.as_of ? " as of " + mdWhen(z.as_of).replace(/^[A-Z][a-z]{2} \d+, \d{4}, /, "") : ""}.${x.restore ? ` Outages like this were usually over within ${dur(x.restore.typical)}.` : ""}`
     : `No reported power outages in ${where} right now.`;
   const recent = h && h.recent ? h.recent.slice(0, 3) : [];
   const worst = h && h.daily ? h.daily.reduce((a, b) => (b.max > (a ? a.max : 0) ? b : a), null) : null;
@@ -671,7 +671,7 @@ ${hbAreaSvg(hbA, c ? c.slug : "", origin, ZIP_FEW)}<p style="margin:10px 0 0;fon
   return page(origin, `${aka ? aka + (place ? " (" + place + ")" : "") + ", MD " : place ? place + (/^20[05]\d\d$/.test(z.zip) ? ", DC " : ", MD ") : "ZIP "}${z.zip} power outage today - ${UPD} - Local Signals`, `${hbTop.replace("%%H1%%", `<h1 class="zh">${zip}${aka ? " · " + esc(aka) : place ? " · " + esc(place) : ""}<span class="zh-t">power outage today</span></h1>`)}<style>${HB_CSS}.hb-grid .status .bar{display:none}.hb-grid .status{border-width:1px!important;border-radius:14px}</style><div class="hb-grid"><div>${hbAroundHtml}${hbSideHtml.replace('class="hb-side hb-side-d"', 'class="hb-side hb-side-m"')}${aka && place ? `<p class="sub" style="margin:-4px 0 6px">Postal name: ${esc(place)}</p>` : ""}
 <p class="sub">${c ? `<a href="${origin}/county/${c.slug}">${esc(c.name)}</a> · ` : ""}${town ? `<a href="${origin}/town/${town.slug}">All of ${esc(town.name)}</a> · ` : ""}checked ${esc(when(snap.fetched))} · ${UPD}</p>
 <section class="status zs" style="border-color:${st[0]}"><div class="bar" style="background:${st[0]}">${st[1]}${st[2]}${shareIcon(shareText, `${origin}/zip/${z.zip}`)}</div><div class="body">
-${z.out === 0 && !zErr ? `<p class="zs-h" style="color:${st[0]}">Power is on</p>` : ""}${z.out > 0 ? `<p class="big num">${fmtN(z.out)} <span style="font-size:16px;font-weight:600">${z.out === 1 ? "customer" : "customers"} out</span></p>` : ""}
+${z.out === 0 && !zErr ? `<p class="zs-h" style="color:${st[0]}">Power is on</p>` : ""}${z.out > 0 ? `<p class="big num">${num4(z.out)} <span style="font-size:16px;font-weight:600">${z.out === 1 ? "customer" : "customers"} out</span></p>` : ""}
 <p class="zs-a">${esc(z.out > 0 ? z.answer.replace(/ as of [^.]*\.$/, ".") : z.answer)}${ongoing ? (x.help && x.help.since && x.help.since !== ongoing.start ? ` Most of it out since about ${esc(mdWhen(x.help.since).replace(/^\w{3} \d{1,2}, \d{4}, /, ""))}; a few since ${esc(mdWhen(ongoing.start).replace(/^\w{3} \d{1,2}, \d{4}, /, ""))}.` : ` Out since about ${esc(mdWhen(ongoing.start).replace(/^\w{3} \d{1,2}, \d{4}, /, ""))}.`) : ""}</p>
 ${few ? `<p style="font-size:15px">Probably one home or one street, not the whole area. If it's yours, report it to your power company.</p>` : ""}
 ${z.out > 0 && x.restore ? `<p style="font-size:15px">${restoreLine(x.restore, x.county)}</p>` : ""}
@@ -766,7 +766,8 @@ function lastGoodStore(origin, ctx) {
 // (Dec 4) the outage history pages and the sign-up
 const fmtN = n => Number(n || 0).toLocaleString("en-US");
 const dur = h => hm(h);   // (Dec 7, owner) "3 h 45 min", not "3.75 h"; 10 h and up whole; under an hour in minutes
-const cust = n => fmtN(n) + (Number(n) === 1 ? " customer" : " customers");   // (Dec 4, owner's page: "1 customers")
+const cust = n => Number(n) === 4 ? "1 to 4 customers" : fmtN(n) + (Number(n) === 1 ? " customer" : " customers");   // (Dec 4, owner's page: "1 customers") (Dec 15, owner: "yes") some utilities report any small outage as 4: "1 to 4"
+const num4 = n => Number(n) === 4 ? "1–4" : fmtN(n);
 const mdDate = ts => mdWhen(ts).replace(/, \d{1,2}:\d{2}\s?[AP]M$/, "");
 export const shortDay = day => mdDate(day + "T12:00:00Z").replace(/, \d{4}$/, "");   // "Nov 12" - people read dates this way, not 2026-11-12
 function dailyChart(daily) {

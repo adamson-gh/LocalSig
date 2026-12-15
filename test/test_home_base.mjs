@@ -48,4 +48,10 @@ check("weather across Maryland: the most serious kind, and how many counties", H
   const w = H.stateWx(many, 13); check("one snowy county: the line says it, the banner and steps stay cloudy", w.line === "Snow or ice in 1 county" && w.kind === "cloudy", JSON.stringify(w)); }
 check("dark mode: side cards use the page's band color", /\.hb-side \.hb-card\{background:var\(--band/.test(H.HB_CSS));
 check("home map: the two counties with the most homes out get a callout", /<g class="co"[^>]*>[\s\S]{0,200}Montgomery 418<\/text>/.test(hp) && (hp.match(/<g class="co"/g) || []).length === 1);
+// (Dec 15, owner: "yes") a ZIP at exactly 4 means 1 to 4 customers (some utilities round small outages up to 4)
+check("4 reads as 1 to 4: badge, map label, area total", /A few homes out · 1–4/.test(H.badge(4, false, 25)) && /You · 20874 · 1–4 out/.test(H.areaSvg(H.around("20874", z => z === "20874" ? 4 : 0), "montgomery", "", 25))
+  && H.areaLine(H.around("20874", z => ({ "20877": 4, "20886": 6 })[z] || 0)).includes("(up to 10 in all)"), H.areaLine(H.around("20874", z => ({ "20877": 4, "20886": 6 })[z] || 0)));
+{ const f4 = async u => u.includes("arcgis") ? new Response(JSON.stringify({ features: [{ attributes: { ZIPCODE1: "20874", ZIPName: "Germantown", outages: 4, dt_stamp: Date.UTC(2026, 11, 15, 2) } }] })) : new Response("{}");
+  const h4 = await (await W.fetch(new Request("https://localsignals.org/zip/20874"), {}, { waitUntil: () => {} }, f4)).text();
+  check("ZIP page at 4: '1 to 4 customers', never '4 customers'", /1 to 4 customers without power in ZIP 20874/.test(h4) && /class="big num">1–4 /.test(h4) && !/(?<!to )\b4 customers/.test(h4)); }
 console.log(`${pass}/${pass + fail} pass`); if (fail) process.exit(1);

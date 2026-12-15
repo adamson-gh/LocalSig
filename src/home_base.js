@@ -7,6 +7,8 @@ import { ZIP_XY } from "./zipcounty.js";
 
 const esc = x => String(x == null ? "" : x).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const fmt = n => Number(n || 0).toLocaleString("en-US");
+// (Dec 15, owner: "yes") some utilities (BGE clearly) report any small outage as exactly 4, meaning 1 to 4 customers
+const n4 = n => Number(n) === 4 ? "1–4" : fmt(n);
 
 /** The sky in words, from the hour's NWS reading. */
 export function skyWords(s) {
@@ -75,7 +77,7 @@ export function badge(out, err, few) {
   const b = (bg, ink, dot, t) => `<span class="hb-badge" style="background:${bg};color:${ink}"><span style="background:${dot}"></span>${t}</span>`;
   if (err) return b("#E5E7EB", "#1F2937", "#6B7280", "Can't read outage numbers right now");
   if (!out) return b("#DCFCE7", "#14532D", "#16A34A", "Power is on");
-  if (out < few) return b("#FEF3C7", "#78350F", "#D97706", `A few homes out · ${fmt(out)}`);
+  if (out < few) return b("#FEF3C7", "#78350F", "#D97706", `A few homes out · ${n4(out)}`);
   return b("#FEE2E2", "#7F1D1D", "#DC2626", `Power is out · ${fmt(out)} ${out === 1 ? "home" : "homes"}`);
 }
 
@@ -104,7 +106,8 @@ export function aroundSet(zips, outOf) {
 export function groupLine(a, name) {
   if (!a) return "";
   const mine = a.pts.filter(p => p.me), hit = mine.filter(p => p.out > 0), total = mine.reduce((s, p) => s + p.out, 0);
-  return hit.length ? `${hit.length} of ${name}'s ${mine.length} ZIP codes ${hit.length === 1 ? "has" : "have"} homes out (${fmt(total)} in all).`
+  const tot = (mine.some(p => p.out === 4) ? "up to " : "") + fmt(total);
+  return hit.length ? `${hit.length} of ${name}'s ${mine.length} ZIP codes ${hit.length === 1 ? "has" : "have"} homes out (${tot} in all).`
     : `Power is on across all ${mine.length} of ${name}'s ZIP codes.`;
 }
 /** A badge with its own words: kind ok, warn, bad or unknown. */
@@ -115,9 +118,10 @@ export function badgeText(kind, text) {
 export function areaLine(a) {
   if (!a) return "";
   const me = a.pts.find(p => p.me), others = a.pts.filter(p => !p.me), hit = others.filter(p => p.out > 0), total = a.pts.reduce((s, p) => s + p.out, 0);
-  if (me && me.out > 0) return hit.length ? `It's not just you: your ZIP and ${hit.length} nearby ${hit.length === 1 ? "is" : "are"} out, ${fmt(total)} homes in all.`
+  const tot = (a.pts.some(p => p.out === 4) ? "up to " : "") + fmt(total);
+  if (me && me.out > 0) return hit.length ? `It's not just you: your ZIP and ${hit.length} nearby ${hit.length === 1 ? "is" : "are"} out, ${tot} homes in all.`
     : "Just your ZIP so far: the ZIP codes around you have power.";
-  return hit.length ? `${hit.length} of ${others.length} nearby ZIP codes ${hit.length === 1 ? "has" : "have"} homes out (${fmt(total)} in all). Yours is fine.`
+  return hit.length ? `${hit.length} of ${others.length} nearby ZIP codes ${hit.length === 1 ? "has" : "have"} homes out (${tot} in all). Yours is fine.`
     : `Power is on all around you: no outages in the ${others.length} nearby ZIP codes.`;
 }
 export function areaSvg(a, county, origin, few) {
@@ -127,15 +131,15 @@ export function areaSvg(a, county, origin, few) {
     + `<path d="${DC_PATH}" fill="${county === "dc" ? "#E2E8F0" : "#F1F5F9"}" stroke="#FFFFFF" stroke-width="${0.5 * k}"/>`;
   const dot = a.group ? p => {   // a town's or county's own ZIPs stand out; the ones around it are small and grey
     const fill = !p.me ? "#CBD5E1" : p.out >= few ? "#DC2626" : p.out > 0 ? "#F59E0B" : "#22A06B";
-    const right = p.x > x0 + w * 0.68, t = `${p.zip}: ${p.out > 0 ? fmt(p.out) + " out" : "power on"}`;
-    const lab = p.me && p.out > 0 ? `${p.zip} · ${fmt(p.out)} out` : "";
+    const right = p.x > x0 + w * 0.68, t = `${p.zip}: ${p.out > 0 ? n4(p.out) + " out" : "power on"}`;
+    const lab = p.me && p.out > 0 ? `${p.zip} · ${n4(p.out)} out` : "";
     return `<a href="${origin}/zip/${p.zip}" aria-label="${esc(t)}">${p.me && p.out > 0 ? `<circle cx="${p.x}" cy="${p.y}" r="${1.9 * k}" fill="${p.out >= few ? "rgba(220,38,38,.22)" : "rgba(245,158,11,.25)"}"/>` : ""}<circle cx="${p.x}" cy="${p.y}" r="${(p.me ? 1.05 : 0.7) * k}" fill="${fill}" stroke="#FFFFFF" stroke-width="${0.3 * k}"><title>${esc(t)}</title></circle>${lab ? `<text x="${right ? p.x - 1.6 * k : p.x + 1.6 * k}" y="${p.y + 0.6 * k}"${right ? ' text-anchor="end"' : ""} font-size="${1.55 * k}" font-weight="600" fill="#0F172A">${esc(lab)}</text>` : ""}</a>`;
   } : p => {
     const fill = p.me ? (p.out >= few ? "#DC2626" : "#14213D") : p.out > 0 ? "#F59E0B" : "#22A06B";
     const right = p.x > x0 + w * 0.68, tx = right ? p.x - (p.me ? 2.2 : 1.6) * k : p.x + (p.me ? 2.2 : 1.6) * k;
-    const lab = p.me ? `You · ${p.zip}${p.out > 0 ? " · " + fmt(p.out) + " out" : ""}` : p.out > 0 ? `${p.zip} · ${fmt(p.out)} out` : "";
+    const lab = p.me ? `You · ${p.zip}${p.out > 0 ? " · " + n4(p.out) + " out" : ""}` : p.out > 0 ? `${p.zip} · ${n4(p.out)} out` : "";
     const ring = p.me ? `<circle cx="${p.x}" cy="${p.y}" r="${2.8 * k}" fill="${p.out >= few ? "rgba(220,38,38,.22)" : "rgba(20,33,61,.16)"}"/>` : p.out > 0 ? `<circle cx="${p.x}" cy="${p.y}" r="${1.9 * k}" fill="rgba(245,158,11,.25)"/>` : "";
-    const t = `${p.zip}: ${p.out > 0 ? fmt(p.out) + " out" : "power on"}`;
+    const t = `${p.zip}: ${p.out > 0 ? n4(p.out) + " out" : "power on"}`;
     const body = `${ring}<circle cx="${p.x}" cy="${p.y}" r="${(p.me ? 1.35 : 0.95) * k}" fill="${fill}" stroke="#FFFFFF" stroke-width="${0.3 * k}"><title>${esc(t)}</title></circle>${lab ? `<text x="${tx}" y="${p.y + 0.6 * k}"${right ? ' text-anchor="end"' : ""} font-size="${(p.me ? 2 : 1.55) * k}" font-weight="${p.me ? 700 : 600}" fill="#0F172A">${esc(lab)}</text>` : ""}`;
     return p.me ? body : `<a href="${origin}/zip/${p.zip}" aria-label="${esc(t)}">${body}</a>`;
   };

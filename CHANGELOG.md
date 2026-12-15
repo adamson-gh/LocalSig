@@ -1,4 +1,10 @@
 # Changelog
+## 0.35.4 - 2026-12-15
+- "1 to 4", not "4" (owner: "yes"): in the archive, 50,791 of 175,469 ZIP readings are exactly 4 - Baltimore City has 14 ones, no twos or threes, and 11,584 fours - so some utilities (BGE clearly) report any small outage as 4. A ZIP or town at exactly 4 now reads "1 to 4 customers" (1–4 on the big number, map labels and ZIP lists), and sums that include a 4 say "up to". Still counted as a few homes out.
+- EcoFlow approved Local Signals: the DELTA 3 Max (medium) and DELTA 3 Ultra (large) on Be ready now link to EcoFlow's own store through the owner's CJ links, marked Paid link. CJ's tracking image is left off.
+## 0.35.4 - 2026-12-15
+- "1 to 4", not "4" (owner: "yes"): in the archive, 50,791 of 175,469 ZIP readings are exactly 4 - Baltimore City has 14 ones, no twos or threes, and 11,584 fours - so some utilities (BGE clearly) report any small outage as 4. A ZIP or town at exactly 4 now reads "1 to 4 customers" (1–4 on the big number, map labels and ZIP lists), and sums that include a 4 say "up to". Still counted as a few homes out.
+- EcoFlow approved Local Signals: the DELTA 3 Max (medium) and DELTA 3 Ultra (large) on Be ready now link to EcoFlow's own store through the owner's CJ links, marked Paid link. CJ's tracking image is left off.
 ## 0.35.3 - 2026-12-15
 - The home map in the Weather Desk colors (owner: "the map I thought I was getting"): normal counties are a quiet light gray, outages show in yellow, amber, orange and red, darker as it gets worse; the legend and the replay use the same steps. The 24 printed county names give way to a dark callout on the two counties with the most homes out (100+), hidden during the replay; every county still names itself on hover and to screen readers.
 ## 0.35.2 - 2026-12-15
