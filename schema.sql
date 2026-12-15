@@ -196,3 +196,8 @@ CREATE TABLE IF NOT EXISTS outreach (
 CREATE TABLE IF NOT EXISTS dc_time (ts_utc TEXT PRIMARY KEY, total INTEGER NOT NULL, as_of TEXT);
 CREATE TABLE IF NOT EXISTS dc_zip (ts_utc TEXT NOT NULL, zip TEXT NOT NULL, outages INTEGER NOT NULL, PRIMARY KEY (ts_utc, zip));
 CREATE INDEX IF NOT EXISTS dc_zip_zip ON dc_zip (zip, ts_utc);
+CREATE TABLE IF NOT EXISTS sky_hour (
+  county TEXT NOT NULL, hour TEXT NOT NULL,            -- the county and the UTC hour it describes
+  temp_f REAL, sky_pct REAL, wx TEXT, pop REAL,        -- temperature, sky cover %, strongest weather named (snow, rain, thunderstorms...), rain/snow chance %
+  PRIMARY KEY (county, hour)
+);

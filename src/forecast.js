@@ -69,3 +69,40 @@ export async function updateForecast(env, { fetcher = fetch, now = Date.now() } 
   await env.DB.prepare("INSERT INTO collector_runs (ts, name, status, detail) VALUES (?, 'forecast', ?, ?)").bind(iso(now), failed ? (done ? "partial" : "error") : "ok", JSON.stringify(res)).run().catch(() => null);
   return res;
 }
+
+// (Dec 14, owner: "start sky and temp archive") each county's sky and temperature every hour, from the same NWS grid cell, kept
+// for the Weather Desk banner (its color and icon follow the area's weather) and for later. Nothing about visitors is involved.
+const toF = (v, uom) => /degC/.test(uom || "") ? v * 9 / 5 + 32 : v;
+const WX_RANK = ["thunderstorms", "freezing_rain", "freezing_drizzle", "ice_pellets", "snow", "snow_showers", "sleet", "rain", "rain_showers", "drizzle", "fog", "haze", "smoke"];
+/** Pure: the gridpoint forecast -> the hour holding `now`: {temp_f, sky_pct, wx, pop}; wx is the strongest weather named then, or null. */
+export function skyNow(props, now) {
+  const at = field => { const f = props && props[field]; for (const v of (f && f.values) || []) {
+    const [s, dur] = String(v.validTime || "").split("/"), start = Date.parse(s);
+    const m = /P(?:(\d+)D)?T?(?:(\d+)H)?/.exec(dur || ""), len = ((+(m && m[1]) || 0) * 24 + (+(m && m[2]) || 0) || 1) * 36e5;
+    if (Number.isFinite(start) && now >= start && now < start + len) return { v: v.value, uom: f.uom };
+  } return null; };
+  const t = at("temperature"), sk = at("skyCover"), p = at("probabilityOfPrecipitation"), w = at("weather");
+  const kinds = ((w && w.v) || []).map(x => x && x.weather).filter(Boolean);
+  const wx = WX_RANK.find(k => kinds.includes(k)) || kinds[0] || null;
+  return { temp_f: t && t.v != null ? Math.round(toF(t.v, t.uom)) : null, sky_pct: sk && sk.v != null ? Math.round(sk.v) : null,
+           wx, pop: p && p.v != null ? Math.round(p.v) : null };
+}
+/** Every county's sky and temperature for this hour, one row each (county, hour). Grid cells come from forecast_point. */
+export async function updateSky(env, { fetcher = fetch, now = Date.now() } = {}) {
+  const hour = iso(Math.floor(now / 36e5) * 36e5);
+  const known = Object.fromEntries(((await env.DB.prepare("SELECT county, url FROM forecast_point").all()).results || []).map(r => [r.county, r.url]));
+  let done = 0, failed = 0;
+  for (const c of COUNTIES) {
+    try {
+      const url = known[c.slug]; if (!url) throw new Error("no grid yet");   // the 6-hourly forecast run looks the cell up
+      const g = await fetcher(url, { headers: UA }); if (!g.ok) throw new Error("grid " + g.status);
+      const s = skyNow((await g.json()).properties, now);
+      await env.DB.prepare("INSERT OR REPLACE INTO sky_hour (county, hour, temp_f, sky_pct, wx, pop) VALUES (?, ?, ?, ?, ?, ?)")
+        .bind(c.slug, hour, s.temp_f, s.sky_pct, s.wx, s.pop).run();
+      done++;
+    } catch (e) { failed++; }
+  }
+  const res = { counties: done, failed };
+  await env.DB.prepare("INSERT INTO collector_runs (ts, name, status, detail) VALUES (?, 'sky', ?, ?)").bind(iso(now), failed ? (done ? "partial" : "error") : "ok", JSON.stringify(res)).run().catch(() => null);
+  return res;
+}

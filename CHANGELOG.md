@@ -1,4 +1,6 @@
 # Changelog
+## 0.33.8 - 2026-12-14
+- Sky and temperature archive (owner: "start sky and temp archive"): every hour, each county's temperature, sky cover, rain or snow chance and the strongest weather named (snow, rain, thunderstorms...) from its National Weather Service grid cell, kept in sky_hour. Nothing shown yet; it will drive the Weather Desk banner's color and icon.
 ## 0.33.7 - 2026-12-14
 - Titles and headings match how people search (owner: "yes" - Search Console showed "power outage gaithersburg md today update" and the like): town, county and ZIP pages read "<place> power outage today" and say "updated every 15 minutes". Gaithersburg, Silver Spring, Germantown and Rockville get a "Right now in <town>" line with the count and time under the heading.
 ## 0.33.6 - 2026-12-14

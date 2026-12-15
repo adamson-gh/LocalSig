@@ -30,7 +30,7 @@ import { isOn as emailOn, emailSignup, emailConfirm, emailStop, emailCheck, emai
 import { GUIDES, guideBody, helpHub } from "./help.js";
 import { health } from "./health.js";
 import { quiet, flush, crash, browser as browserError, BROWSER_JS } from "./errors.js";   // (Dec 11, owner: "yes proceed") errors we can see
-import { updateForecast } from "./forecast.js";
+import { updateForecast, updateSky } from "./forecast.js";
 // (Dec 6, Glama build: "Cannot find package 'qrcode-generator'") loaded only when a printable record is made - the stdio
 // server (bin/localsig-stdio.mjs, run straight from git without installing) never needs it
 let QR = null;
@@ -1218,6 +1218,10 @@ const handler = {
       if (env && env.DB)
         ctx.waitUntil((async () => (new Date(event && event.scheduledTime || Date.now()).getUTCHours() % 6 === 3 || !(await env.DB.prepare("SELECT 1 x FROM forecast_day LIMIT 1").first()))
           ? updateForecast(env, { fetcher: fetcher || fetch }) : null)().catch(e => env.DB.prepare("INSERT INTO collector_runs (ts, name, status, detail) VALUES (?, 'forecast', 'error', ?)")
+          .bind(new Date().toISOString().slice(0, 19) + "Z", String(e && e.message || e).slice(0, 200)).run().catch(() => null)));
+      // (Dec 14, owner: "start sky and temp archive") each county's sky and temperature every hour (src/forecast.js updateSky)
+      if (env && env.DB)
+        ctx.waitUntil(updateSky(env, { fetcher: fetcher || fetch }).catch(e => env.DB.prepare("INSERT INTO collector_runs (ts, name, status, detail) VALUES (?, 'sky', 'error', ?)")
           .bind(new Date().toISOString().slice(0, 19) + "Z", String(e && e.message || e).slice(0, 200)).run().catch(() => null)));
       ctx.waitUntil(collect(env, { fetcher: fetcher || fetch }).then(async r => { if (new Date().getUTCHours() === 10) await reliabilityDaily(env).catch(() => null); else await eventsHourly(env).catch(() => null); return r; }));
     }

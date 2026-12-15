@@ -349,6 +349,9 @@ sump pour/pump, drain rake. Several takes of one shot rotate by day. A new tip g
   on the first /api/layers call too. Owner (Dec 10): no drive briefing - the intersection or address on each report is enough. Pothole,
   frost, water and outage numbers are "nuggets" for the auto-written news (The Local Signal).
 
+- **Sky and temperature archive (Dec 14, owner: "start sky and temp archive").** src/forecast.js updateSky, table sky_hour
+  (migrations_2026-12-14_sky.sql), every hour at :17 from the same NWS grid cells as the forecast (forecast_point; a county
+  with no cell yet waits for the 6-hourly forecast run). Logged in collector_runs as 'sky'. Not shown yet.
 - **Frost heads-up emails.** src/frost.js, table frost_subs (migrations_2026-12-10_frost_subs.sql). Sign-up on /alerts#frost
   (confirm link, stop link that deletes the row; the cap is shared with the outage emails). The hourly run sends at 3 PM Maryland time:
   a county is due when tonight's newest forecast low is 36°F or below and each of the 7+ nights before had a recorded low of 37°F or
