@@ -1,4 +1,6 @@
 # Changelog
+## 0.35.7 - 2026-12-15
+- ZIP pages (owner: "yes"): with the power on, the big "Power is on" box - a repeat of the banner's badge - is now a small "Alerts for <ZIP>" card with "Out at your home?", the phone alert link and the email box. During an outage the box stays without the big count (the banner shows it): since when, the power company's estimate and what to do.
 ## 0.35.6 - 2026-12-15
 - Be ready (owner's phone): the best-match spec boxes no longer spill past the card - four even columns on a computer, two by two on a phone, long values wrap ("gasoline or propane"); the "Back to ZIP" link and the tonight weather card are gone from the page.
 ## 0.35.5 - 2026-12-15

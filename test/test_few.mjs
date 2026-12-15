@@ -18,7 +18,9 @@ check("310 out: the orange banner; the steps card starts open (Dec 12)", /Power 
 check("1 out: the steps card starts closed", /<details class="wd">/.test(one) && !/<details class="wd" open>/.test(one));
 check("steps: Montgomery's three power companies to tap, not all seven", /<small>Pepco<\/small><b>1-877-737-2662<\/b>/.test(many) && /<small>Potomac Edison<\/small>/.test(many) && /<small>BGE<\/small>/.test(many) && !/SMECO|Choptank|Easton Utilities/.test(many.slice(many.indexOf('class="wd"'), many.indexOf("</details>", many.indexOf('class="wd"')))));
 check("status: no 'as of' time on the page during an outage (Dec 12)", !/customers? without power in ZIP 20850 \(Rockville\) as of/.test(one + many) && /without power in ZIP 20850 \(Rockville\)\./.test(many));
-check("ZIP heading and status in the newer type: big ZIP, 'Power is on' when nothing's out, big count when it is (Dec 12)", /<h1 class="zh">20850 · Rockville<span class="zh-t">power outage today<\/span><\/h1>/.test(none) && /class="zs-h"[^>]*>Power is on</.test(none) && !/Power is on/.test(one) && /class="big num">310 /.test(many) && /\.zs \.big\{font-size:48px\}/.test(none));
+// (Dec 15, owner: "yes") the banner carries the status: power on -> an "Alerts for <ZIP>" card; out -> the box without the big count
+check("power on: an 'Alerts for 20850' card, no big 'Power is on' box; out: the banner counts, the box keeps the details", /<h1 class="zh">20850 · Rockville<span class="zh-t">power outage today<\/span><\/h1>/.test(none) && /class="hb-card zs-alerts"><div class="hb-h">Alerts for 20850<\/div>/.test(none) && !/class="zs-h"/.test(none)
+  && /Power is out · 310 homes/.test(many) && !/class="big num">310 /.test(many) && /class="status zs"/.test(many) && !/zs-alerts/.test(many));
 // (Dec 13, owner) the water heads-up right under the status card; Be ready as an action step with a battery badge
 { const src = (await import("node:fs")).readFileSync(new URL("../src/worker.js", import.meta.url), "utf-8");
   // (Dec 15, owner's printout) the rows and the river heads-up live in the side panel's weather card (beside on a computer, under "Around you" on a phone)

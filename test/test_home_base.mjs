@@ -53,5 +53,5 @@ check("4 reads as 1 to 4: badge, map label, area total", /A few homes out · 1�
   && H.areaLine(H.around("20874", z => ({ "20877": 4, "20886": 6 })[z] || 0)).includes("(up to 10 in all)"), H.areaLine(H.around("20874", z => ({ "20877": 4, "20886": 6 })[z] || 0)));
 { const f4 = async u => u.includes("arcgis") ? new Response(JSON.stringify({ features: [{ attributes: { ZIPCODE1: "20874", ZIPName: "Germantown", outages: 4, dt_stamp: Date.UTC(2026, 11, 15, 2) } }] })) : new Response("{}");
   const h4 = await (await W.fetch(new Request("https://localsignals.org/zip/20874"), {}, { waitUntil: () => {} }, f4)).text();
-  check("ZIP page at 4: '1 to 4 customers', never '4 customers'", /1 to 4 customers without power in ZIP 20874/.test(h4) && /class="big num">1–4 /.test(h4) && !/(?<!to )\b4 customers/.test(h4)); }
+  check("ZIP page at 4: '1 to 4 customers', never '4 customers'", /1 to 4 customers without power in ZIP 20874/.test(h4) && /A few homes out · 1–4/.test(h4) && !/(?<!to )\b4 customers/.test(h4)); }
 console.log(`${pass}/${pass + fail} pass`); if (fail) process.exit(1);
