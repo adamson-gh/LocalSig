@@ -337,6 +337,8 @@ sump pour/pump, drain rake. Several takes of one shot rotate by day. A new tip g
   the home map, Be ready, the quote page with the sponsor spot and the sponsor sign-up. Town and county pages (Dec 15) use
   hbGroup in src/worker.js (aroundSet/groupLine in src/home_base.js); their side panel says "while the power is out" only
   for a town at 1,000+ out or a county at "act now".
+  Home (Dec 15): stateWx/homeSide in src/home_base.js; homeWx in src/worker.js reads every county's latest sky_hour row and
+  tonight's low (kept 15 minutes). The map keeps the owner's green-to-red colors (Dec 12).
 - **Menu shows where you are (Dec 14, a tester).** markNav in src/worker.js, applied with the canonical tag to every page:
   the current section's menu link is bold and underlined with aria-current="page".
 - **Search on every page.** Every page, home included, has the same small "ZIP, town or county" box under the menu

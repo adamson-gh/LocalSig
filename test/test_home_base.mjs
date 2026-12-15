@@ -37,4 +37,10 @@ const tw = await (await W.fetch(new Request("https://localsignals.org/town/gaith
 check("town page: banner, its ZIPs on the map, a calm badge, Be ready (not 'while out') under 1,000", /class="hb"/.test(tw) && /Around Gaithersburg/.test(tw) && /<h1>Gaithersburg, MD power outage today<\/h1>/.test(tw) && /Be ready tonight/.test(tw) && /<main class="in wide">/.test(tw));
 const cp = await (await W.fetch(new Request("https://localsignals.org/county/montgomery"), {}, { waitUntil: () => {} }, feed)).text();
 check("county page: banner, its ZIPs, 'Normal' when the county is all clear", /ZIP codes in Montgomery County/.test(cp) && /Normal · 418 homes out/.test(cp) && /Be ready tonight/.test(cp) && /<h1>Montgomery County power outage today<\/h1>/.test(cp), (cp.match(/hb-badge[^>]*>[\s\S]{0,120}/) || [])[0]);
+// (Dec 15, ship 3) the home page
+const hp = await (await W.fetch(new Request("https://localsignals.org/"), {}, { waitUntil: () => {} }, feed)).text();
+check("home: the banner with the statewide count, a calm badge, weather across Maryland, hardest hit, the map's heading kept", /class="hb"/.test(hp) && /418 homes without power/.test(hp) && /Normal · 0\.11% of Maryland/.test(hp)
+  && /Weather across Maryland/.test(hp) && /Hardest hit/.test(hp) && /<h1 class="map-banner">MARYLAND POWER OUTAGE MAP/.test(hp) && /<main class="in wide">/.test(hp), (hp.match(/hb-badge[^>]*>[\s\S]{0,100}/) || [])[0]);
+check("weather across Maryland: the most serious kind, and how many counties", H.stateWx([{ name: "A", sky: { wx: "snow" } }, { name: "B", sky: { wx: "snow" } }, { name: "C", low: 10 }]).line === "Snow or ice in 2 counties"
+  && H.stateWx([{ name: "A", sky: { sky_pct: 10 } }], 13).line === "Calm weather" && H.stateWx([{ name: "A", warn: "Winter Storm Warning" }]).alerts[0].name === "A");
 console.log(`${pass}/${pass + fail} pass`); if (fail) process.exit(1);

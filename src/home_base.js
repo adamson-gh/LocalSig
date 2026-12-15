@@ -188,3 +188,28 @@ ${st.map((t, i) => `<div class="hb-step"><b>${i + 1}</b><span>${esc(t)}</span></
 ${howto ? `<div class="hb-card hb-in" style="animation-delay:.19s"><div class="src" style="margin:0">How-to</div><a href="${esc(howto.url)}" style="font-size:16px;font-weight:600">${esc(howto.title)}</a></div>` : ""}
 ${short ? `<div class="hb-in" style="animation-delay:.26s">${short}</div>` : ""}</aside>`;
 }
+
+// (Dec 15, ship 3) the home page: the weather across Maryland - the most serious kind any county has, and how many have it
+const RANK = ["storm", "snow", "rain", "heat", "freezing", "cloudy", "clear", "night"];
+const STATE_LINE = { storm: n => `Storms in ${n} ${n === 1 ? "county" : "counties"}`, snow: n => `Snow or ice in ${n} ${n === 1 ? "county" : "counties"}`,
+  rain: n => `Rain or wind in ${n} ${n === 1 ? "county" : "counties"}`, heat: n => `Heat in ${n} ${n === 1 ? "county" : "counties"}`,
+  freezing: n => `Freezing tonight in ${n} ${n === 1 ? "county" : "counties"}`, cloudy: () => "Cloudy, calm weather", clear: () => "Calm weather", night: () => "Calm weather" };
+/** counties: [{slug, name, sky, low, warn}] -> {kind, line, alerts: [{name, text}]} */
+export function stateWx(counties, hour = 12) {
+  const ks = counties.map(c => ({ ...c, kind: wxKind(c.sky, c.low, c.warn, hour) }));
+  const kind = RANK.find(k => ks.some(c => c.kind === k)) || (hour < 6 || hour >= 17 ? "night" : "clear");
+  const n = ks.filter(c => c.kind === kind).length;
+  return { kind, line: STATE_LINE[kind](n), alerts: ks.filter(c => c.warn).slice(0, 3).map(c => ({ name: c.name, text: c.warn })) };
+}
+/** The home page's side panel: weather across Maryland, the hardest-hit counties, Be ready, a how-to. */
+export function homeSide({ origin, wx, top, cls = "hb-side-d" }) {
+  const W = WX[wx.kind] || WX.clear, st = steps(wx.kind, false);
+  return `<aside class="hb-side ${cls}"><div class="hb-card hb-in" style="animation-delay:.05s"><div class="hb-h">Weather across Maryland</div>
+<div style="display:flex;align-items:center;gap:12px">${wxIcon(wx.kind, 34, W.ink)}<div style="font-size:17px;font-weight:700">${esc(wx.line)}</div></div>
+${wx.alerts.length ? wx.alerts.map(a => `<div class="hb-alert hb-hot" style="background:#FEF3C7;color:#92400E;display:block;margin-top:8px;border-radius:8px">${esc(a.name)}: ${esc(a.text)}</div>`).join("")
+    : `<div class="hb-alert" style="background:#ECFDF5;color:#065F46">No weather alerts</div>`}<div class="src" style="margin-top:8px">National Weather Service</div></div>
+${top.length ? `<div class="hb-card hb-in" style="animation-delay:.1s"><div class="hb-h">Hardest hit</div>${top.map(r => `<a href="${origin}/county/${esc(r.slug)}" style="display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line);text-decoration:none;color:inherit"><span><b>${esc(r.name)}</b><br><span class="src" style="margin:0">${esc(r.percent)}% of homes</span></span><b style="font-size:18px;font-variant-numeric:tabular-nums">${fmt(r.out)}</b></a>`).join("")}</div>` : ""}
+<div class="hb-card hb-in" style="animation-delay:.15s"><div class="hb-h">Be ready tonight</div>${st.map((t, i) => `<div class="hb-step"><b>${i + 1}</b><span>${esc(t)}</span></div>`).join("")}
+<p style="margin:12px 0 0"><a href="${origin}/ready" style="font-weight:600">Make your outage plan →</a></p></div>
+<div class="hb-card hb-in" style="animation-delay:.2s"><div class="src" style="margin:0">How-to</div><a href="${origin}/help/just-me" style="font-size:16px;font-weight:600">Power out, but the map shows nothing?</a></div></aside>`;
+}

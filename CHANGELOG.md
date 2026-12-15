@@ -1,4 +1,6 @@
 # Changelog
+## 0.34.2 - 2026-12-15
+- The home page gets the Weather Desk look (owner: "YES" - ship 3): a banner with the statewide count ("141 homes without power"), a badge ("Normal · 0.04% of Maryland"; amber from 0.5%, red from 2%) and the weather across Maryland - the most serious kind any county has, and how many ("Freezing tonight in 6 counties") - which also sets the banner's color and icon. Beside the map (under it on phones): weather across Maryland with any county alerts, the three hardest-hit counties, Be ready steps for the weather, and a how-to. The map, its colors, replay and layers are unchanged.
 ## 0.34.1 - 2026-12-15
 - Town and county pages get the home-base look (owner: "Keep going"): the weather banner with a calm badge ("Normal · 141 homes out" when a county is all clear), a map of the place's own ZIP codes with the ones around it in grey, one line on how many are out, and the side panel (Be ready steps; "while the power is out" only in a major outage, since most of a town or county still has power). Everything below is unchanged.
 ## 0.34.0 - 2026-12-14

@@ -31,7 +31,7 @@ import { GUIDES, guideBody, helpHub } from "./help.js";
 import { health } from "./health.js";
 import { quiet, flush, crash, browser as browserError, BROWSER_JS } from "./errors.js";   // (Dec 11, owner: "yes proceed") errors we can see
 import { updateForecast, updateSky } from "./forecast.js";
-import { HB_CSS, banner as hbBanner, side as hbSide, badge as hbBadge, badgeText as hbBadgeText, around as hbAround, aroundSet as hbAroundSet, areaLine as hbAreaLine, groupLine as hbGroupLine, areaSvg as hbAreaSvg, wxKind } from "./home_base.js";
+import { HB_CSS, banner as hbBanner, side as hbSide, badge as hbBadge, badgeText as hbBadgeText, around as hbAround, aroundSet as hbAroundSet, areaLine as hbAreaLine, groupLine as hbGroupLine, areaSvg as hbAreaSvg, wxKind, stateWx, homeSide } from "./home_base.js";
 // (Dec 15, ship 2) the home-base pieces a town or county page shares with the ZIP page: weather feel, banner, "Around" card, side panel
 function hbGroup(origin, { slug, kicker, name, zips, snap, x, out, badgeHtml, title }) {
   const sig = slug ? ((() => { try { return forCounty(slug, snap); } catch (e) { return null; } })() || { signals: [] }).signals : [];
@@ -447,7 +447,7 @@ ${zipBox(origin, "Check another ZIP code", "ZIP, town or county", "box-zip")}`;
 // (Dec 11, owner: "yes add them") the newest weekly episode, linked from the home and county pages while it's this week's (8 days)
 const epLine = (origin, ep, now = Date.now()) => ep && ep.day && (now - Date.parse(ep.day + "T12:00:00Z")) / 864e5 <= 8
   ? `<p class="src" style="font-size:15px"><a href="${origin}/weekly#w${ep.day}" style="font-weight:700">\u25B6 This week in Maryland outages: the one-minute episode</a></p>` : "";
-function homePage(origin, snap, news = null, ab = "", ep = null, dshort = null, prices = []) {   // dshort: not "short" - that is the text shortener used below
+function homePage(origin, snap, news = null, ab = "", ep = null, dshort = null, prices = [], hw = null) {   // dshort: not "short" - that is the text shortener used below
   const rows = statewide(snap).sort((a, b) => (b.percent ?? -1) - (a.percent ?? -1));
   // (Nov 28: in the fresh-agent test, agents that only read pages answered weather, water and grid questions from this page alone -
   // it showed power only) each county's other alerts in one short column, the grid once above the table, and "Maryland only" said
@@ -461,7 +461,21 @@ function homePage(origin, snap, news = null, ab = "", ep = null, dshort = null, 
   // (Nov 27, owner: title "Local Outage Guidance"; the subtitle ends with when it was checked) (Dec 13, owner: the tab/search title
   // is now "Maryland Power Outage Map, Live by ZIP Code" - what people search for)
   // (Dec 4, owner: "Pick A") the ZIP box first - most people come about one place - then the counties
-  return page(origin, "Maryland Power Outage Map, Live by ZIP Code - Local Signals", `<!-- (Dec 11, owner: "adjust the size of heading and turn it into a banner along the top of the map") the heading is the map's banner -->
+  // (Dec 15, owner: "YES" - ship 3) the Weather Desk home: a banner with the statewide count, colored by the weather across Maryland,
+  // and the side panel (weather, hardest hit, Be ready, a how-to) beside the map - src/home_base.js
+  const hHour = +new Date().toLocaleString("en-US", { timeZone: "America/New_York", hour: "numeric", hour12: false }) % 24;
+  const hWx = stateWx(COUNTIES.map(c => { const r0 = forCounty(c.slug, snap), ws = r0 && r0.signals.find(x => x.kind === "weather"), sk = hw && hw.skies && hw.skies[c.slug];
+    return { slug: c.slug, name: c.name, sky: sk && Date.now() - Date.parse(sk.hour) < 3 * 36e5 ? sk : null, low: hw && hw.lows && Number.isFinite(hw.lows[c.slug]) ? hw.lows[c.slug] : null,
+      warn: ws && ws.level !== "ok" && ws.level !== "unknown" ? short(ws.text.replace(/ until .*|\.$/g, ""), 50) : "" }; }), hHour);
+  const known = rows.filter(r => r.out !== null && r.out !== undefined), tOut = known.reduce((a, r) => a + Number(r.out || 0), 0);
+  const tPct = (() => { const o = snap.outages && snap.outages.v; const cust = o ? known.reduce((a, r) => a + (Number(o[r.slug] && o[r.slug].customers) || 0), 0) : 0; return cust ? tOut / cust * 100 : null; })();
+  const hTop = known.filter(r => r.out > 0).sort((a, b) => b.out - a.out).slice(0, 3);
+  const hBadge = !known.length ? hbBadgeText("unknown", "Can't read outage numbers right now") : tPct === null || tPct < 0.5 ? hbBadgeText("ok", tOut ? `Normal · ${tPct === null ? "" : tPct.toFixed(2) + "% of Maryland"}`.replace(/ · $/, "") : "No outages reported")
+    : hbBadgeText(tPct < 2 ? "warn" : "bad", `${tPct.toFixed(2)}% of Maryland`);
+  const hTopHtml = hbBanner({ kind: hWx.kind, kicker: "Maryland power · right now", h1: `<div style="font-size:30px;font-weight:800;letter-spacing:-.01em;margin-top:4px;line-height:1.15">${known.length ? `${fmtN(tOut)} ${tOut === 1 ? "home" : "homes"} without power` : "Maryland power right now"}</div>`,
+    badgeHtml: hBadge + `<span class="hb-wx">${esc(hWx.line)}</span>`, sky: null, updated: snap.fetched ? `Updated ${when(snap.fetched).replace(/^\w{3} \w{3} \d{1,2}, /, "")} · every 15 min` : "" });
+  const hSide = homeSide({ origin, wx: hWx, top: hTop });
+  return page(origin, "Maryland Power Outage Map, Live by ZIP Code - Local Signals", `${hTopHtml}<style>${HB_CSS}</style><div class="hb-grid"><div><!-- (Dec 11, owner: "adjust the size of heading and turn it into a banner along the top of the map") the heading is the map's banner -->
 <!-- (Dec 9, owner: "yes") the map is the centre of the home page: right under the heading; the search is the menu box on every page -->
 ${mdMap(origin, rows, true, "MARYLAND POWER OUTAGE MAP", (() => { const d = forCounty("dc", snap), pw = d && d.signals.find(x => x.kind === "power"); return pw ? { percent: pw.percent, out: pw.out } : null; })())}${ab === "b" ? `<p class="src">Maryland only - other states aren't covered.</p>` : ""}
 ${zipBox(origin, "Your ZIP code: power now, how reliable it's been, alerts", "e.g. 20874", "box-home")}
@@ -471,7 +485,8 @@ ${shortHtml(dshort)}${ep && ep.video_id ? "" : epLine(origin, ep)}${grid ? `<p c
   return pw ? `<tr class="dc-row"><td><a href="${origin}/county/dc">Washington, DC</a></td><td class="num">${pw.percent == null ? "?" : esc(pw.percent) + "% (" + esc(Number(pw.out).toLocaleString("en-US")) + ")"} ${lvl(pw.level)}</td><td>${alerts("dc")}</td></tr>` : ""; })()}</table>
 ${homePriceLine(origin, prices, esc)}${weeklyCardHtml(origin, ep)}<!-- (Dec 12, owner: the weekly episode below the county list, tap to play, past episodes linked) -->
 ${newsHtml(origin, news, esc)}
-`, snap, { hint: "20874 or Germantown" });
+${hSide.replace('class="hb-side hb-side-d"', 'class="hb-side hb-side-m"')}</div>${hSide}</div>
+`, snap, { wide: true, hint: "20874 or Germantown" });
 }
 // (Dec 9, owner: "start with #1" - organic traffic) titles and descriptions read like what people search during an outage
 // ("Germantown, MD power outage"); the power companies are named only where the service areas are clear (CARD_UTILS)
@@ -683,6 +698,16 @@ ${(() => {   // (Dec 13) the questions people search, from this ZIP's own number
 <a class="act" rel="nofollow" href="${origin}/evidence/${zip}">${SVGI.doc}<span><b>Need proof of an outage?</b><small>A printable record for a claim or complaint</small></span></a>
 <a class="act" href="${origin}/alerts">${SVGI.bell}<span><b>Know when your fridge and Wi-Fi lose power</b><small>An alert when it goes out, and when it's back</small></span></a>
 <p class="src">Source: <a href="${esc(z.link)}" rel="noopener">${esc(z.source)}</a>. Counts are by ZIP code, not any one address.</p></div>${hbSideHtml}</div>`, snap, { wide: true, desc: `${shareText} ${evergreen(place ? `${place}, MD ${z.zip}` : `ZIP ${z.zip}`, c ? [c.slug] : [])}`, url: `${origin}/zip/${z.zip}`, image: card ? `${origin}/og/zip/${z.zip}.png?v=${Math.floor(Date.now() / 18e5)}` : null });
+}
+// (Dec 15, ship 3) every county's latest sky and tonight's low, for the home page's weather across Maryland
+async function homeWx(env, ctx, origin) {
+  if (!env || !env.DB) return null;
+  return cachedJson(ctx, `${origin}/__wxall`, async () => { try {
+    const sk = (await env.DB.prepare("SELECT county, temp_f, sky_pct, wx, hour FROM sky_hour WHERE hour = (SELECT max(hour) FROM sky_hour)").all()).results || [];
+    const day = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+    const lo = (await env.DB.prepare("SELECT county, low_f FROM forecast_day WHERE day = ? AND low_f IS NOT NULL AND issued = (SELECT max(issued) FROM forecast_day)").bind(day).all()).results || [];
+    return { skies: Object.fromEntries(sk.map(r => [r.county, r])), lows: Object.fromEntries(lo.map(r => [r.county, r.low_f])) };
+  } catch (e) { return null; } }).catch(() => null);
 }
 // (Dec 15, ship 2) a town's or county's latest sky (sky_hour), tonight's low (towns) and today's Short, each kept 15 minutes at the edge
 async function hbData(env, ctx, origin, slug, withLow) {
@@ -1706,7 +1731,7 @@ ${EPISODE_JS}`, null, { desc: eps.length ? `Local Signals Weekly, ${md(eps[0].da
     // (Dec 9, owner: "a 10 or 20 second micro article") The Local Signal, from the outage archive - kept at the edge for an hour
     const newsFn = async () => env && env.DB ? await cachedJson(ctx, `${origin}/__news`, async () => { try { return await newsData(env); } catch (e) { return null; } }, 3600) : null;
     if (path === "/") { log({ kind: "page", tool: "home" }); return homePage(origin, await snapFn(), await newsFn(), url.searchParams.get("ab") === "b" ? "b" : "", await latestEp(), env && env.DB ? await cachedJson(ctx, `${origin}/__short`, async () => ({ v: await latestShort(env) }), 600).then(x => x && x.v).catch(() => null) : null,
-      env && env.DB ? await cachedJson(ctx, `${origin}/__prices`, async () => ({ v: await priceRows(env) }), 3600).then(x => (x && x.v) || []).catch(() => []) : []); }   // (Dec 11) ?ab=b: the agent test's variant; (Dec 12) prices for the home line
+      env && env.DB ? await cachedJson(ctx, `${origin}/__prices`, async () => ({ v: await priceRows(env) }), 3600).then(x => (x && x.v) || []).catch(() => []) : [], await homeWx(env, ctx, origin)); }   // (Dec 11) ?ab=b: the agent test's variant; (Dec 12) prices for the home line
     // (Dec 9, owner: "Yes") free data: the page, and each CSV built once a day and kept at the edge (src/data.js)
     // (Dec 10, owner: "yes") the free data as a catalog and a page per dataset; one cached copy of each file's rows a day feeds
     // the page, its preview and both downloads (the database's daily read limit)
