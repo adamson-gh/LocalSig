@@ -94,6 +94,12 @@ export async function riverStatus(env, now = new Date()) {
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const md = day => MONTHS[+day.slice(5, 7) - 1] + " " + +day.slice(8, 10);
 /** The card on Montgomery and Prince George's pages, or "". */
+/** (Dec 16) the water heads-up as plain facts for the Be ready card: { title, why, steps } (null without a warning). */
+export function riverBrief(s) {
+  if (!s || !s.warning) return null;
+  return { title: "Water main breaks likely to rise", why: `The Potomac hit a season low (${Math.round(s.warning.f)}°F on ${md(s.warning.day)}); WSSC says breaks rise a few days after.`,
+    steps: ["Find your main water shut-off valve and make sure it turns.", "Keep about a gallon of water per person per day, for a day or two."] };
+}
 export function riverCard(s, esc = x => x) {   // (Dec 13, owner) no source line; the two action steps each get an icon
   if (!s || !s.warning) return "";
   const rec = s.checked >= 3 ? ` So far this winter, Local Signals' own break records show breaks rose in the week after ${s.held} of ${s.checked} new lows.` : "";

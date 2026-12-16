@@ -33,7 +33,15 @@ import { quiet, flush, crash, browser as browserError, BROWSER_JS } from "./erro
 import { updateForecast, updateSky } from "./forecast.js";
 import { HB_CSS, banner as hbBanner, side as hbSide, badge as hbBadge, badgeText as hbBadgeText, around as hbAround, aroundSet as hbAroundSet, areaLine as hbAreaLine, groupLine as hbGroupLine, areaSvg as hbAreaSvg, wxKind, stateWx, homeSide, actions as hbActions } from "./home_base.js";
 // (Dec 15, ship 2) the home-base pieces a town or county page shares with the ZIP page: weather feel, banner, "Around" card, side panel
-function hbGroup(origin, { slug, kicker, name, zips, snap, x, out, badgeHtml, title, share = "", acts = "", rows = "", river = "", frost = false }) {
+// (Dec 16) a water notice or a grid alert becomes its own alert in the Be ready card, with what to do
+const brBad = s0 => s0 && s0.level !== "ok" && s0.level !== "unknown";
+function brExtra(sig) {
+  const out = [], w = sig.find(s0 => s0.kind === "water"), g = sig.find(s0 => s0.kind === "grid");
+  if (brBad(w)) out.push({ t: short(w.text.replace(/^WSSC Water: /, ""), 90), sub: "WSSC Water", s: ["Follow WSSC's notice for your area.", "Keep some drinking water on hand."] });
+  if (brBad(g)) out.push({ t: short(g.text.replace(/ - outages here are local.*$/, ""), 90), sub: "PJM, the regional grid", s: ["Hold off on big appliances until it passes.", "Charge phones now."] });
+  return out;
+}
+function hbGroup(origin, { slug, kicker, name, zips, snap, x, out, badgeHtml, title, share = "", acts = "", rows = "", water = null, shareUrl = "" }) {
   const sig = slug ? ((() => { try { return forCounty(slug, snap); } catch (e) { return null; } })() || { signals: [] }).signals : [];
   const hour = +new Date().toLocaleString("en-US", { timeZone: "America/New_York", hour: "numeric", hour12: false }) % 24;
   const ws = sig.find(s0 => s0.kind === "weather"), warn = ws && ws.level !== "ok" && ws.level !== "unknown" ? short(ws.text, 60) : "";
@@ -42,7 +50,7 @@ function hbGroup(origin, { slug, kicker, name, zips, snap, x, out, badgeHtml, ti
   const a = hbAroundSet(zips, zz => { const r0 = forZip(zz, snap); return r0 ? r0.out : 0; });
   const top = h1 => hbBanner({ kind, kicker, h1, badgeHtml, sky, share, actions: acts, updated: snap.fetched ? `Updated ${when(snap.fetched).replace(/^\w{3} \w{3} \d{1,2}, /, "")} · every 15 min` : "" });
   const around = a ? `<section class="hb-card hb-in" style="animation-delay:.04s"><div class="hb-h">${esc(title)}</div>${hbAreaSvg(a, slug, origin, ZIP_FEW)}<p style="margin:10px 0 0;font-size:15px">${esc(hbGroupLine(a, name))}</p><div class="hb-leg"><span><i style="background:#22A06B"></i>Power on</span><span><i style="background:#F59E0B"></i>Some homes out</span><span><i style="background:#CBD5E1"></i>Nearby, not in ${esc(name)}</span><span>Tap a dot for that ZIP</span></div></section>` : "";
-  const side = hbSide({ origin, kind, place: name, sky, low, warn, out, zip: "", howto: out > 0 ? { url: `${origin}/help/long-outage`, title: "A long outage: where to go" } : { url: `${origin}/help/just-me`, title: "Power out, but the map shows nothing?" }, short: x.short ? shortHtml(x.short) : "", rows, river, frost });
+  const side = hbSide({ origin, kind, place: name, sky, low, warn, out, zip: "", howto: out > 0 ? { url: `${origin}/help/long-outage`, title: "A long outage: where to go" } : { url: `${origin}/help/just-me`, title: "Power out, but the map shows nothing?" }, short: x.short ? shortHtml(x.short) : "", rows, water, extra: brExtra(sig), shareUrl });
   return { top, around, side, sideM: side.replace('class="hb-side hb-side-d"', 'class="hb-side hb-side-m"'), css: `<style>${HB_CSS}</style>` };
 }
 // (Dec 6, Glama build: "Cannot find package 'qrcode-generator'") loaded only when a printable record is made - the stdio
@@ -620,7 +628,7 @@ function countyPage(origin, r, snap, river = null, low = null, ep = null, x = {}
     badgeHtml: !co ? hbBadgeText("unknown", "Can't read outage numbers right now") : cout === 0 ? hbBadgeText("ok", "No outages reported") : hbBadgeText(r.status === "act now" ? "bad" : hot || r.status !== "all clear" ? "warn" : "ok", cline),
     title: `ZIP codes in ${r.county.name}`, share: shareIcon(`${r.county.name}: ${r.answer}`, `${origin}/county/${r.county.slug}`),
     acts: hbActions({ origin, zip: "", cos: companiesOf(r.county.slug), alerts: `<p style="font-size:15px;margin:0"><a href="${origin}/alerts" style="font-weight:600">Get an alert when the power goes out at your ZIP code</a></p>`, out: r.status === "act now" }),
-    rows: crows, river: riverCard(river, esc), frost: !!frostLine(low) });
+    rows: crows, water: river, shareUrl: `${origin}/county/${r.county.slug}` });
   return page(origin, `${r.county.dc ? "Washington, DC" : r.county.name + ", MD"} power outage today - ${UPD} - Local Signals`, `${hb.top(`<h1>${esc(r.county.name)}</h1>`)}${hb.css}<div class="hb-grid"><div>${hb.around}${hb.sideM}<p class="sub" hidden>${lvl(r.status === "all clear" ? "ok" : r.status === "act now" ? "major" : r.status === "can't tell" ? "unknown" : "notable")} ${esc(r.answer)}</p>
 ${epLine(origin, ep)}
 ${r.signals.filter(s => s.kind === "power").map(s => `<div class="card">${lvl(s.level)}<b>${esc({ power: "Power", weather: "Weather", water: "Water", grid: "Grid" }[s.kind])}</b>: ${esc(s.text)}
@@ -708,7 +716,7 @@ function zipPage(origin, z, snap, x = {}) {
 ${hbAreaSvg(hbA, c ? c.slug : "", origin, ZIP_FEW)}<p style="margin:10px 0 0;font-size:15px">${esc(hbAreaLine(hbA))}</p><div class="hb-leg"><span><i style="background:#22A06B"></i>Power on</span><span><i style="background:#F59E0B"></i>Some homes out</span><span><i style="background:#14213D"></i>You</span><span>Tap a dot for that ZIP</span></div></section>` : "";
   const hbRowsHtml = `${row("Weather alerts", sig.find(s0 => s0.kind === "weather"), "None")}${frostLine(x.low) ? `<div><span>${nightOf(mdDay(Date.now()))}</span><span style="text-align:right">${esc(frostLine(x.low))}</span></div>` : ""}${row("Water (WSSC)", water, "None")}${row("Grid (PJM)", sig.find(s0 => s0.kind === "grid"), "Normal")}`;
   const hbSideHtml = hbSide({ origin, kind: hbK, place: hbPlace, sky: hbSky, low: Number.isFinite(x.low) ? x.low : null, warn: hbWarn, out: zErr ? 0 : z.out, zip: z.zip,
-    rows: hbRowsHtml, frost: !!frostLine(x.low), river: z.out > 0 ? "" : riverCard(x.river, esc),
+    rows: hbRowsHtml, water: x.river, extra: brExtra(sig), shareUrl: `${origin}/zip/${z.zip}`,
     howto: z.out > 0 ? { url: `${origin}/help/long-outage`, title: "A long outage: where to go" } : { url: `${origin}/help/just-me`, title: "Power out, but the map shows nothing?" },
     short: x.short ? shortHtml(x.short) : "" });
   return page(origin, `${aka ? aka + (place ? " (" + place + ")" : "") + ", MD " : place ? place + (/^20[05]\d\d$/.test(z.zip) ? ", DC " : ", MD ") : "ZIP "}${z.zip} power outage today - ${UPD} - Local Signals`, `${hbTop.replace("%%H1%%", `<h1 class="zh">${zip}${aka ? " · " + esc(aka) : place ? " · " + esc(place) : ""}</h1>`)}<style>${HB_CSS}.hb-grid .status .bar{display:none}.hb-grid .status{border-width:1px!important;border-radius:14px}</style><div class="hb-grid"><div>${hbAroundHtml}${hbSideHtml.replace('class="hb-side hb-side-d"', 'class="hb-side hb-side-m"')}${aka && place ? `<p class="sub" style="margin:-4px 0 6px">Postal name: ${esc(place)}</p>` : ""}

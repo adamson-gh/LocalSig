@@ -4,6 +4,8 @@
 // the weather (or what to do while the power is out), one how-to, today's Short. Pure: everything comes in as data.
 import { MD_PATHS, DC_PATH } from "./mdmap.js";
 import { ZIP_XY } from "./zipcounty.js";
+import { frostOf } from "./layers.js";
+import { riverBrief } from "./river.js";
 
 const esc = x => String(x == null ? "" : x).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const fmt = n => Number(n || 0).toLocaleString("en-US");
@@ -185,18 +187,43 @@ export function banner({ kind, kicker, h1, badgeHtml, sky, updated, share = "", 
 /** The side panel. */
 // (Dec 15, owner's marked-up printout) rows: the page's weather / frost / water / grid lines, shown inside the weather card in place of the
 // alert chip (frost: the frost line already says tonight's low); river: the water main heads-up card, right under it
-export function side({ origin, kind, place, sky, low, warn, out, zip, howto, short, cls = "hb-side-d", rows = "", river = "", frost = false }) {
-  const W = WX[kind] || WX.clear, hot = !!warn, st = steps(kind, out > 0);
-  const tonight = Number.isFinite(low) ? `Tonight's low ${Math.round(low)}°${low <= 28 ? ". Hard freeze." : "."}` : "";
-  const weather = (sky && (Number.isFinite(sky.temp_f) || skyWords(sky))) || tonight || warn || rows ? `<div class="hb-card hb-in" style="animation-delay:.05s">
-<div style="display:flex;align-items:center;gap:12px">${wxIcon(kind, 34, W.ink, "wx-ink").replace("<svg ", `<svg style="--wxd:${W.tint}" `)}<div>${sky && Number.isFinite(sky.temp_f) ? `<div style="font-size:22px;font-weight:700">${Math.round(sky.temp_f)}°</div>` : ""}<div style="font-size:14px;color:var(--mute)">${esc(skyWords(sky) || "Weather")}${place ? " in " + esc(place) : ""}</div></div></div>
-${tonight && !(rows && frost) ? `<div style="font-size:15px;margin-top:10px">${esc(tonight)}</div>` : ""}
-${rows ? `<div class="hb-rows">${rows}</div>` : `<div class="hb-alert${hot ? " hb-hot" : ""}" style="background:${hot ? "#FEF3C7" : "#ECFDF5"};color:${hot ? "#92400E" : "#065F46"}">${esc(warn || "No weather alerts")}</div>`}
-<div class="src" style="margin-top:8px">National Weather Service</div></div>` : "";
-  return `<aside class="hb-side ${cls}">${weather}${river ? `<div class="hb-in" style="animation-delay:.08s">${river}</div>` : ""}
-<div class="hb-card hb-in" style="animation-delay:.12s"><div class="hb-h">${out > 0 ? "While the power is out" : "Be ready tonight"}</div>
-${st.map((t, i) => `<div class="hb-step"><b>${i + 1}</b><span>${esc(t)}</span></div>`).join("")}
-<p style="margin:12px 0 0"><a href="${origin}/ready${zip ? "?zip=" + esc(zip) : ""}" style="font-weight:600">Make your outage plan →</a></p></div>
+// (Dec 16, owner: "most of this can be hidden. If there is an alert show it then mitigation advice ... under one section called be
+// ready" -> mockup -> "Go") One Be ready card replaces the weather card, the water heads-up and Be ready tonight: each alert in a tinted
+// box with its own steps right under it; the routine checks (weather, water, grid) fold into one tap-to-open line; a quiet night is
+// the temperature and "nothing to watch tonight". Share sends the alerts and their steps.
+const FREEZE = {
+  "hard freeze": ["Let a faucet on an outside wall drip overnight.", "Open sink cabinets so warm air reaches the pipes.", "Shut off and drain outdoor faucets and hoses."],
+  freeze: ["Drain and store garden hoses.", "Bring in potted plants that can't take a freeze."],
+};
+export const BR_CSS = `.br-hd{display:flex;justify-content:space-between;align-items:center;margin:0 0 10px}.br-hd .hb-h{margin:0}
+.br-sh{min-height:36px;padding:0 10px;background:transparent;color:var(--link);border:1px solid var(--line);border-radius:8px;font-size:14px;font-weight:600}.br-sh:hover{background:var(--band)}
+.br-al{border-radius:10px;background:var(--warnbg);padding:10px 12px;margin:0 0 8px}.br-al b{display:block;color:var(--warn);font-size:16px}.br-al small{display:block;color:var(--warn);font-size:14px;margin-top:2px}
+.br-al.out{background:var(--badbg)}.br-al.out b,.br-al.out small{color:var(--bad)}
+.br-st{list-style:none;padding:0;margin:0 0 12px}.br-st li{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.45;margin:0 0 6px}
+.br-st li::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--link);margin-top:8px}
+.br-q{display:flex;align-items:center;gap:12px;margin:0 0 4px}
+.br-ok{border-top:1px solid var(--line);margin-top:6px}.br-ok>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:48px;font-size:15px;color:var(--mute);font-weight:400}
+.br-ok>summary::-webkit-details-marker{display:none}.br-ok>summary::after{content:"+";font-size:22px;color:var(--link)}.br-ok[open]>summary::after{content:"\u2212"}`;
+export function side({ origin, kind, place, sky, low, warn, out, zip, howto, short, cls = "hb-side-d", rows = "", water = null, extra = [], shareUrl = "" }) {
+  const W = WX[kind] || WX.clear, temp = sky && Number.isFinite(sky.temp_f) ? `${Math.round(sky.temp_f)}°` : "", words = skyWords(sky) || "";
+  const al = [];
+  if (out > 0) al.push({ t: "Power is out here", sub: `${out.toLocaleString("en-US")} ${out === 1 ? "home" : "homes"} out right now`, s: steps(kind, true), cls: "out" });
+  if (warn) al.push({ t: warn, sub: "National Weather Service", s: READY[kind] || READY_CALM });
+  const fl = frostOf(Number.isFinite(low) ? low : null);
+  if (FREEZE[fl]) al.push({ t: `${fl === "hard freeze" ? "Hard freeze" : "Freeze"} tonight`, sub: `Low ${Math.round(low)}°F`, s: FREEZE[fl] });
+  const rv = riverBrief(water); if (rv) al.push({ t: rv.title, sub: rv.why, s: rv.steps });
+  for (const e of extra) al.push(e);
+  const box = a => `<div class="br-al${a.cls ? " " + a.cls : ""}"><b>${esc(a.t)}</b>${a.sub ? `<small>${esc(a.sub)}</small>` : ""}</div><ul class="br-st">${a.s.map(t => `<li>${esc(t)}</li>`).join("")}</ul>`;
+  const shareText = al.length ? `${place ? place + ": " : ""}${al.map(a => `${a.t}. ${a.s.join(" ")}`).join(" ")}` : "";
+  const share = shareText && shareUrl ? `<button type="button" class="br-sh noprint" data-text="${esc(shareText)}" data-url="${esc(shareUrl)}" onclick="(async b=>{const d={title:'Local Signals',text:b.dataset.text,url:b.dataset.url};try{if(navigator.share){await navigator.share(d);return}await navigator.clipboard.writeText(d.text+' '+d.url);b.textContent='Copied'}catch(e){}})(this)">Share</button>` : "";
+  const icon = wxIcon(kind, 34, W.ink, "wx-ink").replace("<svg ", `<svg style="--wxd:${W.tint}" `);
+  const quiet = `<div class="br-q">${icon}<div>${temp ? `<div style="font-size:22px;font-weight:700">${temp}</div>` : ""}<div style="font-size:15px;color:var(--mute)">${esc(words ? words + " · " : "")}nothing to watch tonight</div></div></div>`;
+  const okLine = al.length ? `${temp ? temp + " " : ""}${words ? words.toLowerCase() + " · " : ""}All checks: weather, water, grid` : "Weather, water, grid all normal";
+  const card = `<div class="hb-card hb-in br" style="animation-delay:.05s"><style>${BR_CSS}</style><div class="br-hd"><div class="hb-h">${out > 0 ? "While the power is out" : "Be ready"}${place ? " · " + esc(place) : ""}</div>${share}</div>
+${al.length ? al.map(box).join("") : quiet}
+${rows ? `<details class="br-ok"><summary>${esc(okLine)}</summary><div class="hb-rows">${rows}</div><div class="src" style="margin-top:8px">National Weather Service · WSSC · PJM</div></details>` : ""}
+<p style="margin:10px 0 0"><a href="${origin}/ready${zip ? "?zip=" + esc(zip) : ""}" style="font-weight:600">Make your outage plan →</a></p></div>`;
+  return `<aside class="hb-side ${cls}">${card}
 ${howto ? `<div class="hb-card hb-in" style="animation-delay:.19s"><div class="src" style="margin:0">How-to</div><a href="${esc(howto.url)}" style="font-size:16px;font-weight:600">${esc(howto.title)}</a></div>` : ""}
 ${short ? `<div class="hb-in" style="animation-delay:.26s">${short}</div>` : ""}</aside>`;
 }
