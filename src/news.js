@@ -53,7 +53,7 @@ export function withLead(n, L) {
 
 // (Dec 9, owner: "not digging the main page now that we added that article... the differences in style") the site's own type and
 // colors; the newspaper feel comes from the kicker, the rule and the dateline, not a different font
-export const NEWS_CSS = `.news{border-top:3px solid var(--ink);padding:10px 0 4px;margin:26px 0 8px}
+export const NEWS_CSS = `.nw-more>summary{cursor:pointer;font-weight:700;color:var(--link);min-height:44px;display:flex;align-items:center}.news{border-top:3px solid var(--ink);padding:10px 0 4px;margin:26px 0 8px}
 .news .kick{display:flex;justify-content:space-between;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);margin-bottom:6px}
 .news h2{font-size:22px;line-height:1.2;margin:2px 0 8px}.news p{line-height:1.55;margin:0 0 8px}.news .dl{font-weight:700}`;
 const day = iso => new Date(iso + "T12:00:00Z").toLocaleDateString("en-US", { timeZone: "America/New_York", month: "long", day: "numeric", year: "numeric" });
@@ -66,8 +66,8 @@ export function newsHtml(origin, n, esc, { full = false, today = mdToday() } = {
   return `<style>${NEWS_CSS}</style><article class="news"><div class="kick"><span>The Local Signal</span><span>${esc(day(today))}</span></div>
 <h2>${esc(n.headline)}</h2>
 <p><span class="dl">MARYLAND —</span> ${n.lines.map(esc).join(" ")}</p>
-${n.also && n.also.length ? `<p><b>Also:</b> ${n.also.map(esc).join(" ")}</p>` : ""}
-<p>${esc(n.civic.text)}</p>
+${(() => { const rest = `${n.also && n.also.length ? `<p><b>Also:</b> ${n.also.map(esc).join(" ")}</p>` : ""}<p>${esc(n.civic.text)}</p>`;   // (Dec 15, owner) the home page shows the lead; the rest is a tap away
+  return full ? rest : `<details class="nw-more"><summary>Read the rest</summary>${rest}</details>`; })()}
 ${full ? `<p class="src">${n.lead ? `Lead item: <a href="${esc(n.lead.source[1])}" rel="noopener">${esc(n.lead.source[0])}</a>. ` : ""}${n.early ? esc(EARLY_NOTE) + " " : ""}Outage numbers: the State of Maryland's outage readings, every 15 minutes, kept by Local Signals and updated daily. ${n.zip ? `<a href="${origin}/zip/${esc(n.zip)}">ZIP ${esc(n.zip)}</a> · ` : ""}<a href="${origin}/reliability">every county and ZIP</a>${[...n.lines, ...(n.also || [])].some(l => /kilowatt-hour/.test(l)) ? ` · <a href="${origin}/prices">electricity prices by month</a>` : ""}. <a href="${origin}/help/bill">Help with your electric bill</a>. Civic line as of ${esc(day(n.civic.asOf))}: ${n.civic.sources.map(([t, u]) => `<a href="${esc(u)}" rel="noopener">${esc(t)}</a>`).join(" · ")}.</p>`
   : `<p class="src"><a href="${origin}/news">Sources and the full numbers</a></p>`}</article>`;
 }

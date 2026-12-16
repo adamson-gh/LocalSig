@@ -154,7 +154,7 @@ export const HB_CSS = `.wide{max-width:1180px}
 .hb h1{color:#fff;margin:4px 0 0;font-size:34px;line-height:1.15}.hb h1.zh{color:#fff;margin:4px 0 0;font-size:34px}.hb h1.zh .zh-t{color:#C9D3E6}
 .hb-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:12px}
 .hb-badge{display:inline-flex;align-items:center;gap:7px;font-size:15px;font-weight:700;padding:6px 12px;border-radius:999px}.hb-badge>span{width:9px;height:9px;border-radius:50%}
-.hb-wx{display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:600}.hb-up{font-size:13px;color:#C9D3E6}
+.hb-wx{display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:600}a.hb-wx{color:#fff;text-decoration:underline;text-decoration-color:rgba(255,255,255,.45);text-underline-offset:3px}a.hb-wx::after{content:"›";font-size:20px;line-height:1}.hb-up{font-size:13px;color:#C9D3E6}
 .hb-share{position:absolute!important;top:12px;right:12px}.hb-share .shi{min-width:44px;min-height:44px;justify-content:center}
 .hb-acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:flex-start}.hb-dd{flex:1 1 220px}.hb-dd>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 16px;border-radius:10px;border:1.5px solid rgba(255,255,255,.75);color:#fff;font-weight:700;font-size:16px}
 .hb-dd>summary::-webkit-details-marker{display:none}.hb-dd.pri>summary{background:#fff;color:#14213D;border-color:#fff}.hb-dd[open]>summary{border-radius:10px 10px 0 0}
@@ -203,9 +203,11 @@ ${short ? `<div class="hb-in" style="animation-delay:.26s">${short}</div>` : ""}
 
 // (Dec 15, ship 3) the home page: the weather across Maryland - the most serious kind any county has, and how many have it
 const RANK = ["storm", "snow", "rain", "heat", "freezing", "cloudy", "clear", "night"];
-const STATE_LINE = { storm: n => `Storms in ${n} ${n === 1 ? "county" : "counties"}`, snow: n => `Snow or ice in ${n} ${n === 1 ? "county" : "counties"}`,
-  rain: n => `Rain or wind in ${n} ${n === 1 ? "county" : "counties"}`, heat: n => `Heat in ${n} ${n === 1 ? "county" : "counties"}`,
-  freezing: n => `Freezing tonight in ${n} ${n === 1 ? "county" : "counties"}`, cloudy: () => "Cloudy, calm weather", clear: () => "Calm weather", night: () => "Calm weather" };
+// (Dec 15, owner: "Storms in 2 counties ... might be the type of thing that is causing overwhelm") up to two counties are named
+const where = (n, names = []) => names.length && n <= 2 ? names.join(" and ") : `${n} ${n === 1 ? "county" : "counties"}`;
+const STATE_LINE = { storm: (n, w) => `Storms in ${where(n, w)}`, snow: (n, w) => `Snow or ice in ${where(n, w)}`,
+  rain: (n, w) => `Rain or wind in ${where(n, w)}`, heat: (n, w) => `Heat in ${where(n, w)}`,
+  freezing: (n, w) => `Freezing tonight in ${where(n, w)}`, cloudy: () => "Cloudy, calm weather", clear: () => "Calm weather", night: () => "Calm weather" };
 /** counties: [{slug, name, sky, low, warn}] -> {kind, line, alerts: [{name, text}]} */
 export function stateWx(counties, hour = 12) {
   const ks = counties.map(c => ({ ...c, kind: wxKind(c.sky, c.low, c.warn, hour) }));
@@ -216,7 +218,11 @@ export function stateWx(counties, hour = 12) {
   const cnt = k => ks.filter(c => c.kind === k).length, broad = RANK.find(k => cnt(k) * 4 >= ks.length)
     || RANK.slice().sort((a, b) => cnt(b) - cnt(a))[0];
   const kind = n * 4 >= ks.length ? top : broad;
-  return { kind, line: STATE_LINE[top](n), alerts: ks.filter(c => c.warn).slice(0, 3).map(c => ({ name: c.name, text: c.warn })) };
+  const nm = c => String(c.name || "").replace(/ County$/, ""), named = ks.filter(c => c.kind === top).map(nm);
+  // the banner's line: only when the Weather Service has a warning, naming where (tap -> Alerts); a plain rainy night says nothing
+  const warned = ks.filter(c => c.warn), ev = warned.length ? Object.entries(warned.reduce((m, c) => (m[c.warn] = (m[c.warn] || 0) + 1, m), {})).sort((a, b) => b[1] - a[1])[0][0] : "";
+  const evIn = warned.filter(c => c.warn === ev).map(nm), hero = ev ? `${ev.replace(/ until .*|\.$/g, "")}: ${evIn.slice(0, 2).join(", ")}${evIn.length > 2 ? ` +${evIn.length - 2} more` : ""}` : "";
+  return { kind, line: STATE_LINE[top](n, named), hero, alerts: warned.slice(0, 3).map(c => ({ name: c.name, text: c.warn })) };
 }
 /** The home page's side panel: weather across Maryland, the hardest-hit counties, Be ready, a how-to. */
 export function homeSide({ origin, wx, top, asOf = "", cls = "hb-side-d" }) {

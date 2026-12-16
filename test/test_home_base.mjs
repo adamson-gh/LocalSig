@@ -43,11 +43,14 @@ check("county page: banner with share and Report an outage, its ZIPs, the count 
 const hp = await (await W.fetch(new Request("https://localsignals.org/"), {}, { waitUntil: () => {} }, feed)).text();
 check("home: the banner with the statewide count, a calm badge, weather across Maryland, hardest hit, the map's heading kept", /class="hb"/.test(hp) && /418 homes without power/.test(hp) && /Normal · 0\.11% of Maryland/.test(hp)
   && /Weather across Maryland/.test(hp) && /Hardest hit/.test(hp) && /<h1 class="map-banner">MARYLAND POWER OUTAGE MAP/.test(hp) && /<main class="in wide">/.test(hp), (hp.match(/hb-badge[^>]*>[\s\S]{0,100}/) || [])[0]);
-check("weather across Maryland: the most serious kind, and how many counties", H.stateWx([{ name: "A", sky: { wx: "snow" } }, { name: "B", sky: { wx: "snow" } }, { name: "C", low: 10 }]).line === "Snow or ice in 2 counties"
+check("weather across Maryland: the most serious kind, naming up to two counties, a count past that", H.stateWx([{ name: "A County", sky: { wx: "snow" } }, { name: "B County", sky: { wx: "snow" } }, { name: "C", low: 10 }]).line === "Snow or ice in A and B"
+  && H.stateWx([{ name: "A", sky: { wx: "snow" } }, { name: "B", sky: { wx: "snow" } }, { name: "C", sky: { wx: "snow" } }]).line === "Snow or ice in 3 counties"
   && H.stateWx([{ name: "A", sky: { sky_pct: 10 } }], 13).line === "Calm weather" && H.stateWx([{ name: "A", warn: "Winter Storm Warning" }]).alerts[0].name === "A");
+// (Dec 15, owner) the banner line only for a Weather Service warning, naming where
+check("banner: a warning names the counties and links to Alerts; no warning, no line", H.stateWx([{ name: "Worcester County", warn: "Winter Storm Warning" }, { name: "Somerset County", warn: "Winter Storm Warning" }, { name: "Kent County", warn: "Winter Storm Warning" }]).hero === "Winter Storm Warning: Worcester, Somerset +1 more" && H.stateWx([{ name: "A", sky: { wx: "rain" } }]).hero === "");
 // (Dec 15) one county's snow names the snow, but the state's feel follows most counties
 { const many = Array.from({ length: 24 }, (_, i) => ({ name: "C" + i, sky: { sky_pct: 90 } })); many[0] = { name: "Garrett", warn: "Winter Weather Advisory" };
-  const w = H.stateWx(many, 13); check("one snowy county: the line says it, the banner and steps stay cloudy", w.line === "Snow or ice in 1 county" && w.kind === "cloudy", JSON.stringify(w)); }
+  const w = H.stateWx(many, 13); check("one snowy county: the line says it, the banner and steps stay cloudy", w.line === "Snow or ice in Garrett" && w.kind === "cloudy", JSON.stringify(w)); }
 check("dark mode: side cards use the page's band color", /\.hb-side \.hb-card\{background:var\(--band/.test(H.HB_CSS));
 check("home map: the two counties with the most homes out get a callout", /<g class="co"[^>]*>[\s\S]{0,200}Montgomery 418<\/text>/.test(hp) && (hp.match(/<g class="co"/g) || []).length === 1);
 // (Dec 15, owner: "yes") a ZIP at exactly 4 means 1 to 4 customers (some utilities round small outages up to 4)
