@@ -1,4 +1,6 @@
 # Changelog
+## 0.41.1 - 2026-12-16
+- Owner's trims: the ZIP page loses the How-to card and the "checked ... updated every 15 minutes" line (the banner already says when it updated); its county and town links move into the banner's top line. The Be ready page loses the "Power out right now? What to do" line under the whole-home quote card.
 ## 0.41.0 - 2026-12-16
 - Be ready card: every alert now says why (owner: "make it clear why you should be taking these steps. Does it apply to me?"). A type label - Water supply, Home systems, Power, Weather - then what's happening, a tinted "For you:" line saying who it affects and who it doesn't (e.g. "Homes on a well aren't affected"), then what to do. Share includes the "for you" line. The card is a white card inside the gray frame, like the mockup.
 ## 0.40.0 - 2026-12-16

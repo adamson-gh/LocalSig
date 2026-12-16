@@ -177,10 +177,10 @@ export const HB_CSS = `.wide{max-width:1180px}
 
 /** The banner. h1 is the page's own heading, passed in whole. */
 // (Dec 15, owner: "yes") share: the share button for the top-right corner; actions: buttons under the badge (Report an outage, Get alerts)
-export function banner({ kind, kicker, h1, badgeHtml, sky, updated, share = "", actions = "" }) {
+export function banner({ kind, kicker, kickerHtml = "", h1, badgeHtml, sky, updated, share = "", actions = "" }) {
   const W = WX[kind] || WX.clear, sw = sky && (Number.isFinite(sky.temp_f) || skyWords(sky));
   return `<section class="hb" style="background:${W.band}">${wxIcon(kind, 150, W.tint, "hb-bg")}
-<div class="hb-k">${esc(kicker)}</div>${h1}
+<div class="hb-k">${kickerHtml || esc(kicker)}</div>${h1}
 <div class="hb-row">${badgeHtml}${sw ? `<span class="hb-wx">${wxIcon(kind, 22, W.tint)}${Number.isFinite(sky.temp_f) ? Math.round(sky.temp_f) + "°" : ""}${Number.isFinite(sky.temp_f) && skyWords(sky) ? " · " : ""}${esc(skyWords(sky))}</span>` : ""}<span class="hb-up">${esc(updated)}</span></div>${actions}${share ? `<div class="hb-share">${share}</div>` : ""}</section>`;
 }
 
