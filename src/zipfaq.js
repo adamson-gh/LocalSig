@@ -19,7 +19,7 @@ export function zipFaq({ origin, esc, zip, place, countyName, cos = [], typical 
   const ld = `<script type="application/ld+json">${escJson({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: qa.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) })}</script>`;
   return { html, ld };
 }
-export const ZQ_CSS = `.zq-q{border-top:1px solid var(--line)}.zq-q:first-of-type{border-top:0}.zq-q>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:48px;padding:6px 0}.zq-q>summary::-webkit-details-marker{display:none}.zq-q>summary::after{content:"+";font-size:22px;color:var(--link);flex:none}.zq-q[open]>summary::after{content:"−"}.zq h3{font-size:16px;margin:0}.zq p{margin:0 0 12px}`;
+export const ZQ_CSS = `.zq>h2{margin-top:4px}.zq-q{border-top:1px solid var(--line)}.zq-q:first-of-type{border-top:0}.zq-q>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:48px;padding:6px 0}.zq-q>summary::-webkit-details-marker{display:none}.zq-q>summary::after{content:"+";font-size:22px;color:var(--link);flex:none}.zq-q[open]>summary::after{content:"−"}.zq h3{font-size:16px;margin:0}.zq p{margin:0 0 12px}`;
 
 /** (Dec 13) the town page's questions: its ZIP codes, whether it's out now, the power companies, alerts. */
 export function townFaq({ origin, esc, town, cos = [], now = "" }) {

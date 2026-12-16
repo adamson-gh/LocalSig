@@ -1,4 +1,6 @@
 # Changelog
+## 0.42.3 - 2026-12-16
+- ZIP page on a computer (owner: "the streak / compare zip widget and ready for next outage part ... is not filled in properly"): the streak card keeps its own height and the Be ready card fills the rest of the left column (its picture banner grows), so the left and right columns end together - no empty gap under the streak. The questions card's heading no longer sits 28px down from its top edge.
 ## 0.42.2 - 2026-12-16
 - WSSC: only notices about the water itself are relayed (owner: "early cashier window closing? that's an alert we're relaying?") - a notice must name the water (boil, main break, low pressure, outage, advisory...), and office, cashier, holiday-hours and closure notices are left out unless they also name water service.
 - ZIP page on a computer (owner): the streak, then "Ready for the next outage?" under it in the left column (portrait), with "How this ZIP stacks up" beside both on the right. Phones unchanged.
