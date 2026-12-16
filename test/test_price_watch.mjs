@@ -25,7 +25,7 @@ const h = analysisHtml("https://x.test", rows, esc, now);
 check("page: tiles", /21\.5¢<\/b><span>per kWh in Maryland, September 2026/.test(h) && /\+12%<\/b><span>since October 2024/.test(h) && /18%<\/b><span>above the U\.S\. average/.test(h), h.slice(0, 1500));
 check("page: the bill sentence", /<b>\$194<\/b>/.test(h) && /\$21 a month more<\/b>, or about \$252 a year/.test(h));
 check("page: why prices rose - capacity, delivery, plants kept open - with sources", /Power-plant "capacity" costs/.test(h) && /Delivery rates/.test(h) && /reliability must-run/.test(h) && /insidelines\.pjm\.com/.test(h) && /opc\.maryland\.gov/.test(h));
-check("page: coming up and what already happened", /<h2>Coming up<\/h2>/.test(h) && /Early 2027<\/small><b>Decision on BGE/.test(h) && /What already happened/.test(h));
+check("page: coming up and what already happened", /Coming up<small>/.test(h) && /Early 2027<\/small><b>Decision on BGE/.test(h) && /What already happened/.test(h));
 check("page: best moves, free ones first, solar honest about the ended tax credit, community solar", h.indexOf("Check who supplies your power") < h.indexOf("Weigh solar carefully") && /mdelectricchoice\.com/.test(h) && /tax credit ended for systems homeowners buy and install after 2025/.test(h) && /Community solar/.test(h) && /help\/bill/.test(h));
 check("page: no paid links in the analysis", !/Paid link|rel="sponsored"/.test(h));
 check("home line: price, two-year change, link", /Maryland homes paid 21\.5¢ per kWh in September 2026, up 12% in two years\./.test(homePriceLine("https://x.test", rows, esc)) && /href="https:\/\/x\.test\/prices"/.test(homePriceLine("https://x.test", rows, esc)));

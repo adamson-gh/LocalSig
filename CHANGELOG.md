@@ -1,4 +1,7 @@
 # Changelog
+## 0.37.0 - 2026-12-15
+- Electricity prices page, simpler (owner, after a tester found it overwhelming: "a comparison was enough", "I liked the original for its simplicity"): the price sentence, three numbers, your bill in one paragraph, a "Bills hard to pay?" box linking the energy-assistance guide, then the chart. Why prices rose, Coming up, Ways to lower your bill and the month-by-month table each open with a tap ("More detail"). One comparison with the U.S. instead of three.
+- Dark mode fixes (owner: "some don't show up well on dark"): the water heads-up icons, the logo mark, the outage "what to do" call button and its subtitle, the weather icon on the side cards (uses its light tint in dark), the prices chart's lines, labels and legend, the sponsor page's check marks, the EARLY tag, and a form hint. Checked with a dark-mode contrast scan of 29 pages (text and icons): none left.
 ## 0.36.2 - 2026-12-15
 - "Need proof of an outage?" (ZIP page, ZIP and county history pages) now opens the records form with the ZIP or county already filled in (`/evidence?for=<zip>` or `?for=county/<slug>`), so people pick their own dates, instead of jumping straight to a 30-day record (owner).
 - Records on iPhone: the print address opens in iPhone's in-app viewer, where the page's Print button did nothing (owner). That button is hidden there now, and the steps say to tap the Share icon in the bar at the bottom of the screen, then Print.

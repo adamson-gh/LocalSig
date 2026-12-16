@@ -58,16 +58,20 @@ export function pricesBody(origin, rows, esc) {
   const path = a => months.map((m, i) => Number.isFinite(val(a, m)) ? `${x(i).toFixed(1)},${y(val(a, m)).toFixed(1)}` : null).filter(Boolean).join(" ");
   const ticks = [lo, Math.round((lo + hi) / 2), hi];
   const svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Average residential electricity price, Maryland and U.S., cents per kilowatt-hour" style="display:block;height:auto">
-${ticks.map(c => `<line x1="${L}" x2="${W - 8}" y1="${y(c)}" y2="${y(c)}" stroke="#e0e3e6"/><text x="${L - 6}" y="${y(c) + 4}" font-size="15" text-anchor="end" fill="#565c65">${c}¢</text>`).join("")}
+${ticks.map(c => `<line x1="${L}" x2="${W - 8}" y1="${y(c)}" y2="${y(c)}" stroke="#e0e3e6" style="stroke:var(--line)"/><text x="${L - 6}" y="${y(c) + 4}" font-size="15" text-anchor="end" fill="#565c65" style="fill:var(--mute)">${c}¢</text>`).join("")}
 <polyline points="${path("US")}" fill="none" stroke="#8d9297" stroke-width="2"/><polyline points="${path("MD")}" fill="none" stroke="#1a4480" stroke-width="2"/>
-<text x="${L}" y="${H - 6}" font-size="15" fill="#565c65">${esc(monthName(months[0]))}</text><text x="${W - 8}" y="${H - 6}" font-size="15" text-anchor="end" fill="#565c65">${esc(monthName(months[months.length - 1]))}</text></svg>`;
+<text x="${L}" y="${H - 6}" font-size="15" fill="#565c65" style="fill:var(--mute)">${esc(monthName(months[0]))}</text><text x="${W - 8}" y="${H - 6}" font-size="15" text-anchor="end" fill="#565c65" style="fill:var(--mute)">${esc(monthName(months[months.length - 1]))}</text></svg>`;
+  // (Dec 15, owner: a tester found the page overwhelming - "a comparison was enough", "I liked the original for its simplicity",
+  // the help sources were the useful part. Owner: "make the extra data available if someone taps for it") The short version
+  // shows by default: the price, three numbers, the bill, help, the chart. Everything else opens with a tap.
+  const an = analysisHtml(origin, rows, esc), cut = an.indexOf("<!--more-->"), top = cut < 0 ? an : an.slice(0, cut), more = cut < 0 ? "" : an.slice(cut + 11);
   return `<h1>Electricity prices</h1>
-<p class="sub">${esc(priceLine(t))}${t.us ? ` The U.S. average that month: ${c1(t.us)}¢.` : ""}</p>
-<style>${QUOTE_CSS}</style>${analysisHtml(origin, rows, esc)}
+<p class="sub">${esc(priceLine(t))}</p>
+<style>${QUOTE_CSS}</style>${top}
+<figure style="margin:16px 0 8px;background:var(--band);border-radius:6px;padding:10px">${svg}
+<figcaption style="display:flex;gap:14px;font-size:12px;color:var(--soft);margin-top:6px"><span><i style="display:inline-block;width:14px;height:3px;background:var(--link);vertical-align:middle"></i> Maryland</span><span><i style="display:inline-block;width:14px;height:3px;background:#8d9297;vertical-align:middle"></i> U.S. average</span></figcaption></figure>
+<h2 style="margin-top:22px">More detail</h2>${more}
+<details class="pw-more"><summary><span>Month by month<small>Maryland and U.S. prices, last 24 months</small></span></summary><div><table><tr><th>Month</th><th>Maryland</th><th>U.S.</th></tr>${months.slice().reverse().map(m => `<tr><td>${esc(monthName(m))}</td><td class="num">${Number.isFinite(val("MD", m)) ? c1(val("MD", m)) + "¢" : "-"}</td><td class="num">${Number.isFinite(val("US", m)) ? c1(val("US", m)) + "¢" : "-"}</td></tr>`).join("")}</table></div></details>
 ${solarQuoteHtml(esc)}
-<h2>Maryland against the U.S., month by month</h2>
-<figure style="margin:8px 0;background:var(--band);border-radius:6px;padding:10px">${svg}
-<figcaption style="display:flex;gap:14px;font-size:12px;color:var(--soft);margin-top:6px"><span><i style="display:inline-block;width:14px;height:3px;background:#1a4480;vertical-align:middle"></i> Maryland</span><span><i style="display:inline-block;width:14px;height:3px;background:#8d9297;vertical-align:middle"></i> U.S. average</span></figcaption></figure>
-<table><tr><th>Month</th><th>Maryland</th><th>U.S.</th></tr>${months.slice().reverse().map(m => `<tr><td>${esc(monthName(m))}</td><td class="num">${Number.isFinite(val("MD", m)) ? c1(val("MD", m)) + "¢" : "-"}</td><td class="num">${Number.isFinite(val("US", m)) ? c1(val("US", m)) + "¢" : "-"}</td></tr>`).join("")}</table>
 <p class="src">Average price homes paid per kilowatt-hour, everything on the bill divided by the electricity used. Source: <a href="${esc(PRICE_SRC.page)}" rel="noopener">${esc(PRICE_SRC.name)}</a>, about two months behind; checked once a day. <a href="${origin}/news">The Local Signal</a> · <a href="${origin}/help/bill">Help with your electric bill</a></p>`;
 }

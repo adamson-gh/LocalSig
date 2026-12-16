@@ -93,14 +93,14 @@ fetch("/quote",{method:"POST",headers:{"content-type":"application/json"},body:J
 export const QUOTE_CSS = `#quote h2{margin:0 0 4px}#quote>.src{margin:0 0 10px}#quote .qg{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}#quote .w2{grid-column:1/-1}
 #quote label{display:block;margin:0;font-size:14px}#quote input[name=name],#quote input[name=contact],#quote input[name=phone2],#quote select{display:block;width:100%;max-width:none;font:inherit;padding:6px 8px;border:1px solid #888;border-radius:6px;min-height:44px;box-sizing:border-box;background:var(--bg);margin-top:2px}
 #quote .qm{border:0;padding:0;margin:0}#quote .qm legend{padding:0;font-size:14px}#quote .qm label{display:inline-flex;align-items:center;gap:6px;margin:0 14px 0 0;min-height:40px}#quote .qm input{width:20px;height:20px;min-height:0;margin:0;flex:none}
-#quote .qc{display:flex;gap:8px;align-items:flex-start;margin:12px 0 10px;font-size:14px}#quote .qc input{margin-top:3px;width:20px;height:20px;flex:none}#quote .qk{margin:8px 0 0}#quote #qp small{color:var(--muted,#666)}#quote [hidden]{display:none}
+#quote .qc{display:flex;gap:8px;align-items:flex-start;margin:12px 0 10px;font-size:14px}#quote .qc input{margin-top:3px;width:20px;height:20px;flex:none}#quote .qk{margin:8px 0 0}#quote #qp small{color:var(--mute,#666)}#quote [hidden]{display:none}
 #quote button{font:inherit;font-weight:700;background:#1a4480;color:#fff;border:0;border-radius:6px;padding:10px 18px;min-height:44px;cursor:pointer}`;
 
 /** (Dec 12) the solar spot on /prices: why it's worth a look now, the honest catch, and the same request form with a ZIP box. */
 export function solarQuoteHtml(esc) {
   const sel = d => `<label>${esc(d.label)}${d.need ? " *" : ""} <select name="${d.k}"${d.need ? " required" : ""}><option value="">Choose</option>${d.opts.map(o => `<option value="${o[0]}">${esc(o[1])}</option>`).join("")}</select></label>`;
   return `<section id="quote" class="card"><h2>Getting a solar quote</h2>
-<p class="src">Higher electricity prices shorten the time panels take to pay for themselves. Since 2026 there's no federal tax credit for panels you buy, so ask installers about leases and power-purchase agreements too. Renters can use community solar, above.</p>
+<p class="src">Higher electricity prices shorten the time panels take to pay for themselves. Since 2026 there's no federal tax credit for panels you buy, so ask installers about leases and power-purchase agreements too. Renters and condo owners can use community solar instead.</p>
 <ul class="src qf2"><li><b>A date to know:</b> Maryland's current net metering - full credit for the power your panels send back - closes to new customers in mid-2027.</li>
 <li><b>Lower or moderate income?</b> The state's Solar Access Program pays $750 per kW, up to $7,500, through a participating installer. Applications close May 31, 2027. <a href="https://energy.maryland.gov/residential/Pages/incentives/Maryland-Solar-Access-Program.aspx" rel="noopener">Maryland Energy Administration</a></li></ul>
 <form id="qf" novalidate><div class="qg"><label class="w2">Name <input name="name" maxlength="80" autocomplete="name" required></label>

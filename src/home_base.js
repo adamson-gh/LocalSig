@@ -189,7 +189,7 @@ export function side({ origin, kind, place, sky, low, warn, out, zip, howto, sho
   const W = WX[kind] || WX.clear, hot = !!warn, st = steps(kind, out > 0);
   const tonight = Number.isFinite(low) ? `Tonight's low ${Math.round(low)}°${low <= 28 ? ". Hard freeze." : "."}` : "";
   const weather = (sky && (Number.isFinite(sky.temp_f) || skyWords(sky))) || tonight || warn || rows ? `<div class="hb-card hb-in" style="animation-delay:.05s">
-<div style="display:flex;align-items:center;gap:12px">${wxIcon(kind, 34, W.ink)}<div>${sky && Number.isFinite(sky.temp_f) ? `<div style="font-size:22px;font-weight:700">${Math.round(sky.temp_f)}°</div>` : ""}<div style="font-size:14px;color:var(--mute)">${esc(skyWords(sky) || "Weather")}${place ? " in " + esc(place) : ""}</div></div></div>
+<div style="display:flex;align-items:center;gap:12px">${wxIcon(kind, 34, W.ink, "wx-ink").replace("<svg ", `<svg style="--wxd:${W.tint}" `)}<div>${sky && Number.isFinite(sky.temp_f) ? `<div style="font-size:22px;font-weight:700">${Math.round(sky.temp_f)}°</div>` : ""}<div style="font-size:14px;color:var(--mute)">${esc(skyWords(sky) || "Weather")}${place ? " in " + esc(place) : ""}</div></div></div>
 ${tonight && !(rows && frost) ? `<div style="font-size:15px;margin-top:10px">${esc(tonight)}</div>` : ""}
 ${rows ? `<div class="hb-rows">${rows}</div>` : `<div class="hb-alert${hot ? " hb-hot" : ""}" style="background:${hot ? "#FEF3C7" : "#ECFDF5"};color:${hot ? "#92400E" : "#065F46"}">${esc(warn || "No weather alerts")}</div>`}
 <div class="src" style="margin-top:8px">National Weather Service</div></div>` : "";
@@ -222,7 +222,7 @@ export function stateWx(counties, hour = 12) {
 export function homeSide({ origin, wx, top, asOf = "", cls = "hb-side-d" }) {
   const W = WX[wx.kind] || WX.clear, st = steps(wx.kind, false);
   return `<aside class="hb-side ${cls}"><div class="hb-card hb-in" style="animation-delay:.05s"><div class="hb-h">Weather across Maryland</div>
-<div style="display:flex;align-items:center;gap:12px">${wxIcon(wx.kind, 34, W.ink)}<div style="font-size:17px;font-weight:700">${esc(wx.line)}</div></div>
+<div style="display:flex;align-items:center;gap:12px">${wxIcon(wx.kind, 34, W.ink, "wx-ink").replace("<svg ", `<svg style="--wxd:${W.tint}" `)}<div style="font-size:17px;font-weight:700">${esc(wx.line)}</div></div>
 ${wx.alerts.length ? wx.alerts.map(a => `<div class="hb-alert hb-hot" style="background:#FEF3C7;color:#92400E;display:block;margin-top:8px;border-radius:8px">${esc(a.name)}: ${esc(a.text)}</div>`).join("")
     : `<div class="hb-alert" style="background:#ECFDF5;color:#065F46">No weather alerts</div>`}<div class="src" style="margin-top:8px">National Weather Service</div></div>
 ${top.length ? `<div class="hb-card hb-in" style="animation-delay:.1s"><div class="hb-h">Hardest hit by power outages</div><div class="src" style="margin:-4px 0 6px">Counties with the most homes out right now${asOf ? ", as of " + esc(asOf) : ""}</div>${top.map(r => `<a href="${origin}/county/${esc(r.slug)}" style="display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line);text-decoration:none;color:inherit"><span><b>${esc(r.name)}</b><br><span class="src" style="margin:0">${esc(r.percent)}% of homes</span></span><span style="text-align:right"><b style="font-size:18px;font-variant-numeric:tabular-nums">${fmt(r.out)}</b><br><span class="src" style="margin:0">out now</span></span></a>`).join("")}</div>` : ""}

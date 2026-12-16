@@ -82,20 +82,25 @@ export function analysisHtml(origin, rows, esc, now = Date.now()) {
   return `<style>.pw-t{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}.pw-t div{background:var(--band);border-radius:10px;padding:12px}.pw-t b{display:block;font-size:26px;font-weight:800;line-height:1.1}.pw-t span{font-size:14px;color:var(--soft)}
 .pw-n{border:2px solid var(--link);border-radius:10px;padding:12px 14px;margin:12px 0}.pw-n p{margin:4px 0 0}.pw-k{margin:0;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--link)}
 .pw-e{list-style:none;padding:0;margin:8px 0;display:flex;flex-direction:column;gap:10px}.pw-e li{border-left:3px solid var(--line);padding-left:12px}.pw-e b{display:block}.pw-e small{color:var(--soft);font-size:13px}
-.pw-m{padding-left:22px}.pw-m li{margin:0 0 10px}.pw-m li b:first-child{display:block}</style>
+.pw-m{padding-left:22px}.pw-m li{margin:0 0 10px}.pw-m li b:first-child{display:block}
+.pw-help{background:var(--tint);border:1px solid var(--tintline);border-radius:10px;padding:12px 14px;margin:14px 0}.pw-help p{margin:0}
+.pw-more{border:1px solid var(--line);border-radius:10px;margin:10px 0;background:var(--bg)}.pw-more>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px;min-height:48px;font-weight:700;color:var(--ink)}.pw-more>summary::-webkit-details-marker{display:none}.pw-more>summary::after{content:"+";font-size:22px;line-height:1;color:var(--link)}.pw-more[open]>summary::after{content:"−"}.pw-more>summary small{display:block;font-weight:400;color:var(--mute);font-size:14px}.pw-more>div{padding:0 16px 14px}.pw-more h3{font-size:17px;margin:14px 0 6px}</style>
 <div class="pw-t num">${tile(`${c1(f.cents)}¢`, `per kWh in Maryland, ${esc(mName(f.month))}`)}${f.two.pct !== null ? tile(`${f.two.pct > 0 ? "+" : ""}${Math.round(f.two.pct)}%`, `since ${esc(mName(f.two.month))}`) : ""}${f.gap ? tile(`${Math.round(f.gap.pct)}%`, "above the U.S. average") : ""}</div>
+<p><b>Your bill:</b> a home using ${TYPICAL_KWH} kWh a month pays about <b>$${f.bill.now}</b> at today's average price, against about $${f.bill.then} in ${esc(mName(f.two.month))} - <b>$${f.bill.now - f.bill.then} a month more</b>, or about $${(f.bill.now - f.bill.then) * 12} a year. <span class="src">Average prices include every charge on the bill; yours depends on your utility and how much you use.</span></p>
+<div class="pw-help"><p><b>Bills hard to pay?</b> <a href="${origin}/help/bill">Energy assistance and payment plans</a> — free, and worth asking about before a shut-off notice.</p></div>
+<!--more-->
+<details class="pw-more"><summary><span>Why prices rose<small>Grid capacity costs, delivery rates, plants kept open</small></span></summary><div>
 ${n.length ? `<div class="pw-n"><p class="pw-k">Notable this month</p>${n.map(x => `<p>${esc(x.text)}</p>`).join("")}</div>` : ""}
-<h2>What it means for your bill</h2>
-<p>A home using ${TYPICAL_KWH} kWh a month pays about <b>$${f.bill.now}</b> at today's average price, against about $${f.bill.then} in ${esc(mName(f.two.month))} - <b>$${f.bill.now - f.bill.then} a month more</b>, or about $${(f.bill.now - f.bill.then) * 12} a year. <span class="src">Average prices include every charge on the bill; yours depends on your utility and how much you use.</span></p>
-<h2>Why prices rose</h2>
 <ol class="steps roomy">
 <li><b>Power-plant "capacity" costs.</b> Every utility pays the region's grid operator, PJM, to keep enough power plants ready for the hottest and coldest days. That price jumped more than 800% for June 2025 on, and the last three auctions have all hit the price cap. Data centers drive much of the new demand - nearly 5,100 of the 5,250 megawatts added in the latest auction. Capacity costs stay near these levels through May 2029. ${a(PJM_2728, "PJM")} · ${a("https://opc.maryland.gov/Rising-Fall-Electricity-Rates", "Office of People's Counsel")}</li>
 <li><b>Delivery rates.</b> The utilities' own charges for poles, wires and crews keep rising: Pepco got about $3.94 a month more in August 2026, and BGE has asked for about $8 more, with a decision expected early 2027. ${a(OPC_BGE, "Office of People's Counsel")}</li>
 <li><b>Keeping old plants open.</b> Two Baltimore-area power plants that planned to close (Brandon Shores and Wagner) are being paid to keep running for grid reliability - a "reliability must-run" charge on BGE-area bills. ${a("https://content.govdelivery.com/accounts/MDOPC/bulletins/3aec966", "Office of People's Counsel")}</li></ol>
-<h2>Coming up</h2>
+</div></details>
+<details class="pw-more"><summary><span>Coming up<small>Rate decisions and auctions on the calendar</small></span></summary><div>
 ${ev.ahead.length ? `<ul class="pw-e">${ev.ahead.map(e => `<li><small>${esc(dayText(e))}</small><b>${esc(e.title)}</b>${esc(e.text)} <small>${a(e.src, e.srcName)}</small></li>`).join("")}</ul>` : `<p class="src">Nothing scheduled that Local Signals tracks.</p>`}
-${ev.behind.length ? `<details class="card"><summary><b>What already happened</b></summary><ul class="pw-e">${ev.behind.map(e => `<li><small>${esc(dayText(e))}</small><b>${esc(e.title)}</b>${esc(e.text)} <small>${a(e.src, e.srcName)}</small></li>`).join("")}</ul></details>` : ""}
-<h2>Ways to lower your bill</h2>
+${ev.behind.length ? `<h3>What already happened</h3><ul class="pw-e">${ev.behind.map(e => `<li><small>${esc(dayText(e))}</small><b>${esc(e.title)}</b>${esc(e.text)} <small>${a(e.src, e.srcName)}</small></li>`).join("")}</ul>` : ""}
+</div></details>
+<details class="pw-more"><summary><span>Ways to lower your bill<small>Supplier check, budget billing, rebates, solar</small></span></summary><div>
 <ol class="pw-m">
 <li><b>Check who supplies your power.</b> Your bill shows the utility's "price to compare." If you buy from a separate supplier, compare its rate with that every few months - supplier rates often run higher. ${a("https://www.mdelectricchoice.com/", "Maryland Electric Choice (PSC)")}</li>
 <li><b>Ask about budget billing.</b> It evens out the big winter, summer and fall-spring swings into one steady amount, so a capacity-cost month doesn't land all at once.</li>
@@ -103,7 +108,7 @@ ${ev.behind.length ? `<details class="card"><summary><b>What already happened</b
 <li><b>Help if bills are hard to pay.</b> <a href="${origin}/help/bill">Energy assistance and payment plans</a> - free, and worth asking before a shut-off notice.</li>
 <li><b>Weigh solar carefully.</b> The 30% federal tax credit ended for systems homeowners buy and install after 2025; leased systems and power-purchase agreements can still get it through the installer. Maryland still credits the power your panels send back at the full retail rate, and income-qualified homes can get state rebates. ${a("https://energy.maryland.gov/residential/Pages/incentives/Maryland-Solar-Access-Program.aspx", "Maryland Solar Access Program")} · ${a("https://www.energysage.com/solar/solar-tax-credit-explained/", "EnergySage")}</li>
 <li><b>Community solar for renters and condo owners.</b> Renters and condo owners can subscribe to a share of a solar farm and get bill credits - typically 5 to 10% off. ${a("https://psc.maryland.gov/?p=1890", "Maryland PSC")}</li>
-<li><b>Comment on rate requests.</b> BGE customers can comment to the PSC on the delivery-rate request before the decision. ${a("https://psc.maryland.gov/online-services/file-a-public-comment/", "File a public comment")}</li></ol>`;
+<li><b>Comment on rate requests.</b> BGE customers can comment to the PSC on the delivery-rate request before the decision. ${a("https://psc.maryland.gov/online-services/file-a-public-comment/", "File a public comment")}</li></ol></div></details>`;
 }
 
 /** One line for the home page, linking to the analysis - the notable line when there is one. */
