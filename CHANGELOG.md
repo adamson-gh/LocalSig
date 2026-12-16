@@ -1,4 +1,8 @@
 # Changelog
+## 0.42.2 - 2026-12-16
+- WSSC: only notices about the water itself are relayed (owner: "early cashier window closing? that's an alert we're relaying?") - a notice must name the water (boil, main break, low pressure, outage, advisory...), and office, cashier, holiday-hours and closure notices are left out unless they also name water service.
+- ZIP page on a computer (owner): the streak, then "Ready for the next outage?" under it in the left column (portrait), with "How this ZIP stacks up" beside both on the right. Phones unchanged.
+- Footer on wide pages lines up with the page instead of sitting in a narrower centered column.
 ## 0.42.1 - 2026-12-16
 - "What if the feeds break" test (owner: "yes"), and the fixes it found. With a source down, erroring, sending junk or an empty reply, the ZIP and county pages used to show an all-green "Power is on all around you / across all N ZIP codes" map and a Be ready card saying "nothing to watch tonight" and "all normal". Now: an ArcGIS error or a reply without a features list counts as a failed read (it used to read as "no outages anywhere"), the same for the Weather Service and WSSC; the nearby-ZIP map is left out when the ZIP feed can't be read; the Be ready card says "Some checks can't be read right now". New: when the state's feed answers but its numbers haven't changed for 3 hours or more, every page says so ("may be out of date"). test/test_feeds_break.mjs covers all of it.
 ## 0.42.0 - 2026-12-16

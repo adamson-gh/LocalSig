@@ -44,6 +44,8 @@ check("steps: no generic What to do list during an outage", !/<h2>What to do<\/h
 check("steps: Share these steps, with the steps as the text", /Share these steps<\/button>/.test(many) && /data-text="Power(&#39;|')s out in ZIP 20850[^"]*If it(&#39;|')s your home, here(&#39;|')s what you can do:[^"]*1\. Report it: Pepco/.test(many));
 const banner = (title, red = true) => `<div class="alert-item alert-8252${red ? " color-red" : ""}"><div><div><a href="/news/x"><div class="message-banner__title">${title} <div class="time">1764200000</div></div></a></div></div></div>\n`;
 const w = parseWater(banner("Supplier Portal Login Temporarily Unavailable") + banner("Boil Water Advisory for parts of Laurel") + banner("Online payments down; low pressure in Olney"));
+{ const w2 = parseWater(banner("Early Cashier Window Closure on December 16.") + banner("Customer Service Center closed for the holiday") + banner("Water main break: low pressure in Olney"));
+  check("WSSC: office and cashier notices are left out, red or not (Dec 16, owner)", w2.length === 1 && /main break/.test(w2[0].title), JSON.stringify(w2.map(x => x.title))); }
 check("WSSC: the supplier portal notice is left out; water notices stay", w.length === 2 && w[0].title.startsWith("Boil Water") && /low pressure/.test(w[1].title), JSON.stringify(w.map(x => x.title)));
 console.log(fail ? `${fail} failed, ${pass} passed` : `all ${pass} passed`);
 if (fail) process.exit(1);

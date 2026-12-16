@@ -104,7 +104,7 @@ export function parseWeather(d) {
 }
 
 const WATER_RX = /\b(?:water use|essential|boil|outage|low pressure|no water|main break|water main|service interruption|advisory|restriction|conserv|emergency|discolou?red|contamina|do not drink|lifted)\b/i;
-const WEBSITE_RX = /\b(?:portal|log ?in|sign ?in|website|web site|online|payment|pay my bill|billing|my account|account|app|system maintenance|scheduled maintenance|password|supplier|vendor)\b/i;
+const WEBSITE_RX = /\b(?:portal|log ?in|sign ?in|website|web site|online|payment|pay my bill|billing|my account|account|app|system maintenance|scheduled maintenance|password|supplier|vendor|cashier|window|lobby|office|customer service|hours|holiday|closure|closing|closed)\b/i;
 const WATER_SERVICE_RX = /\b(?:water service|boil|low pressure|no water|main break|water main|discolou?red|contamina|do not drink|water use|restriction|conserv)\b/i;
 // WSSC's site-wide banners: [{title, url, lifted}] - only red banners or ones about the water itself (not "holiday schedule")
 export function parseWater(html) {
@@ -116,7 +116,8 @@ export function parseWater(html) {
     const tm = /message-banner__title">([\s\S]*?)<div class="time">(\d+)<\/div>/.exec(body);
     if (!tm) continue;
     const title = unesc(tm[1].replace(/<[^>]+>/g, "")).replace(/\s+/g, " ").trim();
-    if (!/color-red/.test(cls) && !WATER_RX.test(title)) continue;
+    // (Dec 16, owner: "early cashier window closing? that's an alert we're relaying?") only notices about the water itself, red or not
+    if (!WATER_RX.test(title)) continue;
     // (Dec 7, owner: "Both") the site's own notices - "Supplier Portal Login Temporarily Unavailable" - aren't about the water,
     // even in red, unless they also name the water itself
     if (WEBSITE_RX.test(title) && !WATER_SERVICE_RX.test(title)) continue;

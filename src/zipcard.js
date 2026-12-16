@@ -53,7 +53,7 @@ export function cardHtml({ origin, esc, zip, names = {}, card, rel, now = Date.n
   // (Dec 12, owner: "keep it like you said") "Too many outages?" only where it fits: 3+ significant outages here, or the worse
   // third for outage hours. Elsewhere the guide stays one step away, from "Out at your home?" -> "Does this keep happening?"
   const often = !!rel && (Number(rel.outages) >= 3 || (Number(rel.hours) > 0 && Number(rel.better_hours_pct) <= 33));
-  const report = d ? `<section class="zc-box"><h2 style="margin:0">How ${esc(zip)} stacks up</h2>
+  const report = d ? `<section class="zc-box zc-st"><h2 style="margin:0">How ${esc(zip)} stacks up</h2>
 <p class="zc-sub" style="margin-top:2px">${d.early ? `<span class="early">EARLY</span> Recent weeks · ${esc(EARLY_NOTE.toLowerCase().replace(/\.$/, ""))}` : `Over the last ${esc(String(rel.days))} days, per year`}</p>
 <p style="margin:0;font-size:18px;font-weight:600">${esc(rankText(rel.better_hours_pct, rel.hours, "ZIP codes"))}.</p>
 <div class="zc-scale" role="img" aria-label="${esc(String(rel.better_hours_pct))}% of Maryland ZIP codes had more outage hours"><i style="left:${Math.max(1, Math.min(99, +rel.better_hours_pct || 0))}%"></i></div><div class="zc-ends"><span>Most outage hours</span><span>Fewest</span></div>
@@ -61,7 +61,7 @@ export function cardHtml({ origin, esc, zip, names = {}, card, rel, now = Date.n
 ${near}
 <div class="zc-btns">${share}${often ? `<a class="zc-b2" href="${origin}/help/rights?zip=${esc(zip)}">Too many outages?</a>` : ""}<a class="zc-b2" href="${origin}/reliability">Compare with other places</a></div>
 <p class="src" style="margin:0">Plain counts compared with other ZIP codes, not a score. Significant means a group of homes out, not just one or two.</p></section>` : "";
-  return `<style>.zc-pair{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}@media (min-width:900px){.zc-pair{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}.zc .rdy{margin:0}.zc{display:flex;flex-direction:column;gap:16px;margin:18px 0}.zc-box{border:1px solid var(--line);border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:14px}
+  return `<style>.zc-pair{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}@media (min-width:900px){.zc-pair{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.zc-sk{grid-column:1;grid-row:1}.zc-rdy{grid-column:1;grid-row:2}.zc-st{grid-column:2;grid-row:1/span 2}.zc-rdy .rdy{flex-direction:column;align-items:stretch}}.zc .rdy{margin:0}.zc{display:flex;flex-direction:column;gap:16px;margin:18px 0}.zc-box{border:1px solid var(--line);border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:14px}
 .zc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}.zc-k{margin:0;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ok)}
 .zc-big{margin:4px 0 0;font-size:48px;font-weight:800;line-height:1}.zc-sub{margin:6px 0 0;font-size:15px;color:var(--soft)}.zc-rec{background:var(--okbg);border-radius:10px;padding:10px 14px;text-align:center}
 .zc-rec span{display:block;font-size:13px;font-weight:600;color:var(--soft)}.zc-rec b{font-size:24px;color:var(--ok)}.zc-bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden}.zc-bar i{display:block;height:100%;border-radius:6px;background:var(--ok)}
@@ -73,10 +73,10 @@ ${near}
 .zc-t b{display:block;height:100%;border-radius:6px}.zc-v{width:64px;flex:none;text-align:right;font-size:14px;color:var(--soft);white-space:nowrap}.zc-btns{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .zc-b2{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border:2px solid var(--link);border-radius:6px;font-weight:700;text-decoration:none;box-sizing:border-box}
 .zc-btns>*{flex:1 1 auto;white-space:nowrap}.zc-btns .share{width:100%}@media(max-width:480px){.zc-l{width:116px;font-size:13px}.zc-v{width:56px;font-size:13px}.zc-r{gap:8px}}</style>
-<div class="zc"><div class="zc-pair"><section class="zc-box"><div class="zc-top"><div>${head}</div>${s.record && !s.outNow ? `<div class="zc-rec"><span>Record here</span><b>${esc(plural(s.record, "day"))}</b></div>` : ""}</div>
+<div class="zc"><div class="zc-pair"><section class="zc-box zc-sk"><div class="zc-top"><div>${head}</div>${s.record && !s.outNow ? `<div class="zc-rec"><span>Record here</span><b>${esc(plural(s.record, "day"))}</b></div>` : ""}</div>
 ${goal ? `<div><div class="zc-bar"><i style="width:${pct}%"></i></div><p class="zc-sub" style="font-size:14px">${goal}</p></div>` : ""}
 <div><div class="zc-leg" style="justify-content:space-between;margin-bottom:6px"><span>Last 30 days</span><span>today</span></div>
 <div class="zc-sq" role="img" aria-label="Last 30 days: significant outages on ${nOut} ${nOut === 1 ? "day" : "days"}">${sq}</div>
 <div class="zc-leg" style="margin-top:6px"><span><i style="background:#70b77e"></i>Power on</span><span><i style="background:#c05600"></i>An outage</span>${s.squares.some(x => x.before) ? `<span><i style="background:var(--line)"></i>Before records began</span>` : ""}</div></div></section>
-${report}</div>${between}</div>`;   // (Dec 15, owner's printout) the streak and "stacks up" side by side on a computer; Be ready after them
+${report}${between ? `<div class="zc-rdy">${between}</div>` : ""}</div></div>`;   // (Dec 15, owner's printout) the streak and "stacks up" side by side on a computer; Be ready after them
 }
