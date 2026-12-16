@@ -728,10 +728,9 @@ ${few ? `<p style="font-size:15px">Probably one home or one street, not the whol
 ${z.out > 0 && x.restore ? `<p style="font-size:15px">${restoreLine(x.restore, x.county)}</p>` : ""}
 ${z.out >= ZIP_FEW ? `<p style="font-size:15px;margin:10px 0 0"><a href="${origin}/help/long-outage${c ? "?county=" + c.slug : ""}">If it runs long: where to go</a> · <a href="${origin}/help/medical">medical equipment</a></p>` : ""}</div></section>`}
 ${"" /* (Dec 15, owner's printout) the weather / frost / water / grid rows and the water main heads-up moved into the side panel's weather card */}${z.out > 0 ? homeCard : (card || shareButton(shareText, `${origin}/zip/${z.zip}`) + readyAct(origin, zip)) /* (Dec 13, owner) Be ready between the streak card and "How NNNNN stacks up" (inside the card); without a card, after Share */}
-${z.out > 0 ? "" : `<details class="card"><summary><b>If your power goes out</b></summary>${outBlock(null)}</details>`}
 ${nearbyZips(origin, z, snap, c, !!card)}
 ${(() => { const recentOut = !!(h && h.recent && h.recent[0] && Date.now() - Date.parse(h.recent[0].end) < 864e5);
-  return surveyCard(z.out > 0 || recentOut ? "helped" : "why", houseAd(origin, z.zip, { out: z.out > 0, recentOutage: recentOut, esc }), { zip: z.zip, esc }); })()}
+  return surveyCard(z.out > 0 || recentOut ? "helped" : "why", "" /* (Dec 16, owner) no "Need proof" or alerts ad on the ZIP page */, { zip: z.zip, esc }); })()}
 ${card && z.out > 0 ? card : ""}${d && !card ? `<h2>How reliable is power here?</h2>
 <p class="src" style="margin:0 0 10px">${d.early ? `<span class="early">EARLY</span> Recent weeks` : `Over the last ${fmtN(rel.days)} days, per year`}</p>
 <div class="stats num"><div><b>${fmtN(d.outages)}</b><span>significant ${d.outages === 1 ? "outage" : "outages"}</span></div><div><b>${esc(dur(d.hours))}</b><span>with an outage</span></div><div><b>${rel.outages ? esc(dur(d.typical)) : "-"}</b><span>typical length</span></div></div>

@@ -29,11 +29,11 @@ const fake = async u => {
 };
 const get = (p, init) => W.fetch(new Request("https://ls.test" + p, init), env, { waitUntil: () => {} }, fake);
 const quiet = await (await get("/zip/20850")).text();
-check("quiet day: 'What brought you here today?' and the alerts ad, one shown at a time", /data-q="why"/.test(quiet) && /What brought you here today\?/.test(quiet) && /id="hd">[\s\S]*Get alerts/.test(quiet) && /h\.style\.display="none"/.test(quiet));
+check("quiet day: 'What brought you here today?', no ad card (Dec 16, owner)", /data-q="why"/.test(quiet) && /What brought you here today\?/.test(quiet) && /<div id="hd" hidden><\/div>/.test(quiet));
 check("a phone sees the question once; a tap says thank you", /seen>=1\)return/.test(quiet) && /Thank you!/.test(quiet) && /localStorage\.setItem\(k,"1"\)/.test(quiet));
 zipOut = 40;
 const out = await (await get("/zip/20850")).text();
-check("during an outage: 'Did this page help?' and the printable-record ad", /data-q="helped"/.test(out) && /Did this page help\?/.test(out) && /Need proof of this outage\?/.test(out));
+check("during an outage: 'Did this page help?', and no ad under it (Dec 16, owner)", /data-q="helped"/.test(out) && /Did this page help\?/.test(out) && !/Need proof of this outage\?/.test(out));
 check("no other ads, no outside scripts", !/<script[^>]+src=/.test(out));
 const ok = await get("/survey", { method: "POST", body: JSON.stringify({ q: "why", a: "Planning ahead", zip: "20850" }) });
 check("POST /survey keeps a good answer", ok.status === 200 && sql.prepare("SELECT count(*) n FROM survey").get().n === 2);

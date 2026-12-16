@@ -40,7 +40,7 @@ export function surveyCard(q, ad, { zip, esc }) {
   return `<div class="card noprint" id="sv" data-q="${esc(q)}" data-zip="${esc(zip)}" style="display:none"><b>${esc(Q.text)}</b>
 <div class="sv-opts">${Q.options.map(o => `<button type="button" class="share" data-a="${esc(o)}">${esc(o)}</button>`).join(" ")}</div>
 <p class="src" style="margin:6px 0 0">One tap, anonymous - nothing about you is kept.</p></div>
-<div class="card noprint" id="hd">${ad}</div>
+${ad ? `<div class="card noprint" id="hd">${ad}</div>` : `<div id="hd" hidden></div>`}
 <script>(function(){var c=document.getElementById("sv"),h=document.getElementById("hd");if(!c)return;var q=c.dataset.q,k="ls_sv_"+q,done=false,
 seen=0;try{done=localStorage.getItem(k)==="1";seen=+localStorage.getItem(k+"_n")||0;localStorage.setItem(k+"_n",seen+1)}catch(e){return}
 if(done||seen>=1)return;c.style.display="block";h.style.display="none";

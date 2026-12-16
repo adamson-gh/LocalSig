@@ -1,4 +1,6 @@
 # Changelog
+## 0.41.2 - 2026-12-16
+- Owner's trims: the Be ready card's fold line is just "All checks: weather, water, grid" (the temperature is in the banner); the ZIP page drops the "If your power goes out" fold and the "Need proof of this outage?" / alerts card under the survey.
 ## 0.41.1 - 2026-12-16
 - Owner's trims: the ZIP page loses the How-to card and the "checked ... updated every 15 minutes" line (the banner already says when it updated); its county and town links move into the banner's top line. The Be ready page loses the "Power out right now? What to do" line under the whole-home quote card.
 ## 0.41.0 - 2026-12-16
