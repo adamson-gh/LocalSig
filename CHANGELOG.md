@@ -1,4 +1,6 @@
 # Changelog
+## 0.42.0 - 2026-12-16
+- Map page, power only (owner: "remove layers. Let's just use the map for power outage monitoring"): no layer buttons (Reliability, Frost, Weather alerts, Water breaks); no "Weather across Maryland" card; no "Power out, but the map shows nothing?" How-to card; no PJM grid card. /api/layers stays for agents.
 ## 0.41.2 - 2026-12-16
 - Owner's trims: the Be ready card's fold line is just "All checks: weather, water, grid" (the temperature is in the banner); the ZIP page drops the "If your power goes out" fold and the "Need proof of this outage?" / alerts card under the survey.
 ## 0.41.1 - 2026-12-16

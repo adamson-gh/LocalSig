@@ -46,7 +46,7 @@ check("county page: banner with share and Report an outage, its ZIPs, the count 
 // (Dec 15, ship 3) the home page
 const hp = await (await W.fetch(new Request("https://localsignals.org/"), {}, { waitUntil: () => {} }, feed)).text();
 check("home: the banner with the statewide count, a calm badge, weather across Maryland, hardest hit, the map's heading kept", /class="hb"/.test(hp) && /418 homes without power/.test(hp) && /Normal · 0\.11% of Maryland/.test(hp)
-  && /Weather across Maryland/.test(hp) && /Hardest hit/.test(hp) && /<h1 class="map-banner">MARYLAND POWER OUTAGE MAP/.test(hp) && /<main class="in wide">/.test(hp), (hp.match(/hb-badge[^>]*>[\s\S]{0,100}/) || [])[0]);
+  && !/Weather across Maryland/.test(hp) && !/Power out, but the map shows nothing/.test(hp) && /Hardest hit/.test(hp) && /<h1 class="map-banner">MARYLAND POWER OUTAGE MAP/.test(hp) && /<main class="in wide">/.test(hp), (hp.match(/hb-badge[^>]*>[\s\S]{0,100}/) || [])[0]);
 check("weather across Maryland: the most serious kind, naming up to two counties, a count past that", H.stateWx([{ name: "A County", sky: { wx: "snow" } }, { name: "B County", sky: { wx: "snow" } }, { name: "C", low: 10 }]).line === "Snow or ice in A and B"
   && H.stateWx([{ name: "A", sky: { wx: "snow" } }, { name: "B", sky: { wx: "snow" } }, { name: "C", sky: { wx: "snow" } }]).line === "Snow or ice in 3 counties"
   && H.stateWx([{ name: "A", sky: { sky_pct: 10 } }], 13).line === "Calm weather" && H.stateWx([{ name: "A", warn: "Winter Storm Warning" }]).alerts[0].name === "A");

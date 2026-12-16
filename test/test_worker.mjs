@@ -38,7 +38,7 @@ check("a quiet county still has the power-out advice, folded away", /<details cl
 check("pages write times one way, Maryland time, no UTC or raw stamps", /[Cc]hecked \w{3} \w{3} \d{1,2}, \d{1,2}:\d\d [AP]M \(Maryland time\)/.test(mc) && !/UTC|\d{4}-\d\d-\d\dT/.test(mc.replace(/href="[^"]*"/g, "")), mc.match(/checked[^·]*/));
 // (Nov 28) agents that only read pages answer from the home page: Maryland only, each county's weather/water alerts, the grid line
 // (Dec 11, owner) the heading says Maryland now; "Maryland only" stays in the page description
-check("home: says Maryland, lists a county's weather alert in the table, the grid once", /class="map-banner">MARYLAND POWER OUTAGE MAP/.test(home) && /any Maryland ZIP code/.test(home) && /Montgomery[\s\S]{0,400}Wind Advisory/.test(home) && /The grid · PJM, the whole region/.test(home), home.slice(0, 600));
+check("home: says Maryland, lists a county's weather alert in the table, no grid card (Dec 16, owner)", /class="map-banner">MARYLAND POWER OUTAGE MAP/.test(home) && /any Maryland ZIP code/.test(home) && /Montgomery[\s\S]{0,400}Wind Advisory/.test(home) && !/The grid · PJM, the whole region/.test(home), home.slice(0, 600));
 check("canonical: the clean localsignals.org address, no query (Dec 10)", /<link rel="canonical" href="https:\/\/localsignals\.org\/">/.test(home) && /<link rel="canonical" href="https:\/\/localsignals\.org\/ready">/.test(await (await call("/ready?zip=20850&ref=x")).text()));
 const ag = await call("/agents");
 const agt = await ag.text();

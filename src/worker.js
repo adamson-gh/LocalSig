@@ -431,7 +431,7 @@ function mdMap(origin, rows, replay = false, banner = "", dc = null) {
   // (Dec 10, owner: "use the open space where west va/va live to present summary because its blending in too much") the 24-hour
   // summary sits in the empty lower-left of the map (Virginia / West Virginia) on wide screens; on a phone it's a card under the slider
   const sumBox = replay ? `<div id="rp-sum-map" class="rp-summ" hidden></div>` : "";
-  return `${replay ? layersBar() : ""}<style>.rp-summ{background:var(--bg);border-left:4px solid var(--link);border-radius:4px;padding:8px 10px;font-size:14px;line-height:1.35;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+  return `<style>.rp-summ{background:var(--bg);border-left:4px solid var(--link);border-radius:4px;padding:8px 10px;font-size:14px;line-height:1.35;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 #rp-sum-map{position:absolute;left:0;top:40%;width:38%}.ly-note:empty{display:none}.mapc:has(.rp-tag:not([hidden])) .co{display:none}@media (max-width:640px){.co{transform-box:fill-box;transform-origin:center;transform:scale(1.6)}}.cl text{font-size:10px;font-family:inherit}@media (max-width:640px){.cl text{font-size:13px}.cl text[style]{font-size:10px!important}.rp-tag{top:auto!important;bottom:10px}}${"" /* (Dec 14, owner: "make the entire map slightly bigger to maximize the screen on the iPhone ... look modern") a soft card with a
    shadow, a light title with a live dot, thin borders, round legend dots; edge to edge on a phone */}.mapc{margin:10px 0 6px;padding:14px 14px 12px;position:relative;background:linear-gradient(180deg,var(--band),var(--bg));border:1px solid var(--line);border-radius:18px;box-shadow:0 10px 28px rgba(16,24,40,.08),0 2px 6px rgba(16,24,40,.05)}
 .mapc svg{filter:drop-shadow(0 2px 3px rgba(16,24,40,.14))}.mapc svg a path{transition:filter .15s}.mapc svg a:hover path,.mapc svg a:focus path{filter:brightness(1.08) saturate(1.1)}
@@ -441,7 +441,7 @@ function mdMap(origin, rows, replay = false, banner = "", dc = null) {
 <figure class="mapc">${banner ? `<h1 class="map-banner">${esc(banner)}</h1>` : ""}<div style="position:relative">${tag}<svg viewBox="0 0 ${MAP_W} ${MAP_H}" width="100%" style="display:block;height:auto" role="group" aria-label="Map of Maryland counties shaded by the share of customers without power">${shapes}${dcShape}${callouts(rows)}</svg>${sumBox}</div>
 <figcaption class="mkey">${key}</figcaption></figure>
 ${replay ? replayBar(SHADES, "#c9ccd0") : ""}
-<p class="src ly-note"></p>${replay ? layersScript() : ""}`;
+`;
 }
 const short = (t, n) => t.length <= n ? t : t.slice(0, n).replace(/\s+\S*$/, "") + "…";   // cut at a word
 // (Dec 11, owner, after watching his wife try the site on a laptop: she played with the map layers, never saw the ZIP search in the
@@ -529,7 +529,7 @@ ${shortHtml(dshort)}${ep && ep.video_id ? "" : epLine(origin, ep)}
   return `<table class="hl-t">${head}${top5.map(tr).join("")}</table>
 <details class="hl-all"><summary>Show all ${rows.length} counties${pw ? " and DC" : ""}</summary><table class="hl-t">${head}${all.map(tr).join("")}</table></details>`; })()}
 <p class="src" style="margin:10px 0 0">Tap a county for its towns and ZIP codes${hAsOf ? ` · as of ${esc(hAsOf)}` : ""}.</p></section>
-${grid || hPrice ? `<div class="hl-pair">${grid ? `<div class="hb-card"><div class="hb-h">The grid · PJM, the whole region</div><p>${esc(grid.text.replace(/ - outages here are local.*$/, "."))}</p></div>` : ""}${hPrice ? `<div class="hb-card"><div class="hb-h">Electricity prices</div><p>${hPrice.replace(/^<p[^>]*><b>Electricity prices:<\/b>\s*/, "").replace(/<\/p>\s*$/, "")}</p></div>` : ""}</div>` : ""}
+${hPrice ? `<div class="hl-pair"><div class="hb-card"><div class="hb-h">Electricity prices</div><p>${hPrice.replace(/^<p[^>]*><b>Electricity prices:<\/b>\s*/, "").replace(/<\/p>\s*$/, "")}</p></div></div>` : ""}
 ${weeklyCardHtml(origin, ep)}<!-- (Dec 12, owner: the weekly episode below the county list, tap to play, past episodes linked) -->
 ${newsHtml(origin, news, esc)}
 </div></div>${hSide}</div>

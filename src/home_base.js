@@ -271,14 +271,12 @@ export function stateWx(counties, hour = 12) {
 /** The home page's side panel: weather across Maryland, the hardest-hit counties, Be ready, a how-to. */
 export function homeSide({ origin, wx, top, asOf = "", cls = "hb-side-d" }) {
   const W = WX[wx.kind] || WX.clear, st = steps(wx.kind, false);
-  return `<aside class="hb-side ${cls}"><div class="hb-card hb-in" style="animation-delay:.05s"><div class="hb-h">Weather across Maryland</div>
-<div style="display:flex;align-items:center;gap:12px">${wxIcon(wx.kind, 34, W.ink, "wx-ink").replace("<svg ", `<svg style="--wxd:${W.tint}" `)}<div style="font-size:17px;font-weight:700">${esc(wx.line)}</div></div>
-${wx.alerts.length ? wx.alerts.map(a => `<div class="hb-alert hb-hot" style="background:#FEF3C7;color:#92400E;display:block;margin-top:8px;border-radius:8px">${esc(a.name)}: ${esc(a.text)}</div>`).join("")
-    : `<div class="hb-alert" style="background:#ECFDF5;color:#065F46">No weather alerts</div>`}<div class="src" style="margin-top:8px">National Weather Service</div></div>
+  // (Dec 16, owner) no "Weather across Maryland" card and no How-to card on the map page
+  return `<aside class="hb-side ${cls}">
 ${top.length ? `<div class="hb-card hb-in" style="animation-delay:.1s"><div class="hb-h">Hardest hit by power outages</div><div class="src" style="margin:-4px 0 6px">Counties with the most homes out right now${asOf ? ", as of " + esc(asOf) : ""}</div>${top.map(r => `<a href="${origin}/county/${esc(r.slug)}" style="display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line);text-decoration:none;color:inherit"><span><b>${esc(r.name)}</b><br><span class="src" style="margin:0">${esc(r.percent)}% of homes</span></span><span style="text-align:right"><b style="font-size:18px;font-variant-numeric:tabular-nums">${fmt(r.out)}</b><br><span class="src" style="margin:0">out now</span></span></a>`).join("")}</div>` : ""}
 <div class="hb-card hb-in" style="animation-delay:.15s"><div class="hb-h">Be ready tonight</div>${st.map((t, i) => `<div class="hb-step"><b>${i + 1}</b><span>${esc(t)}</span></div>`).join("")}
 <p style="margin:12px 0 0"><a href="${origin}/ready" style="font-weight:600">Make your outage plan →</a></p></div>
-<div class="hb-card hb-in" style="animation-delay:.2s"><div class="src" style="margin:0">How-to</div><a href="${origin}/help/just-me" style="font-size:16px;font-weight:600">Power out, but the map shows nothing?</a></div></aside>`;
+</aside>`;
 }
 
 /** (Dec 15, owner: "a report power out button ... near the top"; "include a link to the power company so people could report it online too")

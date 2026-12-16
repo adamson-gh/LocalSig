@@ -23,9 +23,8 @@ assert.ok(COLD_STEPS[0][1] === "#c4521b" && COLD_STEPS[1][1] === "#5fbfd6" && CO
 import { frostOf } from "../src/layers.js";
 assert.deepEqual([28, 32, 36, 37].map(frostOf), ["hard freeze", "freeze", "frost possible", "no frost"], "frost levels by tonight's low");
 const h = await (await W.fetch(new Request("https://localsignals.org/"), {}, { waitUntil: () => {} })).text();
-assert.ok(h.includes('id="ly" hidden') && h.includes('data-m="rel"') && h.includes('data-m="cold"') && h.includes('data-o="alerts"') && h.includes('data-o="water"'), "the layer buttons, hidden until the data loads");
-assert.ok(h.indexOf('id="ly"') < h.indexOf("<figure"), "the buttons sit above the map");
-assert.ok(h.includes('class="src ly-note"') && h.includes('fetch("/api/layers")'), "the note and the script");
+// (Dec 16, owner: "remove layers. Let's just use the map for power outage monitoring") no layer buttons on the home page; /api/layers stays
+assert.ok(!h.includes('id="ly"') && !h.includes('data-m="rel"') && !h.includes('fetch("/api/layers")'), "no layer buttons or their script");
 // (Dec 10: a quote in the Frost note broke the whole script - the buttons did nothing) every inline script on the home page parses
 for (const m of h.matchAll(/<script>([\s\S]*?)<\/script>/g)) assert.doesNotThrow(() => new Function(m[1]), "an inline script on the home page doesn't parse: " + m[1].slice(0, 80));
 console.log("test_layers ok");
