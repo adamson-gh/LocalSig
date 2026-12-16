@@ -5,7 +5,7 @@ import { updateRiver, riverStatus, riverCard } from "./river.js";
 import { collectWater, waterHistory, WATER_COUNTIES, WSSC_MAP, countyOfZip as countyOfZipW } from "./water.js";
 import { FAVICON_SVG, FAVICON_ICO, APPLE_TOUCH } from "./icons.js";
 import { COUNTIES, AREAS, findCounty } from "./counties.js";
-import { SRC, fetchAll, when } from "./sources.js";
+import { SRC, fetchAll, when, frozenSince } from "./sources.js";
 import { forCounty, forZip, statewide, ADVICE, UTILITIES, REPORT_SRC } from "./signals.js";
 import { logCall, agentOf, stats, ownerToken, isOwner, OWNER_UA, SELF_UA, BURST_UA, burstCheck } from "./log.js";
 import { collect, status as archiveStatus } from "./archive.js";
@@ -47,7 +47,9 @@ function hbGroup(origin, { slug, kicker, name, zips, snap, x, out, badgeHtml, ti
   const ws = sig.find(s0 => s0.kind === "weather"), warn = ws && ws.level !== "ok" && ws.level !== "unknown" ? short(ws.text, 60) : "";
   const sky = x.sky && Date.now() - Date.parse(x.sky.hour) < 3 * 36e5 ? x.sky : null, low = Number.isFinite(x.low) ? x.low : null;
   const kind = wxKind(sky, low, warn, hour);
-  const a = hbAroundSet(zips, zz => { const r0 = forZip(zz, snap); return r0 ? r0.out : 0; });
+  // (Dec 16, the "what if the feeds break" test) the ZIP feed unreadable: no map of green dots and no "power is on across all"
+  const zipsDown = slug === "dc" ? !(snap.dc && snap.dc.v) : !!(snap.zips && snap.zips.error);
+  const a = zipsDown ? null : hbAroundSet(zips, zz => { const r0 = forZip(zz, snap); return r0 ? r0.out : 0; });
   const top = h1 => hbBanner({ kind, kicker, h1, badgeHtml, sky, share, actions: acts, updated: snap.fetched ? `Updated ${when(snap.fetched).replace(/^\w{3} \w{3} \d{1,2}, /, "")} · every 15 min` : "" });
   const around = a ? `<section class="hb-card hb-in" style="animation-delay:.04s"><div class="hb-h">${esc(title)}</div>${hbAreaSvg(a, slug, origin, ZIP_FEW)}<p style="margin:10px 0 0;font-size:15px">${esc(hbGroupLine(a, name))}</p><div class="hb-leg"><span><i style="background:#22A06B"></i>Power on</span><span><i style="background:#F59E0B"></i>Some homes out</span><span><i style="background:#CBD5E1"></i>Nearby, not in ${esc(name)}</span><span>Tap a dot for that ZIP</span></div></section>` : "";
   const side = hbSide({ origin, kind, place: name, sky, low, warn, out, zip: "", howto: out > 0 ? { url: `${origin}/help/long-outage`, title: "A long outage: where to go" } : { url: `${origin}/help/just-me`, title: "Power out, but the map shows nothing?" }, short: x.short ? shortHtml(x.short) : "", rows, water, extra: brExtra(sig), shareUrl });
@@ -370,7 +372,7 @@ function page(origin, title, body, snap, meta = {}) {
   return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="impact-site-verification" value="41c51b1c-8e54-49ec-8da0-a7804bf295c2"><!-- Impact-Site-Verification: 41c51b1c-8e54-49ec-8da0-a7804bf295c2 -->${BROWSER_JS}${THEME_JS}<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <title>${esc(title)}</title><link rel="manifest" href="${origin}/manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#1a4480"><meta name="description" content="${esc(desc)}"><meta property="og:site_name" content="Local Signals"><meta property="og:type" content="website"><meta property="og:title" content="${esc(ogt)}"><meta property="og:description" content="${esc(desc)}">${meta.url ? `<meta property="og:url" content="${esc(meta.url)}">` : ""}${meta.image ? `<meta property="og:image" content="${esc(meta.image)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">` : `<meta property="og:image" content="${origin}/apple-touch-icon.png">`}<meta name="twitter:card" content="summary"><style>${CSS}</style></head><body>
 <header><div class="in${meta.wide ? " wide" : ""}"><a class="mark" href="${origin}/">${GLYPH}<span>Local Signals</span></a><nav><a href="${origin}/">Map</a><a href="${origin}/alerts">Alerts</a><a href="${origin}/evidence">Records</a><a href="${origin}/about">About</a><a href="${origin}/agents">For agents</a></nav>${searchBar(origin, meta.hint)}</div></header>
-<main class="in${meta.wide ? " wide" : ""}">${BACK_BTN}${origin === "https://" + OLD_HOST ? MOVED_NOTE : ""}${snap && snap.outages && snap.outages.stale_at ? `<p class="stale" role="status" style="background:var(--warnbg);border-radius:8px;padding:10px 14px">The state's live outage feed isn't answering right now. Outage numbers here are from its last reading, ${esc(when(snap.outages.stale_at))}.</p>` : ""}${dashes(body)}</main><footer><div class="in">
+<main class="in${meta.wide ? " wide" : ""}">${BACK_BTN}${origin === "https://" + OLD_HOST ? MOVED_NOTE : ""}${snap && snap.outages && snap.outages.stale_at ? `<p class="stale" role="status" style="background:var(--warnbg);border-radius:8px;padding:10px 14px">The state's live outage feed isn't answering right now. Outage numbers here are from its last reading, ${esc(when(snap.outages.stale_at))}.</p>` : ""}${(() => { const fz = frozenSince(snap); return fz ? `<p class="stale" role="status" style="background:var(--warnbg);border-radius:8px;padding:10px 14px">The state's outage numbers haven't changed since ${esc(when(fz))}, so they may be out of date. If your power is out, report it to your power company.</p>` : ""; })()}${dashes(body)}</main><footer><div class="in">
 <!-- (Dec 9, owner: "The bottom of this page just all blends together") the links in three groups people can scan, then the small print -->
 <nav class="fcols" aria-label="More from Local Signals"><div><b>For you</b><a href="${origin}/alerts">Outage alerts</a><a href="${origin}/help">Help</a><a href="${origin}/ready">Outage plan</a><a href="${origin}/weekly">Weekly episode</a></div>
 <div><b>The data</b><a href="${origin}/reliability">Reliability by county</a><a href="${origin}/evidence">Outage records</a><a href="${origin}/prices">Electricity prices</a><a href="${origin}/data">Free data</a><a href="${origin}/news">The Local Signal</a></div>
@@ -706,7 +708,7 @@ function zipPage(origin, z, snap, x = {}) {
   const wsig = sig.find(s0 => s0.kind === "weather"), hbWarn = wsig && wsig.level !== "ok" && wsig.level !== "unknown" ? short(wsig.text, 60) : "";
   const hbSky = x.sky && Date.now() - Date.parse(x.sky.hour) < 3 * 36e5 ? x.sky : null;
   const hbK = wxKind(hbSky, Number.isFinite(x.low) ? x.low : null, hbWarn, hbHour);
-  const hbA = hbAround(z.zip, zz => { const r0 = forZip(zz, snap); return r0 ? r0.out : 0; });
+  const hbA = zErr ? null : hbAround(z.zip, zz => { const r0 = forZip(zz, snap); return r0 ? r0.out : 0; });   // (Dec 16) feed down: no all-green map
   const hbPlace = aka || place;
   const hbAlerts = `${z.out > 0 ? alertLine(origin, [z.zip], z.out >= ZIP_FEW, c ? c.slug : "", true).replace(/<p style="font-size:15px;margin:10px 0 0">/, '<p style="font-size:15px;margin:0">') : `<p style="font-size:15px;margin:0"><a href="${origin}/alerts?places=${z.zip}" style="font-weight:600">Get an alert if your fridge, freezer or Wi-Fi loses power here</a></p>`}${x.email ? zipEmailBox(z.zip) : ""}`;
   const hbTop = hbBanner({ kind: hbK, kicker: c ? `Your area · ${c.name}` : "Your area",

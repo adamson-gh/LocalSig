@@ -1,4 +1,6 @@
 # Changelog
+## 0.42.1 - 2026-12-16
+- "What if the feeds break" test (owner: "yes"), and the fixes it found. With a source down, erroring, sending junk or an empty reply, the ZIP and county pages used to show an all-green "Power is on all around you / across all N ZIP codes" map and a Be ready card saying "nothing to watch tonight" and "all normal". Now: an ArcGIS error or a reply without a features list counts as a failed read (it used to read as "no outages anywhere"), the same for the Weather Service and WSSC; the nearby-ZIP map is left out when the ZIP feed can't be read; the Be ready card says "Some checks can't be read right now". New: when the state's feed answers but its numbers haven't changed for 3 hours or more, every page says so ("may be out of date"). test/test_feeds_break.mjs covers all of it.
 ## 0.42.0 - 2026-12-16
 - Map page, power only (owner: "remove layers. Let's just use the map for power outage monitoring"): no layer buttons (Reliability, Frost, Weather alerts, Water breaks); no "Weather across Maryland" card; no "Power out, but the map shows nothing?" How-to card; no PJM grid card. /api/layers stays for agents.
 ## 0.41.2 - 2026-12-16

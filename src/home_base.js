@@ -234,8 +234,10 @@ export function side({ origin, kind, place, sky, low, warn, out, zip, howto, sho
   const shareText = al.length ? `${place ? place + ": " : ""}${al.map(a => `${a.t}. ${a.fy ? a.fy + " " : ""}What to do: ${a.s.join(" ")}`).join(" ")}` : "";
   const share = shareText && shareUrl ? `<button type="button" class="br-sh noprint" data-text="${esc(shareText)}" data-url="${esc(shareUrl)}" onclick="(async b=>{const d={title:'Local Signals',text:b.dataset.text,url:b.dataset.url};try{if(navigator.share){await navigator.share(d);return}await navigator.clipboard.writeText(d.text+' '+d.url);b.textContent='Copied'}catch(e){}})(this)">Share</button>` : "";
   const icon = wxIcon(kind, 34, W.ink, "wx-ink").replace("<svg ", `<svg style="--wxd:${W.tint}" `);
-  const quiet = `<div class="br-q">${icon}<div>${temp ? `<div style="font-size:22px;font-weight:700">${temp}</div>` : ""}<div style="font-size:15px;color:var(--mute)">${esc(words ? words + " · " : "")}nothing to watch tonight</div></div></div>`;
-  const okLine = al.length ? "All checks: weather, water, grid" : "Weather, water, grid all normal";   // (Dec 16, owner) the temperature is in the banner
+  // (Dec 16) when a check can't be read, never say "nothing to watch" or "all normal"
+  const blind = /Can(&#39;|')t tell/.test(rows);
+  const quiet = blind ? `<div class="br-q">${icon}<div>${temp ? `<div style="font-size:22px;font-weight:700">${temp}</div>` : ""}<div style="font-size:15px;color:var(--mute)">Some checks can't be read right now. If the weather looks bad, check the National Weather Service.</div></div></div>` : `<div class="br-q">${icon}<div>${temp ? `<div style="font-size:22px;font-weight:700">${temp}</div>` : ""}<div style="font-size:15px;color:var(--mute)">${esc(words ? words + " · " : "")}nothing to watch tonight</div></div></div>`;
+  const okLine = al.length ? "All checks: weather, water, grid" : blind ? "Weather, water, grid: some can't be read" : "Weather, water, grid all normal";   // (Dec 16, owner) the temperature is in the banner
   const card = `<div class="hb-card hb-in br" style="animation-delay:.05s"><style>${BR_CSS}</style><div class="br-in"><div class="br-hd"><div class="hb-h">${out > 0 ? "While the power is out" : "Be ready"}${place ? " · " + esc(place) : ""}</div>${share}</div>
 ${al.length ? al.map(box).join('<div class="br-sep"></div>') : quiet}
 ${rows ? `<details class="br-ok"><summary>${esc(okLine)}</summary><div class="hb-rows">${rows}</div><div class="src" style="margin-top:8px">National Weather Service · WSSC · PJM</div></details>` : ""}

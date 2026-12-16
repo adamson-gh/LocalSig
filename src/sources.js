@@ -47,7 +47,19 @@ export function when(s, dateOnly = false) {
 export const eastern = d => isNaN(d) ? "" : d.toLocaleString("sv-SE", { timeZone: "America/New_York", hour12: false }).replace(" ", "T").slice(0, 16);
 
 // ZIP codes with customers out: {"21201": {out, name, as_of}}
+/** (Dec 16, the "what if the feeds break" test) the state's feed answers but its numbers stopped changing: the newest county reading
+ (Maryland time "YYYY-MM-DDTHH:MM") when it's 3 hours or more old, else "". */
+export function frozenSince(snap, now = Date.now()) {
+  const v = snap && snap.outages && snap.outages.v;
+  if (!v || snap.outages.stale_at) return "";
+  const newest = Object.values(v).map(c => c.as_of || "").sort().pop();
+  if (!newest) return "";
+  return (Date.parse(eastern(new Date(now)) + "Z") - Date.parse(newest + "Z")) >= 3 * 36e5 ? newest : "";
+}
 export function parseZips(d) {
+  // (Dec 16, the "what if the feeds break" test) an ArcGIS error ({error: ...}) or any reply without a features list is a failed
+  // read, not "no outages anywhere"
+  if (!d || !Array.isArray(d.features)) throw new Error("ZIP feed: no features list");
   const by = {};
   for (const f of (d && d.features) || []) {
     const a = f.attributes || {};
@@ -63,6 +75,7 @@ export function parseZips(d) {
 // ("20001, 20002"): each gets the row's count, the total counts it once. Customers: the DC Public Service Commission's count (Dec 2023).
 export const DC_CUSTOMERS = 345579;
 export function parseDc(d) {
+  if (!d || !Array.isArray(d.features)) throw new Error("DC feed: no features list");   // (Dec 16) same as parseZips
   const zips = {}; let out = 0, at = "";
   for (const f of (d && d.features) || []) {
     const a = f.attributes || {}, n = Math.round(num(a.CUST_AFFECT));
@@ -77,6 +90,7 @@ export function parseDc(d) {
 
 // active alerts, each with the counties it covers (SAME codes) - warnings, watches and advisories
 export function parseWeather(d) {
+  if (!d || !Array.isArray(d.features)) throw new Error("weather: no features list");   // (Dec 16) a broken reply isn't "no alerts"
   const out = [];
   for (const f of (d && d.features) || []) {
     const p = f.properties || {};
@@ -94,6 +108,7 @@ const WEBSITE_RX = /\b(?:portal|log ?in|sign ?in|website|web site|online|payment
 const WATER_SERVICE_RX = /\b(?:water service|boil|low pressure|no water|main break|water main|discolou?red|contamina|do not drink|water use|restriction|conserv)\b/i;
 // WSSC's site-wide banners: [{title, url, lifted}] - only red banners or ones about the water itself (not "holiday schedule")
 export function parseWater(html) {
+  if (typeof html !== "string" || !html.includes("<")) throw new Error("water: not a web page");   // (Dec 16) a broken reply isn't "no notices"
   const out = [], rx = /<div class="alert-item alert-(\d+)([^"]*)">([\s\S]*?)<\/div>\s*<\/div>\s*<\/div>/g;
   let m;
   while ((m = rx.exec(html || ""))) {
