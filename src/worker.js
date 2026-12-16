@@ -37,8 +37,8 @@ import { HB_CSS, banner as hbBanner, side as hbSide, badge as hbBadge, badgeText
 const brBad = s0 => s0 && s0.level !== "ok" && s0.level !== "unknown";
 function brExtra(sig) {
   const out = [], w = sig.find(s0 => s0.kind === "water"), g = sig.find(s0 => s0.kind === "grid");
-  if (brBad(w)) out.push({ t: short(w.text.replace(/^WSSC Water: /, ""), 90), sub: "WSSC Water", s: ["Follow WSSC's notice for your area.", "Keep some drinking water on hand."] });
-  if (brBad(g)) out.push({ t: short(g.text.replace(/ - outages here are local.*$/, ""), 90), sub: "PJM, the regional grid", s: ["Hold off on big appliances until it passes.", "Charge phones now."] });
+  if (brBad(w)) out.push({ type: "Water supply", t: short(w.text.replace(/^WSSC Water: /, ""), 90), fy: "WSSC has a notice for customers in this area - it may ask you to cut back on water or boil it before drinking. Homes on a well aren't affected.", s: ["Read WSSC's notice for your street.", "Keep some drinking water on hand."], link: w.link });
+  if (brBad(g)) out.push({ type: "Power", t: short(g.text.replace(/ - outages here are local.*$/, ""), 90), fy: "The regional grid is under strain. That can mean calls to save power and, rarely, short planned outages.", s: ["Hold off on big appliances until it passes.", "Charge phones now."] });
   return out;
 }
 function hbGroup(origin, { slug, kicker, name, zips, snap, x, out, badgeHtml, title, share = "", acts = "", rows = "", water = null, shareUrl = "" }) {

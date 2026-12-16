@@ -1,4 +1,6 @@
 # Changelog
+## 0.41.0 - 2026-12-16
+- Be ready card: every alert now says why (owner: "make it clear why you should be taking these steps. Does it apply to me?"). A type label - Water supply, Home systems, Power, Weather - then what's happening, a tinted "For you:" line saying who it affects and who it doesn't (e.g. "Homes on a well aren't affected"), then what to do. Share includes the "for you" line. The card is a white card inside the gray frame, like the mockup.
 ## 0.40.0 - 2026-12-16
 - One Be ready card on ZIP, county and town pages (owner: "most of this can be hidden. If there is an alert show it then mitigation advice ... under one section called be ready" -> mockup -> "Go"). It replaces the weather card, the water heads-up and Be ready tonight. Each alert - power out here, a Weather Service warning, a freeze or hard freeze tonight, the water main heads-up, a WSSC notice, a grid alert - gets a tinted box with its own steps right under it. Weather, water and grid fold into one tap-to-open line. A quiet night shows the temperature and "nothing to watch tonight". Share sends the alerts and their steps. Steps now only show for an alert that calls for them (no wind advice on a calm night).
 ## 0.39.0 - 2026-12-16

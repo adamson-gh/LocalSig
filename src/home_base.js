@@ -191,15 +191,32 @@ export function banner({ kind, kicker, h1, badgeHtml, sky, updated, share = "", 
 // ready" -> mockup -> "Go") One Be ready card replaces the weather card, the water heads-up and Be ready tonight: each alert in a tinted
 // box with its own steps right under it; the routine checks (weather, water, grid) fold into one tap-to-open line; a quiet night is
 // the temperature and "nothing to watch tonight". Share sends the alerts and their steps.
+// (Dec 16, owner: "make it clear why you should be taking these steps. Does it apply to me?") every alert: a type (Water supply,
+// Home systems, Power, Weather), what's happening, "For you:" - who it affects and who it doesn't - then what to do
+const WHY_WX = {
+  snow: "Heavy snow and ice bring down branches and lines, so power can go out for hours. Snow can also block a heat pump's outdoor unit.",
+  storm: "Storms can knock out power for hours, and loose things outside can blow into windows or lines.",
+  rain: "Strong gusts can bring down branches and power lines.",
+  heat: "Extreme heat strains the grid and your air conditioning, and it's hardest on older people and pets.",
+  freezing: "Freezing temperatures can burst pipes along outside walls and make heat pumps work harder.",
+};
+const FREEZE_WHY = {
+  "hard freeze": "Pipes along outside walls can freeze and burst, and a heat pump works harder and heats slower.",
+  freeze: "Garden hoses and outdoor faucets can freeze and crack. Pipes inside are usually fine.",
+};
 const FREEZE = {
   "hard freeze": ["Let a faucet on an outside wall drip overnight.", "Open sink cabinets so warm air reaches the pipes.", "Shut off and drain outdoor faucets and hoses."],
   freeze: ["Drain and store garden hoses.", "Bring in potted plants that can't take a freeze."],
 };
 export const BR_CSS = `.br-hd{display:flex;justify-content:space-between;align-items:center;margin:0 0 10px}.br-hd .hb-h{margin:0}
 .br-sh{min-height:36px;padding:0 10px;background:transparent;color:var(--link);border:1px solid var(--line);border-radius:8px;font-size:14px;font-weight:600}.br-sh:hover{background:var(--band)}
-.br-al{border-radius:10px;background:var(--warnbg);padding:10px 12px;margin:0 0 8px}.br-al b{display:block;color:var(--warn);font-size:16px}.br-al small{display:block;color:var(--warn);font-size:14px;margin-top:2px}
-.br-al.out{background:var(--badbg)}.br-al.out b,.br-al.out small{color:var(--bad)}
-.br-st{list-style:none;padding:0;margin:0 0 12px}.br-st li{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.45;margin:0 0 6px}
+.br{padding:10px}.br-in{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.br-al{margin:0 0 4px}.br-tg{display:flex;align-items:center;gap:7px;margin:0 0 2px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--warn)}.br-tg::before{content:"";width:8px;height:8px;border-radius:50%;background:#D97706}
+.br-al.out .br-tg{color:var(--bad)}.br-al.out .br-tg::before{background:#DC2626}
+.br-tt{margin:0 0 6px;font-size:17px;font-weight:700;line-height:1.3}
+.br-fy{margin:0 0 8px;background:var(--warnbg);border-radius:8px;padding:8px 10px;font-size:15px;line-height:1.45}.br-al.out .br-fy{background:var(--badbg)}
+.br-sep{border-top:1px solid var(--line);margin:12px 0}
+.br-st{list-style:none;padding:0;margin:0 0 4px}.br-st li{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.45;margin:0 0 6px}
 .br-st li::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--link);margin-top:8px}
 .br-q{display:flex;align-items:center;gap:12px;margin:0 0 4px}
 .br-ok{border-top:1px solid var(--line);margin-top:6px}.br-ok>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:48px;font-size:15px;color:var(--mute);font-weight:400}
@@ -207,22 +224,22 @@ export const BR_CSS = `.br-hd{display:flex;justify-content:space-between;align-i
 export function side({ origin, kind, place, sky, low, warn, out, zip, howto, short, cls = "hb-side-d", rows = "", water = null, extra = [], shareUrl = "" }) {
   const W = WX[kind] || WX.clear, temp = sky && Number.isFinite(sky.temp_f) ? `${Math.round(sky.temp_f)}°` : "", words = skyWords(sky) || "";
   const al = [];
-  if (out > 0) al.push({ t: "Power is out here", sub: `${out.toLocaleString("en-US")} ${out === 1 ? "home" : "homes"} out right now`, s: steps(kind, true), cls: "out" });
-  if (warn) al.push({ t: warn, sub: "National Weather Service", s: READY[kind] || READY_CALM });
+  if (out > 0) al.push({ type: "Power", t: `Power is out here · ${out.toLocaleString("en-US")} ${out === 1 ? "home" : "homes"}`, fy: "If your home is one of them, report it: power companies use reports to find where to send crews. A closed fridge keeps food cold about 4 hours.", s: steps(kind, true), cls: "out" });
+  if (warn) al.push({ type: "Weather", t: warn, fy: WHY_WX[kind] || "The National Weather Service expects weather that can affect power or travel here.", s: READY[kind] || READY_CALM });
   const fl = frostOf(Number.isFinite(low) ? low : null);
-  if (FREEZE[fl]) al.push({ t: `${fl === "hard freeze" ? "Hard freeze" : "Freeze"} tonight`, sub: `Low ${Math.round(low)}°F`, s: FREEZE[fl] });
-  const rv = riverBrief(water); if (rv) al.push({ t: rv.title, sub: rv.why, s: rv.steps });
+  if (FREEZE[fl]) al.push({ type: "Home systems", t: `${fl === "hard freeze" ? "Hard freeze" : "Freeze"} tonight · low ${Math.round(low)}°F`, fy: FREEZE_WHY[fl], s: FREEZE[fl] });
+  const rv = riverBrief(water); if (rv) al.push({ type: "Water supply", t: rv.title, fy: rv.fy, s: rv.steps });
   for (const e of extra) al.push(e);
-  const box = a => `<div class="br-al${a.cls ? " " + a.cls : ""}"><b>${esc(a.t)}</b>${a.sub ? `<small>${esc(a.sub)}</small>` : ""}</div><ul class="br-st">${a.s.map(t => `<li>${esc(t)}</li>`).join("")}</ul>`;
-  const shareText = al.length ? `${place ? place + ": " : ""}${al.map(a => `${a.t}. ${a.s.join(" ")}`).join(" ")}` : "";
+  const box = a => `<div class="br-al${a.cls ? " " + a.cls : ""}"><p class="br-tg">${esc(a.type || "Alert")}</p><p class="br-tt">${a.link ? `<a href="${esc(a.link)}" rel="noopener" style="color:inherit">${esc(a.t)}</a>` : esc(a.t)}</p>${a.fy ? `<p class="br-fy"><b>For you:</b> ${esc(a.fy)}</p>` : ""}<ul class="br-st">${a.s.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>`;
+  const shareText = al.length ? `${place ? place + ": " : ""}${al.map(a => `${a.t}. ${a.fy ? a.fy + " " : ""}What to do: ${a.s.join(" ")}`).join(" ")}` : "";
   const share = shareText && shareUrl ? `<button type="button" class="br-sh noprint" data-text="${esc(shareText)}" data-url="${esc(shareUrl)}" onclick="(async b=>{const d={title:'Local Signals',text:b.dataset.text,url:b.dataset.url};try{if(navigator.share){await navigator.share(d);return}await navigator.clipboard.writeText(d.text+' '+d.url);b.textContent='Copied'}catch(e){}})(this)">Share</button>` : "";
   const icon = wxIcon(kind, 34, W.ink, "wx-ink").replace("<svg ", `<svg style="--wxd:${W.tint}" `);
   const quiet = `<div class="br-q">${icon}<div>${temp ? `<div style="font-size:22px;font-weight:700">${temp}</div>` : ""}<div style="font-size:15px;color:var(--mute)">${esc(words ? words + " · " : "")}nothing to watch tonight</div></div></div>`;
   const okLine = al.length ? `${temp ? temp + " " : ""}${words ? words.toLowerCase() + " · " : ""}All checks: weather, water, grid` : "Weather, water, grid all normal";
-  const card = `<div class="hb-card hb-in br" style="animation-delay:.05s"><style>${BR_CSS}</style><div class="br-hd"><div class="hb-h">${out > 0 ? "While the power is out" : "Be ready"}${place ? " · " + esc(place) : ""}</div>${share}</div>
-${al.length ? al.map(box).join("") : quiet}
+  const card = `<div class="hb-card hb-in br" style="animation-delay:.05s"><style>${BR_CSS}</style><div class="br-in"><div class="br-hd"><div class="hb-h">${out > 0 ? "While the power is out" : "Be ready"}${place ? " · " + esc(place) : ""}</div>${share}</div>
+${al.length ? al.map(box).join('<div class="br-sep"></div>') : quiet}
 ${rows ? `<details class="br-ok"><summary>${esc(okLine)}</summary><div class="hb-rows">${rows}</div><div class="src" style="margin-top:8px">National Weather Service · WSSC · PJM</div></details>` : ""}
-<p style="margin:10px 0 0"><a href="${origin}/ready${zip ? "?zip=" + esc(zip) : ""}" style="font-weight:600">Make your outage plan →</a></p></div>`;
+<p style="margin:10px 0 0"><a href="${origin}/ready${zip ? "?zip=" + esc(zip) : ""}" style="font-weight:600">Make your outage plan →</a></p></div></div>`;
   return `<aside class="hb-side ${cls}">${card}
 ${howto ? `<div class="hb-card hb-in" style="animation-delay:.19s"><div class="src" style="margin:0">How-to</div><a href="${esc(howto.url)}" style="font-size:16px;font-weight:600">${esc(howto.title)}</a></div>` : ""}
 ${short ? `<div class="hb-in" style="animation-delay:.26s">${short}</div>` : ""}</aside>`;

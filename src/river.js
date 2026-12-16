@@ -98,6 +98,7 @@ const md = day => MONTHS[+day.slice(5, 7) - 1] + " " + +day.slice(8, 10);
 export function riverBrief(s) {
   if (!s || !s.warning) return null;
   return { title: "Water main breaks likely to rise", why: `The Potomac hit a season low (${Math.round(s.warning.f)}°F on ${md(s.warning.day)}); WSSC says breaks rise a few days after.`,
+    fy: "If your water comes from WSSC, a break nearby could cut your water or drop the pressure for a few hours. Homes on a well aren't affected.",
     steps: ["Find your main water shut-off valve and make sure it turns.", "Keep about a gallon of water per person per day, for a day or two."] };
 }
 export function riverCard(s, esc = x => x) {   // (Dec 13, owner) no source line; the two action steps each get an icon
