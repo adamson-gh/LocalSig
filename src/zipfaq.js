@@ -15,11 +15,11 @@ export function zipFaq({ origin, esc, zip, place, countyName, cos = [], typical 
   if (typical) qa.push([`How long do power outages in ${nm} usually last?`, typical]);
   if (last) qa.push([`When was the last power outage in ${nm}?`, last]);
   qa.push([`How can I get an alert when the power goes out in ${nm}?`, `Local Signals can send a phone notification or an email when power goes out in ZIP ${zip} and again when it's back. Sign up on the alerts page; it's free.`]);
-  const html = `<section class="card zq"><h2>Power in ${esc(nm)}: questions</h2>${qa.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}${/alerts page/.test(a) ? ` <a href="${origin}/alerts">Get alerts</a>` : ""}</p>`).join("")}</section>`;
+  const html = `<section class="card zq"><h2>Power in ${esc(nm)}: questions</h2>${qa.map(([q, a]) => `<details class="zq-q"><summary><h3>${esc(q)}</h3></summary><p>${esc(a)}${/alerts page/.test(a) ? ` <a href="${origin}/alerts">Get alerts</a>` : ""}</p></details>`).join("")}</section>`;
   const ld = `<script type="application/ld+json">${escJson({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: qa.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) })}</script>`;
   return { html, ld };
 }
-export const ZQ_CSS = `.zq h3{font-size:16px;margin:14px 0 4px}.zq h3:first-of-type{margin-top:6px}.zq p{margin:0}`;
+export const ZQ_CSS = `.zq-q{border-top:1px solid var(--line)}.zq-q:first-of-type{border-top:0}.zq-q>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:48px;padding:6px 0}.zq-q>summary::-webkit-details-marker{display:none}.zq-q>summary::after{content:"+";font-size:22px;color:var(--link);flex:none}.zq-q[open]>summary::after{content:"−"}.zq h3{font-size:16px;margin:0}.zq p{margin:0 0 12px}`;
 
 /** (Dec 13) the town page's questions: its ZIP codes, whether it's out now, the power companies, alerts. */
 export function townFaq({ origin, esc, town, cos = [], now = "" }) {
@@ -27,7 +27,7 @@ export function townFaq({ origin, esc, town, cos = [], now = "" }) {
   if (now) qa.push([`Is the power out in ${town.name} right now?`, `${now} Local Signals checks the utilities' outage numbers every 15 minutes.`]);
   if (cos.length) qa.push([`Who is the power company in ${town.name}?`, (cos.length === 1 ? `${cos[0].name} serves ${town.name}.` : `${town.name} is served by ${cos.slice(0, -1).map(c => c.name).join(", ")} and ${cos[cos.length - 1].name} - yours is the one on your bill.`) + ` To report an outage: ${cos.map(c => `${c.name} ${c.phone}`).join("; ")}.`]);
   qa.push([`How can I get an alert when the power goes out in ${town.name}?`, `Local Signals can send a phone notification or an email when power goes out and again when it's back. Sign up on the alerts page; it's free.`]);
-  const html = `<section class="card zq"><h2>Power in ${esc(town.name)}: questions</h2>${qa.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}${/alerts page/.test(a) ? ` <a href="${origin}/alerts">Get alerts</a>` : ""}</p>`).join("")}</section>`;
+  const html = `<section class="card zq"><h2>Power in ${esc(town.name)}: questions</h2>${qa.map(([q, a]) => `<details class="zq-q"><summary><h3>${esc(q)}</h3></summary><p>${esc(a)}${/alerts page/.test(a) ? ` <a href="${origin}/alerts">Get alerts</a>` : ""}</p></details>`).join("")}</section>`;
   const ld = `<script type="application/ld+json">${escJson({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: qa.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) })}</script>`;
   return { html, ld };
 }
@@ -37,13 +37,17 @@ export function townFaq({ origin, esc, town, cos = [], now = "" }) {
 export function countyExtras({ origin, esc, county, zips = [], cos = [], err = false }) {
   const outZ = zips.filter(z => z.out > 0), total = outZ.reduce((a, z) => a + z.out, 0);
   const grid = `<section class="card"><h2>Every ZIP code in ${esc(county.name)}</h2><p class="src">${zips.length} ZIP codes. Tap one for how long outages there usually last, its last 30 days and alerts.</p>
-<ul class="cz">${zips.map(z => `<li><a href="${origin}/zip/${z.zip}"><b>${esc(z.zip)}</b> ${esc(z.place || "")}${!err && z.out > 0 ? ` <span class="cz-out">${z.out === 4 ? "1–4" : esc(String(z.out))} out</span>` : ""}</a></li>`).join("")}</ul></section>`;
+${(() => {   // (Dec 16, owner: "do them next" - show some, the rest on a tap) ZIP codes with outages show; the full list opens
+  const li = z => `<li><a href="${origin}/zip/${z.zip}"><b>${esc(z.zip)}</b> ${esc(z.place || "")}${!err && z.out > 0 ? ` <span class="cz-out">${z.out === 4 ? "1–4" : esc(String(z.out))} out</span>` : ""}</a></li>`;
+  const now = err ? [] : outZ.slice(0, 8);
+  return `${now.length ? `<p class="todo" style="margin:10px 0 4px"><b>Out right now</b></p><ul class="cz">${now.map(li).join("")}</ul>` : err ? "" : `<p style="margin:10px 0 0">No ZIP code here has an outage right now.</p>`}
+<details class="more-d"><summary>All ${zips.length} ZIP codes</summary><ul class="cz">${zips.map(li).join("")}</ul></details>`; })()}</section>`;
   const qa = [];
   if (cos.length) qa.push([`Who is the power company in ${county.name}?`, (cos.length === 1 ? `${cos[0].name} serves ${county.name}.` : `${county.name} is served by ${cos.slice(0, -1).map(c => c.name).join(", ")} and ${cos[cos.length - 1].name} - yours is the one on your bill.`) + ` To report an outage: ${cos.map(c => `${c.name} ${c.phone}`).join("; ")}.`]);
   if (!err) qa.push([`Is the power out in ${county.name} right now?`, total > 0 ? `Yes, ${total} ${total === 1 ? "customer" : "customers"} without power across ${outZ.length} of its ${zips.length} ZIP codes. Local Signals checks every 15 minutes.` : `No, no customers are reported without power in any of its ${zips.length} ZIP codes right now. Local Signals checks every 15 minutes.`]);
   qa.push([`How many ZIP codes are in ${county.name}?`, `${zips.length}. Each has its own page on Local Signals with live outage numbers and how long outages there usually last.`]);
   qa.push([`How can I get an alert when the power goes out in ${county.name}?`, `Local Signals can send a phone notification or an email when power goes out for your ZIP code or the whole county, and again when it's back. Sign up on the alerts page; it's free.`]);
-  const faq = `<section class="card zq"><h2>Power in ${esc(county.name)}: questions</h2>${qa.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}${/alerts page/.test(a) ? ` <a href="${origin}/alerts">Get alerts</a>` : ""}</p>`).join("")}</section>`;
+  const faq = `<section class="card zq"><h2>Power in ${esc(county.name)}: questions</h2>${qa.map(([q, a]) => `<details class="zq-q"><summary><h3>${esc(q)}</h3></summary><p>${esc(a)}${/alerts page/.test(a) ? ` <a href="${origin}/alerts">Get alerts</a>` : ""}</p></details>`).join("")}</section>`;
   const ld = `<script type="application/ld+json">${escJson({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: qa.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) })}</script>`;
   return { grid, faq, ld };
 }

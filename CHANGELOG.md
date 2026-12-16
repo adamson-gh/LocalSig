@@ -1,4 +1,6 @@
 # Changelog
+## 0.39.0 - 2026-12-16
+- County and ZIP pages, less by default and more on a tap (owner: "do them next"): during an outage the what-to-do list shows three steps, with "All 8 steps" and "Report it: power company numbers" opening the rest; a county's ZIP list shows the ones out right now, with "All 44 ZIP codes" opening the full list; each page's questions open one at a time. A county page during an outage is about 40% shorter on a phone. The Be ready page stays as it is - it's already a step-by-step tool.
 ## 0.38.0 - 2026-12-15
 - Home page, less by default and more on a tap (owner: "we don't have to by default show all the data ... you can expand to see more"): the county table shows the five with the most homes out (or an alert), with "Show all 24 counties and DC" opening the full list; The Local Signal shows its headline and lead, with "Read the rest". The page is about a quarter shorter on a phone.
 - The banner's weather line (owner: "Storms in 2 counties ... might be the type of thing that is causing overwhelm") now shows only when the Weather Service has a warning, names where ("Winter Storm Warning: Worcester, Somerset +1 more") and opens Alerts. The weather card names up to two counties instead of a count.
