@@ -722,9 +722,23 @@ function zipPage(origin, z, snap, x = {}) {
   const hbA = zErr ? null : hbAround(z.zip, zz => { const r0 = forZip(zz, snap); return r0 ? r0.out : 0; });   // (Dec 16) feed down: no all-green map
   const hbPlace = aka || place;
   const hbAlerts = `${z.out > 0 ? alertLine(origin, [z.zip], z.out >= ZIP_FEW, c ? c.slug : "", true).replace(/<p[^>]*><a href="[^"]*\/help\/long-outage[^"]*">[^<]*<\/a> · <a[^>]*>medical equipment<\/a><\/p>/, "").replace(/<p style="font-size:15px;margin:10px 0 0">/, '<p style="font-size:15px;margin:0">')   /* (Dec 17, owner: "where to go shouldn't be under alerts") it's in "Here's what you can do" */ : `<p style="font-size:15px;margin:0"><a href="${origin}/alerts?places=${z.zip}" style="font-weight:600">Get an alert if your fridge, freezer or Wi-Fi loses power here</a></p>`}${x.email ? zipEmailBox(z.zip) : ""}`;
+  // (Dec 17, owner: "make the out since time and unofficial estimated time of return be more prominent") two big tiles in the banner
+  const etaHtml = (() => {
+    const start = z.out > 0 ? Date.parse((x.help && x.help.since) || (ongoing && ongoing.start) || "") : NaN;
+    if (!Number.isFinite(start)) return "";
+    const nowMs = Date.now(), t = ms => new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit", ...(mdDay(ms) === mdDay(nowMs) ? {} : { weekday: "short" }) }).format(new Date(ms));
+    const ago = Math.max(0.25, Math.round((nowMs - start) / 9e5) / 4);
+    let back = ["No estimate yet", "Your power company's outage map may have one"];
+    if (x.restore && Number(x.restore.typical) > 0) {
+      const end = Math.round((start + x.restore.typical * 36e5) / 9e5) * 9e5;
+      back = end > nowMs + 3e5 ? ["Around " + t(end), "Unofficial · from past outages like this"] : ["Any time now", "Already longer than most outages like this"];
+    }
+    return `<style>.hb-eta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0 2px}.hb-eta>div{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:10px 14px}.hb-eta span{display:block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#DCE3EF}.hb-eta b{display:block;font-size:26px;line-height:1.15;color:#fff;margin:2px 0}.hb-eta small{display:block;font-size:13px;line-height:1.35;color:#DCE3EF}@media (max-width:380px){.hb-eta b{font-size:22px}}</style>
+<div class="hb-eta" role="group" aria-label="Out since and likely back"><div><span>Out since</span><b>${esc(t(start))}</b><small>${esc(dur(ago))} ago</small></div><div><span>Likely back</span><b>${esc(back[0])}</b><small>${esc(back[1])}</small></div></div>`;
+  })();
   const hbTop = hbBanner({ kind: hbK, kicker: c ? `Your area · ${c.name}` : "Your area",
     kickerHtml: `Your area${c ? ` · <a href="${origin}/county/${c.slug}" style="color:inherit">${esc(c.name)}</a>` : ""}${town ? ` · <a href="${origin}/town/${town.slug}" style="color:inherit">All of ${esc(town.name)}</a>` : ""}`, h1: "%%H1%%", badgeHtml: hbBadge(z.out, zErr, ZIP_FEW), sky: hbSky,
-    share: shareIcon(shareText, `${origin}/zip/${z.zip}`), actions: hbActions({ origin, zip: z.zip, cos: companiesOf(c ? c.slug : ""), alerts: hbAlerts, out: z.out >= ZIP_FEW, quiet: !(z.out > 0) }),
+    share: shareIcon(shareText, `${origin}/zip/${z.zip}`), actions: etaHtml + hbActions({ origin, zip: z.zip, cos: companiesOf(c ? c.slug : ""), alerts: hbAlerts, out: z.out >= ZIP_FEW, quiet: !(z.out > 0) }),
     updated: snap.fetched ? `Updated ${when(snap.fetched).replace(/^\w{3} \w{3} \d{1,2}, /, "")} · every 15 min` : "" });
   const hbAroundHtml = hbA && hbA.pts.length > 1 ? `<section class="hb-card hb-in" style="animation-delay:.04s"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap"><div class="hb-h" style="margin:0">Around you</div><span class="src" style="margin:0">Is it just you, or the neighborhood?</span></div>
 ${hbAreaSvg(hbA, c ? c.slug : "", origin, ZIP_FEW)}<p style="margin:10px 0 0;font-size:15px">${esc(hbAreaLine(hbA))}</p><div class="hb-leg"><span><i style="background:#22A06B"></i>Power on</span><span><i style="background:#F59E0B"></i>Some homes out</span><span><i style="background:#14213D"></i>You</span><span>Tap a dot for that ZIP</span></div></section>` : "";

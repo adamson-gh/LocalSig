@@ -3,6 +3,11 @@
 // The same on/off logic as the phone alerts (alerts.js step), so both always agree; the "still out after an hour" step is kept in the
 // state but not emailed. Sent through Resend (env.RESEND_KEY, a Worker secret the owner sets); without it, email alerts are off.
 import { place, status, step, MAX_PLACES } from "./alerts.js";
+import { companiesOf } from "./home_steps.js";
+import { COUNTY_LINES } from "./help.js";
+import { ZIPS_BY_COUNTY } from "./zipcounty.js";
+const COUNTY_OF = {}; for (const [slug, zs] of Object.entries(ZIPS_BY_COUNTY)) for (const z of zs) COUNTY_OF[z[0]] = slug;
+export const countyOfPlace = p => p ? (p.kind === "zip" ? COUNTY_OF[p.key] || "" : p.key) : "";
 
 export const MAX_EMAIL_SUBS = 80;   // Resend's free plan: 100 emails a day
 export const FROM = "Local Signals <alerts@mail.localsignals.org>";   // (Dec 9) the verified sending subdomain (Resend setup)
@@ -109,11 +114,23 @@ export async function emailStop(env, token) {
 /** Every 15 minutes, after the phone alerts: out and back by email; "still out after an hour" kept in the state, not sent. */
 // (Dec 10, owner: "does it provide action steps also?" -> rule said back -> "yes") a few steps under the first line, so the email
 // is useful without a click. Food times: USDA/FDA (closed fridge about 4 hours, full freezer about 48; toss perishables above 40 F for 2+ hours).
-export function stepsFor(title, origin) {
-  if (/^Power out/.test(title)) return ["What to do:",
-    "- Report it to your power company, even if neighbors are out - don't assume someone else has. The page below names yours.",
-    "- Keep the fridge and freezer closed: food stays cold about 4 hours in a closed fridge, about 48 in a full freezer.",
-    "- A generator runs outside only, far from windows and doors (carbon monoxide)."].join("\n");
+// (Dec 17, owner: "the outage email can also provide a link to report the outage and also other important numbers like for heating centers")
+export function stepsFor(title, origin, county = "") {
+  if (/^Power out/.test(title)) {
+    const cos = companiesOf(county), warm = COUNTY_LINES[county];
+    return ["Report it - even if neighbors are out, don't assume someone else has:",
+      ...(cos.length ? cos.map(c => `- ${c.name}: call ${c.phone}${c.map ? ` or report online: ${c.map}` : ""}`) : ["- Call the power company on your bill."]),
+      ...(cos.length > 1 ? ["  (Yours is the one on your bill.)"] : []), "",
+      "What to do:",
+      "- Keep the fridge and freezer closed: food stays cold about 4 hours in a closed fridge, about 48 in a full freezer.",
+      "- A generator runs outside only, far from windows and doors (carbon monoxide). Never a grill or camp stove inside.",
+      "- Unplug the TV and computer - power can come back with a surge.", "",
+      "Important numbers:",
+      warm ? `- Warming centers and shelters: ${warm}` : "- Warming or cooling centers: dial 211.",
+      "- 211: local help, any time.",
+      "- 911: emergencies, or a downed power line - stay well away from it.",
+      `- If it runs long, where to go: ${origin}/help/long-outage${county ? "?county=" + county : ""}`].join("\n");
+  }
   if (/^(Power back|Mostly back)/.test(title)) return ["Now:",
     "- Throw out fridge food that sat above 40\u00b0F for more than 2 hours.",
     `- Still out at your home while the area is back? Report it again - it may be just your line: ${origin}/help/just-me`].join("\n");
@@ -135,7 +152,7 @@ export async function emailCheck(env, snap, { origin = "https://localsignals.org
         const unsub = `${origin}/alerts/email/stop?t=${s.token}`;
         try {
           // (Dec 12) why they got it, their places, change and stop - and never a product pick in an alert
-          const code = await sender(env, s.email, r.message.title, `${r.message.body}${stepsFor(r.message.title, origin) ? "\n\n" + stepsFor(r.message.title, origin) : ""}\n\nDetails: ${r.message.url}\n\n` +
+          const code = await sender(env, s.email, r.message.title, `${r.message.body}${stepsFor(r.message.title, origin, countyOfPlace(p)) ? "\n\n" + stepsFor(r.message.title, origin, countyOfPlace(p)) : ""}\n\nDetails: ${r.message.url}\n\n` +
             `You get this because you asked Local Signals for outage emails for: ${places.map(x => x.label).join(", ")}.\nChange your places: ${origin}/alerts/email/manage?t=${s.token}\nStop these emails: ${unsub}\n\nLocal Signals`, unsub);
           if (code >= 200 && code < 300) out.sent++; else out.failed++;
         } catch (e) { out.failed++; }
