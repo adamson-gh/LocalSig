@@ -171,7 +171,7 @@ function planText(){var L2=[],x=function(t){L2.push(t)},sel=[];document.querySel
 x('MY POWER OUTAGE PLAN'+(PD.where?' - '+PD.where:''));if(PD.typ)x('Outages here usually last about '+PD.typ+'.');x('');
 x('BEFORE AN OUTAGE');x('- Charge phones and power banks. Know where the flashlights are.');x('- Keep the freezer full: a full one stays frozen about 2 days.');
 x('- Anyone at home on medical equipment? Register with the power company as a medical-needs customer.');x('- Get an alert when it goes out and when it comes back: '+PD.alerts);x('');
-x('WHEN THE POWER GOES OUT');x('- Report it'+(PD.cos.length?': '+PD.cos.map(function(c){return c[0]+' '+c[1]}).join(' / '):' to the power company on your bill')+'. Every home that reports helps crews find it.');
+x('WHEN THE POWER GOES OUT');x('- Report it to my power company'+(PD.cos.length?' (numbers below)':'')+'. Every home that reports helps crews find it.');
 x('- Fridge kept shut: cold about 4 hours. Full freezer: about 2 days. Then milk and meat go in a cooler with ice. When in doubt, throw it out.');
 x('- Phones: charge in the car (outside, never in a closed garage) or at a library.');
 x(PD.heat?'- Stay cool: drink water, close the blinds. Dial 211 for a cooling center.':'- Stay warm: one room, doors closed, layers. Never run a generator, grill or camp stove indoors or in the garage. Too cold? Dial 211 for a warming center.');
@@ -179,7 +179,7 @@ x('- Unplug the TV and computer (power can come back with a surge). Leave one la
 x('- Live status for this ZIP: '+PD.live);x('- If it runs long, where to go: '+PD.long);x('');
 if(sel.length){x('WHAT I WOULD KEEP RUNNING (planning for '+L(H)+')');sel.forEach(function(b){var v=verdict(b.dataset.id,H,b.dataset.note);x('- '+b.textContent+': '+CHIP[v[0]].toLowerCase()+'. '+v[1].replace(/<[^>]+>/g,'').replace(/\\s+/g,' ').trim())});x('')}
 x('BACKUP POWER');var wh=(document.getElementById('wh')||{}).textContent||'',sz=(document.getElementById('sz')||{}).textContent||'',best=document.querySelector('#fits .tile.best');
-if(wh&&wh!=='-'){x('- I would need about '+wh+': '+sz+'.');if(best){var nm=best.querySelector('.pn'),kd=best.querySelector('.kind'),li=[].map.call(best.querySelectorAll('.mck li'),function(l){return l.textContent});x('- Best fit: '+(nm?nm.textContent.trim():'')+(kd?' ('+kd.textContent.trim().toLowerCase()+')':'')+(li.length?'. '+li.join('. ')+'.':'.'))}}
+if(wh&&wh!=='-'){x('- I would need about '+wh+': '+sz+'.');if(best){var nm=best.querySelector('.pn'),kd=best.querySelector('.kind'),li=[].map.call(best.querySelectorAll('.mck li'),function(l){return l.textContent.replace(/\\byour\\b/g,'my')});x('- Best fit: '+(nm?nm.textContent.trim():'')+(kd?' ('+kd.textContent.trim().toLowerCase()+')':'')+(li.length?'. '+li.join('. ')+'.':'.'))}}
 else x('- None needed: the free ways cover what I picked.');x('');
 x('WHO TO CALL');PD.cos.forEach(function(c){x('- '+c[0]+' (outages): '+c[1])});x('- 211: warming or cooling centers and local help');x('- 911: emergencies, or a downed power line');x('');
 x('My plan on Local Signals: '+PD.page);return L2.join('\\n')}
