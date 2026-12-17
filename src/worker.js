@@ -691,7 +691,7 @@ function zipPage(origin, z, snap, x = {}) {
   const stk = x.card && x.card.began ? streakOf(x.card.evs, x.card.began, Date.now(), outNow) : null;
   const cardShare = z.out > 0 || !stk ? shareText : `${where}: ${stk.days} ${stk.days === 1 ? "day" : "days"} without a power outage.${rel ? " " + rankText(rel.better_hours_pct, rel.hours, "ZIP codes") + "." : ""}`;
   const shareBtn = shareButton(cardShare, `${origin}/zip/${z.zip}`).replace(/^<p class="noprint" style="margin:10px 0">/, '<span class="noprint">').replace(/>Share<\/button><\/p>$/, `>Share ${zip}'s card</button></span>`);
-  const card = cardHtml({ origin, esc, zip: z.zip, names, card: x.card, rel, outNow, share: shareBtn, between: z.out > 0 ? "" : readyAct(origin, zip) });
+  const card = cardHtml({ origin, esc, zip: z.zip, names, card: x.card, rel, outNow, share: shareBtn, between: readyAct(origin, zip) });   // (Dec 16, owner: "big gaps" on a computer during an outage) Be ready fills the left column under the streak then too
   // (Dec 12, owner: "yes" to the mockup) during an outage: one "Here's what you can do" card - closed under 25 out, open at 25+
   let homeCard = "";
   if (z.out > 0) {
@@ -747,7 +747,7 @@ ${"" /* (Dec 11, owner) the small-outage count is left off the ZIP page - it sai
 <p style="margin:12px 0 0">${esc(rankText(rel.better_hours_pct, rel.hours, "ZIP codes"))}.</p>
 <div class="rank" role="img" aria-label="${esc(rel.better_hours_pct)}% of Maryland ZIP codes had more outage hours"><i style="width:${Math.max(1, Math.min(100, +rel.better_hours_pct || 0))}%"></i></div><div class="ends"><span>Most outage hours</span><span>Fewest</span></div>
 <p class="src">${d.early ? `${EARLY_NOTE} ` : ""}These are plain counts compared with other ZIP codes, not a score. <a href="${origin}/reliability">Compare with other places</a></p>` : ""}
-${z.out > 0 ? readyAct(origin, zip) : ""}<!-- (Dec 11, owner: keep Be ready available during outages - people start their research then) -->
+${z.out > 0 && !card ? readyAct(origin, zip) : ""}<!-- (Dec 11, owner: keep Be ready available during outages - people start their research then) -->
 ${(() => {   // (Dec 13) the questions people search, from this ZIP's own numbers (src/zipfaq.js)
   const e0 = h && h.recent && h.recent[0];
   const f = zipFaq({ origin, esc, zip: z.zip, place: AKA[z.zip] || place, countyName: c ? c.name : "", cos: companiesOf(c ? c.slug : ""),
