@@ -27,7 +27,7 @@ import { newsData, newsHtml } from "./news.js";
 import { collectPrices, priceRows, pricesBody } from "./prices.js";
 import { FILES as DATA_FILES, fileRows, toCsv, toJson, catalogBody, datasetBody, bySlug, slugOf, statsOf } from "./data.js";
 import { isOn as emailOn, emailSignup, emailConfirm, emailStop, emailCheck, emailChange, emailMine, placesParam } from "./email_alerts.js";
-import { GUIDES, guideBody, helpHub } from "./help.js";
+import { GUIDES, guideBody, helpHub, COUNTY_LINES } from "./help.js";
 import { health } from "./health.js";
 import { quiet, flush, crash, browser as browserError, BROWSER_JS } from "./errors.js";   // (Dec 11, owner: "yes proceed") errors we can see
 import { updateForecast, updateSky } from "./forecast.js";
@@ -83,7 +83,7 @@ const MOVED_NOTE = `<div class="card" style="border:2px solid #c05600"><b>Local 
 <ol class="steps" style="margin:8px 0 0"><li>Tap <b>Stop alerts</b> below, so you don't get every alert twice.</li><li>Delete this app: press and hold its icon, then Remove App.</li>
 <li>In Safari, open <b>localsignals.org</b>, tap Share, then Add to Home Screen.</li><li>Open the new app and turn alerts on again.</li></ol></div>`;
 import { readyBody, READY_CSS, longestLine, quotePageBody } from "./ready.js";
-import { ESSENTIALS, PRODUCTS, ASSOCIATE_NOTE, hasAmazon, sponsorIds } from "./products.js";
+import { ESSENTIALS, PRODUCTS, ASSOCIATE_NOTE, hasAmazon, sponsorIds, SPONSORS } from "./products.js";
 import { hm } from "./hours.js";
 import { daily as reliabilityDaily, hourly as eventsHourly, markEvents, storeEvents, buildReliability, reliabilityOf, allReliability, describe, hrsText, busyBin, restoreFor, rankText, rankShort, EARLY_NOTE, SIGNIFICANT } from "./reliability.js";
 import { zipCardData, cardHtml, streakOf } from "./zipcard.js";
@@ -743,6 +743,21 @@ function zipPage(origin, z, snap, x = {}) {
   const hbAroundHtml = hbA && hbA.pts.length > 1 ? `<section class="hb-card hb-in" style="animation-delay:.04s"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap"><div class="hb-h" style="margin:0">Around you</div><span class="src" style="margin:0">Is it just you, or the neighborhood?</span></div>
 ${hbAreaSvg(hbA, c ? c.slug : "", origin, ZIP_FEW)}<p style="margin:10px 0 0;font-size:15px">${esc(hbAreaLine(hbA))}</p><div class="hb-leg"><span><i style="background:#22A06B"></i>Power on</span><span><i style="background:#F59E0B"></i>Some homes out</span><span><i style="background:#14213D"></i>You</span><span>Tap a dot for that ZIP</span></div></section>` : "";
   const hbRowsHtml = `${row("Weather alerts", sig.find(s0 => s0.kind === "weather"), "None")}${frostLine(x.low) ? `<div><span>${nightOf(mdDay(Date.now()))}</span><span style="text-align:right">${esc(frostLine(x.low))}</span></div>` : ""}${row("Water (WSSC)", water, "None")}${row("Grid (PJM)", sig.find(s0 => s0.kind === "grid"), "Normal")}`;
+  // (Dec 17, owner: "Yes" - no ads while the area is out; a "Who to call" card stays in view instead; on calm days, the county's sponsor)
+  const colHtml = (() => {
+    const slug = c ? c.slug : "", tel = t => `<a href="tel:${t.replace(/[^\d]/g, "")}" style="white-space:nowrap;font-weight:700">${esc(t)}</a>`;
+    const box = (inner, extra = "") => `<div class="hb-card hb-in" style="${extra}">${inner}</div>`;
+    if (z.out > 0) {
+      const cos = companiesOf(slug), warm = COUNTY_LINES[slug];
+      const row = (k, v) => `<div style="padding:9px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.45"><b style="display:block">${k}</b>${v}</div>`;
+      return box(`<div class="hb-h">Who to call</div>${cos.map(co => row(esc(co.name) + " outages", tel(co.phone) + (co.map ? ` · <a href="${esc(co.map)}" rel="noopener">report online</a>` : ""))).join("")}
+${warm ? row("Warming centers and shelters", esc(warm).replace(/\b(\d-)?\d{3}-\d{3}-\d{4}\b|\b311\b/g, m => tel(m))) : ""}${row("Local help, any time", tel("211"))}${row("Emergency or a downed line", tel("911") + " - stay well away from it")}`, "position:sticky;top:12px");
+    }
+    const sp = x.sponsor || (slug && SPONSORS[slug]);
+    if (!sp) return "";
+    return box(`<div class="hb-h">Installer in ${esc(c.name)}</div><p style="margin:2px 0 2px;font-size:17px"><span style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);border:1px solid var(--line);border-radius:4px;padding:1px 5px;margin-right:6px">Sponsored</span><b>${esc(sp.name)}</b></p>
+<p class="src" style="margin:0 0 10px">${esc(sp.line)}</p><p style="margin:0;display:flex;gap:12px;flex-wrap:wrap;font-size:15px"><a href="tel:${esc(String(sp.phone).replace(/[^\d]/g, ""))}" rel="sponsored" data-id="sponsor-${esc(slug)}-call" style="font-weight:700">Call ${esc(sp.phone)}</a><a href="${esc(sp.url)}" target="_blank" rel="sponsored noopener" data-id="sponsor-${esc(slug)}-site">Visit their site</a></p>`);
+  })();
   const hbSideHtml = hbSide({ origin, kind: hbK, place: hbPlace, sky: hbSky, low: Number.isFinite(x.low) ? x.low : null, warn: hbWarn, out: zErr ? 0 : z.out, zip: z.zip,
     rows: hbRowsHtml, water: x.river, extra: brExtra(sig), shareUrl: `${origin}/zip/${z.zip}`, power: false,   // (Dec 16, owner) the power steps are in "Here's what you can do"
     howto: null,   // (Dec 16, owner: "Remove how to ... from zip code page")
@@ -750,10 +765,10 @@ ${hbAreaSvg(hbA, c ? c.slug : "", origin, ZIP_FEW)}<p style="margin:10px 0 0;fon
   return page(origin, `${aka ? aka + (place ? " (" + place + ")" : "") + ", MD " : place ? place + (/^20[05]\d\d$/.test(z.zip) ? ", DC " : ", MD ") : "ZIP "}${z.zip} power outage today - ${UPD} - Local Signals`, `${hbTop.replace("%%H1%%", `<h1 class="zh">${zip}${aka ? " · " + esc(aka) : place ? " · " + esc(place) : ""}</h1>`)}<style>${HB_CSS}.hb-grid .status .bar{display:none}.hb-grid .status{border-width:1px!important;border-radius:14px}</style><div class="hb-grid"><div>${hbAroundHtml}${hbSideHtml.replace('class="hb-side hb-side-d"', 'class="hb-side hb-side-m"')}${aka && place ? `<p class="sub" style="margin:-4px 0 6px">Postal name: ${esc(place)}</p>` : ""}
 ${z.out === 0 && !zErr ? "" /* (Dec 15, owner: "yes") power on: the alert sign-ups live in the banner's Get alerts button */ : `<section class="status zs" style="border-color:${st[0]}"><div class="bar" style="background:${st[0]}">${st[1]}${st[2]}${shareIcon(shareText, `${origin}/zip/${z.zip}`)}</div><div class="body">
 ${"" /* (Dec 15, owner: "yes") during an outage the banner shows the count; this box keeps since when, the estimate and what to do */}
-<p class="zs-a">${esc(z.out > 0 ? z.answer.replace(/ as of [^.]*\.$/, ".") : z.answer)}${ongoing ? (x.help && x.help.since && x.help.since !== ongoing.start ? ` Most of it out since about ${esc(mdWhen(x.help.since).replace(/^\w{3} \d{1,2}, \d{4}, /, ""))}; a few since ${esc(mdWhen(ongoing.start).replace(/^\w{3} \d{1,2}, \d{4}, /, ""))}.` : ` Out since about ${esc(mdWhen(ongoing.start).replace(/^\w{3} \d{1,2}, \d{4}, /, ""))}.`) : ""}</p>
+<p class="zs-a">${esc(z.out > 0 ? z.answer.replace(/ as of [^.]*\.$/, ".") : z.answer)}${ongoing && !etaHtml ? (x.help && x.help.since && x.help.since !== ongoing.start ? ` Most of it out since about ${esc(mdWhen(x.help.since).replace(/^\w{3} \d{1,2}, \d{4}, /, ""))}; a few since ${esc(mdWhen(ongoing.start).replace(/^\w{3} \d{1,2}, \d{4}, /, ""))}.` : ` Out since about ${esc(mdWhen(ongoing.start).replace(/^\w{3} \d{1,2}, \d{4}, /, ""))}.`) : ""}</p>
 ${few ? `<p style="font-size:15px">Probably one home or one street, not the whole area. If it's yours, report it to your power company.</p>` : ""}
-${z.out > 0 && x.restore ? `<p style="font-size:15px">${restoreLine(x.restore, x.county)}</p>` : ""}
-${z.out >= ZIP_FEW ? `<p style="font-size:15px;margin:10px 0 0"><a href="${origin}/help/long-outage${c ? "?county=" + c.slug : ""}">If it runs long: where to go</a> · <a href="${origin}/help/medical">medical equipment</a></p>` : ""}</div></section>`}
+${z.out > 0 && x.restore ? `<p style="font-size:15px">${etaHtml ? restoreShort(x.restore) : restoreLine(x.restore, x.county)}</p>` : ""}
+${z.out >= ZIP_FEW && !etaHtml ? `<p style="font-size:15px;margin:10px 0 0"><a href="${origin}/help/long-outage${c ? "?county=" + c.slug : ""}">If it runs long: where to go</a> · <a href="${origin}/help/medical">medical equipment</a></p>` : ""}${"" /* (Dec 17, owner) the since time and estimate are in the banner, the links in "Here's what you can do" */}</div></section>`}
 ${"" /* (Dec 15, owner's printout) the weather / frost / water / grid rows and the water main heads-up moved into the side panel's weather card */}${z.out > 0 ? homeCard : (card || shareButton(shareText, `${origin}/zip/${z.zip}`) + readyAct(origin, zip)) /* (Dec 13, owner) Be ready between the streak card and "How NNNNN stacks up" (inside the card); without a card, after Share */}
 ${nearbyZips(origin, z, snap, c, !!card)}
 ${(() => { const recentOut = !!(h && h.recent && h.recent[0] && Date.now() - Date.parse(h.recent[0].end) < 864e5);
@@ -783,7 +798,7 @@ ${recent.length ? `<table><tr><th>Started</th><th>Lasted</th><th style="text-ali
 <a class="act" rel="nofollow" href="${origin}/evidence?for=${zip}">${SVGI.doc}<span><b>Need proof of an outage?</b><small>A printable record for a claim or complaint</small></span></a>
 <a class="act" href="${origin}/alerts">${SVGI.bell}<span><b>Know when your fridge and Wi-Fi lose power</b><small>An alert when it goes out, and when it's back</small></span></a>
 ${zipBox(origin, "Check another ZIP code", "ZIP, town or county", "box-zip")}
-<p class="src">Source: <a href="${esc(z.link)}" rel="noopener">${esc(z.source)}</a>. Counts are by ZIP code, not any one address.</p></div>${hbSideHtml}</div>`, snap, { wide: true, desc: `${shareText} ${evergreen(place ? `${place}, MD ${z.zip}` : `ZIP ${z.zip}`, c ? [c.slug] : [])}`, url: `${origin}/zip/${z.zip}`, image: card ? `${origin}/og/zip/${z.zip}.png?v=${Math.floor(Date.now() / 18e5)}` : null });
+<p class="src">Source: <a href="${esc(z.link)}" rel="noopener">${esc(z.source)}</a>. Counts are by ZIP code, not any one address.</p></div>${hbSideHtml.replace('<aside class="hb-side hb-side-d">', '<aside class="hb-side hb-side-d">' + colHtml)}</div>`, snap, { wide: true, desc: `${shareText} ${evergreen(place ? `${place}, MD ${z.zip}` : `ZIP ${z.zip}`, c ? [c.slug] : [])}`, url: `${origin}/zip/${z.zip}`, image: card ? `${origin}/og/zip/${z.zip}.png?v=${Math.floor(Date.now() / 18e5)}` : null });
 }
 // (Dec 15, owner: "make these look more like the newest design") a help guide in the new look: its heading and first line become the
 // banner; numbered steps become cards with a navy number; the Be ready band and cards get the rounded, quieter style
@@ -915,6 +930,11 @@ export function foodClock(start, now = Date.now()) {
 <p class="src">Your power went out at another time? Count from then. Food with ice crystals can be refrozen. Anything with an odd smell, color or texture goes. When in doubt, throw it out - never taste to check. Source: <a href="https://www.cdc.gov/food-safety/foods/keep-food-safe-after-emergency.html" rel="noopener">CDC</a>, <a href="https://www.foodsafety.gov/food-safety-charts/food-safety-during-power-outage" rel="noopener">FoodSafety.gov</a>.</p></div>`;
 }
 // (Dec 6) "usually over within 2 h of starting; 1 in 6 took over 8 h (based on 41 ...)" - the counts behind it always said
+/** (Dec 17) the banner shows the estimate; this box keeps only how sure it is */
+export function restoreShort(e) {
+  const p = e.over8, tail = p === 0 ? "None took over 8 h. " : p > 0 && p <= 0.34 && Number(e.typical) < 8 ? `1 in ${Math.round(1 / p)} took over 8 h. ` : "";
+  return `<b>About "likely back":</b> most outages like this were over within ${esc(dur(e.typical))} of starting. ${tail}<span class="src">A guide from past outages, not a promise.</span>`;
+}
 export function restoreLine(e, county) {
   // (Dec 7, owner's screenshot: "usually over within 8.5 h ... most took over 8 h") the long-outage share only when it adds something: when long ones are rare
   const p = e.over8, tail = p === 0 ? "; none took over 8 h" : p > 0 && p <= 0.34 && Number(e.typical) < 8 ? `; 1 in ${Math.round(1 / p)} took over 8 h` : "";
@@ -1966,7 +1986,9 @@ ${EPISODE_JS}`, null, { desc: eps.length ? `Local Signals Weekly, ${md(eps[0].da
       // (Dec 14) home base: the county's latest sky and temperature (sky_hour) and today's Short, each kept 15 minutes at the edge
       const sky = pl.county && env && env.DB ? await cachedJson(ctx, `${origin}/__sky/${pl.county.slug}`, async () => { try { return await env.DB.prepare("SELECT temp_f, sky_pct, wx, hour FROM sky_hour WHERE county = ? ORDER BY hour DESC LIMIT 1").bind(pl.county.slug).first(); } catch (e) { return null; } }).catch(() => null) : null;
       const shortV = env && env.DB ? await cachedJson(ctx, `${origin}/__short`, async () => await latestShort(env)).catch(() => null) : null;
-      return zipPage(origin, r, s, { county: pl.county, place: pl.place, cr: pl.county ? forCounty(pl.county.slug, s) : null, ...more, river, restore, help, low, sky, short: shortV, email: emailOn(env) });
+      // (Dec 17, owner: "sell space along the right side") the county's approved sponsor - shown only while the ZIP has power
+      const sponsor = r.out === 0 && pl.county && env && env.DB ? await cachedJson(ctx, `${origin}/__sponsor/${pl.county.slug}`, async () => ({ v: await approvedSponsor(env, pl.county.slug) }), 300).then(x => x && x.v).catch(() => null) : null;
+      return zipPage(origin, r, s, { county: pl.county, place: pl.place, cr: pl.county ? forCounty(pl.county.slug, s) : null, ...more, river, restore, help, low, sky, short: shortV, email: emailOn(env), sponsor });
     }
     // (Dec 5, the D1 read limit) crawlers stay off the pages that read the most: records, the API, MCP
     if (path === "/robots.txt") return new Response("User-agent: *\nDisallow: /evidence\nDisallow: /data/files/\nDisallow: /widget/\nDisallow: /weekly/\nDisallow: /api/\nDisallow: /mcp\nDisallow: /reliability/rebuild\nDisallow: /access/list\nDisallow: /owner/\nDisallow: /health/report\nSitemap: " + SITE + "/sitemap.xml\n",

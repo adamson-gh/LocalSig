@@ -41,6 +41,8 @@ check("approve", (await decide(1, "approved")).status === 200);
 check("a live spot can't be deleted - end it first", (await decide(1, "deleted")).status === 400);
 r = await ready();
 check("quote page: the approved sponsor shows, labeled, with call and site", /<span class="sp">Sponsored<\/span> <b>Example Electric<\/b>/.test(r) && /href="tel:3015550100"/.test(r) && !/Sponsor this spot/.test(r));
+{ const zp = await (await go("/zip/20812")).text();   // (Dec 17, owner: "sell space along the right side") calm ZIP page: the county's sponsor in the right column
+  check("ZIP page with power on: the county's sponsor, labeled, in the right column", /Installer in Montgomery County/.test(zp) && /Sponsored<\/span><b>Example Electric/.test(zp) && /data-id="sponsor-montgomery-call"/.test(zp), zp.slice(0, 200)); }
 check("a second sponsor for a taken county is refused", (await post({ ...good, business: "Other Co" })).status === 400);
 check("/sponsor shows the county as taken", /value="montgomery" disabled[^>]*>Montgomery County \(taken\)/.test(await (await go("/sponsor")).text()));
 check("ended: the spot comes down", (await decide(1, "ended")).status === 200 && !/Example Electric/.test(await ready()));

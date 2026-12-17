@@ -1,4 +1,9 @@
 # Changelog
+## 0.44.0 - 2026-12-17
+- ZIP page's right column on a computer (owner: "sell space along the right side under that more narrow column?" -> "Yes" to: no ads while the area is out; a Who to call card then; the county's sponsor on calm days):
+  - During an outage: a "Who to call" card that stays in view while scrolling - the power companies' outage numbers with report-online links, the county's warming center and shelter lines (tap to call), 211, and 911 for a downed line.
+  - With power on: the county's approved sponsor (labeled Sponsored, call and site links, taps counted) - never while the ZIP is out.
+- The orange status box no longer repeats the banner: no "out since" line and no where-to-go links there when the banner tiles show; the estimate line says only how sure it is ("most outages like this were over within 3 h 30 min of starting. 1 in 5 took over 8 h").
 ## 0.43.3 - 2026-12-17
 - Sponsor sign-ups can be deleted (owner: "a test sponsor form i completed for testing purposes and i have no way of deleting it"): /sponsor/decide takes "deleted" and removes the sign-up and its details for good. A live spot must be ended first. Morty's sponsor list has the Delete button.
 - Whole-home quote requests can be deleted by the owner too: /quote/list gives each an id, and the owner-only /quote/delete removes one for good. Morty's quote list has Delete.
