@@ -221,10 +221,11 @@ export const BR_CSS = `.br-hd{display:flex;justify-content:space-between;align-i
 .br-q{display:flex;align-items:center;gap:12px;margin:0 0 4px}
 .br-ok{border-top:1px solid var(--line);margin-top:6px}.br-ok>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:48px;font-size:15px;color:var(--mute);font-weight:400}
 .br-ok>summary::-webkit-details-marker{display:none}.br-ok>summary::after{content:"+";font-size:22px;color:var(--link)}.br-ok[open]>summary::after{content:"\u2212"}`;
-export function side({ origin, kind, place, sky, low, warn, out, zip, howto, short, cls = "hb-side-d", rows = "", water = null, extra = [], shareUrl = "" }) {
+export function side({ origin, kind, place, sky, low, warn, out, zip, howto, short, cls = "hb-side-d", rows = "", water = null, extra = [], shareUrl = "", power = true }) {
   const W = WX[kind] || WX.clear, temp = sky && Number.isFinite(sky.temp_f) ? `${Math.round(sky.temp_f)}°` : "", words = skyWords(sky) || "";
   const al = [];
-  if (out > 0) al.push({ type: "Power", t: `Power is out here · ${out.toLocaleString("en-US")} ${out === 1 ? "home" : "homes"}`, fy: "If your home is one of them, report it: power companies use reports to find where to send crews. A closed fridge keeps food cold about 4 hours.", s: steps(kind, true), cls: "out" });
+  // (Dec 16, owner: "these two sections look duplicative") on a ZIP page the "Here's what you can do" card has the power steps: power=false
+  if (out > 0 && power) al.push({ type: "Power", t: `Power is out here · ${out.toLocaleString("en-US")} ${out === 1 ? "home" : "homes"}`, fy: "If your home is one of them, report it: power companies use reports to find where to send crews. A closed fridge keeps food cold about 4 hours.", s: steps(kind, true), cls: "out" });
   if (warn) al.push({ type: "Weather", t: warn, fy: WHY_WX[kind] || "The National Weather Service expects weather that can affect power or travel here.", s: READY[kind] || READY_CALM });
   const fl = frostOf(Number.isFinite(low) ? low : null);
   if (FREEZE[fl]) al.push({ type: "Home systems", t: `${fl === "hard freeze" ? "Hard freeze" : "Freeze"} tonight · low ${Math.round(low)}°F`, fy: FREEZE_WHY[fl], s: FREEZE[fl] });
@@ -284,9 +285,9 @@ ${top.length ? `<div class="hb-card hb-in" style="animation-delay:.1s"><div clas
 /** (Dec 15, owner: "a report power out button ... near the top"; "include a link to the power company so people could report it online too")
  cos: [{name, phone, map}] - the ZIP's power companies. alerts: the alert links and email box. out: outage -> Report is the main button. */
 const telOf = p => String(p).split(/[;(]/)[0].replace(/[A-Z]/gi, ch => "22233344455566677778889999"["abcdefghijklmnopqrstuvwxyz".indexOf(ch.toLowerCase())] || "").replace(/[^\d]/g, "");
-export function actions({ origin, zip, cos, alerts, out }) {
+export function actions({ origin, zip, cos, alerts, out, quiet = !out }) {   // (Dec 16, owner) quiet: no homes out here - only then "Out at home, but nothing on the map?"
   const rep = `<details class="hb-dd${out ? " pri" : ""}"><summary>Report an outage</summary><div class="hb-pop">${cos.length ? `${cos.length > 1 ? `<p class="src" style="margin:0 0 4px">Yours is the one on your bill.</p>` : ""}${cos.map(c => `<div class="hb-co"><b>${esc(c.name)}</b><span><a href="tel:${telOf(c.phone)}">Call ${esc(c.phone.split(/;/)[0])}</a>${c.map ? `<a href="${esc(c.map)}" target="_blank" rel="noopener">Report online</a>` : ""}</span></div>`).join("")}`
-    : `<p style="margin:0">Call the power company on your bill.</p>`}<p style="margin:8px 0 0"><a href="${origin}/help/just-me${zip ? "?zip=" + esc(zip) : ""}">Out at home, but nothing on the map?</a></p></div></details>`;
+    : `<p style="margin:0">Call the power company on your bill.</p>`}${quiet ? `<p style="margin:8px 0 0"><a href="${origin}/help/just-me${zip ? "?zip=" + esc(zip) : ""}">Out at home, but nothing on the map?</a></p>` : ""}</div></details>`;
   const al = `<details class="hb-dd"><summary>Get alerts</summary><div class="hb-pop">${alerts}</div></details>`;
   return `<div class="hb-acts">${rep}${al}</div>`;
 }

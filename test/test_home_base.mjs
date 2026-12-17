@@ -63,4 +63,11 @@ check("4 reads as 1 to 4: badge, map label, area total", /A few homes out · 1�
 { const f4 = async u => u.includes("arcgis") ? new Response(JSON.stringify({ features: [{ attributes: { ZIPCODE1: "20874", ZIPName: "Germantown", outages: 4, dt_stamp: Date.UTC(2026, 11, 15, 2) } }] })) : new Response("{}");
   const h4 = await (await W.fetch(new Request("https://localsignals.org/zip/20874"), {}, { waitUntil: () => {} }, f4)).text();
   check("ZIP page at 4: '1 to 4 customers', never '4 customers'", /1 to 4 customers without power in ZIP 20874/.test(h4) && /A few homes out · 1–4/.test(h4) && !/(?<!to )\b4 customers/.test(h4)); }
+// (Dec 16, owner) "Out at home, but nothing on the map?" only when no homes are out; no Power item in the side card when the ZIP page has the steps card
+{ const cos = [{ name: "Pepco", phone: "1-877-737-2662", map: "https://x" }];
+  check("no outage: the 'nothing on the map' link shows", /nothing on the map\?/.test(H.actions({ origin: "", zip: "20852", cos, alerts: "", out: false, quiet: true })));
+  check("homes out (even a few): no 'nothing on the map' link", !/nothing on the map\?/.test(H.actions({ origin: "", zip: "20852", cos, alerts: "", out: false, quiet: false })));
+  const s1 = H.side({ origin: "", kind: "clear", place: "X", out: 10, zip: "21204", power: false, low: 25 }), s2 = H.side({ origin: "", kind: "clear", place: "X", out: 10, zip: "" });
+  check("ZIP page side card: no Power item (it's in Here's what you can do)", !/Power is out here/.test(s1) && /While the power is out/.test(s1), s1.slice(0, 200));
+  check("county page side card keeps its Power item", /Power is out here/.test(s2)); }
 console.log(`${pass}/${pass + fail} pass`); if (fail) process.exit(1);

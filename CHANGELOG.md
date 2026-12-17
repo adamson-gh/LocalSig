@@ -1,4 +1,7 @@
 # Changelog
+## 0.42.5 - 2026-12-16
+- ZIP page during an outage (owner: "these two sections on the zip page look duplicative"): the power steps live only in "Here's what you can do"; the side card ("While the power is out") no longer repeats a Power item, and "Here's what you can do" no longer repeats the weather and water notes the side card has (no "Also near you").
+- "Out at home, but nothing on the map?" under Report an outage shows only when no homes are out in that ZIP (owner).
 ## 0.42.4 - 2026-12-16
 - Search Console "Soft 404" (owner forwarded the email): "Not found" pages (an unknown county, a malformed ZIP, an old owner link) now answer 404 with noindex instead of 200, so Google drops them instead of flagging them. test/test_worker.mjs checks it.
 - The page Google actually flagged was /quote opened without a ZIP: it only said "Find your ZIP code first" with nothing to fill in. It now has a ZIP box that continues to the quote form.

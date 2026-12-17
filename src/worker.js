@@ -705,7 +705,7 @@ function zipPage(origin, z, snap, x = {}) {
     const cslug = c ? c.slug : "";
     const steps = shareTextOf({ zip: z.zip, cos: companiesOf(cslug), food: since ? foodTimes2(since) : null, low, lead: shareText });
     const shareSteps = shareButton(steps, `${origin}/zip/${z.zip}`).replace(/^<p class="noprint" style="margin:10px 0">/, "").replace(/>Share<\/button><\/p>$/, ">Share these steps</button>");
-    homeCard = homeStepsHtml({ origin, esc, zip: z.zip, county: cslug, since, low, near, open: z.out >= SIGNIFICANT, share: shareSteps, checked: when(snap.fetched).replace(/^\w{3} \w{3} \d{1,2}, /, "") });
+    homeCard = homeStepsHtml({ origin, esc, zip: z.zip, county: cslug, since, low, near: [] /* (Dec 16, owner) weather and water are in the side card */, open: z.out >= SIGNIFICANT, share: shareSteps, checked: when(snap.fetched).replace(/^\w{3} \w{3} \d{1,2}, /, "") });
   }
   const aka = AKA[z.zip] && AKA[z.zip] !== place ? AKA[z.zip] : "";   // (Dec 13) the community name people search, beside the postal one
   // (Dec 14, owner: "YES") home base: the Weather Desk banner (color and icon follow the area's weather), the power badge, "Around you"
@@ -719,13 +719,13 @@ function zipPage(origin, z, snap, x = {}) {
   const hbAlerts = `${z.out > 0 ? alertLine(origin, [z.zip], z.out >= ZIP_FEW, c ? c.slug : "", true).replace(/<p style="font-size:15px;margin:10px 0 0">/, '<p style="font-size:15px;margin:0">') : `<p style="font-size:15px;margin:0"><a href="${origin}/alerts?places=${z.zip}" style="font-weight:600">Get an alert if your fridge, freezer or Wi-Fi loses power here</a></p>`}${x.email ? zipEmailBox(z.zip) : ""}`;
   const hbTop = hbBanner({ kind: hbK, kicker: c ? `Your area · ${c.name}` : "Your area",
     kickerHtml: `Your area${c ? ` · <a href="${origin}/county/${c.slug}" style="color:inherit">${esc(c.name)}</a>` : ""}${town ? ` · <a href="${origin}/town/${town.slug}" style="color:inherit">All of ${esc(town.name)}</a>` : ""}`, h1: "%%H1%%", badgeHtml: hbBadge(z.out, zErr, ZIP_FEW), sky: hbSky,
-    share: shareIcon(shareText, `${origin}/zip/${z.zip}`), actions: hbActions({ origin, zip: z.zip, cos: companiesOf(c ? c.slug : ""), alerts: hbAlerts, out: z.out >= ZIP_FEW }),
+    share: shareIcon(shareText, `${origin}/zip/${z.zip}`), actions: hbActions({ origin, zip: z.zip, cos: companiesOf(c ? c.slug : ""), alerts: hbAlerts, out: z.out >= ZIP_FEW, quiet: !(z.out > 0) }),
     updated: snap.fetched ? `Updated ${when(snap.fetched).replace(/^\w{3} \w{3} \d{1,2}, /, "")} · every 15 min` : "" });
   const hbAroundHtml = hbA && hbA.pts.length > 1 ? `<section class="hb-card hb-in" style="animation-delay:.04s"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap"><div class="hb-h" style="margin:0">Around you</div><span class="src" style="margin:0">Is it just you, or the neighborhood?</span></div>
 ${hbAreaSvg(hbA, c ? c.slug : "", origin, ZIP_FEW)}<p style="margin:10px 0 0;font-size:15px">${esc(hbAreaLine(hbA))}</p><div class="hb-leg"><span><i style="background:#22A06B"></i>Power on</span><span><i style="background:#F59E0B"></i>Some homes out</span><span><i style="background:#14213D"></i>You</span><span>Tap a dot for that ZIP</span></div></section>` : "";
   const hbRowsHtml = `${row("Weather alerts", sig.find(s0 => s0.kind === "weather"), "None")}${frostLine(x.low) ? `<div><span>${nightOf(mdDay(Date.now()))}</span><span style="text-align:right">${esc(frostLine(x.low))}</span></div>` : ""}${row("Water (WSSC)", water, "None")}${row("Grid (PJM)", sig.find(s0 => s0.kind === "grid"), "Normal")}`;
   const hbSideHtml = hbSide({ origin, kind: hbK, place: hbPlace, sky: hbSky, low: Number.isFinite(x.low) ? x.low : null, warn: hbWarn, out: zErr ? 0 : z.out, zip: z.zip,
-    rows: hbRowsHtml, water: x.river, extra: brExtra(sig), shareUrl: `${origin}/zip/${z.zip}`,
+    rows: hbRowsHtml, water: x.river, extra: brExtra(sig), shareUrl: `${origin}/zip/${z.zip}`, power: false,   // (Dec 16, owner) the power steps are in "Here's what you can do"
     howto: null,   // (Dec 16, owner: "Remove how to ... from zip code page")
     short: x.short ? shortHtml(x.short) : "" });
   return page(origin, `${aka ? aka + (place ? " (" + place + ")" : "") + ", MD " : place ? place + (/^20[05]\d\d$/.test(z.zip) ? ", DC " : ", MD ") : "ZIP "}${z.zip} power outage today - ${UPD} - Local Signals`, `${hbTop.replace("%%H1%%", `<h1 class="zh">${zip}${aka ? " · " + esc(aka) : place ? " · " + esc(place) : ""}</h1>`)}<style>${HB_CSS}.hb-grid .status .bar{display:none}.hb-grid .status{border-width:1px!important;border-radius:14px}</style><div class="hb-grid"><div>${hbAroundHtml}${hbSideHtml.replace('class="hb-side hb-side-d"', 'class="hb-side hb-side-m"')}${aka && place ? `<p class="sub" style="margin:-4px 0 6px">Postal name: ${esc(place)}</p>` : ""}
