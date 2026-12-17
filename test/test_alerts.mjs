@@ -46,6 +46,11 @@ check_("still out after an hour -> one 'Still out'", r2.message && /Still out af
 check_("...and not again", !step(Z, r2.state, { out: true, n: 9 }, t0 + 3 * 36e5, "https://o").message);
 const back = step(Z, r2.state, { out: false, n: 0 }, t0 + 2.4 * 36e5, "https://o");
 check_("back -> 'Power back', how long, state cleared", back.message && back.message.title === "Power back - ZIP 21209" && back.message.body === "Out about 2 h 30 min." && back.state === null, back);
+// (Dec 17, owner: "yes") 4 hours or more: how long, from when to when, and throw out fridge food; under 4 hours, as before
+{ const s0 = { since: Date.parse("2026-12-17T04:45:00Z"), hour: true }, lb = step(Z, s0, { out: false, n: 0 }, s0.since + 5 * 36e5 + 5 * 6e4, "https://o");
+  check_("back after 5 h -> 'check your fridge', 11:45 PM - 4:50 AM, throw out fridge food, a full freezer likely fine", lb.message.title === "Power back - ZIP 21209 - check your fridge" && /Out about 5 h \(11:45 PM - 4:50 AM\)\./.test(lb.message.body) && /throw out milk, meat, eggs and leftovers/.test(lb.message.body) && /full freezer is likely still fine/.test(lb.message.body), lb.message);
+  const lm = step(Z, s0, { out: false, n: 6 }, s0.since + 4 * 36e5, "https://o");
+  check_("mostly back after 4 h -> the same fridge warning", /^Mostly back - ZIP 21209 - check your fridge/.test(lm.message.title) && /past 4 hours/.test(lm.message.body), lm.message); }
 // (Dec 6, owner: "make it 25+ out") a ZIP is out at 25 or more; under that, "mostly back" with how many are still out
 check_("a ZIP with 24 out isn't an alert", !step(Z, null, { out: status(Z, { zips: { v: { "21209": { out: 24 } } } }).out, n: 24 }, t0, "https://o").message && status(Z, { zips: { v: { "21209": { out: 25 } } } }).out === true);
 const mostly = step(Z, r2.state, { out: false, n: 6 }, t0 + 2.4 * 36e5, "https://o");

@@ -64,9 +64,15 @@ export function step(p, prev, now, nowMs, origin) {
     return { state: { ...prev, hour: true }, message: { title: "Still out after an hour - " + p.label, body: what(now.n) + ".", url: link } };
   if (!now.out && prev) {
     const h = (nowMs - prev.since) / HOUR_MS, lasted = hm(h);
+    // (Dec 17, owner: "yes" to the rule said back - "when an outage lasted 4 hours or more, the Power back email and phone alert say how
+    // long it lasted and to throw out fridge food; a full freezer is likely fine") - for the outage that ends while people sleep
+    const t = ms => new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit" }).format(new Date(ms));
+    const long = h >= 4, when = long ? ` (${t(prev.since)} - ${t(nowMs)})` : "";
+    const food = long ? " If your home was out, that's past 4 hours: throw out milk, meat, eggs and leftovers from the fridge. A full freezer is likely still fine." : "";
+    const tag = long ? " - check your fridge" : "";
     if (p.kind === "zip" && now.n > 0)   // under 25 but not zero: say so - "back" would be wrong for the few still out
-      return { state: null, message: { title: "Mostly back - " + p.label, body: `${fmt(now.n)} still out, after about ${lasted}.`, url: link } };
-    return { state: null, message: { title: "Power back - " + p.label, body: `Out about ${lasted}.`, url: link } };
+      return { state: null, message: { title: "Mostly back - " + p.label + tag, body: `${fmt(now.n)} still out, after about ${lasted}${when}.${food}`, url: link } };
+    return { state: null, message: { title: "Power back - " + p.label + tag, body: `Out about ${lasted}${when}.${food}`, url: link } };
   }
   return { state: prev, message: null };
 }
