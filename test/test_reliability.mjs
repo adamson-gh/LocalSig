@@ -219,6 +219,12 @@ check("nothing about the visitor is stored: no address, no tag", !JSON.stringify
   const sq = await (await get("/stats?days=7", { headers: { authorization: "Bearer made-up-key" } })).json();
   check("stats count them by county, nothing personal", JSON.stringify(sq.quotes_by_county) === '[{"county":"montgomery","n":1}]' && !JSON.stringify(sq).includes("made@up"), sq.quotes_by_county);
   check("the list is the owner's only", (await get("/quote/list")).status === 403 && (await (await get("/quote/list", { headers: { authorization: "Bearer made-up-key" } })).json()).quotes.length === 1);
+  { const ql = (await (await get("/quote/list", { headers: { authorization: "Bearer made-up-key" } })).json()).quotes, del = (id, k = "made-up-key") => get("/quote/delete", { method: "POST", headers: { authorization: "Bearer " + k }, body: JSON.stringify({ id }) });
+    // (Dec 17, owner: a test request "no way of deleting it") the owner deletes one by its number; no key, no delete
+    check("owner delete: the list gives each an id; without the key refused; a wrong id refused", ql[0].id > 0 && (await del(ql[0].id, "wrong")).status === 403 && (await del(99999)).status === 400);
+    sql.prepare("INSERT INTO quote_requests (ts, county, zip, name, contact, method, token_hash) VALUES (?, 'montgomery', '20812', 'Test', 'test@example.com', 'email', 'z')").run(new Date().toISOString());
+    const tid = sql.prepare("SELECT rowid AS id FROM quote_requests WHERE name = 'Test'").get().id;
+    check("owner delete removes just that one", (await del(tid)).status === 200 && sql.prepare("SELECT count(*) n FROM quote_requests").get().n === 1); }
   const rm = await get("/quote/remove/" + r1.token, { method: "POST" });
   check("the removal link deletes it, and the page isn't cached", /Your request is removed/.test(await rm.text()) && rm.headers.get("cache-control") === "no-store" && sql.prepare("SELECT count(*) n FROM quote_requests").get().n === 0);
   const { purgeQuotes } = await import("../src/quote.js");

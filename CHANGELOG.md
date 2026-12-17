@@ -1,6 +1,7 @@
 # Changelog
 ## 0.43.3 - 2026-12-17
 - Sponsor sign-ups can be deleted (owner: "a test sponsor form i completed for testing purposes and i have no way of deleting it"): /sponsor/decide takes "deleted" and removes the sign-up and its details for good. A live spot must be ended first. Morty's sponsor list has the Delete button.
+- Whole-home quote requests can be deleted by the owner too: /quote/list gives each an id, and the owner-only /quote/delete removes one for good. Morty's quote list has Delete.
 ## 0.43.2 - 2026-12-17
 - The outage that ends while people sleep (owner: "it's midnight and people might wake up and never even know"; "yes" to the rule said back): when an outage lasted 4 hours or more, the "Power back" (or "Mostly back") phone alert and email say how long it lasted and from when to when, and - if their home was out - to throw out milk, meat, eggs and leftovers from the fridge; a full freezer is likely still fine. The title ends "- check your fridge". Under 4 hours, unchanged.
 ## 0.43.1 - 2026-12-17

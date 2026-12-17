@@ -1599,11 +1599,18 @@ ${EPISODE_JS}`, null, { desc: eps.length ? `Local Signals Weekly, ${md(eps[0].da
       if (r.ok && ctx && typeof caches !== "undefined" && caches.default) ctx.waitUntil(caches.default.delete(`${origin}/__sponsor/${r.county}`));   // live (or gone) right away
       return json(r, r.error ? 400 : 200);
     }
-    if (path === "/quote/list") {   // the owner's view - same key as /stats
+    if (path === "/quote/list" || (path === "/quote/delete" && request.method === "POST")) {   // the owner's view - same key as /stats
       const key = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
       if (!env.STATS_KEY || key !== env.STATS_KEY) return json({ error: "not allowed" }, 403);
       if (!env.DB) return json({ error: "no database bound" }, 500);
-      return json({ quotes: (await env.DB.prepare("SELECT ts, county, zip, name, contact, method, details, shared_with FROM quote_requests ORDER BY ts DESC LIMIT 500").all()).results || [] });
+      if (path === "/quote/delete") {   // (Dec 17, owner: a test request "and i have no way of deleting it") one request, gone for good
+        let b = {}; try { b = JSON.parse((await request.text()).slice(0, 200)); } catch (e) {}
+        const id = parseInt(b.id, 10);
+        if (!(id > 0)) return json({ error: "which request?" }, 400);
+        const r = await env.DB.prepare("DELETE FROM quote_requests WHERE rowid = ?").bind(id).run();
+        return (r && ((r.meta && r.meta.changes) ?? r.changes)) ? json({ ok: true }) : json({ error: "no such request" }, 400);   // D1: meta.changes; node SQLite in tests: changes
+      }
+      return json({ quotes: (await env.DB.prepare("SELECT rowid AS id, ts, county, zip, name, contact, method, details, shared_with FROM quote_requests ORDER BY ts DESC LIMIT 500").all()).results || [] });
     }
     if (path === "/access/list") {   // (Dec 4) the owner's view of the "get access" sign-ups - same key as /stats
       const key = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
