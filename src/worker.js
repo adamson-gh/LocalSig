@@ -751,7 +751,7 @@ ${hbAreaSvg(hbA, c ? c.slug : "", origin, ZIP_FEW)}<p style="margin:10px 0 0;fon
       const cos = companiesOf(slug), warm = COUNTY_LINES[slug];
       const row = (k, v) => `<div style="padding:9px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.45"><b style="display:block">${k}</b>${v}</div>`;
       return box(`<div class="hb-h">Who to call</div>${cos.map(co => row(esc(co.name) + " outages", tel(co.phone) + (co.map ? ` · <a href="${esc(co.map)}" rel="noopener">report online</a>` : ""))).join("")}
-${warm ? row("Warming centers and shelters", esc(warm).replace(/\b(\d-)?\d{3}-\d{3}-\d{4}\b|\b311\b/g, m => tel(m))) : ""}${row("Local help, any time", tel("211"))}${row("Emergency or a downed line", tel("911") + " - stay well away from it")}`, "position:sticky;top:12px");
+${warm ? row("Warming centers and shelters", esc(warm).replace(/\b(\d-)?\d{3}-\d{3}-\d{4}\b|\b311\b/g, m => tel(m))) : ""}${row("Local help, any time", tel("211"))}${row("Emergency or a downed line", tel("911") + " - stay well away from it")}`, "position:sticky;top:12px;z-index:1;background:var(--bg)");   // last in the column: it follows the reader down without covering the cards above
     }
     const sp = x.sponsor || (slug && SPONSORS[slug]);
     if (!sp) return "";
@@ -798,7 +798,7 @@ ${recent.length ? `<table><tr><th>Started</th><th>Lasted</th><th style="text-ali
 <a class="act" rel="nofollow" href="${origin}/evidence?for=${zip}">${SVGI.doc}<span><b>Need proof of an outage?</b><small>A printable record for a claim or complaint</small></span></a>
 <a class="act" href="${origin}/alerts">${SVGI.bell}<span><b>Know when your fridge and Wi-Fi lose power</b><small>An alert when it goes out, and when it's back</small></span></a>
 ${zipBox(origin, "Check another ZIP code", "ZIP, town or county", "box-zip")}
-<p class="src">Source: <a href="${esc(z.link)}" rel="noopener">${esc(z.source)}</a>. Counts are by ZIP code, not any one address.</p></div>${hbSideHtml.replace('<aside class="hb-side hb-side-d">', '<aside class="hb-side hb-side-d">' + colHtml)}</div>`, snap, { wide: true, desc: `${shareText} ${evergreen(place ? `${place}, MD ${z.zip}` : `ZIP ${z.zip}`, c ? [c.slug] : [])}`, url: `${origin}/zip/${z.zip}`, image: card ? `${origin}/og/zip/${z.zip}.png?v=${Math.floor(Date.now() / 18e5)}` : null });
+<p class="src">Source: <a href="${esc(z.link)}" rel="noopener">${esc(z.source)}</a>. Counts are by ZIP code, not any one address.</p></div>${colHtml ? hbSideHtml.replace(/<\/aside>\s*$/, colHtml + "</aside>") : hbSideHtml}</div>`, snap, { wide: true, desc: `${shareText} ${evergreen(place ? `${place}, MD ${z.zip}` : `ZIP ${z.zip}`, c ? [c.slug] : [])}`, url: `${origin}/zip/${z.zip}`, image: card ? `${origin}/og/zip/${z.zip}.png?v=${Math.floor(Date.now() / 18e5)}` : null });
 }
 // (Dec 15, owner: "make these look more like the newest design") a help guide in the new look: its heading and first line become the
 // banner; numbered steps become cards with a navy number; the Be ready band and cards get the rounded, quieter style
