@@ -201,3 +201,12 @@ CREATE TABLE IF NOT EXISTS sky_hour (
   temp_f REAL, sky_pct REAL, wx TEXT, pop REAL,        -- temperature, sky cover %, strongest weather named (snow, rain, thunderstorms...), rain/snow chance %
   PRIMARY KEY (county, hour)
 );
+
+-- (Dec 17, 2026) migrations_2026-12-17_calls_flags.sql: who each logged row was, worked out once when it's logged (src/log.js FLAGS):
+-- r = a real visitor or agent, nc = not a crawler or the owner's own, cr = a crawler, pr = a monitor/probe. The stats count these instead
+-- of re-checking every row's user agent (27 times per stats read overloaded the database).
+ALTER TABLE calls ADD COLUMN r INTEGER;
+ALTER TABLE calls ADD COLUMN nc INTEGER;
+ALTER TABLE calls ADD COLUMN cr INTEGER;
+ALTER TABLE calls ADD COLUMN pr INTEGER;
+CREATE INDEX IF NOT EXISTS calls_ts_r ON calls (ts, r);

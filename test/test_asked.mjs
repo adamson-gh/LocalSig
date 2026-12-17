@@ -9,7 +9,7 @@ const rows = [];
 const env = { DB: { prepare: sql => ({ bind: (...a) => ({ run: async () => { rows.push({ sql, a }); } }) }) } };
 logCall(env, null, { kind: "page", tool: "zip", zip: "20899", status: "unknown" });
 logCall(env, null, { kind: "page", tool: "zip", zip: "20874", status: "none" });
-check("a miss keeps the typed ZIP; an answered one keeps nothing new", rows[0].a[8] === "20899" && rows[1].a[8] === null && /asked\) VALUES/.test(rows[0].sql), JSON.stringify(rows.map(r => r.a[8])));
+check("a miss keeps the typed ZIP; an answered one keeps nothing new", rows[0].a[8] === "20899" && rows[1].a[8] === null && /asked, r, nc, cr, pr\) SELECT/.test(rows[0].sql), JSON.stringify(rows.map(r => r.a[8])));
 rows.length = 0;
 const r = await W.fetch(new Request("https://localsig.test/api/where?q=Atlantis%20MD"), env, { waitUntil: () => {} }, async () => new Response("{}"));
 await new Promise(res => setTimeout(res, 20));

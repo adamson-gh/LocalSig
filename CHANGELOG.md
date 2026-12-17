@@ -1,4 +1,6 @@
 # Changelog
+## 0.44.2 - 2026-12-17
+- Stats no longer overload the database (owner: "Yes" - the Agents page's numbers went missing: D1 "overloaded, too many resources in a 10 second window"). Who each visit-log row was - a real visitor or agent, a crawler, a monitor, the owner's own - is worked out once when it's logged (r, nc, cr, pr; the same SQL as before) and the counts read those instead of re-checking every user agent 27 times. Old rows filled in by scripts/backfill_calls_flags.mjs in small steps. /stats is kept 15 minutes at the edge (?fresh=1 skips it), and a count it couldn't read comes back as null, not 0.
 ## 0.44.1 - 2026-12-17
 - /stats: a query that fails is listed in "_failed" (count and first messages) instead of quietly reading as zero - the owner's daily page-view bars read 0 every day while the page counts were fine.
 - Health report: when its database reads fail, it now says so first ("N database reads failed - <message>") instead of reporting every collector as "last never" and dropping the sponsor and outreach lines (owner's Agents page, Dec 17: all six collectors "never" while the database held today's readings).
