@@ -15,6 +15,7 @@ const H = 36e5;
 export function judge(f, now = Date.now()) {
   const age = ts => ts ? (now - Date.parse(ts)) / H : Infinity, hrs = h => h === Infinity ? "never" : h < 1 ? "under an hour ago" : Math.round(h) + " hours ago";
   const out = [];
+  if (f.query_errors) out.push({ name: "database", ok: false, detail: `${f.query_errors} database read${f.query_errors === 1 ? "" : "s"} failed in this report - "${f.query_error}" - so the lines below may be wrong` });
   const lateItem = (name, ts, max, what) => out.push({ name, ok: age(ts) <= max, detail: `${what}: last ${hrs(age(ts))}` });
   lateItem("outage_archive", f.last_reading, LATE.outage_archive, "newest outage reading");
   lateItem("reliability", f.reliability_computed, LATE.reliability, "reliability numbers worked out");
@@ -39,12 +40,17 @@ export function judge(f, now = Date.now()) {
   return out;
 }
 export async function healthFacts(env) {
-  const one = async (sql, ...a) => { try { return (await env.DB.prepare(sql).bind(...a).first()) || {}; } catch (e) { return {}; } };
+  // (Dec 17: every collector read "last never" and the sponsor line vanished while the database held today's readings - every
+  // query here was failing and the report hid it) a failing query is counted and its first message kept, so the report says so
+  const failed = { n: 0, first: "" };
+  const one = async (sql, ...a) => { try { return (await env.DB.prepare(sql).bind(...a).first()) || {}; } catch (e) { failed.n++; failed.first = failed.first || String(e && e.message || e).slice(0, 160); return {}; } };
   const runs = {};
   for (const n of ["water", "river", "forecast", "prices"]) runs[n] = (await one("SELECT max(ts) t FROM collector_runs WHERE name = ? AND status = 'ok'", n)).t || null;
-  return { last_reading: (await one("SELECT max(ts_utc) t FROM outage_time")).t || null, reliability_computed: (await one("SELECT max(computed) t FROM reliability")).t || null, runs,
+  const facts = { last_reading: (await one("SELECT max(ts_utc) t FROM outage_time")).t || null, reliability_computed: (await one("SELECT max(computed) t FROM reliability")).t || null, runs,
     prices_on: !!env.EIA_KEY, email_errors_24h: (await one("SELECT count(*) n FROM collector_runs WHERE name = 'email' AND status = 'error' AND ts >= ?", new Date(Date.now() - 864e5).toISOString())).n || 0,
     email_subs: (await one("SELECT count(*) n FROM email_subs")).n || 0, sponsors_waiting: (await one("SELECT count(*) n FROM sponsor_requests WHERE status = 'pending'")).n ?? null, outreach_waiting: (await one("SELECT count(*) n FROM outreach WHERE status = 'proposed'")).n ?? null, alert_subs: (await one("SELECT count(*) n FROM alert_subs")).n || 0, calls_rows: (await one("SELECT count(*) n FROM calls")).n || 0, errors: await errorFacts(env) };
+  facts.query_errors = failed.n; facts.query_error = failed.first;
+  return facts;
 }
 export async function health(env) {
   const f = await healthFacts(env);

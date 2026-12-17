@@ -1,4 +1,6 @@
 # Changelog
+## 0.44.1 - 2026-12-17
+- Health report: when its database reads fail, it now says so first ("N database reads failed - <message>") instead of reporting every collector as "last never" and dropping the sponsor and outreach lines (owner's Agents page, Dec 17: all six collectors "never" while the database held today's readings).
 ## 0.44.0 - 2026-12-17
 - ZIP page's right column on a computer (owner: "sell space along the right side under that more narrow column?" -> "Yes" to: no ads while the area is out; a Who to call card then; the county's sponsor on calm days):
   - During an outage: a "Who to call" card at the foot of the column that stays in view while scrolling (it never covers the cards above it) - the power companies' outage numbers with report-online links, the county's warming center and shelter lines (tap to call), 211, and 911 for a downed line.

@@ -19,5 +19,10 @@ const r = await W.fetch(new Request("https://ls.test/health/report"), { STATS_KE
 check("private: no key -> refused", r.status === 403);
 check("crawlers stay off it", /Disallow: \/health\/report/.test(await (await W.fetch(new Request("https://ls.test/robots.txt"), {}, { waitUntil: () => {} })).text()));
 check("the public /health (uptime checks) still answers", (await W.fetch(new Request("https://ls.test/health"), {}, { waitUntil: () => {} })).status === 200);
+// (Dec 17) every read failing used to look like "last never" everywhere - now the report says the database reads failed
+{ const H = await import("../src/health.js");
+  const bad = { prepare() { return { bind() { return { first: async () => { throw new Error("D1_ERROR: test failure"); } }; } }; } };
+  const r = await H.health({ DB: bad }), d = r.items.find(i => i.name === "database");
+  check("failing reads: a database line first, with the count and the message", r.items[0].name === "database" && !d.ok && /database reads failed/.test(d.detail) && /D1_ERROR: test failure/.test(d.detail)); }
 console.log(`${pass}/${pass + fail} pass`);
 if (fail) { console.log("HEALTH TESTS FAILED"); process.exit(1); }
