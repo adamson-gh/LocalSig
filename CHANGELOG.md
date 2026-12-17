@@ -1,6 +1,6 @@
 # Changelog
 ## 0.42.6 - 2026-12-16
-- ZIP page on a computer during an outage (owner: "this section on the desktop still has big gaps"): "Ready for the next outage?" now sits in the left column under the streak during an outage too (as it already did without one), instead of full width below - the left column fills down to match "How NNNNN stacks up". Shown once.
+- ZIP page on a computer during an outage (owner: "this section on the desktop still has big gaps"): "Ready for the next outage?" now sits in the left column under the streak during an outage too (as it already did without one), instead of full width below - the left column fills down to match "How NNNNN stacks up". Shown once. In that column the card keeps its picture banner at its own size and lists what the plan covers (food, phones, staying warm, optional backup power), with the plan button at the bottom - no stretched empty banner.
 ## 0.42.5 - 2026-12-16
 - ZIP page during an outage (owner: "these two sections on the zip page look duplicative"): the power steps live only in "Here's what you can do"; the side card ("While the power is out") no longer repeats a Power item, and "Here's what you can do" no longer repeats the weather and water notes the side card has (no "Also near you").
 - "Out at home, but nothing on the map?" under Report an outage shows only when no homes are out in that ZIP (owner).

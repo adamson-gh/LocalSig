@@ -41,7 +41,7 @@ check("out now: says so, no record race", /Power's out here now/.test(out) && !/
 const quiet = cardHtml({ origin: "https://x.test", esc, zip: "20874", card, rel: { ...rel, outages: 1, better_hours_pct: 70 }, now });
 const worse = cardHtml({ origin: "https://x.test", esc, zip: "20874", card, rel: { ...rel, outages: 2, better_hours_pct: 20 }, now });
 check("Too many outages?: shown at 3+ outages or the worse third, not for a quiet ZIP", /Too many outages\?/.test(h) && /Too many outages\?/.test(worse) && !/Too many outages\?/.test(quiet) && /Compare with other places/.test(quiet));
-check("computer: the streak keeps its height, Be ready fills the rest of the column so both columns end together", /grid-template-rows:auto 1fr/.test(h) && /\.zc-rdy\{align-self:stretch;display:flex\}/.test(h) && /\.zc-rdy \.rdy-pic\{flex:1/.test(h));   // (Dec 16, owner)
+check("computer: the streak keeps its height, Be ready fills the rest of the column so both columns end together", /grid-template-rows:auto 1fr/.test(h) && /\.zc-rdy\{align-self:stretch;display:flex\}/.test(h) && /\.zc-rdy \.rdy-t\{flex:1\}/.test(h) && /\.zc-rdy \.rdy-more\{display:flex/.test(h) && /\.zc-rdy \.rdy-go\{margin-top:auto\}/.test(h) && !/\.zc-rdy \.rdy-pic\{flex:1/.test(h));   // (Dec 16, owner; later "big gaps": the text side grows with what the plan covers, the banner keeps its size)
 check("buttons keep their words on one line", /\.zc-btns>\*\{flex:1 1 auto;white-space:nowrap\}/.test(h));
 console.log(`${pass}/${pass + fail} pass`);
 if (fail) { console.log("ZIPCARD TESTS FAILED"); process.exit(1); }
