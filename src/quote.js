@@ -88,7 +88,8 @@ f.querySelectorAll('input[name=method]').forEach(function(x){x.onchange=function
 f.onsubmit=function(ev){ev.preventDefault();r.textContent="Sending...";var b={name:f.name.value,contact:c.value,method:f.method.value,consent:f.consent.checked,website:f.website.value,phone2:f.method.value==="email"?f.phone2.value:"",zip:"${esc(zip)}"};${JSON.stringify(DETAILS.map(d => d.k))}.forEach(function(k){b[k]=f[k].value});
 fetch("/quote",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)})
 .then(function(x){return x.json()}).then(function(j){if(j.error){r.textContent=j.error;return}f.innerHTML='<p><b>Thanks - your request is in.</b> We\\'ll email you when a licensed installer serving your county is ready, with their name, before anyone contacts you.</p><p class="src">Changed your mind? <a href="/quote/remove/'+j.token+'">Remove my request</a></p>'}).catch(function(){r.textContent="That didn't go through - please try again."})}})()</script>`
-    : `<p><a href="/">Find your ZIP code first</a> so the request reaches a professional serving your county.</p>`}</section>`;
+    : `<p>Enter your ZIP code so the request reaches a professional serving your county.</p>
+<form class="quote-zip" action="/quote" method="get"><label>ZIP code <input name="zip" inputmode="numeric" pattern="2[01][0-9]{3}" maxlength="5" placeholder="20852" required></label> <button>Continue</button></form>`}</section>`;
 }
 export const QUOTE_CSS = `#quote h2{margin:0 0 4px}#quote>.src{margin:0 0 10px}#quote .qg{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}#quote .w2{grid-column:1/-1}
 #quote label{display:block;margin:0;font-size:14px}#quote input[name=name],#quote input[name=contact],#quote input[name=phone2],#quote select{display:block;width:100%;max-width:none;font:inherit;padding:6px 8px;border:1px solid #888;border-radius:6px;min-height:44px;box-sizing:border-box;background:var(--bg);margin-top:2px}
