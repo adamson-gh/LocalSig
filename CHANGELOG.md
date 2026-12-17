@@ -1,5 +1,6 @@
 # Changelog
 ## 0.44.1 - 2026-12-17
+- /stats: a query that fails is listed in "_failed" (count and first messages) instead of quietly reading as zero - the owner's daily page-view bars read 0 every day while the page counts were fine.
 - Health report: when its database reads fail, it now says so first ("N database reads failed - <message>") instead of reporting every collector as "last never" and dropping the sponsor and outreach lines (owner's Agents page, Dec 17: all six collectors "never" while the database held today's readings).
 ## 0.44.0 - 2026-12-17
 - ZIP page's right column on a computer (owner: "sell space along the right side under that more narrow column?" -> "Yes" to: no ads while the area is out; a Who to call card then; the county's sponsor on calm days):

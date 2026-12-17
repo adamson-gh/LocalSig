@@ -88,9 +88,12 @@ export async function stats(request, env, json) {
   if (!env.DB) return json({ error: "no database bound" }, 500);
   const days = Math.min(90, Math.max(1, +new URL(request.url).searchParams.get("days") || 7));
   const since = new Date(Date.now() - days * 864e5).toISOString();
-  const q = sql => env.DB.prepare(sql).bind(since).all().then(r => r.results).catch(() => []);
+  // (Dec 17: the daily page-view bars read 0 every day while by_page counted 700 - a later query was failing quietly) failures are
+  // counted and the first messages returned as _failed, so the owner's page can say a number is missing rather than zero
+  const failed = [];
+  const q = sql => env.DB.prepare(sql).bind(since).all().then(r => r.results).catch(e => { failed.push(String(e && e.message || e).slice(0, 160) + " | " + sql.slice(0, 60)); return []; });
   const one = async sql => ((await q(sql))[0] || {}).n || 0;
-  return json({ days, seen_start: SEEN_START,
+  const out = { days, seen_start: SEEN_START,
     real_questions: await one(`SELECT count(*) n FROM calls WHERE ts >= ? AND ${REAL_V}`),
     real_by_day: await q(`SELECT substr(ts,1,10) day, count(*) n FROM calls WHERE ts >= ? AND ${REAL_V} GROUP BY day ORDER BY day`),
     by_door: await q(`SELECT kind, count(*) n FROM calls WHERE ts >= ? AND ${REAL_V} GROUP BY kind ORDER BY n DESC`),
@@ -130,5 +133,7 @@ export async function stats(request, env, json) {
     downloads: await q(`SELECT tool, count(*) n FROM calls WHERE ts >= ? AND kind = 'download' AND ${NOT_CRAWL} GROUP BY tool ORDER BY n DESC`),   // (Dec 9) /data files
     searches: await q(`SELECT tool, count(*) n FROM calls WHERE ts >= ? AND kind = 'search' AND ${NOT_CRAWL} GROUP BY tool ORDER BY n DESC`),   // (Dec 12) header / box-home / box-zip
     from_links: await q(`SELECT tool ref, count(*) n FROM calls WHERE ts >= ? AND kind = 'ref' GROUP BY tool ORDER BY n DESC`),   // (Dec 6) ?ref=weekly visits   // (Dec 6) the one-tap question: answers only, never who
-  });
+  };
+  out._failed = failed.slice(0, 5); out._failed_n = failed.length;
+  return json(out);
 }
