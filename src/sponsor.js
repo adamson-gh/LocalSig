@@ -63,9 +63,16 @@ export async function takenCounties(env) {
 }
 /** The owner's decision (Morty): approved | declined | ended. */
 export async function decideSponsor(env, id, status, now = Date.now()) {
-  if (!["approved", "declined", "ended"].includes(status)) return { error: "status must be approved, declined or ended" };
+  if (!["approved", "declined", "ended", "deleted"].includes(status)) return { error: "status must be approved, declined, ended or deleted" };
   const row = await env.DB.prepare("SELECT county, status, paypal_sub FROM sponsor_requests WHERE id = ?").bind(id).first();
   if (!row) return { error: "no such request" };
+  // (Dec 17, owner: "a test sponsor form i completed for testing purposes and i have no way of deleting it") the sign-up and its
+  // details are removed for good; a live spot is ended first, so a paying sponsor's spot never just vanishes
+  if (status === "deleted") {
+    if (row.status === "approved") return { error: "that spot is live - end it first" };
+    const d = await env.DB.prepare("DELETE FROM sponsor_requests WHERE id = ?").bind(id).run();
+    return changed(d) ? { ok: true, county: row.county, deleted: true, paid: !!row.paypal_sub } : { error: "not changed" };
+  }
   if (status === "approved" && await approvedSponsor(env, row.county)) return { error: "that county already has a live sponsor - end it first" };
   const r = await env.DB.prepare("UPDATE sponsor_requests SET status = ?, decided = ? WHERE id = ?").bind(status, new Date(now).toISOString(), id).run();
   return changed(r) ? { ok: true, county: row.county, paid: !!row.paypal_sub } : { error: "not changed" };

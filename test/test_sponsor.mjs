@@ -38,11 +38,14 @@ check("quote page: pending isn't shown, and visitors see no sponsor pitch", !/Ex
 check("owner list needs the key", (await go("/sponsor/list")).status === 403 && (await (await go("/sponsor/list", { headers: { authorization: "Bearer k" } })).json()).sponsors.length === 1);
 const decide = (id, status) => go("/sponsor/decide", { method: "POST", headers: { authorization: "Bearer k", "content-type": "application/json" }, body: JSON.stringify({ id, status }) });
 check("approve", (await decide(1, "approved")).status === 200);
+check("a live spot can't be deleted - end it first", (await decide(1, "deleted")).status === 400);
 r = await ready();
 check("quote page: the approved sponsor shows, labeled, with call and site", /<span class="sp">Sponsored<\/span> <b>Example Electric<\/b>/.test(r) && /href="tel:3015550100"/.test(r) && !/Sponsor this spot/.test(r));
 check("a second sponsor for a taken county is refused", (await post({ ...good, business: "Other Co" })).status === 400);
 check("/sponsor shows the county as taken", /value="montgomery" disabled[^>]*>Montgomery County \(taken\)/.test(await (await go("/sponsor")).text()));
 check("ended: the spot comes down", (await decide(1, "ended")).status === 200 && !/Example Electric/.test(await ready()));
+// (Dec 17, owner: "a test sponsor form ... no way of deleting it") deleted: gone from the owner's list for good
+check("an ended sign-up can be deleted, and it's gone", (await decide(1, "deleted")).status === 200 && (await (await go("/sponsor/list", { headers: { authorization: "Bearer k" } })).json()).sponsors.length === 0 && (await decide(1, "deleted")).status === 400);
 check("sponsor taps are counted for any county", (await go("/api/click", { method: "POST", body: "sponsor-montgomery-call" })).status < 500);
 console.log(fail ? `TESTS FAILED: ${fail} failed, ${pass} passed` : `test_sponsor ok (${pass})`);
 if (fail) process.exit(1);
