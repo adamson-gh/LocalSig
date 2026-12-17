@@ -11,7 +11,7 @@ const run = sql => JSON.parse(execFileSync("npx", ["wrangler", "d1", "execute", 
 const FILE = new URL("../.backfill_flags.sql", import.meta.url);
 const write = sql => { writeFileSync(FILE, sql + ";\n"); execFileSync("npx", ["wrangler", "d1", "execute", "localsig", "--remote", "--file", fileURLToPath(FILE)], { ...opts, stdio: ["ignore", "ignore", "inherit"] }); };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const [{ lo, hi, left }] = run("SELECT min(id) lo, max(id) hi, count(*) left FROM calls WHERE r IS NULL");
+const [{ lo, hi, todo: left }] = run("SELECT min(id) lo, max(id) hi, count(*) todo FROM calls WHERE r IS NULL");
 console.log(`AT backfill flags: ${left} rows to do (ids ${lo}-${hi})`);
 const STEP = 4000;
 let done = 0;
@@ -20,5 +20,5 @@ for (let a = lo; a != null && a <= hi; a += STEP) {
   done += STEP;
   await sleep(4000);
 }
-const [{ left: still }] = run("SELECT count(*) left FROM calls WHERE r IS NULL");
+const [{ todo: still }] = run("SELECT count(*) todo FROM calls WHERE r IS NULL");
 console.log(`AT backfill flags done: ${still} rows still without answers`);
