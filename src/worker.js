@@ -366,6 +366,12 @@ function searchBar(origin, hint) {
 }
 const CRASH_PAGE = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Something went wrong - Local Signals</title></head>
 <body style="font:17px/1.5 system-ui,sans-serif;max-width:560px;margin:40px auto;padding:0 16px"><h1>Something went wrong</h1><p>This page hit an error. It has been noted. Try again in a minute, or go to the <a href="/">Maryland map</a>.</p></body></html>`;
+// (Dec 16, Search Console "Soft 404") a "Not found" page answers 404, not 200, so Google drops it instead of flagging it
+function notFound(origin, body, snap = null) {
+  const r = page(origin, "Not found - Local Signals", body, snap);
+  const h = new Headers(r.headers); h.set("x-robots-tag", "noindex");
+  return new Response(r.body, { status: 404, headers: h });
+}
 function page(origin, title, body, snap, meta = {}) {
   // (Dec 6, owner: "yes") link previews in messages and posts: the page's own status, not one line for every page
   const desc = meta.desc || "Power outages, weather alerts, water notices, and grid alerts for any Maryland ZIP code or county – and what to do about each.", ogt = meta.title || title.replace(/ - Local Signals.*$/, "");
@@ -1440,7 +1446,7 @@ const handler = {
     if (ow) {
       const plain = (t, extra = {}) => page(origin, "This browser - Local Signals", `<h1>This browser</h1><p class="sub">${t}</p><p><a href="${origin}/">Local Signals home</a></p>`, null);
       if (ow[1] === "forget") { const r = plain("This browser is no longer marked as yours. Its visits count as visitors again."); r.headers.append("set-cookie", "ls_owner=; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=Lax"); return r; }
-      if (!env.STATS_KEY || ow[1] !== await ownerToken(env.STATS_KEY)) return page(origin, "Not found - Local Signals", `<h1>Not found</h1><p><a href="${origin}/">Local Signals home</a></p>`, null);
+      if (!env.STATS_KEY || ow[1] !== await ownerToken(env.STATS_KEY)) return notFound(origin, `<h1>Not found</h1><p><a href="${origin}/">Local Signals home</a></p>`);
       const r = plain(`This browser is marked as yours: your visits here are counted on their own, not as visitors. To undo it, open <a href="${origin}/owner/forget">${origin}/owner/forget</a>.`);
       r.headers.append("set-cookie", `ls_owner=${ow[1]}; Path=/; Max-Age=63072000; Secure; HttpOnly; SameSite=Lax`);
       r.headers.set("cache-control", "no-store");
@@ -1921,7 +1927,7 @@ ${EPISODE_JS}`, null, { desc: eps.length ? `Local Signals Weekly, ${md(eps[0].da
       if (!/^\d{5}$/.test(q) && whereTo(q)) return Response.redirect(origin + whereTo(q), 302);   // a county, town or place
       const s = await snapFn(), r = forZip(q, s);
       log({ kind: "page", tool: "zip", zip: q, status: r ? (r.out ? "outages" : "none") : "unknown" });
-      if (!r) return page(origin, "Local Signals", `<h1>Not found</h1><p>${esc(NOT_FOUND_MSG)} <a href="${origin}/">Back</a></p>`, s);
+      if (!r) return notFound(origin, `<h1>Not found</h1><p>${esc(NOT_FOUND_MSG)} <a href="${origin}/">Back</a></p>`, s);
       const pl = placeOf(r.zip);
       const more = env && env.DB ? await cachedJson(ctx, `${origin}/__zip_more/${r.zip}`, async () => ({ hist: await zipHistory(env, r.zip, 30), rel: await reliabilityOf(env, "zip", r.zip),
         card: await zipCardData(env, r.zip, nearPick(r, pl.county).map(x => x[0])).catch(() => null) })) : {};
@@ -1981,7 +1987,7 @@ ${EPISODE_JS}`, null, { desc: eps.length ? `Local Signals Weekly, ${md(eps[0].da
         env && env.DB ? await cachedJson(ctx, `${origin}/__low/${r.county.slug}`, async () => ({ v: await tonightLow(env, r.county.slug) }), 900).then(x => x && Number.isFinite(x.v) ? x.v : null).catch(() => null) : null, await latestEp(),
         await hbData(env, ctx, origin, r.county.slug, false));
     }
-    return page(origin, "Not found - Local Signals", `<h1>Not found</h1><p><a href="${origin}/">Maryland counties</a></p>`, null);
+    return notFound(origin, `<h1>Not found</h1><p><a href="${origin}/">Maryland counties</a></p>`);
   },
 };
 // (Dec 14, owner: "Go" - add DC) keep each District reading (the total, and the ZIPs with customers out) for DC history later

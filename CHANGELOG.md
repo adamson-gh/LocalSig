@@ -1,4 +1,6 @@
 # Changelog
+## 0.42.4 - 2026-12-16
+- Search Console "Soft 404" (owner forwarded the email): "Not found" pages (an unknown county, a malformed ZIP, an old owner link) now answer 404 with noindex instead of 200, so Google drops them instead of flagging them. test/test_worker.mjs checks it.
 ## 0.42.3 - 2026-12-16
 - ZIP page on a computer (owner: "the streak / compare zip widget and ready for next outage part ... is not filled in properly"): the streak card keeps its own height and the Be ready card fills the rest of the left column (its picture banner grows), so the left and right columns end together - no empty gap under the streak. The questions card's heading no longer sits 28px down from its top edge.
 ## 0.42.2 - 2026-12-16

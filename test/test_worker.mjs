@@ -45,7 +45,7 @@ const agt = await ag.text();
 check("For agents is a page (HTML), with the MCP address, every tool and the JSON links", /text\/html/.test(ag.headers.get("content-type")) && /\/mcp<\/code>/.test(agt) &&
       ["get_signals", "get_zip", "list_counties", "get_advice"].every(n => agt.includes(`<code>${n}</code>`)) && /\/api\/signals\?county=montgomery/.test(agt));
 check("the menu's For agents goes to the page, llms.txt is still there", /href="https:\/\/localsig\.test\/agents">For agents/.test(home) && (await call("/llms.txt")).status === 200);
-check("unknown county: 404 page", (await call("/county/narnia")).status === 200 && /Not found/.test(await (await call("/county/narnia")).text()));
+check("unknown county: 404 page", (await call("/county/narnia")).status === 404 && /Not found/.test(await (await call("/county/narnia")).text()));
 const zp = await (await call("/zip?zip=21201")).text();
 check("ZIP page: count and name", /310 customers without power in ZIP 21201 \(Baltimore\)/.test(zp));
 // (Nov 28, owner: "a wall of text") steps one per line, a power company per line; folded away where nobody is out
@@ -125,5 +125,10 @@ check("every source down: still answers, saying what couldn't be read (never 'al
   check("home: Washington, DC under the counties, linked", /<tr class="dc-row"><td><a href="https:\/\/localsig\.test\/county\/dc">Washington, DC<\/a>/.test(hm));
   check("every page's footer credits both sources", /State of Maryland/.test(mdz) && /Open Data DC/.test(mdz)); }
 
+// (Dec 16, Search Console "Soft 404") a not-found page answers 404 with noindex; a real ZIP page still answers 200
+{ const nz = await call("/zip/99999"), nc = await call("/county/nowhere-land"), ok = await call("/zip/21201");
+  check("not-found ZIP page: 404 + noindex", nz.status === 404 && nz.headers.get("x-robots-tag") === "noindex", nz.status);
+  check("not-found county page: 404", nc.status === 404, nc.status);
+  check("a real ZIP page still 200", ok.status === 200, ok.status); }
 console.log(`${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
