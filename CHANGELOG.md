@@ -1,4 +1,8 @@
 # Changelog
+## 0.43.0 - 2026-12-17
+- Save your plan (owner: "I feel like I end up with purchasing a battery, but without a plan ... a sheet they can share or save to their notes ... the whole picture"): a new step 5 on the outage plan page shows the whole plan as one plain-text sheet - before an outage, when it goes out (report it with the county's power company numbers, food times, phones, staying warm or cool, surges, live status, where to go), what they'd keep running, their backup power and best fit, and who to call - with Save or share (the phone's share menu: Notes, Messages, Mail), Copy and Print. It follows their picks as they change them.
+- Step 3 is shorter (owner: "a bit wordy"): "What you can cover for free", one short line per item, no "Left out of your battery size" under each.
+- ZIP page during an outage (owner: "the link about if it runs long where to go shouldn't be under alerts"): "If it runs long: where to go" moved from the Get alerts panel into "Here's what you can do".
 ## 0.42.6 - 2026-12-16
 - ZIP page on a computer during an outage (owner: "this section on the desktop still has big gaps"): "Ready for the next outage?" now sits in the left column under the streak during an outage too (as it already did without one), instead of full width below - the left column fills down to match "How NNNNN stacks up". Shown once. In that column the card keeps its picture banner at its own size and lists what the plan covers (food, phones, staying warm, optional backup power), with the plan button at the bottom - no stretched empty banner.
 ## 0.42.5 - 2026-12-16

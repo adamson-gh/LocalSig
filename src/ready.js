@@ -109,6 +109,11 @@ export function readyBody({ origin, zip, place, typical, esc, longest, outNow = 
   const where = zip ? `ZIP ${esc(zip)}${place ? " (" + esc(place) + ")" : ""}` : "";
   const cos = (POWER_BY_COUNTY[county] || []).map(c => `${esc(c)} <a style="white-space:nowrap" href="tel:${lineOf(c, county).replace(/[^\d]/g, "")}">${lineOf(c, county)}</a>`).join(" · ");
   const typ = Number(typical) > 0 ? hm(Number(typical), { long: false }) : "";
+  // (Dec 17, owner: "can we provide a sheet they can share or save to their notes ... the whole picture") the plan as plain text
+  const PD = { where: zip ? `${place ? place + " " : ""}${zip}` : "", typ: Number(typical) > 0 ? hm(Number(typical), { long: true }) : "",
+    cos: (POWER_BY_COUNTY[county] || []).map(c => [c, lineOf(c, county)]), heat: kind === "heat",
+    page: `${origin}/ready${zip ? "?zip=" + zip : ""}`, live: zip ? `${origin}/zip/${zip}` : `${origin}/`, alerts: `${origin}/alerts${zip ? "?places=" + zip : ""}`,
+    long: `${origin}/help/long-outage${county ? "?county=" + county : ""}` };
   // (Dec 13, owner's wife didn't know what the page was; owner: "plan feels right") say what it is and that it's free, before the questions
   const W0 = WX[kind] || WX.clear, typLong = Number(typical) > 0 ? hm(Number(typical), { long: true }) : "";
   const top = hbBanner({ kind, kicker: zip ? `Be ready · ${place ? place + " " : ""}${zip}` : "Be ready · Maryland", h1: `<h1>Your outage plan</h1>`, badgeHtml: "", sky: null, updated: "" })
@@ -121,7 +126,7 @@ ${good.length ? `<div class="hb-card hb-in" style="animation-delay:.16s"><div cl
 <a class="hb-card hb-in" style="animation-delay:.22s;display:flex;justify-content:space-between;align-items:center;text-decoration:none;color:inherit" href="${origin}/quote${zip ? "?zip=" + esc(zip) : ""}"><span><span class="src" style="margin:0;display:block">Whole-home backup</span><b style="font-size:16px">Ask for a whole-home quote</b></span><span aria-hidden="true" style="font-size:20px">→</span></a>
 </aside>`;   // (Dec 16, owner) no "Power out right now?" line under the quote card
   return `${top}<style>${HB_CSS}.bs-row{display:flex;gap:14px;padding:14px 0;border-top:1px solid var(--line)}.bs-row b{display:block;font-size:16px}.bs-row span{font-size:15px;color:var(--soft);line-height:1.5}
-.chips{gap:8px}.chips button{border-radius:999px;border:1.5px solid var(--line);color:var(--ink);font-weight:600;font-size:15px;padding:0 16px;min-height:44px;background:var(--bg)}.chips button:hover{border-color:var(--link)}
+.sp-t{white-space:pre-wrap;font:15px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--band);border-radius:10px;padding:14px;max-height:340px;overflow:auto;margin:0 0 12px}.sp-b{display:flex;flex-wrap:wrap;gap:8px}.sp-b button{min-height:48px;padding:0 18px;border-radius:10px;font-weight:700;font-size:16px;background:#14213D;color:#fff;border:0}.sp-b .sp-2{background:var(--bg);color:var(--ink);border:1.5px solid var(--line)}@media print{body.pp *{visibility:hidden}body.pp #save,body.pp #save *{visibility:visible}body.pp #save{position:absolute;left:0;top:0;width:100%;border:0}body.pp .sp-t{max-height:none;overflow:visible;background:none}}.chips{gap:8px}.chips button{border-radius:999px;border:1.5px solid var(--line);color:var(--ink);font-weight:600;font-size:15px;padding:0 16px;min-height:44px;background:var(--bg)}.chips button:hover{border-color:var(--link)}
 .chips button[aria-pressed=true]{background:#14213D;border-color:#14213D;color:#fff}
 .fr{border:0;background:var(--band);border-radius:14px}.fr-h{background:none;color:var(--ink);padding:16px 16px 2px}.fr-h p{color:var(--soft);font-size:12px;letter-spacing:.08em;opacity:1}.fr-h h2{color:var(--ink);font-size:19px}
 .fr-i{background:var(--bg);border:0;border-radius:12px}.fr-t span{text-transform:none;letter-spacing:0;font-weight:600;border-radius:999px;padding:3px 10px}.fr-c{border:1.5px solid var(--line);color:var(--ink);border-radius:999px;font-weight:600;padding:0 14px}.fr-c:hover{border-color:var(--link);background:transparent}.seeplan{background:#14213D;color:#fff;border-radius:10px;font-weight:700}.hb-grid .card{border-radius:14px;border:1px solid var(--line)}
@@ -137,32 +142,56 @@ ${"" /* (Dec 13, owner: "get rid of the plan for that card") the longest-outage 
 <p style="margin:14px 0 0"><a class="seeplan" href="#free">See my plan &#8595;</a></p>${"" /* (Dec 13, owner's wife: "then wondered what to do") the next step, said */}
 </div>
 <!-- (Dec 12, owner: "the free tips seem disconnected" -> selling rule 2, the free answer first, inside the assessment) -->
-<section class="fr" id="free" aria-live="polite"><div class="fr-h"><p>Your plan</p><h2>3. What's covered for free first</h2></div><div class="fr-l" id="fl"></div><p class="src" style="margin:0 14px 12px">Food times: fridge about 4 hours, full freezer about 48 (half-full about 24), doors closed. Sources: <a href="https://www.foodsafety.gov/food-safety-charts/food-safety-during-power-outage" rel="noopener">FoodSafety.gov</a>, <a href="https://www.cdc.gov/food-safety/foods/keep-food-safe-after-emergency.html" rel="noopener">CDC</a>.</p></section>
+<section class="fr" id="free" aria-live="polite"><div class="fr-h"><p>Your plan</p><h2>3. What you can cover for free</h2></div><div class="fr-l" id="fl"></div><p class="src" style="margin:0 14px 12px">Food times: <a href="https://www.foodsafety.gov/food-safety-charts/food-safety-during-power-outage" rel="noopener">FoodSafety.gov</a>, <a href="https://www.cdc.gov/food-safety/foods/keep-food-safe-after-emergency.html" rel="noopener">CDC</a>.</p></section>
 ${"" /* (Dec 14, owner: "#4 should have the best fit presented as a widget/card", the other products "too distracting") the answer is one
    card; the other sizes fold away; the whole-home card (sponsor spot, Kohler, quote) stands on its own */}<div class="card left"><p><b>4. Your best fit</b></p>
 ${fitsHtml(esc, PRODUCTS.filter(p => p.kind !== "home"), county, sponsor, kohler, { head: false, mode: "one", note: false })}
 <p class="src need-s" aria-live="polite">You'd need about <b id="wh"></b> of battery: <b id="sz"></b>. Wh means watt-hours, how much energy a battery holds.</p>
 <p class="src" id="rn"></p>
 <p class="src">${esc(PAID_NOTE)}${hasAmazon(PRODUCTS) ? " " + esc(ASSOCIATE_NOTE) : ""}</p></div>
+<section class="card left sp" id="save"><p><b>5. Save your plan</b></p><p class="src" style="margin:0 0 10px">The whole picture on one sheet: what to do before and during an outage, what you'd keep running, your backup power, and who to call. Save it to Notes or send it to your family.</p>
+<div class="sp-t" id="pt"></div><div class="sp-b noprint"><button type="button" id="ps">Save or share my plan</button><button type="button" id="pc" class="sp-2">Copy</button><button type="button" id="pp" class="sp-2">Print</button></div><p class="src noprint" id="pm" role="status" aria-live="polite"></p></section>
 </div>${side}</div>
 <script>(function(){var H=${first};function on(b){return b.getAttribute('aria-pressed')==='true'}
-var TYP=${JSON.stringify(typ)},LOW=${Number.isFinite(low) ? low : "null"},COS=${JSON.stringify(cos)},MED=${JSON.stringify(origin + "/help/medical")},CNT={};
+var PD=${JSON.stringify(PD).replace(/</g, '\\u003c')},TYP=${JSON.stringify(typ)},LOW=${Number.isFinite(low) ? low : "null"},COS=${JSON.stringify(cos)},MED=${JSON.stringify(origin + "/help/medical")},CNT={};
 function L(x){return x>=24?(x/24)+(x>=48?' days':' day'):x+' hours'}
 function verdict(id,H,nt){switch(id){
-case'phones':return['free','Your car charges them - outside, never in a closed garage - or a library or community center. A $15-20 power bank covers a day.'];
-case'fridge':return H<=4?['free','A closed fridge stays cold about 4 hours - that covers '+L(H)+'. Keep it shut.']:H<24?['opt',(TYP?'Outages here typically last about '+TYP+'. ':'')+'A closed fridge stays cold about 4 hours. After that, move milk, meat and leftovers to a cooler with ice. A full freezer holds about 48 hours.']:['need','For '+L(H)+', ice runs out - count the fridge. Keep it shut either way.'];
-case'freezer':return H<48?['free','A full freezer holds about 48 hours'+(H>24?' (a half-full one about 24)':'')+' if you keep it shut - that covers '+L(H)+'.']:['need','Past 48 hours even a full freezer thaws - count it.'];
-case'wifi':return['need',H<=6?'Small and steady, about 12 W. Your phone\\'s hotspot is a free backup for a short outage.':'Small and steady, about 12 W, so it adds little.'];
-case'lights':return['opt','Flashlights or a battery lantern do this without a power station.'];
-case'laptop':return['opt','Its own battery runs a few hours, and a USB-C car charger tops it up.'];
-case'tv':return['opt','Your phone has the news, and a crank radio needs no power at all.'];
-case'cpap':return['need','Tell your power company someone at home relies on it - free.'+(COS?' '+COS+'.':'')+' It still needs power overnight. <a href="'+MED+'">What to do</a>'];
-case'blanket':return['need',(LOW!==null?'Tonight\\'s low: '+LOW+'\u00b0F. ':'')+'No battery runs a furnace or heat pump for long - a heated blanket is the efficient way. Too cold? Dial <a href="tel:211">211</a> for a warming center, free.'];
+case'phones':return['free','Charge them in the car (outside, never in a closed garage) or at a library. A $15-20 power bank covers a day.'];
+case'fridge':return H<=4?['free','Kept shut, it stays cold about 4 hours - enough for '+L(H)+'.']:H<24?['opt','Kept shut, it stays cold about 4 hours. After that, milk and meat go in a cooler with ice.']:['need','For '+L(H)+', ice runs out - count the fridge. Keep it shut either way.'];
+case'freezer':return H<48?['free','Kept shut, a full one holds about 2 days'+(H>24?' (half-full, about 1)':'')+' - enough for '+L(H)+'.']:['need','Past 2 days even a full freezer thaws.'];
+case'wifi':return['need',H<=6?'About 12 W. For a short outage, your phone\\'s hotspot is free.':'About 12 W - it adds little.'];
+case'lights':return['opt','Flashlights or a battery lantern do it.'];
+case'laptop':return['opt','Its battery lasts a few hours; a USB-C car charger tops it up.'];
+case'tv':return['opt','Your phone has the news; a crank radio needs no power.'];
+case'cpap':return['need','Tell your power company someone relies on it (free).'+(COS?' '+COS+'.':'')+' <a href="'+MED+'">What to do</a>'];
+case'blanket':return['need',(LOW!==null?'Low tonight '+LOW+'\u00b0F. ':'')+'The efficient way to stay warm on a battery. Too cold? Dial <a href="tel:211">211</a> for a warming center.'];
 case'sump':return['need',nt||''];}return['need','']}
 var CHIP={free:'Free option',opt:'Battery optional',need:'Needs battery'};
+function planText(){var L2=[],x=function(t){L2.push(t)},sel=[];document.querySelectorAll('#dev button').forEach(function(b){if(on(b))sel.push(b)});
+x('MY POWER OUTAGE PLAN'+(PD.where?' - '+PD.where:''));if(PD.typ)x('Outages here usually last about '+PD.typ+'.');x('');
+x('BEFORE AN OUTAGE');x('- Charge phones and power banks. Know where the flashlights are.');x('- Keep the freezer full: a full one stays frozen about 2 days.');
+x('- Anyone at home on medical equipment? Register with the power company as a medical-needs customer.');x('- Get an alert when it goes out and when it comes back: '+PD.alerts);x('');
+x('WHEN THE POWER GOES OUT');x('- Report it'+(PD.cos.length?': '+PD.cos.map(function(c){return c[0]+' '+c[1]}).join(' / '):' to the power company on your bill')+'. Every home that reports helps crews find it.');
+x('- Fridge kept shut: cold about 4 hours. Full freezer: about 2 days. Then milk and meat go in a cooler with ice. When in doubt, throw it out.');
+x('- Phones: charge in the car (outside, never in a closed garage) or at a library.');
+x(PD.heat?'- Stay cool: drink water, close the blinds. Dial 211 for a cooling center.':'- Stay warm: one room, doors closed, layers. Never run a generator, grill or camp stove indoors or in the garage. Too cold? Dial 211 for a warming center.');
+x('- Unplug the TV and computer (power can come back with a surge). Leave one lamp on so you know when it is back.');
+x('- Live status for this ZIP: '+PD.live);x('- If it runs long, where to go: '+PD.long);x('');
+if(sel.length){x('WHAT I WOULD KEEP RUNNING (planning for '+L(H)+')');sel.forEach(function(b){var v=verdict(b.dataset.id,H,b.dataset.note);x('- '+b.textContent+': '+CHIP[v[0]].toLowerCase()+'. '+v[1].replace(/<[^>]+>/g,'').replace(/\\s+/g,' ').trim())});x('')}
+x('BACKUP POWER');var wh=(document.getElementById('wh')||{}).textContent||'',sz=(document.getElementById('sz')||{}).textContent||'',best=document.querySelector('#fits .tile.best');
+if(wh&&wh!=='-'){x('- I would need about '+wh+': '+sz+'.');if(best){var nm=best.querySelector('.pn'),kd=best.querySelector('.kind'),li=[].map.call(best.querySelectorAll('.mck li'),function(l){return l.textContent});x('- Best fit: '+(nm?nm.textContent.trim():'')+(kd?' ('+kd.textContent.trim().toLowerCase()+')':'')+(li.length?'. '+li.join('. ')+'.':'.'))}}
+else x('- None needed: the free ways cover what I picked.');x('');
+x('WHO TO CALL');PD.cos.forEach(function(c){x('- '+c[0]+' (outages): '+c[1])});x('- 211: warming or cooling centers and local help');x('- 911: emergencies, or a downed power line');x('');
+x('My plan on Local Signals: '+PD.page);return L2.join('\\n')}
+function plan(){var t=document.getElementById('pt');if(t)t.textContent=planText()}
+function say(m){var e=document.getElementById('pm');if(e)e.textContent=m}
+function copy(t){if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){say('Copied. Paste it into Notes or a message.')},function(){say('Select the plan above and copy it.')});else say('Select the plan above and copy it.')}
+(function(){var ps=document.getElementById('ps'),pc=document.getElementById('pc'),pp=document.getElementById('pp');
+if(ps)ps.onclick=function(){var t=planText();if(navigator.share){navigator.share({title:'My power outage plan',text:t}).catch(function(){})}else copy(t)};
+if(pc)pc.onclick=function(){copy(planText())};if(pp)pp.onclick=function(){document.body.classList.add('pp');window.print();setTimeout(function(){document.body.classList.remove('pp')},500)}})();
 function freeList(){var fl=document.getElementById('fl'),fs=document.getElementById('free'),h='',any=false;
 document.querySelectorAll('#dev button').forEach(function(b){if(!on(b))return;any=true;var id=b.dataset.id,v=verdict(id,H,b.dataset.note),c=v[0],tail='';
-if(c==='free')tail='<p class="fr-x">Left out of your battery size.</p>';else if(c==='opt')tail='<p class="fr-x"><button type="button" class="fr-c" data-c="'+id+'">'+(CNT[id]?'Leave it out':'Count it anyway')+'</button>'+(CNT[id]?' Counted in your battery size.':' Left out of your battery size.')+'</p>';
+if(c==='opt')tail='<p class="fr-x"><button type="button" class="fr-c" data-c="'+id+'">'+(CNT[id]?'Leave it out':'Count it anyway')+'</button>'+(CNT[id]?' In your battery size.':' Not in your battery size.')+'</p>';
 h+='<div class="fr-i"><div class="fr-t"><b>'+b.textContent+'</b><span class="fr-'+c+'">'+CHIP[c]+'</span></div><p>'+v[1]+'</p>'+tail+'</div>'});
 fs.hidden=!any;fl.innerHTML=h;fl.querySelectorAll('.fr-c').forEach(function(x){x.onclick=function(){CNT[x.dataset.c]=!CNT[x.dataset.c];calc()}})}
 function counted(b){var v=verdict(b.dataset.id,H,b.dataset.note)[0];return v==='need'||(v==='opt'&&CNT[b.dataset.id])}
@@ -181,7 +210,7 @@ li.push(best.dataset.kind==='gas'?'About '+best.dataset.tank+' h on a tank of ga
 if(m)li.push('Strong enough to start a fridge or freezer');else if(ac&&best.dataset.kind!=='bank')li.push('Wall outlets for everything you picked');
 li.forEach(function(x){var e=document.createElement('li');e.textContent=x;ul.appendChild(e)})}
 best.classList.add('best');var g=best.querySelector('.go');if(g)g.textContent=g.dataset.order}return best}
-function calc(){freeList();var w=0,ac=false,m=false,pick=0;document.querySelectorAll('#dev button').forEach(function(b){if(on(b)){pick++;if(!counted(b))return;w+=+b.dataset.w;if(b.dataset.ac)ac=true;if(b.dataset.m)m=true}});
+function calc(){freeList();setTimeout(plan,0);var w=0,ac=false,m=false,pick=0;document.querySelectorAll('#dev button').forEach(function(b){if(on(b)){pick++;if(!counted(b))return;w+=+b.dataset.w;if(b.dataset.ac)ac=true;if(b.dataset.m)m=true}});
 var wh=w>0?Math.ceil(w*H/${EFFICIENCY}/50)*50:0;document.getElementById('wh').textContent=wh?wh.toLocaleString('en-US')+' Wh':'-';
 document.getElementById('sz').textContent=!wh?'-':!ac&&wh<=300?'a power bank':wh<=1000?'a small power station':wh<=2500?'a medium power station':'a large power station';
 var b=fits(w,wh,ac,m);if(b&&b.dataset.kind!=='gas'){var kd=b.querySelector('.kind').textContent.toLowerCase();document.getElementById('sz').textContent=(/^[aeiou]/.test(kd)?'an ':'a ')+kd}document.getElementById('rn').textContent=w>0?(m?'Pick one with at least 500 W of output: a fridge or freezer draws several times more for a moment when it starts. ':ac?'It needs wall outlets (AC), so a power station, not a power bank. ':''):(pick?'Everything you picked has a free answer above - you may not need to buy anything for it.':'Pick something to keep running.')}

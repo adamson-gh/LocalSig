@@ -63,7 +63,8 @@ ${food ? `<div class="wd-fc">${tile("Fridge", food.fridge)}${tile("Full freezer"
   steps.push(`<div class="wd-s">${num(++n)}<div><p class="wd-t">Little things that help</p>
 <p>Unplug the TV and computer - power can come back with a surge. Leave one lamp on so you'll know.</p>
 <p>Flashlights, not candles. Save your phone: low-power mode, screen dim.</p>
-<p>A medical device or refrigerated medicine at home? Follow its outage plan now. <a href="${origin}/help/medical">More</a></p></div></div>`);
+<p>A medical device or refrigerated medicine at home? Follow its outage plan now. <a href="${origin}/help/medical">More</a></p>
+<p>If it runs long: <a href="${origin}/help/long-outage${county ? "?county=" + esc(county) : ""}">where to go</a> - warming and cooling centers, and what to bring.</p></div></div>`);   // (Dec 17, owner) moved here from under Get alerts
   if (near.length) steps.push(`<div class="wd-s"><span class="wd-n wd-red">!</span><div><p class="wd-t">Also near you</p>${near.map(x => `<p><b>${esc(x.title)}</b>${x.text ? " " + esc(x.text) : ""}</p>`).join("")}</div></div>`);
   return `<style>.wd{margin:16px 0;border:2px solid #162e51;border-radius:10px;overflow:hidden;box-shadow:0 2px 0 rgba(22,46,81,.15)}.wd>summary{list-style:none;cursor:pointer;display:block;border-top:6px solid #b50909;background:#162e51;color:#fff}.wd>summary::-webkit-details-marker{display:none}
 .wd-h{display:flex;gap:12px;align-items:flex-start;padding:14px 16px}.wd-h>svg{flex:none;margin-top:2px}.wd-h div{flex:1;min-width:0}.wd-k{margin:0;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#ffbe2e}.wd-h h2{margin:2px 0 0;font-size:22px;line-height:1.2;color:#fff}.wd-u{margin:4px 0 0;font-size:13px;color:#dfe1e2}

@@ -119,5 +119,11 @@ check("About links to it", /href="https:\/\/localsig\.test\/ready">how much back
   const js = (pg.match(/<script>([\s\S]*?)<\/script>/g) || []).map(x => x.replace(/^<script>|<\/script>$/g, ""));
   let ok = js.length > 0; for (const c of js) { try { new Function(c); } catch (e) { ok = false; console.log("  script:", e.message); } }
   check("the calculator script parses", ok); }
+// (Dec 17, owner: "provide a sheet they can share or save to their notes ... the whole picture") and "a bit wordy"
+{ const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const b = readyBody({ origin: "https://x.test", zip: "20852", place: "Rockville", typical: 32, esc, longest: null, county: "montgomery" });
+  const js = b.split("<script>").pop().split("</script>")[0];
+  check("5. Save your plan: the sheet, Save or share / Copy / Print, the county's power companies with numbers in it", /5\. Save your plan/.test(b) && /id="ps">Save or share my plan/.test(b) && /id="pp"[^>]*>Print/.test(b) && /"cos":\[\["Pepco","1-877-737-2662"\]/.test(b) && /WHO TO CALL/.test(js) && (() => { try { new Function(js); return true; } catch { return false; } })());
+  check("the free list is shorter: no 'Left out of your battery size' on every line", !/Left out of your battery size/.test(b) && /3\. What you can cover for free/.test(b)); }
 console.log(fail ? `${fail} failed, ${pass} passed` : `all ${pass} passed`);
 if (fail) process.exit(1);
