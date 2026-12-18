@@ -754,7 +754,10 @@ ${hbAreaSvg(hbA, c ? c.slug : "", origin, ZIP_FEW)}<p style="margin:10px 0 0;fon
 ${warm ? row("Warming centers and shelters", esc(warm).replace(/\b(\d-)?\d{3}-\d{3}-\d{4}\b|\b311\b/g, m => tel(m))) : ""}${row("Local help, any time", tel("211"))}${row("Emergency or a downed line", tel("911") + " - stay well away from it")}`, "position:sticky;top:12px;z-index:1;background:var(--bg)");   // last in the column: it follows the reader down without covering the cards above
     }
     const sp = x.sponsor || (slug && SPONSORS[slug]);
-    if (!sp) return "";
+    // (Dec 17, owner: "Yes" - market the website and job system on Local Signals) a county with no sponsor shows the owner's own
+    // business-system ad in the empty spot, labeled Ad; a paying sponsor always takes the spot instead
+    if (!sp) return box(`<div class="hb-h">For local businesses</div><p style="margin:2px 0 2px;font-size:17px"><span style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);border:1px solid var(--line);border-radius:4px;padding:1px 5px;margin-right:6px;vertical-align:2px">Ad</span><b>Run a one-person service business?</b></p>
+<p class="src" style="margin:0 0 10px">Get a website that takes requests, sends quotes customers accept online and books jobs from your open hours - set up for you.</p><p style="margin:0;font-size:15px"><a href="https://transferstationb.com/?ref=localsignals" rel="noopener" data-id="house-tsb-${esc(slug || "md")}" style="font-weight:700">See how it works →</a></p>`);
     return box(`<div class="hb-h">Installer in ${esc(c.name)}</div><p style="margin:2px 0 2px;font-size:17px"><span style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);border:1px solid var(--line);border-radius:4px;padding:1px 5px;margin-right:6px">Sponsored</span><b>${esc(sp.name)}</b></p>
 <p class="src" style="margin:0 0 10px">${esc(sp.line)}</p><p style="margin:0;display:flex;gap:12px;flex-wrap:wrap;font-size:15px"><a href="tel:${esc(String(sp.phone).replace(/[^\d]/g, ""))}" rel="sponsored" data-id="sponsor-${esc(slug)}-call" style="font-weight:700">Call ${esc(sp.phone)}</a><a href="${esc(sp.url)}" target="_blank" rel="sponsored noopener" data-id="sponsor-${esc(slug)}-site">Visit their site</a></p>`);
   })();

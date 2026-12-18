@@ -46,6 +46,9 @@ check("quote page: the approved sponsor shows, labeled, with call and site", /<s
 check("a second sponsor for a taken county is refused", (await post({ ...good, business: "Other Co" })).status === 400);
 check("/sponsor shows the county as taken", /value="montgomery" disabled[^>]*>Montgomery County \(taken\)/.test(await (await go("/sponsor")).text()));
 check("ended: the spot comes down", (await decide(1, "ended")).status === 200 && !/Example Electric/.test(await ready()));
+// (Dec 17, owner: "Yes" - market the website and job system on Local Signals) no sponsor: the spot shows the owner's own ad, labeled
+{ const zp = await (await go("/zip/20812")).text();
+  check("ZIP page, no sponsor: a labeled Ad for the website and job system, tracked, never the old sponsor", /For local businesses/.test(zp) && />Ad<\/span><b>Run a one-person service business\?/.test(zp) && /href="https:\/\/transferstationb\.com\/\?ref=localsignals"/.test(zp) && /data-id="house-tsb-montgomery"/.test(zp) && !/Example Electric/.test(zp), zp.slice(0, 200)); }
 // (Dec 17, owner: "a test sponsor form ... no way of deleting it") deleted: gone from the owner's list for good
 check("an ended sign-up can be deleted, and it's gone", (await decide(1, "deleted")).status === 200 && (await (await go("/sponsor/list", { headers: { authorization: "Bearer k" } })).json()).sponsors.length === 0 && (await decide(1, "deleted")).status === 400);
 check("sponsor taps are counted for any county", (await go("/api/click", { method: "POST", body: "sponsor-montgomery-call" })).status < 500);

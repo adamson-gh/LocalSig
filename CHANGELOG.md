@@ -1,4 +1,6 @@
 # Changelog
+## 0.44.3 - 2026-12-17
+- ZIP pages: a county with no sponsor shows the owner's own ad in the empty right-column spot (owner: "Yes" - market the website and job system on Local Signals): "For local businesses", labeled Ad, linking to transferstationb.com with ?ref=localsignals; clicks counted. A paying sponsor always takes the spot; nothing shows during an outage.
 ## 0.44.2 - 2026-12-17
 - Stats no longer overload the database (owner: "Yes" - the Agents page's numbers went missing: D1 "overloaded, too many resources in a 10 second window"). Who each visit-log row was - a real visitor or agent, a crawler, a monitor, the owner's own - is worked out once when it's logged (r, nc, cr, pr; the same SQL as before) and the counts read those instead of re-checking every user agent 27 times. Old rows filled in by scripts/backfill_calls_flags.mjs in small steps. /stats is kept 15 minutes at the edge (?fresh=1 skips it), and a count it couldn't read comes back as null, not 0.
 ## 0.44.1 - 2026-12-17
