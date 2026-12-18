@@ -50,9 +50,12 @@ const head = home.slice(0, home.indexOf("</head>"));
 check("every page carries the error script before any other script", head.indexOf("sendBeacon(\"/e\"") > 0 && head.indexOf("sendBeacon(\"/e\"") === head.indexOf("<script>") + 8 + "(function(){var n=0;function s(m,l){if(n++>4||!navigator.sendBeacon)return;try{navigator.".length, head.slice(0, 300));
 let parses = true; try { new Function(E.BROWSER_JS.replace(/^<script>|<\/script>$/g, "")); } catch (e) { parses = false; }
 check("the error script parses", parses);
-const sent = []; globalThis.window = { listeners: {}, addEventListener(t, f) { this.listeners[t] = f; } }; Object.defineProperty(globalThis, "navigator", { value: { sendBeacon: (u, b) => sent.push([u, b]) }, configurable: true }); globalThis.location = { pathname: "/county/x" };
+const sent = []; globalThis.window = { listeners: {}, addEventListener(t, f) { this.listeners[t] = f; } }; Object.defineProperty(globalThis, "navigator", { value: { sendBeacon: (u, b) => sent.push([u, b]) }, configurable: true }); globalThis.location = { pathname: "/county/x", origin: "https://localsignals.org" };
 new Function(E.BROWSER_JS.replace(/^<script>|<\/script>$/g, ""))();
-for (let i = 0; i < 8; i++) window.listeners.error({ message: "TypeError: x is null", lineno: 4 });
+window.listeners.error({ message: "ReferenceError: Can't find variable: nd", lineno: 1, filename: "" });   // (Dec 18) put in by an app or extension
+window.listeners.error({ message: "x", lineno: 1, filename: "chrome-extension://abc/inject.js" });
+check("errors from code that isn't the site's (no file, or an extension) aren't sent", sent.length === 0);
+for (let i = 0; i < 8; i++) window.listeners.error({ message: "TypeError: x is null", lineno: 4, filename: location.origin + "/county/x" });
 check("it sends page and message only, at most 5 per page view", sent.length === 5 && sent[0][0] === "/e" && JSON.parse(sent[0][1]).p === "/county/x" && Object.keys(JSON.parse(sent[0][1])).join() === "m,p,l", JSON.stringify(sent[0]));
 console.log(`${pass}/${pass + fail} pass`);
 if (fail) { console.log("ERROR TESTS FAILED"); process.exit(1); }

@@ -47,7 +47,9 @@ export async function browser(request, env, now = new Date()) {
   return done;
 }
 // In every page's <head>, before any other script, so a script that won't even parse is caught. At most 5 reports per page view.
-export const BROWSER_JS = `<script>(function(){var n=0;function s(m,l){if(n++>4||!navigator.sendBeacon)return;try{navigator.sendBeacon("/e",JSON.stringify({m:String(m||"").slice(0,300),p:location.pathname,l:l||0}))}catch(x){}}window.addEventListener("error",function(e){if(e&&e.message)s(e.message,e.lineno)});window.addEventListener("unhandledrejection",function(e){var r=e&&e.reason;s("promise: "+(r&&r.message||r))})})();</script>`;
+// (Dec 18) only errors from this site's own scripts: one "Can't find variable: nd" (line 1, no file) came from code an app or
+// extension put into the page, not from the site, and it made the health check look like the site was broken.
+export const BROWSER_JS = `<script>(function(){var n=0;function s(m,l){if(n++>4||!navigator.sendBeacon)return;try{navigator.sendBeacon("/e",JSON.stringify({m:String(m||"").slice(0,300),p:location.pathname,l:l||0}))}catch(x){}}window.addEventListener("error",function(e){if(e&&e.message&&String(e.filename||"").indexOf(location.origin)===0)s(e.message,e.lineno)});window.addEventListener("unhandledrejection",function(e){var r=e&&e.reason;s("promise: "+(r&&r.message||r))})})();</script>`;
 export async function errorFacts(env, now = Date.now()) {
   const since = new Date(now - 864e5).toISOString().slice(0, 10), out = { crash: 0, browser: 0, fallback: 0, top: [] };
   try {

@@ -1,4 +1,6 @@
 # Changelog
+## 0.44.4 - 2026-12-18
+- Browser errors: only errors from the site's own scripts are reported. One "Can't find variable: nd" (line 1, no file) came from code an app or extension added to the page, and it made the health check say the site had a script error.
 ## 0.44.3 - 2026-12-17
 - (owner: "Not seeing new ad on phone") the right column is hidden on phones, so its card - the ad, the sponsor, or Who to call during an outage - now also sits at the foot of the page on a phone.
 - ZIP pages: a county with no sponsor shows the owner's own ad in the empty right-column spot (owner: "Yes" - market the website and job system on Local Signals): "For local businesses", labeled Ad, linking to transferstationb.com with ?ref=localsignals; clicks counted. A paying sponsor always takes the spot; nothing shows during an outage.
