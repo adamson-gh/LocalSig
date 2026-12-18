@@ -48,7 +48,8 @@ check("/sponsor shows the county as taken", /value="montgomery" disabled[^>]*>Mo
 check("ended: the spot comes down", (await decide(1, "ended")).status === 200 && !/Example Electric/.test(await ready()));
 // (Dec 17, owner: "Yes" - market the website and job system on Local Signals) no sponsor: the spot shows the owner's own ad, labeled
 { const zp = await (await go("/zip/20812")).text();
-  check("ZIP page, no sponsor: a labeled Ad for the website and job system, tracked, never the old sponsor", /For local businesses/.test(zp) && />Ad<\/span><b>Run a one-person service business\?/.test(zp) && /href="https:\/\/transferstationb\.com\/\?ref=localsignals"/.test(zp) && /data-id="house-tsb-montgomery"/.test(zp) && !/Example Electric/.test(zp), zp.slice(0, 200)); }
+  check("ZIP page, no sponsor: a labeled Ad for the website and job system, tracked, never the old sponsor", /For local businesses/.test(zp) && />Ad<\/span><b>Run a one-person service business\?/.test(zp) && /href="https:\/\/transferstationb\.com\/\?ref=localsignals"/.test(zp) && /data-id="house-tsb-montgomery"/.test(zp) && !/Example Electric/.test(zp), zp.slice(0, 200));
+  check("...on a phone too: a copy at the foot of the page that only phones show", /<div class="hb-side-m" style="margin-top:18px"><div class="hb-card hb-in"[^>]*><div class="hb-h">For local businesses/.test(zp)); }
 // (Dec 17, owner: "a test sponsor form ... no way of deleting it") deleted: gone from the owner's list for good
 check("an ended sign-up can be deleted, and it's gone", (await decide(1, "deleted")).status === 200 && (await (await go("/sponsor/list", { headers: { authorization: "Bearer k" } })).json()).sponsors.length === 0 && (await decide(1, "deleted")).status === 400);
 check("sponsor taps are counted for any county", (await go("/api/click", { method: "POST", body: "sponsor-montgomery-call" })).status < 500);
