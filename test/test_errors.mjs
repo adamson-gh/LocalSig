@@ -51,10 +51,18 @@ check("every page carries the error script before any other script", head.indexO
 let parses = true; try { new Function(E.BROWSER_JS.replace(/^<script>|<\/script>$/g, "")); } catch (e) { parses = false; }
 check("the error script parses", parses);
 const sent = []; globalThis.window = { listeners: {}, addEventListener(t, f) { this.listeners[t] = f; } }; Object.defineProperty(globalThis, "navigator", { value: { sendBeacon: (u, b) => sent.push([u, b]) }, configurable: true }); globalThis.location = { pathname: "/county/x", origin: "https://localsignals.org" };
+globalThis.document = { scripts: [{ textContent: "var mapLayer = 1; function draw() {}" }] };   // (Dec 19) the page's own script text
 new Function(E.BROWSER_JS.replace(/^<script>|<\/script>$/g, ""))();
 window.listeners.error({ message: "ReferenceError: Can't find variable: nd", lineno: 1, filename: "" });   // (Dec 18) put in by an app or extension
 window.listeners.error({ message: "x", lineno: 1, filename: "chrome-extension://abc/inject.js" });
 check("errors from code that isn't the site's (no file, or an extension) aren't sent", sent.length === 0);
+// (Dec 19) an app's in-page browser injects script with the page's own address as its file: a missing name none of our scripts use
+window.listeners.error({ message: "ReferenceError: Can't find variable: nd", lineno: 1, filename: location.origin + "/zip/20850" });
+window.listeners.error({ message: "ReferenceError: nd is not defined", lineno: 1, filename: location.origin + "/zip/20850" });
+check("a missing name that's in none of the page's scripts isn't sent, even with the page's address", sent.length === 0);
+window.listeners.error({ message: "ReferenceError: Can't find variable: mapLayer", lineno: 30, filename: location.origin + "/zip/20850" });
+check("...but a missing name the page's own script uses is sent", sent.length === 1 && /mapLayer/.test(JSON.parse(sent[0][1]).m)); sent.length = 0;
+new Function(E.BROWSER_JS.replace(/^<script>|<\/script>$/g, ""))();   // a fresh page view: its own count of 5
 for (let i = 0; i < 8; i++) window.listeners.error({ message: "TypeError: x is null", lineno: 4, filename: location.origin + "/county/x" });
 check("it sends page and message only, at most 5 per page view", sent.length === 5 && sent[0][0] === "/e" && JSON.parse(sent[0][1]).p === "/county/x" && Object.keys(JSON.parse(sent[0][1])).join() === "m,p,l", JSON.stringify(sent[0]));
 console.log(`${pass}/${pass + fail} pass`);

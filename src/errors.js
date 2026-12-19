@@ -49,7 +49,9 @@ export async function browser(request, env, now = new Date()) {
 // In every page's <head>, before any other script, so a script that won't even parse is caught. At most 5 reports per page view.
 // (Dec 18) only errors from this site's own scripts: one "Can't find variable: nd" (line 1, no file) came from code an app or
 // extension put into the page, not from the site, and it made the health check look like the site was broken.
-export const BROWSER_JS = `<script>(function(){var n=0;function s(m,l){if(n++>4||!navigator.sendBeacon)return;try{navigator.sendBeacon("/e",JSON.stringify({m:String(m||"").slice(0,300),p:location.pathname,l:l||0}))}catch(x){}}window.addEventListener("error",function(e){if(e&&e.message&&String(e.filename||"").indexOf(location.origin)===0)s(e.message,e.lineno)});window.addEventListener("unhandledrejection",function(e){var r=e&&e.reason;s("promise: "+(r&&r.message||r))})})();</script>`;
+// (Dec 19) it kept coming: an app's in-page browser injects its script with the page's own address as its file, so a "missing
+// variable" whose name appears in none of the page's scripts is not ours either, and isn't reported.
+export const BROWSER_JS = `<script>(function(){var n=0;function s(m,l){if(n++>4||!navigator.sendBeacon)return;try{navigator.sendBeacon("/e",JSON.stringify({m:String(m||"").slice(0,300),p:location.pathname,l:l||0}))}catch(x){}}function ours(m){var k=String(m||""),i=k.indexOf("Can't find variable: "),v="";if(i>=0)v=k.slice(i+21).split(" ")[0];else{i=k.indexOf(" is not defined");if(i>0)v=k.slice(0,i).split(" ").pop()}if(!v)return true;var ss=document.scripts;for(var j=0;j<ss.length;j++){if((ss[j].textContent||"").indexOf(v)>=0)return true}return false}window.addEventListener("error",function(e){if(e&&e.message&&String(e.filename||"").indexOf(location.origin)===0&&ours(e.message))s(e.message,e.lineno)});window.addEventListener("unhandledrejection",function(e){var r=e&&e.reason;s("promise: "+(r&&r.message||r))})})();</script>`;
 export async function errorFacts(env, now = Date.now()) {
   const since = new Date(now - 864e5).toISOString().slice(0, 10), out = { crash: 0, browser: 0, fallback: 0, top: [] };
   try {

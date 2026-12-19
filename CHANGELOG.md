@@ -1,4 +1,6 @@
 # Changelog
+## 0.44.5 - 2026-12-19
+- Browser errors: a "missing variable" whose name appears in none of the page's own scripts isn't reported. An app's in-page browser injects its script with the page's address as its file, so the 0.44.4 filter still let it through.
 ## 0.44.4 - 2026-12-18
 - Browser errors: only errors from the site's own scripts are reported. One "Can't find variable: nd" (line 1, no file) came from code an app or extension added to the page, and it made the health check say the site had a script error.
 ## 0.44.3 - 2026-12-17
