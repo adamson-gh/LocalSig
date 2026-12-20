@@ -1,4 +1,6 @@
 # Changelog
+## 0.44.6 - 2026-12-20
+- Browser errors: the "name in none of the page's scripts" check matches whole names. "nd" sits inside "window" and "and" on every page, so the injected "Can't find variable: nd" kept being reported and the health check kept saying a ZIP page had a script error.
 ## 0.44.5 - 2026-12-19
 - Browser errors: a "missing variable" whose name appears in none of the page's own scripts isn't reported. An app's in-page browser injects its script with the page's address as its file, so the 0.44.4 filter still let it through.
 ## 0.44.4 - 2026-12-18
