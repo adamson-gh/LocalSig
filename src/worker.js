@@ -1970,6 +1970,8 @@ ${EPISODE_JS}`, null, { desc: eps.length ? `Local Signals Weekly, ${md(eps[0].da
     }
     if (path === "/zip" || /^\/zip\/\d{5}$/.test(path)) {   // (Dec 4) /zip/21201 too; a county typed in the box goes to its page
       const q = (path.length > 4 ? path.slice(5) : url.searchParams.get("zip") || "").trim();
+      // (Dec 20, Search Console "Not found (404)") a bare /zip - the search boxes' address, which crawlers visit with nothing typed - goes home
+      if (!q && path === "/zip") return Response.redirect(origin + "/", 302);
       // (Dec 12, owner: "yes") which box a search came from - the header, the big box under the map, or a ZIP page's - to see if the
       // home-page box fixed the drop-off from the map to a ZIP page
       { const fr = (url.searchParams.get("from") || "").replace(/[^a-z-]/g, "").slice(0, 12); if (fr && path === "/zip") log({ kind: "search", tool: fr }); }

@@ -129,7 +129,9 @@ check("every source down: still answers, saying what couldn't be read (never 'al
 { const nz = await call("/zip/99999"), nc = await call("/county/nowhere-land"), ok = await call("/zip/21201");
   check("not-found ZIP page: 404 + noindex", nz.status === 404 && nz.headers.get("x-robots-tag") === "noindex", nz.status);
   check("not-found county page: 404", nc.status === 404, nc.status);
-  check("a real ZIP page still 200", ok.status === 200, ok.status); }
+  check("a real ZIP page still 200", ok.status === 200, ok.status);
+  const bare = await call("/zip"), blank = await call("/zip?zip=");   // (Dec 20) the search box's address with nothing typed goes home
+  check("bare /zip and an empty search go home, not 404", bare.status === 302 && /\/$/.test(bare.headers.get("location") || "") && blank.status === 302, [bare.status, blank.status]); }
 // (Dec 16, Search Console flagged /quote as Soft 404) the quote page without a ZIP has a ZIP box to fill in
 { const q = await (await call("/quote")).text();
   check("/quote with no ZIP: a ZIP box that goes to /quote?zip=", /<form class="quote-zip" action="\/quote" method="get">/.test(q) && /name="zip"/.test(q), q.slice(0, 200)); }

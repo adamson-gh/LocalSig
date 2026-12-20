@@ -1,4 +1,6 @@
 # Changelog
+## 0.44.7 - 2026-12-20
+- Search Console reported "Not found (404)". Every page in the sitemap answers 200, and the site's own links all work. The 404s are the not-found pages that answer 404 since Dec 16 (Google listed them as "Soft 404" before). One more: a bare /zip - the search boxes' address, which a crawler can visit with nothing typed - now goes to the home page instead of a not-found page.
 ## 0.44.6 - 2026-12-20
 - Browser errors: the "name in none of the page's scripts" check matches whole names. "nd" sits inside "window" and "and" on every page, so the injected "Can't find variable: nd" kept being reported and the health check kept saying a ZIP page had a script error.
 ## 0.44.5 - 2026-12-19
