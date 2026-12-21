@@ -19,11 +19,12 @@ plain advice on what to do, its source and a link. Public data only. Local Signa
 | Signal | Source | Coverage |
 |---|---|---|
 | Power outages | Maryland Department of Emergency Management, via Maryland Open Data and MD iMAP (utilities report every 15 minutes) | every county and ZIP code |
+| Power outages, Washington, DC | DC GIS, from Pepco (read every 15 minutes; the last good reading is kept with its age) | every ZIP code |
 | Weather alerts | National Weather Service (warnings, watches, advisories) | every county |
 | Water notices | WSSC Water's live notices (linked, not copied) | Montgomery, Prince George's |
 | Grid alerts | PJM Inside Lines | the region |
 
-Power outage data: State of Maryland (MDEM, DoIT). The advice is general - follow your utility's and emergency officials' instructions
+Power outage data: State of Maryland (MDEM, DoIT). Washington, DC: Data retrieved from Open Data DC catalog (https://opendata.dc.gov); report outages there to Pepco, 1-877-737-2662. The advice is general - follow your utility's and emergency officials' instructions
 first; in an emergency call 911.
 
 ## Develop

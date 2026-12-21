@@ -8,10 +8,11 @@ export const SRC = {
   zips: { name: "Maryland power outages by ZIP code (MD iMAP)", url: "https://services.arcgis.com/njFNhDsUCentVYJW/arcgis/rest/services/PowerOutage_ZIP_Codes_5_DigitDEV_Join/FeatureServer/0/query?where=outages%3E0&outFields=ZIPCODE1,ZIPName,outages,dt_stamp&returnGeometry=false&f=json&resultRecordCount=2000",
           page: "https://mdgeodata.md.gov/PowerOutages/", credit: "Power outage data: State of Maryland (MDEM, DoIT)" },
   weather: { name: "National Weather Service", url: "https://api.weather.gov/alerts/active?area=MD,DC", page: "https://www.weather.gov/" },
-  // (Dec 14, owner: "Go" - add DC) Pepco's outages by ZIP code in the District, published by DC GIS (public domain, CC0; credit Open Data DC)
+  // (Dec 14, owner: "Go" - add DC) Pepco's outages by ZIP code in the District, published by DC GIS. (Dec 21) DC GIS approved this
+  // layer: every 15 minutes, 2,000 records a call at most (its own limit is 1,000), with this credit. Read by src/dc.js.
   dc: { name: "District of Columbia power outages by ZIP code (DC GIS, from Pepco)",
-        url: "https://maps2.dcgis.dc.gov/dcgis/rest/services/DCGIS_APPS/PepcoPowerOutages2020/MapServer/1/query?where=1%3D1&outFields=ZIP,CUST_AFFECT,TOT_ZIP_CUSTS,KUBRA_TIMESTAMP&returnGeometry=false&f=json",
-        page: "https://opendata.dc.gov", credit: "DC power outage data: Open Data DC (DC GIS, from Pepco)" },
+        url: "https://maps2.dcgis.dc.gov/dcgis/rest/services/DCGIS_APPS/PepcoPowerOutages2020/MapServer/1/query?where=1%3D1&outFields=ZIP,CUST_AFFECT,TOT_ZIP_CUSTS,KUBRA_TIMESTAMP&returnGeometry=false&f=json&resultRecordCount=1000",
+        page: "https://opendata.dc.gov", credit: "Data retrieved from Open Data DC catalog (https://opendata.dc.gov)" },
   water: { name: "WSSC Water", url: "https://www.wsscwater.com/news", page: "https://www.wsscwater.com/news" },
   grid: { name: "PJM Inside Lines", url: "https://insidelines.pjm.com/feed/", page: "https://insidelines.pjm.com/" },
 };
@@ -52,7 +53,7 @@ export const eastern = d => isNaN(d) ? "" : d.toLocaleString("sv-SE", { timeZone
 export function frozenSince(snap, now = Date.now()) {
   const v = snap && snap.outages && snap.outages.v;
   if (!v || snap.outages.stale_at) return "";
-  const newest = Object.values(v).map(c => c.as_of || "").sort().pop();
+  const newest = Object.entries(v).filter(([k]) => k !== "dc").map(([, c]) => c.as_of || "").sort().pop();
   if (!newest) return "";
   return (Date.parse(eastern(new Date(now)) + "Z") - Date.parse(newest + "Z")) >= 3 * 36e5 ? newest : "";
 }
@@ -74,18 +75,28 @@ export function parseZips(d) {
 // (Dec 14) the District: {zips: {"20020": {out, name, as_of}}, total: {out, customers, percent, as_of}}. A row's ZIP can name more than one
 // ("20001, 20002"): each gets the row's count, the total counts it once. Customers: the DC Public Service Commission's count (Dec 2023).
 export const DC_CUSTOMERS = 345579;
-export function parseDc(d) {
-  if (!d || !Array.isArray(d.features)) throw new Error("DC feed: no features list");   // (Dec 16) same as parseZips
+// (Dec 21) the layer's stamps are UTC clock times stored as Eastern ones, so they arrive 4-5 hours ahead (4:00 PM for 11:00 AM); a stamp
+// that is already within the last 10 minutes means DC fixed that, and is used as it is
+export function dcStamp(ms, now = Date.now()) {
+  if (!Number(ms)) return "";
+  const raw = Number(ms), real = Date.parse(eastern(new Date(raw)) + "Z");
+  return eastern(new Date(raw <= now + 6e4 && raw > now - 6e5 ? raw : real));
+}
+export function parseDc(d, now = Date.now()) {
+  if (!d || !Array.isArray(d.features)) throw new Error("DC feed: " + (d && d.error ? "error " + (d.error.code || "") + " " + (d.error.message || "") : "no features list"));   // (Dec 16) same as parseZips
+  if (d.exceededTransferLimit) throw new Error("DC feed: more rows than one call returns");
   const zips = {}; let out = 0, at = "";
   for (const f of (d && d.features) || []) {
-    const a = f.attributes || {}, n = Math.round(num(a.CUST_AFFECT));
-    const t = a.KUBRA_TIMESTAMP ? eastern(new Date(Number(a.KUBRA_TIMESTAMP))) : "";
+    const a = f.attributes || {};
+    // (Dec 21) a renamed or missing column is a changed layer, not "nobody out"
+    if (!("ZIP" in a) || a.CUST_AFFECT === undefined || a.CUST_AFFECT === null || !Number.isFinite(Number(a.CUST_AFFECT))) throw new Error("DC feed: the ZIP or customer column is missing");
+    const n = Math.round(num(a.CUST_AFFECT)), t = dcStamp(a.KUBRA_TIMESTAMP, now);
     if (t > at) at = t;
     if (!n) continue;
     out += n;
     for (const z of String(a.ZIP || "").split(/[^0-9]+/).filter(x => /^20[05]\d\d$/.test(x))) zips[z] = { out: n, name: "Washington", as_of: t };
   }
-  return { zips, total: { out, customers: DC_CUSTOMERS, percent: Math.round(out / DC_CUSTOMERS * 10000) / 100, as_of: at } };
+  return { zips, rows: d.features.length, total: { out, customers: DC_CUSTOMERS, percent: Math.round(out / DC_CUSTOMERS * 10000) / 100, as_of: at } };
 }
 
 // active alerts, each with the counties it covers (SAME codes) - warnings, watches and advisories
@@ -148,7 +159,7 @@ export function parseGrid(xml, now = new Date()) {
 export const SOURCE_TIMEOUT_MS = 6000;
 // (Dec 8, owner's screenshot: every county "?" at 2:07 PM) when the live feed fails and no last good copy is at hand, `fallback`
 // can supply the source's data in its own shape (the worker builds it from the latest stored reading); it is marked stale with its time
-export async function fetchAll(fetcher = fetch, { timeoutMs = SOURCE_TIMEOUT_MS, lastGood = null, fallback = {}, appToken = "" } = {}) {
+export async function fetchAll(fetcher = fetch, { timeoutMs = SOURCE_TIMEOUT_MS, lastGood = null, fallback = {}, appToken = "", dc = null } = {}) {
   const UA = { "User-Agent": "Local Signals (public Maryland signals)", "Accept": "application/json, application/geo+json, text/xml, text/html, */*" };
   const get = async (k, as) => {
     let timer;
@@ -170,12 +181,15 @@ export async function fetchAll(fetcher = fetch, { timeoutMs = SOURCE_TIMEOUT_MS,
       return { error: err };
     } finally { clearTimeout(timer); }
   };
-  const [o, z, w, wa, g, dcr] = await Promise.all([get("outages", "json"), get("zips", "json"), get("weather", "json"), get("water", "text"), get("grid", "text"), get("dc", "json")]);
+  const [o, z, w, wa, g, dcr] = await Promise.all([get("outages", "json"), get("zips", "json"), get("weather", "json"), get("water", "text"), get("grid", "text"),
+    // (Dec 21) the site passes its own DC reader (src/dc.js): the stored reading for pages, the live read for the 15-minute job
+    dc ? Promise.resolve().then(dc).catch(e => ({ error: String((e && e.message) || e).slice(0, 60) })) : get("dc", "json")]);
   const safe = (r, fn) => { if (r.error) return { error: r.error }; try { return { v: fn(r.data), ...(r.stale_at ? { stale_at: r.stale_at } : {}) }; } catch (e) { return { error: "unreadable" }; } };
   const snap = { outages: safe(o, parseOutages), zips: safe(z, parseZips), weather: safe(w, parseWeather), water: safe(wa, parseWater), grid: safe(g, parseGrid),
-           dc: safe(dcr, parseDc), fetched: eastern(new Date()) };
+           dc: dc ? dcr : safe(dcr, parseDc), fetched: eastern(new Date()) };
   // (Dec 14) the District rides along: its ZIPs beside Maryland's, its total as the "dc" area. If DC can't be read, Maryland is untouched.
-  if (snap.dc.v) {
+  // (Dec 21) old DC numbers stay on DC's own pages, marked with their age - never mixed in with live ones (nearby ZIPs, /api/outages)
+  if (snap.dc.v && !snap.dc.stale_at && !snap.dc.frozen_at) {
     if (snap.zips.v) Object.assign(snap.zips.v, snap.dc.v.zips);
     if (snap.outages.v) snap.outages.v.dc = snap.dc.v.total;
   }

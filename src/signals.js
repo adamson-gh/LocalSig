@@ -2,6 +2,7 @@
 // about the person asking is known or kept.
 import { COUNTIES, findCounty } from "./counties.js";
 import { SRC, when } from "./sources.js";
+import { dcOld, ageOf } from "./dc.js";
 
 const fmt = n => Number(n || 0).toLocaleString("en-US");
 
@@ -49,6 +50,11 @@ export const UTILITIES = [
   { name: "Choptank Electric", phone: "1-800-410-4790", link: "http://choptank.maps.sienatech.com/" },
   { name: "Easton Utilities", phone: "410-822-6110", link: "https://eastonutilities.com/outage-map/" },
 ];
+export const DC_REPORT = UTILITIES.filter(u => u.name === "Pepco");   // (Dec 21) the District's only power company
+const DC_NOTE = "To report an outage in Washington, DC, call Pepco at 1-877-737-2662.";
+/** (Dec 21) the District's extra lines for an answer: who to report to, and how old the numbers are when they aren't current */
+const dcMore = snap => { const at = dcOld(snap); return { note: DC_NOTE, ...(at ? { last_good_reading: at, age: ageOf(at) } : {}) }; };
+const dcAge = snap => { const at = dcOld(snap); return at ? ` These are the last good numbers, ${ageOf(at)} old: DC's feed isn't updating right now.` : ""; };
 export const REPORT_SRC = "Maryland Public Service Commission: https://psc.maryland.gov/?p=219";
 
 export function outageLevel(o) {
@@ -62,12 +68,12 @@ export function forCounty(q, snap) {
   const c = typeof q === "object" ? q : findCounty(q);
   if (!c) return null;
   const sig = [];
-  const o = snap.outages.v && snap.outages.v[c.slug];
-  const lvl = snap.outages.error ? "unknown" : outageLevel(o);
+  const o = c.dc ? snap.dc && snap.dc.v && snap.dc.v.total : snap.outages.v && snap.outages.v[c.slug];   // (Dec 21) the District stands on its own feed
+  const lvl0 = !c.dc && snap.outages.error ? "unknown" : outageLevel(o), lvl = c.dc && lvl0 === "ok" && dcOld(snap) ? "unknown" : lvl0;   // old numbers never say "all clear"
   sig.push({ kind: "power", level: lvl,
-    text: lvl === "unknown" ? "Power outage numbers couldn't be read right now." :
-      `${fmt(o.out)} of ${fmt(o.customers)} customers without power (${o.percent}%) as of ${when(o.as_of)}` + (lvl === "ok" ? ", which is normal." : "."),
-    what_to_do: lvl === "notable" || lvl === "major" ? ADVICE.power : "", if_out: ADVICE.power_out, report: UTILITIES,
+    text: lvl0 === "unknown" ? "Power outage numbers couldn't be read right now." :
+      `${fmt(o.out)} of ${fmt(o.customers)} customers without power (${o.percent}%) as of ${when(o.as_of)}` + (lvl === "ok" ? ", which is normal." : ".") + (c.dc ? dcAge(snap) : ""),
+    what_to_do: lvl === "notable" || lvl === "major" ? ADVICE.power : "", if_out: ADVICE.power_out, report: c.dc ? DC_REPORT : UTILITIES,
     source: c.dc ? SRC.dc.name : SRC.outages.name, link: c.dc ? SRC.dc.page : SRC.outages.page, as_of: o ? o.as_of : "",
     out: o ? o.out : null, customers: o ? o.customers : null, percent: o ? o.percent : null });
   for (const w of (snap.weather.v || []).filter(w => w.same.includes(c.same)).slice(0, 4))
@@ -100,7 +106,7 @@ export function forCounty(q, snap) {
     answer: status === "all clear" ? `All clear in ${c.name}: ${sig[0].text.replace(/\.$/, "")}; no weather alerts or notices that need action.`
           : status === "can't tell" ? `Local Signals can't tell for ${c.name} right now: it couldn't read ${unread.join(" and ")} data${quiet.length ? "; " + quiet.map(s => s.text.replace(/\.$/, "")).join("; ") : ""}. Check the sources linked below.`
           : `${status === "act now" ? "Act now" : "Heads up"} in ${c.name}: ${lead}.`,
-    signals: sig, checked: snap.fetched, timezone: "America/New_York", credit: c.dc ? SRC.dc.credit : SRC.outages.credit };
+    signals: sig, checked: snap.fetched, timezone: "America/New_York", credit: c.dc ? SRC.dc.credit : SRC.outages.credit, ...(c.dc ? dcMore(snap) : {}) };
 }
 
 const isDc = z => /^20[05]\d\d$/.test(z);   // (Dec 14) the District's ZIP codes: 200xx and 205xx
@@ -111,10 +117,10 @@ export function forZip(z, snap) {
   const dc = isDc(zip), feed = dc ? (snap.dc || { error: "unread" }) : snap.zips;
   const r = dc ? feed.v && feed.v.zips[zip] : feed.v && feed.v[zip];
   return { zip, name: r ? r.name : "", out: r ? r.out : 0, as_of: r ? r.as_of : "",
-    answer: feed.error ? `Outage numbers by ZIP code couldn't be read right now.` :
+    answer: (feed.error ? `Outage numbers by ZIP code couldn't be read right now.` :
       r ? `${r.out === 4 ? "1 to 4 customers" : fmt(r.out) + (r.out === 1 ? " customer" : " customers")} without power in ZIP ${zip}${r.name ? " (" + r.name + ")" : ""}${r.as_of ? " as of " + when(r.as_of) : ""}.` :
-          `No customers reported without power in ZIP ${zip} right now.`,
-    what_to_do: r && r.out >= 50 ? ADVICE.power : "", if_out: ADVICE.power_out, report: UTILITIES, ...(isDc(zip) ? { source: SRC.dc.name, link: SRC.dc.page, credit: SRC.dc.credit } : { source: SRC.zips.name, link: SRC.zips.page, credit: SRC.zips.credit }), checked: snap.fetched };
+          (dc && dcOld(snap) ? `No customers were reported without power in ZIP ${zip} at the last good reading.` : `No customers reported without power in ZIP ${zip} right now.`)) + (dc && !feed.error ? dcAge(snap) : ""),
+    what_to_do: r && r.out >= 50 ? ADVICE.power : "", if_out: ADVICE.power_out, report: dc ? DC_REPORT : UTILITIES, ...(isDc(zip) ? { ...dcMore(snap), source: SRC.dc.name, link: SRC.dc.page, credit: SRC.dc.credit } : { source: SRC.zips.name, link: SRC.zips.page, credit: SRC.zips.credit }), checked: snap.fetched };
 }
 
 export function statewide(snap) {

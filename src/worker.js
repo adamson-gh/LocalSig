@@ -6,6 +6,7 @@ import { collectWater, waterHistory, WATER_COUNTIES, WSSC_MAP, countyOfZip as co
 import { FAVICON_SVG, FAVICON_ICO, APPLE_TOUCH } from "./icons.js";
 import { COUNTIES, AREAS, findCounty } from "./counties.js";
 import { SRC, fetchAll, when, frozenSince } from "./sources.js";
+import { collectDc, readDc, liveDc, dcOld, ageOf } from "./dc.js";
 import { forCounty, forZip, statewide, ADVICE, UTILITIES, REPORT_SRC } from "./signals.js";
 import { logCall, agentOf, stats, ownerToken, isOwner, OWNER_UA, SELF_UA, BURST_UA, burstCheck } from "./log.js";
 import { collect, status as archiveStatus } from "./archive.js";
@@ -48,9 +49,9 @@ function hbGroup(origin, { slug, kicker, name, zips, snap, x, out, badgeHtml, ti
   const sky = x.sky && Date.now() - Date.parse(x.sky.hour) < 3 * 36e5 ? x.sky : null, low = Number.isFinite(x.low) ? x.low : null;
   const kind = wxKind(sky, low, warn, hour);
   // (Dec 16, the "what if the feeds break" test) the ZIP feed unreadable: no map of green dots and no "power is on across all"
-  const zipsDown = slug === "dc" ? !(snap.dc && snap.dc.v) : !!(snap.zips && snap.zips.error);
+  const zipsDown = slug === "dc" ? !(snap.dc && snap.dc.v) || (!!dcOld(snap) && !snap.dc.v.total.out) : !!(snap.zips && snap.zips.error);
   const a = zipsDown ? null : hbAroundSet(zips, zz => { const r0 = forZip(zz, snap); return r0 ? r0.out : 0; });
-  const top = h1 => hbBanner({ kind, kicker, h1, badgeHtml, sky, share, actions: acts, updated: snap.fetched ? `Updated ${when(snap.fetched).replace(/^\w{3} \w{3} \d{1,2}, /, "")} · every 15 min` : "" });
+  const top = h1 => hbBanner({ kind, kicker, h1, badgeHtml, sky, share, actions: acts, updated: updatedLine(snap, slug === "dc") });
   const around = a ? `<section class="hb-card hb-in" style="animation-delay:.04s"><div class="hb-h">${esc(title)}</div>${hbAreaSvg(a, slug, origin, ZIP_FEW)}<p style="margin:10px 0 0;font-size:15px">${esc(hbGroupLine(a, name))}</p><div class="hb-leg"><span><i style="background:#22A06B"></i>Power on</span><span><i style="background:#F59E0B"></i>Some homes out</span><span><i style="background:#CBD5E1"></i>Nearby, not in ${esc(name)}</span><span>Tap a dot for that ZIP</span></div></section>` : "";
   const side = hbSide({ origin, kind, place: name, sky, low, warn, out, zip: "", howto: out > 0 ? { url: `${origin}/help/long-outage`, title: "A long outage: where to go" } : { url: `${origin}/help/just-me`, title: "Power out, but the map shows nothing?" }, short: x.short ? shortHtml(x.short) : "", rows, water, extra: brExtra(sig), shareUrl });
   return { top, around, side, sideM: side.replace('class="hb-side hb-side-d"', 'class="hb-side hb-side-m"'), css: `<style>${HB_CSS}</style>` };
@@ -377,13 +378,23 @@ function notFound(origin, body, snap = null) {
   const h = new Headers(r.headers); h.set("x-robots-tag", "noindex");
   return new Response(r.body, { status: 404, headers: h });
 }
+// the banner's time: (Dec 21) a DC page names its last good reading when that is old, not the time the page was made
+function updatedLine(snap, dc) {
+  const old = dc ? dcOld(snap) : "";
+  return old ? `Last good reading ${when(old)}` : snap.fetched ? `Updated ${when(snap.fetched).replace(/^\w{3} \w{3} \d{1,2}, /, "")} · every 15 min` : "";
+}
+// (Dec 21) DC's pages: when its feed isn't answering or has stopped moving, the last good numbers stay up with their age
+function dcNotice(snap) {
+  const at = dcOld(snap); if (!at) return "";
+  return `<p class="stale" role="status" style="background:var(--warnbg);border-radius:8px;padding:10px 14px">${snap.dc.stale_at ? "DC's outage feed isn't answering right now." : "DC's outage numbers have stopped updating."} Outage numbers here are the last good ones, from ${esc(when(at))} (${esc(ageOf(at))} ago). If your power is out, report it to Pepco: <a href="tel:18777372662">1-877-737-2662</a>.</p>`;
+}
 function page(origin, title, body, snap, meta = {}) {
   // (Dec 6, owner: "yes") link previews in messages and posts: the page's own status, not one line for every page
   const desc = meta.desc || "Power outages, weather alerts, water notices, and grid alerts for any Maryland ZIP code or county – and what to do about each.", ogt = meta.title || title.replace(/ - Local Signals.*$/, "");
   return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="impact-site-verification" value="41c51b1c-8e54-49ec-8da0-a7804bf295c2"><!-- Impact-Site-Verification: 41c51b1c-8e54-49ec-8da0-a7804bf295c2 -->${BROWSER_JS}${THEME_JS}<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <title>${esc(title)}</title><link rel="manifest" href="${origin}/manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#1a4480"><meta name="description" content="${esc(desc)}"><meta property="og:site_name" content="Local Signals"><meta property="og:type" content="website"><meta property="og:title" content="${esc(ogt)}"><meta property="og:description" content="${esc(desc)}">${meta.url ? `<meta property="og:url" content="${esc(meta.url)}">` : ""}${meta.image ? `<meta property="og:image" content="${esc(meta.image)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">` : `<meta property="og:image" content="${origin}/apple-touch-icon.png">`}<meta name="twitter:card" content="summary"><style>${CSS}</style></head><body>
 <header><div class="in${meta.wide ? " wide" : ""}"><a class="mark" href="${origin}/">${GLYPH}<span>Local Signals</span></a><nav><a href="${origin}/">Map</a><a href="${origin}/alerts">Alerts</a><a href="${origin}/evidence">Records</a><a href="${origin}/about">About</a><a href="${origin}/agents">For agents</a></nav>${searchBar(origin, meta.hint)}</div></header>
-<main class="in${meta.wide ? " wide" : ""}">${BACK_BTN}${origin === "https://" + OLD_HOST ? MOVED_NOTE : ""}${snap && snap.outages && snap.outages.stale_at ? `<p class="stale" role="status" style="background:var(--warnbg);border-radius:8px;padding:10px 14px">The state's live outage feed isn't answering right now. Outage numbers here are from its last reading, ${esc(when(snap.outages.stale_at))}.</p>` : ""}${(() => { const fz = frozenSince(snap); return fz ? `<p class="stale" role="status" style="background:var(--warnbg);border-radius:8px;padding:10px 14px">The state's outage numbers haven't changed since ${esc(when(fz))}, so they may be out of date. If your power is out, report it to your power company.</p>` : ""; })()}${dashes(body)}</main><footer><div class="in${meta.wide ? " wide" : ""}">
+<main class="in${meta.wide ? " wide" : ""}">${BACK_BTN}${origin === "https://" + OLD_HOST ? MOVED_NOTE : ""}${meta.dc ? dcNotice(snap) : ""}${!meta.dc && snap && snap.outages && snap.outages.stale_at ? `<p class="stale" role="status" style="background:var(--warnbg);border-radius:8px;padding:10px 14px">The state's live outage feed isn't answering right now. Outage numbers here are from its last reading, ${esc(when(snap.outages.stale_at))}.</p>` : ""}${(() => { const fz = meta.dc ? "" : frozenSince(snap); return fz ? `<p class="stale" role="status" style="background:var(--warnbg);border-radius:8px;padding:10px 14px">The state's outage numbers haven't changed since ${esc(when(fz))}, so they may be out of date. If your power is out, report it to your power company.</p>` : ""; })()}${dashes(body)}</main><footer><div class="in${meta.wide ? " wide" : ""}">
 <!-- (Dec 9, owner: "The bottom of this page just all blends together") the links in three groups people can scan, then the small print -->
 <nav class="fcols" aria-label="More from Local Signals"><div><b>For you</b><a href="${origin}/alerts">Outage alerts</a><a href="${origin}/help">Help</a><a href="${origin}/ready">Outage plan</a><a href="${origin}/weekly">Weekly episode</a></div>
 <div><b>The data</b><a href="${origin}/reliability">Reliability by county</a><a href="${origin}/evidence">Outage records</a><a href="${origin}/prices">Electricity prices</a><a href="${origin}/data">Free data</a><a href="${origin}/news">The Local Signal</a></div>
@@ -391,7 +402,7 @@ function page(origin, title, body, snap, meta = {}) {
 <p class="thm noprint" role="group" aria-label="Appearance">Appearance: <button type="button" data-t="auto">Auto</button><button type="button" data-t="light">Light</button><button type="button" data-t="dark">Dark</button></p>
 <script>(function(){var p=document.querySelector(".thm");if(!p)return;function cur(){try{return localStorage.getItem("theme")||"auto"}catch(e){return"auto"}}function show(){var c=cur();p.querySelectorAll("button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.t===c?"true":"false")})}
 p.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var t=b.dataset.t;try{t==="auto"?localStorage.removeItem("theme"):localStorage.setItem("theme",t)}catch(x){}if(t==="auto")delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t;show()});show()})()</script>
-<div class="fsrc"><p>${snap ? "Checked " + esc(when(snap.fetched)) + " (Maryland time). " : ""}Outage counts come from the utilities through the State of Maryland, every 15 minutes; Local Signals keeps every reading. ${esc(SRC.outages.credit)}. ${esc(SRC.dc.credit)}. Weather: National Weather Service.</p><p>Public data only. Nothing about you is kept, unless you sign up for access or alerts, or ask for a quote.</p><p>For programs: <a href="${origin}/api/signals?county=montgomery">/api/signals?county=montgomery</a> · <a href="${origin}/api/zip?zip=21201">/api/zip?zip=21201</a> · MCP <code>${origin}/mcp</code></p><p>Local Signals ${VERSION} · independent and free</p></div></div></footer></body></html>`,
+<div class="fsrc"><p>${snap ? "Checked " + esc(when(snap.fetched)) + " (Maryland time). " : ""}Outage counts come from the utilities through the State of Maryland, every 15 minutes; Local Signals keeps every reading. ${esc(SRC.outages.credit)}. Weather: National Weather Service.</p><p>Washington, DC outage counts: ${esc(SRC.dc.credit)}. To report an outage in DC, call Pepco: <a href="tel:18777372662">1-877-737-2662</a>.</p><p>Public data only. Nothing about you is kept, unless you sign up for access or alerts, or ask for a quote.</p><p>For programs: <a href="${origin}/api/signals?county=montgomery">/api/signals?county=montgomery</a> · <a href="${origin}/api/zip?zip=21201">/api/zip?zip=21201</a> · MCP <code>${origin}/mcp</code></p><p>Local Signals ${VERSION} · independent and free</p></div></div></footer></body></html>`,
     { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=120" } });
 }
 // (Nov 27) what to do once your own power is out, and where to report it (the power company is on the bill)
@@ -536,7 +547,7 @@ ${shortHtml(dshort)}${ep && ep.video_id ? "" : epLine(origin, ep)}
   // most homes out (or an alert) show; all 24 and DC open with a tap
   const d = forCounty("dc", snap), pw = d && d.signals.find(x => x.kind === "power");
   const all = rows.map(r => ({ slug: r.slug, name: r.name, percent: r.percent, out: r.out, level: r.level })).concat(pw ? [{ slug: "dc", name: "Washington, DC", percent: pw.percent, out: pw.out, level: pw.level, dc: true }] : []);
-  const tr = r => `<tr${r.dc ? ' class="dc-row"' : ""}><td><a href="${origin}/county/${r.slug}">${esc(r.name)}</a></td><td class="num">${r.percent == null ? "?" : esc(r.percent) + "% (" + esc(Number(r.out).toLocaleString("en-US")) + ")"} ${lvl(r.level)}</td><td>${alerts(r.slug)}</td></tr>`;
+  const tr = r => `<tr${r.dc ? ' class="dc-row"' : ""}><td><a href="${origin}/county/${r.slug}">${esc(r.name)}</a></td><td class="num">${r.dc && dcOld(snap) ? `<small>${esc(ageOf(dcOld(snap)))} old: </small>` : ""}${r.percent == null ? "?" : esc(r.percent) + "% (" + esc(Number(r.out).toLocaleString("en-US")) + ")"} ${lvl(r.level)}</td><td>${alerts(r.slug)}</td></tr>`;
   const head = `<tr><th>County</th><th>Without power</th><th>Weather &amp; water alerts</th></tr>`;
   const top5 = all.slice().sort((x, y) => (Number(y.out) || 0) - (Number(x.out) || 0) || (alerts(y.slug) !== "none") - (alerts(x.slug) !== "none")).slice(0, 5);
   return `<table class="hl-t">${head}${top5.map(tr).join("")}</table>
@@ -627,12 +638,12 @@ ${(() => { const seen = new Set(), cos = slugs.flatMap(s0 => companiesOf(s0)).fi
     snap, { wide: true, desc: `${where}: ${line} ${evergreen(where, slugs)}`, url: `${origin}/town/${town.slug}` });
 }
 function countyPage(origin, r, snap, river = null, low = null, ep = null, x = {}) {
-  const co = r.county.dc ? (snap.dc && snap.dc.v ? { out: Object.values(snap.dc.v.zips || {}).reduce((a, z) => a + (z.out || 0), 0) } : null) : snap.outages && snap.outages.v && snap.outages.v[r.county.slug];
+  const co = r.county.dc ? (snap.dc && snap.dc.v && !(dcOld(snap) && !snap.dc.v.total.out) ? snap.dc.v.total : null)   /* (Dec 21) the total, not the ZIPs added up: one row can name nine ZIPs */ : snap.outages && snap.outages.v && snap.outages.v[r.county.slug];
   const cout = co ? co.out || 0 : 0, czips = r.county.dc ? DC_ZIPS : (ZIPS_BY_COUNTY[r.county.slug] || []).map(z => z[0]);
   // (Dec 15, owner: "is it supposed to be normal when that many are out?") no "Normal" label: the count and the county's share, amber
   // as soon as any ZIP has a real outage (25+), red at the county's "act now"
   const hot = czips.some(zp => ((forZip(zp, snap) || {}).out || 0) >= ZIP_FEW), cpct = co && Number.isFinite(+co.percent) ? +co.percent : null;
-  const cline = `${fmtN(cout)} ${cout === 1 ? "home" : "homes"} out${cpct !== null ? ` · ${cpct < 0.01 ? "under 0.01" : cpct}% of the county` : ""}`;
+  const cline = `${fmtN(cout)} ${cout === 1 ? "home" : "homes"} out${cpct !== null ? ` · ${cpct < 0.01 ? "under 0.01" : cpct}% of ${r.county.dc ? "customers" : "the county"}` : ""}`;
   // (Dec 15, owner: the ZIP page's principles on the county page) share in the corner, Report an outage and Get alerts in the banner,
   // the weather / frost / water / grid rows and the water main heads-up in the side panel's weather card
   const csig = r.signals, crow = (label, s0, okWord) => !s0 ? "" : `<div><span>${label}</span><span style="text-align:right">${s0.level === "ok" ? `<b style="color:var(--ok)">${okWord}</b>` : s0.level === "unknown" ? `<span style="color:var(--mute)">Can't tell</span>` : `<a href="${esc(s0.link)}" rel="noopener" style="color:var(--warn);font-weight:700">${esc(short(s0.text.replace(/^WSSC Water: /, ""), 70))}</a>`}</span></div>`;
@@ -648,7 +659,7 @@ ${r.signals.filter(s => s.kind === "power").map(s => `<div class="card">${lvl(s.
 ${s.what_to_do ? `<p class="todo"><b>What to do:</b> ${esc(s.what_to_do)}</p>` : ""}${s.kind === "power" && (s.level === "notable" || s.level === "major") ? outBlock() : ""}<div class="src">Source: <a href="${esc(s.link)}" rel="noopener">${esc(s.source)}</a></div></div>`).join("")}
 ${r.signals.some(s => s.kind === "power" && (s.level === "notable" || s.level === "major")) ? "" : `<details class="card"><summary><b>If your power goes out</b></summary>${outBlock(null)}</details>`}
 ${(() => {   // (Dec 13, owner: "we haven't really utilized the county pages") Be ready, every ZIP code linked with its live count, the questions
-  const err = r.county.dc ? !(snap.dc && snap.dc.v) : !!(snap.zips && snap.zips.error);
+  const err = r.county.dc ? !(snap.dc && snap.dc.v) || !!dcOld(snap) : !!(snap.zips && snap.zips.error);
   const zips = (ZIPS_BY_COUNTY[r.county.slug] || []).map(([zp, pl]) => { const f = forZip(zp, snap); return { zip: zp, place: (f && f.name) || pl || "", out: (f && f.out) || 0 }; })
     .sort((a, b) => (b.out - a.out) || a.zip.localeCompare(b.zip));
   const x = countyExtras({ origin, esc, county: r.county, zips, cos: companiesOf(r.county.slug), err });
@@ -656,8 +667,8 @@ ${(() => {   // (Dec 13, owner: "we haven't really utilized the county pages") B
 ${r.county.dc ? "" : historyBox(origin, r.county)}${"" /* (Dec 14) the District's history comes once its readings build up */}
 ${townsLine(origin, r.county.slug)}
 ${(() => { const zips = (ZIPS_BY_COUNTY[r.county.slug] || []).map(([zp]) => ({ zip: zp, out: ((forZip(zp, snap) || {}).out) || 0 }));
-  const x = countyExtras({ origin, esc, county: r.county, zips, cos: companiesOf(r.county.slug), err: r.county.dc ? !(snap.dc && snap.dc.v) : !!(snap.zips && snap.zips.error) }); return x.faq + x.ld; })()}
-<p class="src">${r.county.slug === "montgomery" || r.county.slug === "prince-georges" ? "" : "Water notices: Local Signals reads WSSC Water (Montgomery and Prince George's) only - check your own water utility. "}JSON: <a href="${origin}/api/signals?county=${r.county.slug}">/api/signals?county=${r.county.slug}</a></p></div>${hb.side}</div>`, snap, { wide: true, desc: `${r.county.name}: ${r.answer} ${evergreen(r.county.name + ", MD", [r.county.slug])}`, url: `${origin}/county/${r.county.slug}` });
+  const x = countyExtras({ origin, esc, county: r.county, zips, cos: companiesOf(r.county.slug), err: r.county.dc ? !(snap.dc && snap.dc.v) || !!dcOld(snap) : !!(snap.zips && snap.zips.error), total: r.county.dc && snap.dc && snap.dc.v ? snap.dc.v.total.out : null }); return x.faq + x.ld; })()}
+<p class="src">${r.county.slug === "montgomery" || r.county.slug === "prince-georges" ? "" : "Water notices: Local Signals reads WSSC Water (Montgomery and Prince George's) only - check your own water utility. "}JSON: <a href="${origin}/api/signals?county=${r.county.slug}">/api/signals?county=${r.county.slug}</a></p></div>${hb.side}</div>`, snap, { wide: true, dc: !!r.county.dc, desc: `${r.county.name}: ${r.answer} ${evergreen(r.county.dc ? "Washington, DC" : r.county.name + ", MD", [r.county.slug])}`, url: `${origin}/county/${r.county.slug}` });
 }
 // (Dec 4, owner: "Pick A") the ZIP page is the hub: what's happening now, how reliable power has been, the last 30 days, proof, alerts
 const placeOf = zip => { for (const [slug, zs] of Object.entries(ZIPS_BY_COUNTY)) { const f = zs.find(x => x[0] === zip); if (f) return { county: AREAS.find(c => c.slug === slug) || null, place: f[1] || "" }; } return { county: null, place: "" }; };
@@ -671,7 +682,8 @@ fetch("/alerts/email",{method:"POST",headers:{"content-type":"application/json"}
 .then(function(r){return r.json()}).then(function(j){m.textContent=j.error||"Check your email - we sent you a link to tap. Not there in a minute? Look in spam."}).catch(function(){m.textContent="Not saved - please try again."})})})()</script>`;
 }
 function zipPage(origin, z, snap, x = {}) {
-  const zErr = /^20[05]\d\d$/.test(z.zip) ? !(snap.dc && snap.dc.v) : !!snap.zips.error;   // (Dec 14) a District ZIP reads its own feed
+  const inDc = /^20[05]\d\d$/.test(z.zip);   // (Dec 14) a District ZIP reads its own feed; (Dec 21) an old zero isn't "power on"
+  const zErr = inDc ? !(snap.dc && snap.dc.v) || (!!dcOld(snap) && !z.out) : !!snap.zips.error;
   const zip = esc(z.zip), c = x.county, place = z.name || x.place || "", h = x.hist, rel = x.rel;
   const ongoing = h && h.recent && h.recent[0] && z.out > 0 && h.recent[0].end === h.to ? h.recent[0] : null;
   const st = zErr ? ["#565c65", SVGI.bolt, "Outage numbers can't be read right now"] : z.out >= 1000 ? ["#b50909", SVGI.bolt, "Major outage"]
@@ -739,7 +751,7 @@ function zipPage(origin, z, snap, x = {}) {
   const hbTop = hbBanner({ kind: hbK, kicker: c ? `Your area · ${c.name}` : "Your area",
     kickerHtml: `Your area${c ? ` · <a href="${origin}/county/${c.slug}" style="color:inherit">${esc(c.name)}</a>` : ""}${town ? ` · <a href="${origin}/town/${town.slug}" style="color:inherit">All of ${esc(town.name)}</a>` : ""}`, h1: "%%H1%%", badgeHtml: hbBadge(z.out, zErr, ZIP_FEW), sky: hbSky,
     share: shareIcon(shareText, `${origin}/zip/${z.zip}`), actions: etaHtml + hbActions({ origin, zip: z.zip, cos: companiesOf(c ? c.slug : ""), alerts: hbAlerts, out: z.out >= ZIP_FEW, quiet: !(z.out > 0) }),
-    updated: snap.fetched ? `Updated ${when(snap.fetched).replace(/^\w{3} \w{3} \d{1,2}, /, "")} · every 15 min` : "" });
+    updated: updatedLine(snap, inDc) });
   const hbAroundHtml = hbA && hbA.pts.length > 1 ? `<section class="hb-card hb-in" style="animation-delay:.04s"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap"><div class="hb-h" style="margin:0">Around you</div><span class="src" style="margin:0">Is it just you, or the neighborhood?</span></div>
 ${hbAreaSvg(hbA, c ? c.slug : "", origin, ZIP_FEW)}<p style="margin:10px 0 0;font-size:15px">${esc(hbAreaLine(hbA))}</p><div class="hb-leg"><span><i style="background:#22A06B"></i>Power on</span><span><i style="background:#F59E0B"></i>Some homes out</span><span><i style="background:#14213D"></i>You</span><span>Tap a dot for that ZIP</span></div></section>` : "";
   const hbRowsHtml = `${row("Weather alerts", sig.find(s0 => s0.kind === "weather"), "None")}${frostLine(x.low) ? `<div><span>${nightOf(mdDay(Date.now()))}</span><span style="text-align:right">${esc(frostLine(x.low))}</span></div>` : ""}${row("Water (WSSC)", water, "None")}${row("Grid (PJM)", sig.find(s0 => s0.kind === "grid"), "Normal")}`;
@@ -790,7 +802,7 @@ ${(() => {   // (Dec 13) the questions people search, from this ZIP's own number
   const f = zipFaq({ origin, esc, zip: z.zip, place: AKA[z.zip] || place, countyName: c ? c.name : "", cos: companiesOf(c ? c.slug : ""),
     typical: d && d.typical ? `Significant outages in ${place || "ZIP " + z.zip} have usually lasted about ${dur(d.typical)}, with ${d.outages} of them ${/^(in |a year)/.test(d.span) ? d.span : "in " + d.span}.` : "",
     last: e0 ? `${ongoing && e0.start === ongoing.start ? "One is going on now; it started" : "The most recent started"} ${mdWhen(e0.start).replace(/, \d{4},/, ",")}${ongoing && e0.start === ongoing.start ? "" : `, lasted ${dur(e0.hours)}`} and reached ${cust(e0.peak)} out at once.` : "",
-    now: zErr ? "" : z.out > 0 ? `Yes, ${cust(z.out)} without power right now.` : "No, no customers are reported without power right now." });
+    now: zErr || (inDc && dcOld(snap)) ? "" : z.out > 0 ? `Yes, ${cust(z.out)} without power right now.` : "No, no customers are reported without power right now." });
   return `<style>${ZQ_CSS}</style>${f.html}${f.ld}`; })()}
 ${"" /* (Dec 15, owner's printout) the 30-day chart and recent outages below the questions */}${h && h.readings ? `<h2>Last 30 days</h2><div>${dailyChart(h.daily)}</div>
 ${worst && worst.max ? `<p class="src">Worst day: ${esc(mdDate(worst.d + "T12:00:00Z"))}, ${esc(cust(worst.max))} out at once.</p>` : ""}
@@ -801,7 +813,7 @@ ${recent.length ? `<table><tr><th>Started</th><th>Lasted</th><th style="text-ali
 <a class="act" rel="nofollow" href="${origin}/evidence?for=${zip}">${SVGI.doc}<span><b>Need proof of an outage?</b><small>A printable record for a claim or complaint</small></span></a>
 <a class="act" href="${origin}/alerts">${SVGI.bell}<span><b>Know when your fridge and Wi-Fi lose power</b><small>An alert when it goes out, and when it's back</small></span></a>
 ${zipBox(origin, "Check another ZIP code", "ZIP, town or county", "box-zip")}
-<p class="src">Source: <a href="${esc(z.link)}" rel="noopener">${esc(z.source)}</a>. Counts are by ZIP code, not any one address.</p>${colHtml ? `<div class="hb-side-m" style="margin-top:18px">${colHtml}</div>` /* (Dec 17, owner: "Not seeing new ad on phone") the right column is hidden on a phone, so its card goes at the foot of the page there */ : ""}</div>${colHtml ? hbSideHtml.replace(/<\/aside>\s*$/, colHtml + "</aside>").replace('<aside class="hb-side hb-side-d">', '<aside class="hb-side hb-side-d" style="align-self:stretch">') : hbSideHtml}</div>`, snap, { wide: true, desc: `${shareText} ${evergreen(place ? `${place}, MD ${z.zip}` : `ZIP ${z.zip}`, c ? [c.slug] : [])}`, url: `${origin}/zip/${z.zip}`, image: card ? `${origin}/og/zip/${z.zip}.png?v=${Math.floor(Date.now() / 18e5)}` : null });
+<p class="src">Source: <a href="${esc(z.link)}" rel="noopener">${esc(z.source)}</a>. Counts are by ZIP code, not any one address.</p>${colHtml ? `<div class="hb-side-m" style="margin-top:18px">${colHtml}</div>` /* (Dec 17, owner: "Not seeing new ad on phone") the right column is hidden on a phone, so its card goes at the foot of the page there */ : ""}</div>${colHtml ? hbSideHtml.replace(/<\/aside>\s*$/, colHtml + "</aside>").replace('<aside class="hb-side hb-side-d">', '<aside class="hb-side hb-side-d" style="align-self:stretch">') : hbSideHtml}</div>`, snap, { wide: true, dc: inDc, desc: `${shareText} ${evergreen(place ? `${place}, ${inDc ? "DC" : "MD"} ${z.zip}` : `ZIP ${z.zip}`, c ? [c.slug] : [])}`, url: `${origin}/zip/${z.zip}`, image: card ? `${origin}/og/zip/${z.zip}.png?v=${Math.floor(Date.now() / 18e5)}` : null });
 }
 // (Dec 15, owner: "make these look more like the newest design") a help guide in the new look: its heading and first line become the
 // banner; numbered steps become cards with a navy number; the Be ready band and cards get the rounded, quieter style
@@ -1328,6 +1340,7 @@ function aboutPage(origin, snap) {
   return page(origin, "About Local Signals", `<h1>About &amp; sources</h1>
 <p>Local Signals puts Maryland's public signals in one place, with plain advice. It reads these sources and links back to each:</p>
 <div class="card"><b>Power outages</b>: ${esc(SRC.outages.name)}. The utilities send their numbers every 15 minutes; counties and ZIP codes. <a href="${SRC.outages.page}">State outage map</a>. Data: State of Maryland.</div>
+<div class="card"><b>Washington, DC power outages</b>: Pepco's outages by ZIP code, published by DC GIS and read every 15 minutes. If DC's feed stops, the last good numbers stay up with their age. ${esc(SRC.dc.credit)}. To report an outage, call Pepco: <a href="tel:18777372662">1-877-737-2662</a>.</div>
 <div class="card"><b>Weather alerts</b>: National Weather Service warnings, watches and advisories, by county. <a href="https://www.weather.gov/">weather.gov</a></div>
 <div class="card"><b>Water notices</b>: WSSC Water's live notices (Montgomery and Prince George's). <a href="${SRC.water.page}">wsscwater.com/news</a></div>
 <div class="card"><b>Water main break heads-up</b>: the Potomac's water temperature near Washington, DC (USGS gauge 01646500, public domain), read every 6 hours. WSSC Water says water main breaks rise a few days after the river hits a new low for the season (since Oct 1); when it does, Montgomery and Prince George's pages say so for 5 days. Local Signals' own break records check how often that holds. <a href="https://waterdata.usgs.gov/monitoring-location/USGS-01646500/">USGS gauge</a></div>
@@ -1382,7 +1395,7 @@ const handler = {
   async scheduled(event, env, ctx, fetcher) {
     // (Dec 4) every 15 minutes: outage alerts from the live feed; at :17 each hour: the archive pull (src/archive.js)
     if (event && event.cron === "*/15 * * * *") {
-      ctx.waitUntil(fetchAll(fetcher || fetch, { appToken: env && env.SOCRATA_TOKEN || "" }).then(async snap => { await alertCheck(env, snap); await emailCheck(env, snap).catch(() => null); await storeDc(env, snap).catch(() => null); }));   // (Dec 9) and by email
+      ctx.waitUntil(fetchAll(fetcher || fetch, { appToken: env && env.SOCRATA_TOKEN || "", dc: () => collectDc(env, { fetcher: fetcher || fetch }) }).then(async snap => { await alertCheck(env, snap); await emailCheck(env, snap).catch(() => null); }));   // (Dec 9) and by email
       // (Dec 6, owner: "yes") WSSC's break map, every 30 minutes
       if (new Date(event.scheduledTime || Date.now()).getUTCMinutes() % 30 < 15 && env && env.DB)
         ctx.waitUntil(collectWater(env, { fetcher: fetcher || fetch }).catch(e => env.DB.prepare("INSERT INTO collector_runs (ts, name, status, detail) VALUES (?, 'water', 'error', ?)")
@@ -1447,7 +1460,7 @@ const handler = {
     // (Dec 8) the snapshot is kept at the edge for a minute (most page views read it instantly), and each source's last good
     // copy for an hour - a slow feed falls back to it after SOURCE_TIMEOUT_MS instead of holding the page (sources.js)
     const snapFn = async () => (snap = snap || (fetcher ? await fetchAll(fetcher, { timeoutMs: 6000 }) :
-      await cachedJson(ctx, `${origin}/__snap`, () => fetchAll(fetch, { lastGood: lastGoodStore(origin, ctx), fallback: archiveFallback(env), appToken: env && env.SOCRATA_TOKEN || "" }),
+      await cachedJson(ctx, `${origin}/__snap`, () => fetchAll(fetch, { lastGood: lastGoodStore(origin, ctx), fallback: archiveFallback(env), appToken: env && env.SOCRATA_TOKEN || "", dc: () => env && env.DB ? readDc(env) : liveDc() }),
         v => v.outages && (v.outages.error || v.outages.stale_at) ? 10 : 60)));
     const latestEp = async () => env && env.DB ? cachedJson(ctx, `${origin}/__ep`, async () => ({ v: (await episodes(env, 1))[0] || null }), 900).then(x => x && x.v ? { day: x.v.day, video_id: x.v.video_id || null, title: x.v.title || "" } : null).catch(() => null) : null;   // (Dec 11) for epLine; (Dec 12) the home page's weekly card
     if (path === "/e" && request.method === "POST") return browserError(request, env);   // (Dec 11) browser script errors - errors.js
@@ -2043,13 +2056,4 @@ ${EPISODE_JS}`, null, { desc: eps.length ? `Local Signals Weekly, ${md(eps[0].da
     return notFound(origin, `<h1>Not found</h1><p><a href="${origin}/">Maryland counties</a></p>`);
   },
 };
-// (Dec 14, owner: "Go" - add DC) keep each District reading (the total, and the ZIPs with customers out) for DC history later
-export async function storeDc(env, snap) {
-  const v = snap && snap.dc && snap.dc.v;
-  if (!env || !env.DB || !v) return 0;
-  const ts = new Date().toISOString().slice(0, 16) + "Z", zs = Object.entries(v.zips);
-  await env.DB.batch([env.DB.prepare("INSERT OR IGNORE INTO dc_time (ts_utc, total, as_of) VALUES (?, ?, ?)").bind(ts, v.total.out, v.total.as_of || null),
-    ...zs.map(([z, r]) => env.DB.prepare("INSERT OR IGNORE INTO dc_zip (ts_utc, zip, outages) VALUES (?, ?, ?)").bind(ts, z, r.out))]);
-  return zs.length;
-}
 export default handler;

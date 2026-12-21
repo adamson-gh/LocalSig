@@ -1,4 +1,13 @@
 # Changelog
+## 0.45.0 - 2026-12-21
+- Washington, DC under the terms DC GIS (OCTO) approved: its Pepco layer is read once every 15 minutes by the scheduled job, 1,000 records at most a call (the layer's own limit; the approval allows 2,000). Pages, the API and agents show the stored reading, so a visit never reaches DC's server. Before, each Cloudflare location read it itself.
+- Failover: the last good reading is kept with no time limit. After two missed reads, or 3 hours without Pepco's own time moving, DC's pages say the numbers are the last good ones, from when and how old, and to report an outage to Pepco. An old zero reads "can't be read", never "no outages". A reply that is down, an error, a web page, cut off or missing a column is logged (collector_runs `dc`) and never stored. The layer lists only ZIP codes with outages, so an empty list counts as no outages only after 4 reads in a row.
+- Fixed: a failed DC read while Maryland's worked could send "Power back" to someone watching a DC ZIP code. An unread or old feed now changes no alert.
+- Fixed: DC's times ran 5 hours ahead ("as of 4:00 PM" at 11 AM); the layer keeps UTC clock times as Eastern ones.
+- Fixed: the District page added a row naming several ZIP codes once for each (73 homes out for 49).
+- Fixed: DC's moving time hid the notice that Maryland's numbers had stopped changing; the District page couldn't be read when Maryland's feed was down; DC descriptions said "MD".
+- Credit on every page: "Data retrieved from Open Data DC catalog (https://opendata.dc.gov)", with Pepco's number to report an outage. DC answers list Pepco only.
+- /health/report flags DC after an hour without a good read, with the reason.
 ## 0.44.7 - 2026-12-20
 - Search Console reported "Not found (404)". Every page in the sitemap answers 200, and the site's own links all work. The 404s are the not-found pages that answer 404 since Dec 16 (Google listed them as "Soft 404" before). One more: a bare /zip - the search boxes' address, which a crawler can visit with nothing typed - now goes to the home page instead of a not-found page.
 ## 0.44.6 - 2026-12-20

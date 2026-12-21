@@ -114,6 +114,7 @@ check("every source down: still answers, saying what couldn't be read (never 'al
 { down = false; const { whereTo } = await import("../src/worker.js"); const { parseDc } = await import("../src/sources.js");
   const p = parseDc({ features: [{ attributes: { ZIP: "20001, 20002", CUST_AFFECT: 12, KUBRA_TIMESTAMP: 0 } }, { attributes: { ZIP: "20020", CUST_AFFECT: 46 } }, { attributes: { ZIP: "20011", CUST_AFFECT: 0 } }] });
   check("DC: a row naming two ZIPs counts for each, once in the total; zero rows left out", p.zips["20001"].out === 12 && p.zips["20002"].out === 12 && p.zips["20020"].out === 46 && !p.zips["20011"] && p.total.out === 58 && p.total.percent > 0, p);
+  check("DC: the State being down doesn't hide it, and its page counts the total once", /58 homes out/.test(await (await call("/county/dc")).text()));
   check("DC: search finds the District", whereTo("DC") === "/county/dc" && whereTo("Washington, DC") === "/county/dc" && whereTo("District of Columbia") === "/county/dc" && whereTo("Washington") === "/county/washington" && whereTo("Washington County") === "/county/washington");
   const z = await (await call("/zip/20020")).text();
   check("DC ZIP page: live count from DC GIS, Pepco's number, credited to Open Data DC", /46/.test(z) && /District of Columbia/.test(z) && /1-877-737-2662/.test(z) && /Open Data DC/.test(z), (z.match(/<h1[^]*?<\/h1>/) || [""])[0]);

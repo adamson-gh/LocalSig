@@ -273,8 +273,17 @@ sump pour/pump, drain rake. Several takes of one shot rotate by day. A new tip g
   where the community is that ZIP's main area; it leads the ZIP page's title and heading, and whereTo() finds it. Multi-ZIP towns
   stay in RAW (their own /town page).
 - **Washington, DC (Dec 14).** `DC` in counties.js (not in COUNTIES), `DC_ZIPS` in zipcounty.js, `SRC.dc` / `parseDc` in sources.js
-  (DC GIS PepcoPowerOutages2020 layer 1; customers 345,579 from the DC PSC). Readings stored by storeDc (dc_time, dc_zip) every 15 min.
-  Not yet: DC on the map, DC history and reliability. Dominion and NOVEC asked by email (Dec 14) about Northern Virginia.
+  (DC GIS PepcoPowerOutages2020 layer 1; customers 345,579 from the DC PSC). Not yet: DC history and reliability.
+  **Terms (DC GIS approved Dec 21):** read every 15 minutes, 2,000 records a call at most, credit "Data retrieved from Open Data DC catalog
+  (https://opendata.dc.gov)", tell people to report outages to Pepco. There is no Open Data DC copy of this layer, and it can change
+  without notice. **One reader:** collectDc in src/dc.js, run by the 15-minute job; everything else uses readDc (the stored reading,
+  dc_time / dc_zip). Never add a second live read.
+  **When it fails:** nothing is stored, the reason goes to collector_runs `dc`, and DC's pages keep the last good numbers with their age
+  (after 35 minutes, or when Pepco's time hasn't moved for 3 hours). An old zero shows as "can't be read". Alerts don't change on old
+  numbers. An empty list is believed after 4 reads in a row, because the layer lists only ZIPs with outages. /health/report flags an
+  hour without a good read. If the reason is a missing column or HTTP 404, the layer changed: open its page, fix `SRC.dc` / `parseDc`.
+  **Its times** are UTC clock times stored as Eastern (4-5 hours ahead); dcStamp puts them right. Test: test/test_dc.mjs.
+  Dominion and NOVEC asked by email (Dec 14) about Northern Virginia.
 - **Card looks.** The embed page offers `CARD_LOOKS` (worker.js); add a look there. Previews use `?preview=1` and are not logged.
 - **HOA cards.** Card views are logged as `widget:<zip>` and taps through as `?ref=card-<zip>`; `/stats` lists `cards`
   and `card_taps` per ZIP (a ZIP is a public area, not a person).

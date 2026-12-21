@@ -34,8 +34,8 @@ export function townFaq({ origin, esc, town, cos = [], now = "" }) {
 
 /** (Dec 13, owner: "we haven't really utilized the county pages") every ZIP code in the county, linked, with its live count; and the
  * county's questions. zips: [{ zip, place, out }] already sorted. */
-export function countyExtras({ origin, esc, county, zips = [], cos = [], err = false }) {
-  const outZ = zips.filter(z => z.out > 0), total = outZ.reduce((a, z) => a + z.out, 0);
+export function countyExtras({ origin, esc, county, zips = [], cos = [], err = false, total: whole = null }) {
+  const outZ = zips.filter(z => z.out > 0), total = whole ?? outZ.reduce((a, z) => a + z.out, 0);
   const grid = `<section class="card"><h2>Every ZIP code in ${esc(county.name)}</h2><p class="src">${zips.length} ZIP codes. Tap one for how long outages there usually last, its last 30 days and alerts.</p>
 ${(() => {   // (Dec 16, owner: "do them next" - show some, the rest on a tap) ZIP codes with outages show; the full list opens
   const li = z => `<li><a href="${origin}/zip/${z.zip}"><b>${esc(z.zip)}</b> ${esc(z.place || "")}${!err && z.out > 0 ? ` <span class="cz-out">${z.out === 4 ? "1–4" : esc(String(z.out))} out</span>` : ""}</a></li>`;

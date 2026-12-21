@@ -44,6 +44,14 @@ export function readSubscribe(b) {
 
 /** Where things stand for one place in a feed snapshot -> {out: bool, n, pct} or null if the feed couldn't be read. */
 export function status(p, snap) {
+  // (Dec 21) the District reads its own feed: when that isn't current, nothing is known - before this, a failed DC read with Maryland's
+  // working looked like zero out and could send "Power back"
+  if (p.key === "dc" || (p.kind === "zip" && /^20[05]\d\d$/.test(p.key))) {
+    const d = snap && snap.dc;
+    if (!d || !d.v || d.stale_at || d.frozen_at) return null;
+    if (p.kind === "zip") { const z = d.v.zips[p.key]; return { out: !!(z && z.out >= ZIP_MIN), n: z ? z.out : 0, name: z && z.name }; }
+    return { out: notable(d.v.total), n: d.v.total.out, pct: d.v.total.percent };
+  }
   if (p.kind === "zip") {
     if (!snap || !snap.zips || snap.zips.error) return null;
     const z = (snap.zips.v || {})[p.key];

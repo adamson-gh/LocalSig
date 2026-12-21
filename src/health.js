@@ -8,7 +8,7 @@ import { PRODUCTS } from "./products.js";
 import { errorFacts } from "./errors.js";
 
 // how long each job may go without a success before it's late (hours)
-export const LATE = { outage_archive: 2, water: 2, river: 8, forecast: 8, prices: 36, reliability: 30 };
+export const LATE = { outage_archive: 2, water: 2, river: 8, forecast: 8, prices: 36, reliability: 30, dc: 1 };
 const H = 36e5;
 
 /** Pure: the facts -> [{name, ok, detail}] (ok false = needs the owner). */
@@ -20,6 +20,8 @@ export function judge(f, now = Date.now()) {
   lateItem("outage_archive", f.last_reading, LATE.outage_archive, "newest outage reading");
   lateItem("reliability", f.reliability_computed, LATE.reliability, "reliability numbers worked out");
   for (const n of ["water", "river", "forecast"]) lateItem(n, f.runs[n], LATE[n], n + " collector succeeded");
+  // (Dec 21) DC GIS can change its layer without notice: an hour without a good read needs a look, with the reason it failed
+  if ("dc" in f.runs) out.push({ name: "dc", ok: age(f.runs.dc) <= LATE.dc, detail: `Washington, DC outage feed: last good read ${hrs(age(f.runs.dc))}` + (age(f.runs.dc) > LATE.dc && f.dc_why ? ` - ${f.dc_why}` : "") });
   if (f.prices_on) lateItem("prices", f.runs.prices, LATE.prices, "electricity prices checked");
   out.push({ name: "email", ok: !f.email_errors_24h, detail: f.email_errors_24h ? `${f.email_errors_24h} email(s) couldn't be sent in the last day` : "no email failures" });
   out.push({ name: "email_cap", ok: f.email_subs < MAX_EMAIL_SUBS * 0.85, detail: `${f.email_subs} of ${MAX_EMAIL_SUBS} email alert addresses` });
@@ -45,10 +47,11 @@ export async function healthFacts(env) {
   const failed = { n: 0, first: "" };
   const one = async (sql, ...a) => { try { return (await env.DB.prepare(sql).bind(...a).first()) || {}; } catch (e) { failed.n++; failed.first = failed.first || String(e && e.message || e).slice(0, 160); return {}; } };
   const runs = {};
-  for (const n of ["water", "river", "forecast", "prices"]) runs[n] = (await one("SELECT max(ts) t FROM collector_runs WHERE name = ? AND status = 'ok'", n)).t || null;
+  for (const n of ["water", "river", "forecast", "prices", "dc"]) runs[n] = (await one("SELECT max(ts) t FROM collector_runs WHERE name = ? AND status = 'ok'", n)).t || null;
   const facts = { last_reading: (await one("SELECT max(ts_utc) t FROM outage_time")).t || null, reliability_computed: (await one("SELECT max(computed) t FROM reliability")).t || null, runs,
     prices_on: !!env.EIA_KEY, email_errors_24h: (await one("SELECT count(*) n FROM collector_runs WHERE name = 'email' AND status = 'error' AND ts >= ?", new Date(Date.now() - 864e5).toISOString())).n || 0,
     email_subs: (await one("SELECT count(*) n FROM email_subs")).n || 0, sponsors_waiting: (await one("SELECT count(*) n FROM sponsor_requests WHERE status = 'pending'")).n ?? null, outreach_waiting: (await one("SELECT count(*) n FROM outreach WHERE status = 'proposed'")).n ?? null, alert_subs: (await one("SELECT count(*) n FROM alert_subs")).n || 0, calls_rows: (await one("SELECT count(*) n FROM calls")).n || 0, errors: await errorFacts(env) };
+  facts.dc_why = (await one("SELECT detail d FROM collector_runs WHERE name = 'dc' AND status <> 'ok' ORDER BY ts DESC LIMIT 1")).d || "";
   facts.query_errors = failed.n; facts.query_error = failed.first;
   return facts;
 }
