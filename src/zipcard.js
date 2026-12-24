@@ -40,7 +40,7 @@ export function cardHtml({ origin, esc, zip, names = {}, card, rel, now = Date.n
   const left = Math.max(0, s.record - s.days);
   const pct = s.record ? Math.max(2, Math.min(100, Math.round(s.days / s.record * 100))) : 100;
   const head = s.outNow ? `<p class="zc-k" style="color:var(--bad)">Streak</p><p class="zc-big">0 days</p><p class="zc-sub">Power's out here now - a new streak starts when it's back.</p>`
-    : `<p class="zc-k">Streak</p><p class="zc-big">${esc(plural(s.days, "day"))}</p><p class="zc-sub">${s.none ? `without an outage in ${esc(zip)} since records began ${esc(mdShort(s.began))}` : `without an outage in ${esc(zip)}`}</p>`;
+    : `<p class="zc-k">Streak</p><p class="zc-big">${esc(plural(s.days, "day"))}</p><p class="zc-sub">${s.none ? `without a big outage in ${esc(zip)} since records began ${esc(mdShort(s.began))}` : `without a big outage in ${esc(zip)}`}</p>`;
   const goal = s.outNow || s.none ? "" : left ? `${esc(plural(left, "more day"))} to tie the record` : "This is the longest quiet stretch on record here";
   const sq = s.squares.map(x => `<i style="background:${x.before ? "var(--line)" : x.out ? "#c05600" : "#70b77e"}"></i>`).join("");
   const nOut = s.squares.filter(x => x.out).length;
@@ -77,6 +77,6 @@ ${near}
 ${goal ? `<div><div class="zc-bar"><i style="width:${pct}%"></i></div><p class="zc-sub" style="font-size:14px">${goal}</p></div>` : ""}
 <div><div class="zc-leg" style="justify-content:space-between;margin-bottom:6px"><span>Last 30 days</span><span>today</span></div>
 <div class="zc-sq" role="img" aria-label="Last 30 days: significant outages on ${nOut} ${nOut === 1 ? "day" : "days"}">${sq}</div>
-<div class="zc-leg" style="margin-top:6px"><span><i style="background:#70b77e"></i>Power on</span><span><i style="background:#c05600"></i>An outage</span>${s.squares.some(x => x.before) ? `<span><i style="background:var(--line)"></i>Before records began</span>` : ""}</div></div></section>
+<div class="zc-leg" style="margin-top:6px"><span><i style="background:#70b77e"></i>Power on</span><span><i style="background:#c05600"></i>A big outage (${SIGNIFICANT}+ homes)</span>${s.squares.some(x => x.before) ? `<span><i style="background:var(--line)"></i>Before records began</span>` : ""}</div></div></section>
 ${report}${between ? `<div class="zc-rdy">${between}</div>` : ""}</div></div>`;   // (Dec 15, owner's printout) the streak and "stacks up" side by side on a computer; Be ready after them. (Dec 16, owner: "not filled in properly") the streak keeps its own height and Be ready fills the rest of the column, so both columns end together
 }

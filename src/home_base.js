@@ -175,13 +175,17 @@ export const HB_CSS = `.wide{max-width:1180px}
 @keyframes hbping{0%{box-shadow:0 0 0 0 rgba(245,158,11,.55)}100%{box-shadow:0 0 0 10px rgba(245,158,11,0)}}.hb-hot{animation:hbping 1.8s ease-out 3}
 @media (prefers-reduced-motion:reduce){.hb-in,.hb-hot{animation:none}.hb{transition:none}}`;
 
+// (Dec 24, owner's screenshot: a snowflake next to "58° · Rain") the small icon by the temperature shows the sky right now;
+// the big background one keeps the page's weather (a winter advisory still feels like snow)
+const SKY_KIND = { Snow: "snow", Rain: "rain", Fog: "cloudy", Cloudy: "cloudy", "Partly cloudy": "cloudy" };
+const skyNow = (sky, kind) => { const w = skyWords(sky); if (/thunder/i.test(String((sky && sky.wx) || ""))) return "storm"; if (w === "Clear") { const h = +new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour: "numeric", hourCycle: "h23" }).format(new Date()); return h < 6 || h >= 17 ? "night" : "clear"; } return SKY_KIND[w] || kind; };
 /** The banner. h1 is the page's own heading, passed in whole. */
 // (Dec 15, owner: "yes") share: the share button for the top-right corner; actions: buttons under the badge (Report an outage, Get alerts)
 export function banner({ kind, kicker, kickerHtml = "", h1, badgeHtml, sky, updated, share = "", actions = "" }) {
   const W = WX[kind] || WX.clear, sw = sky && (Number.isFinite(sky.temp_f) || skyWords(sky));
   return `<section class="hb" style="background:${W.band}">${wxIcon(kind, 150, W.tint, "hb-bg")}
 <div class="hb-k">${kickerHtml || esc(kicker)}</div>${h1}
-<div class="hb-row">${badgeHtml}${sw ? `<span class="hb-wx">${wxIcon(kind, 22, W.tint)}${Number.isFinite(sky.temp_f) ? Math.round(sky.temp_f) + "°" : ""}${Number.isFinite(sky.temp_f) && skyWords(sky) ? " · " : ""}${esc(skyWords(sky))}</span>` : ""}<span class="hb-up">${esc(updated)}</span></div>${actions}${share ? `<div class="hb-share">${share}</div>` : ""}</section>`;
+<div class="hb-row">${badgeHtml}${sw ? `<span class="hb-wx">${wxIcon(skyNow(sky, kind), 22, W.tint)}${Number.isFinite(sky.temp_f) ? Math.round(sky.temp_f) + "°" : ""}${Number.isFinite(sky.temp_f) && skyWords(sky) ? " · " : ""}${esc(skyWords(sky))}</span>` : ""}<span class="hb-up">${esc(updated)}</span></div>${actions}${share ? `<div class="hb-share">${share}</div>` : ""}</section>`;
 }
 
 /** The side panel. */

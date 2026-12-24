@@ -28,6 +28,11 @@ check("Be ready: a quiet night is the temperature, 'nothing to watch', the check
 const sw = H.side({ origin: "", kind: "snow", place: "Germantown", warn: "Winter Storm Warning", out: 5, zip: "20874", water: { warning: { f: 44, day: "2026-12-12" } }, extra: [{ t: "Essential water use only", sub: "WSSC Water", s: ["Follow WSSC's notice."] }], shareUrl: "https://x/zip/20874" });
 check("Be ready: power out first, then the warning, the water heads-up and a WSSC notice, each with steps; Share carries them", /While the power is out/.test(sw) && sw.indexOf("Power is out here") < sw.indexOf("Winter Storm Warning") && sw.indexOf("Winter Storm Warning") < sw.indexOf("Water main breaks likely to rise") && /Essential water use only/.test(sw) && /class="br-sh noprint" data-text="Germantown: Power is out here/.test(sw) && /Water supply<\/p>[\s\S]*Homes on a well aren(&#39;|')t affected/.test(sw) && /<div class="br-in">/.test(sw));
 check("banner: the weather's color, the h1 passed whole", /background:#173A5E/.test(H.banner({ kind: "freezing", kicker: "K", h1: "<h1>X</h1>", badgeHtml: "", sky: null, updated: "" })) && /<h1>X<\/h1>/.test(H.banner({ kind: "clear", kicker: "", h1: "<h1>X</h1>" })));
+{ // (Dec 24) a winter advisory keeps the snow background, but the small icon by "58 · Rain" is rain
+  const b = H.banner({ kind: "snow", kicker: "K", h1: "<h1>X</h1>", badgeHtml: "", sky: { temp_f: 58, wx: "rain" }, updated: "" });
+  const small = (b.match(/<span class="hb-wx">(<svg[^]*?<\/svg>)/) || [])[1] || "";
+  check("banner: the small sky icon follows the sky now (rain), the big one the page (snow)", /M17 35l-2 6/.test(small) && !/M8.4 15l31.2 18/.test(small) && /M8.4 15l31.2 18/.test(b), small);
+}
 check("reduced motion turns the effects off", /prefers-reduced-motion:reduce\)\{\.hb-in,\.hb-hot\{animation:none\}/.test(H.HB_CSS));
 // the page itself
 const feed = async u => u.includes("arcgis") ? new Response(JSON.stringify({ features: [{ attributes: { ZIPCODE1: "20874", ZIPName: "Germantown", outages: 412, dt_stamp: Date.UTC(2026, 11, 15, 2) } }, { attributes: { ZIPCODE1: "20877", ZIPName: "Gaithersburg", outages: 6, dt_stamp: Date.UTC(2026, 11, 15, 2) } }] }))
