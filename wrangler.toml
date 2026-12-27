@@ -1,7 +1,7 @@
 name = "localsig"
 main = "src/worker.js"
 compatibility_date = "2026-11-01"
-workers_dev = true
+workers_dev = false   # (Dec 27, owner) the workers.dev address carried the account name - turned off
 preview_urls = false
 # (Dec 7) the owner's own addresses - Cloudflare makes their DNS records on deploy. localsignals.org is the main one; the rest forward (src/domain.js)
 routes = [

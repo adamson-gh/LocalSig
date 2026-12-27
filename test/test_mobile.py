@@ -1,4 +1,6 @@
 """LocalSig: every page at phone width (390 px) in a real browser - nothing wider than the screen, the menu fully on screen.
+(Dec 27) shapes inside a map (SVG children) are cut off by the map itself, so only the map element is measured - the pages used to be
+fetched on the old address and came back as empty forwards, so this check first saw the real county and ZIP pages that day.
 Needs Playwright with Edge or Chromium (skips if missing). python test/test_mobile.py"""
 import subprocess, sys, tempfile
 from pathlib import Path
@@ -28,7 +30,7 @@ with sync_playwright() as p:
         path = f.read_text(encoding="utf-8").split("\n", 1)[0][5:-4]
         pg.goto(f.as_uri())
         w = pg.evaluate("document.documentElement.scrollWidth")
-        wide = pg.evaluate("""() => [...document.querySelectorAll('body *')].filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.right > innerWidth + 1 && getComputedStyle(e).overflowX === 'visible' && !e.closest('.scroll') })
+        wide = pg.evaluate("""() => [...document.querySelectorAll('body *')].filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.right > innerWidth + 1 && getComputedStyle(e).overflowX === 'visible' && !e.closest('.scroll') && !(e.ownerSVGElement) })
                                .slice(0, 3).map(e => e.tagName + ':' + (e.textContent || '').trim().slice(0, 40))""")
         check("%s fits the phone screen" % path, w <= 391 and not wide, "%spx wide; %s" % (w, wide))
         if path == "/":

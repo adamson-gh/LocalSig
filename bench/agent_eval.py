@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SITE = os.environ.get("LOCALSIG_SITE", "https://localsig.adamson-cf.workers.dev")
+SITE = os.environ.get("LOCALSIG_SITE", "https://localsignals.org")
 OLLAMA = os.environ.get("LOCALSIG_OLLAMA", "http://127.0.0.1:11434")
 OUT = Path(os.environ.get("LOCALSIG_EVAL_OUT", ROOT / "bench" / "agent_eval.json"))
 # (Dec 11, owner: "yes") A/B on agents: the browsing questions run a second time against a variant of the home page

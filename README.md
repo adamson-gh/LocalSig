@@ -7,7 +7,7 @@ plain advice on what to do, its source and a link. Public data only. Local Signa
 
 - **How it is run:** [docs/SOP.md](docs/SOP.md) - voice and tone, the weekly episode, keeping the site up
 - **Site:** https://localsignals.org
-- **MCP** (Streamable HTTP, no key): `https://localsignals.org/mcp` (the old `https://localsig.adamson-cf.workers.dev/mcp` keeps working) - listed in the [MCP Registry](https://registry.modelcontextprotocol.io) as `io.github.adamson-gh/localsig` - tools `get_signals(county)`, `get_zip(zip)`, `list_counties()`, `get_advice(event)`
+- **MCP** (Streamable HTTP, no key): `https://localsignals.org/mcp` (the old `https://localsignals.org/mcp` keeps working) - listed in the [MCP Registry](https://registry.modelcontextprotocol.io) as `io.github.adamson-gh/localsig` - tools `get_signals(county)`, `get_zip(zip)`, `list_counties()`, `get_advice(event)`
 - **JSON:** `/api/signals?county=montgomery`, `/api/zip?zip=21201`, `/api/counties`, `/api/history?zip=21201` (a ZIP's outage history from the archive)
 - **Outage history:** `/history/21201` - how often a ZIP loses power and for how long; it has an optional "get access" sign-up (the only place Local Signals keeps something you type: the email you give, only to reply)
 - **Outage records:** `/evidence/21201?from=2026-11-01&to=2026-11-30` - a printable, citable record of what the State reported for a ZIP code or county: every outage, any gaps, the source, a SHA-256 fingerprint of the readings (`&format=csv`) and a citation. `&format=json` too; MCP tool `get_outage_record`.

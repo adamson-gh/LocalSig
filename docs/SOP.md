@@ -458,3 +458,6 @@ morning readout says it. Nothing is sent to anyone else.
 
 
 **Records links (Dec 15):** "Need proof of an outage?" links go to `/evidence?for=<zip>` or `?for=county/<slug>`, which shows the records form filled in (evidenceAsk's `pre`). Anything else in `for` shows the empty form. On print.localsignals.org on iPhone/iPad, the Print button (#pb) is hidden and #pn shows the Share-icon steps, because window.print() does nothing in the in-app viewer.
+
+## Old workers.dev address: turned off (Dec 27)
+- Owner: "publish the Local Signals change that turns off the old workers.dev address". workers_dev = false in wrangler.toml, OLD_HOST and the moved-app note removed. Anything that still used the old address has to use localsignals.org. Don't turn workers_dev back on.

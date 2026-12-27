@@ -35,4 +35,4 @@ paths.push("/history/21201", "/history", "/history/20601", "/access?zip=21201", 
 { const { mdDay } = await import("../src/history.js"); const q = `?from=${mdDay(Date.now() - 29 * 864e5)}&to=${mdDay(Date.now())}`;
   paths.push("/evidence", "/evidence/21201" + q, "/evidence/county/montgomery" + q); }
 let i = 0;
-for (const p of paths) writeFileSync(`${dir}/p${i++}.html`, `<!-- ${p} -->\n` + await (await W.fetch(new Request("https://localsig.adamson-cf.workers.dev" + p), env, { waitUntil: () => {} }, fake)).text());
+for (const p of paths) writeFileSync(`${dir}/p${i++}.html`, `<!-- ${p} -->\n` + await (await W.fetch(new Request("https://localsignals.org" + p), env, { waitUntil: () => {} }, fake)).text());

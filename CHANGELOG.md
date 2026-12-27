@@ -1,4 +1,7 @@
 # Changelog
+## 0.45.1 - 2026-12-27
+- The old workers.dev address is gone (owner: "Yes, take it out" - it carried the owner's account name): Cloudflare no longer serves it, the code no longer knows it, and the README, Dockerfile, bench and tests point at localsignals.org. Old links to it stop working; everything lives at localsignals.org.
+
 ## 0.45.0 - 2026-12-21
 - Washington, DC under the terms DC GIS (OCTO) approved: its Pepco layer is read once every 15 minutes by the scheduled job, 1,000 records at most a call (the layer's own limit; the approval allows 2,000). Pages, the API and agents show the stored reading, so a visit never reaches DC's server. Before, each Cloudflare location read it itself.
 - Failover: the last good reading is kept with no time limit. After two missed reads, or 3 hours without Pepco's own time moving, DC's pages say the numbers are the last good ones, from when and how old, and to report an outage to Pepco. An old zero reads "can't be read", never "no outages". A reply that is down, an error, a web page, cut off or missing a column is logged (collector_runs `dc`) and never stored. The layer lists only ZIP codes with outages, so an empty list counts as no outages only after 4 reads in a row.
