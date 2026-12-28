@@ -17,7 +17,15 @@ export function parsePrices(j) {
 export async function collectPrices(env, { fetcher } = {}) {
   if (!env || !env.DB) return { status: "no database" };
   if (!env.EIA_KEY) return { status: "no key" };
-  const rows = parsePrices(await (await (fetcher || fetch)(priceUrl(env.EIA_KEY), { headers: { "user-agent": "Local Signals (Maryland outage guidance)" } })).json());
+  // (Dec 27) since Dec 18 EIA has answered the worker with an HTML page (this PC still gets JSON): say what came back, not a parse error
+  const res = await (fetcher || fetch)(priceUrl(env.EIA_KEY), { headers: { "user-agent": "Local Signals (Maryland outage guidance)", accept: "application/json" } });
+  const body = await res.text();
+  let j;
+  try { j = JSON.parse(body); } catch (e) {
+    const t = (body.match(/<title>([\s\S]*?)<\/title>/i) || [, ""])[1].replace(/\s+/g, " ").trim().slice(0, 80);
+    throw new Error(`EIA answered ${res.status || "?"} ${res.headers && res.headers.get ? (res.headers.get("content-type") || "").slice(0, 30) : ""} ${t || body.replace(/\s+/g, " ").slice(0, 80)}`.trim());
+  }
+  const rows = parsePrices(j);
   const now = new Date().toISOString().slice(0, 19) + "Z";
   if (rows.length) await env.DB.batch(rows.map(r => env.DB.prepare("INSERT OR REPLACE INTO energy_price (month, area, cents, fetched) VALUES (?, ?, ?, ?)").bind(r.month, r.area, r.cents, now)));
   await env.DB.prepare("INSERT INTO collector_runs (ts, name, status, detail) VALUES (?, 'prices', 'ok', ?)").bind(now, rows.length + " months").run().catch(() => null);

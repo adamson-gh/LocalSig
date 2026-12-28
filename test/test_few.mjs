@@ -20,7 +20,7 @@ check("steps: Montgomery's three power companies to tap, not all seven", /<small
 check("status: no 'as of' time on the page during an outage (Dec 12)", !/customers? without power in ZIP 20850 \(Rockville\) as of/.test(one + many) && /without power in ZIP 20850 \(Rockville\)\./.test(many));
 // (Dec 15, owner: "yes") the banner carries the status: power on -> an "Alerts for <ZIP>" card; out -> the box without the big count
 // (Dec 15, owner: "yes") the banner carries the status, Report an outage and Get alerts; power on: no box; out: the box keeps the details
-check("power on: no status box, the banner's buttons; out: the banner counts, the box keeps the details", /<h1 class="zh">20850 · Rockville<\/h1>/.test(none) && /<summary>Get alerts<\/summary>/.test(none) && !/class="status zs"/.test(none) && !/class="zs-h"/.test(none)
+check("power on: no status box, the banner's buttons; out: the banner counts, the box keeps the details", /<h1 class="zh">20850 · Rockville<\/h1>/.test(none) && /<details class="hb-dd pri"><summary>Alert me when the power goes out<\/summary>/.test(none) && !/class="status zs"/.test(none) && !/class="zs-h"/.test(none)
   && /Power is out · 310 homes/.test(many) && !/class="big num">310 /.test(many) && /class="status zs"/.test(many) && /<details class="hb-dd pri"><summary>Report an outage/.test(many));
 // (Dec 13, owner) the water heads-up right under the status card; Be ready as an action step with a battery badge
 { const src = (await import("node:fs")).readFileSync(new URL("../src/worker.js", import.meta.url), "utf-8");

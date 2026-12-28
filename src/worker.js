@@ -63,7 +63,7 @@ export async function loadQr() { if (!QR) { try { QR = (await import("qrcode-gen
 import { surveyCard, houseAd, saveAnswer } from "./survey.js";
 import { weeklyData, weeklyScript, stormWarnings } from "./weekly.js";
 import { dailyData } from "./daily.js";
-import { publish as publishEpisode, episodes, episodeHtml, EPISODE_CSS, EPISODE_JS, publishShort, latestShort, shortHtml, weeklyCardHtml } from "./episodes.js";
+import { publish as publishEpisode, episodes, episodeHtml, EPISODE_CSS, EPISODE_JS, publishShort, latestShort, shortHtml, weeklyCardHtml, VIDEOS_ON } from "./episodes.js";
 import { outageHelp, COLD_SOURCES, tonightLow, FRIDGE_H } from "./outage_help.js";
 import { readQuote, saveQuote, removeQuote, purgeQuotes, quoteHtml, QUOTE_CSS } from "./quote.js";
 import { addOutreach, approveOutreach, skipOutreach, stopOutreach, outreachCheck, isOn as outreachOn } from "./outreach.js";
@@ -393,7 +393,7 @@ function page(origin, title, body, snap, meta = {}) {
 <header><div class="in${meta.wide ? " wide" : ""}"><a class="mark" href="${origin}/">${GLYPH}<span>Local Signals</span></a><nav><a href="${origin}/">Map</a><a href="${origin}/alerts">Alerts</a><a href="${origin}/evidence">Records</a><a href="${origin}/about">About</a><a href="${origin}/agents">For agents</a></nav>${searchBar(origin, meta.hint)}</div></header>
 <main class="in${meta.wide ? " wide" : ""}">${BACK_BTN}${meta.dc ? dcNotice(snap) : ""}${!meta.dc && snap && snap.outages && snap.outages.stale_at ? `<p class="stale" role="status" style="background:var(--warnbg);border-radius:8px;padding:10px 14px">The state's live outage feed isn't answering right now. Outage numbers here are from its last reading, ${esc(when(snap.outages.stale_at))}.</p>` : ""}${(() => { const fz = meta.dc ? "" : frozenSince(snap); return fz ? `<p class="stale" role="status" style="background:var(--warnbg);border-radius:8px;padding:10px 14px">The state's outage numbers haven't changed since ${esc(when(fz))}, so they may be out of date. If your power is out, report it to your power company.</p>` : ""; })()}${dashes(body)}</main><footer><div class="in${meta.wide ? " wide" : ""}">
 <!-- (Dec 9, owner: "The bottom of this page just all blends together") the links in three groups people can scan, then the small print -->
-<nav class="fcols" aria-label="More from Local Signals"><div><b>For you</b><a href="${origin}/alerts">Outage alerts</a><a href="${origin}/help">Help</a><a href="${origin}/ready">Outage plan</a><a href="${origin}/weekly">Weekly episode</a></div>
+<nav class="fcols" aria-label="More from Local Signals"><div><b>For you</b><a href="${origin}/alerts">Outage alerts</a><a href="${origin}/help">Help</a><a href="${origin}/ready">Outage plan</a></div>
 <div><b>The data</b><a href="${origin}/reliability">Reliability by county</a><a href="${origin}/evidence">Outage records</a><a href="${origin}/prices">Electricity prices</a><a href="${origin}/data">Free data</a><a href="${origin}/news">The Local Signal</a></div>
 <div><b>Share it</b><a href="${origin}/embed">Put it on your site</a><a href="${origin}/agents">For developers and AI agents</a><a href="${origin}/about">About the data</a><a href="${SUPPORT_URL}">Support Local Signals</a></div></nav>
 <p class="thm noprint" role="group" aria-label="Appearance">Appearance: <button type="button" data-t="auto">Auto</button><button type="button" data-t="light">Light</button><button type="button" data-t="dark">Dark</button></p>
@@ -485,7 +485,7 @@ function nearbyZips(origin, z, snap, county, cardShown = false) {   // (Dec 12, 
   return `<h2>Other ZIP codes in ${esc(county.name)}</h2><div class="nz" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:8px 0">${pick.map(([n, t]) => `<a href="${origin}/zip/${n}" style="display:flex;flex-direction:column;gap:2px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);text-decoration:none;color:inherit;min-height:44px"><b style="color:var(--link)">${n}</b><span style="font-size:14px">${esc(t || "")}</span>${st(n)}</a>`).join("")}</div>`;
 }
 // (Dec 11, owner: "yes add them") the newest weekly episode, linked from the home and county pages while it's this week's (8 days)
-const epLine = (origin, ep, now = Date.now()) => ep && ep.day && (now - Date.parse(ep.day + "T12:00:00Z")) / 864e5 <= 8
+const epLine = (origin, ep, now = Date.now()) => VIDEOS_ON && ep && ep.day && (now - Date.parse(ep.day + "T12:00:00Z")) / 864e5 <= 8
   ? `<p class="src" style="font-size:15px"><a href="${origin}/weekly#w${ep.day}" style="font-weight:700">\u25B6 This week in Maryland outages: the one-minute episode</a></p>` : "";
 // (Dec 15) the home page's lower sections in the Weather Desk look: rounded quiet cards, navy buttons, level pills
 const HL_CSS = `.hl .hb-card{margin:0 0 16px}.hl .hb-card p{margin:0;line-height:1.5;font-size:15px}
@@ -1521,6 +1521,7 @@ const handler = {
       const r = await publishEpisode(env, b);
       return json(r, r.error ? 400 : 200);
     }
+    if (path === "/weekly" && !VIDEOS_ON) return Response.redirect(origin + "/", 302);   // (Dec 27) videos are off
     if (path === "/weekly") { log({ kind: "page", tool: "weekly" });
       const eps = env && env.DB ? await episodes(env) : [];
       const md = d => new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
@@ -1959,7 +1960,7 @@ ${EPISODE_JS}`, null, { desc: eps.length ? `Local Signals Weekly, ${md(eps[0].da
         { wide: true, desc: "Make a free outage plan: pick what you'd keep running, see the free ways first, then what battery or generator size would cover the rest.", url: `${origin}/ready${zr ? "?zip=" + zr : ""}` });
     }
     if (path === "/sitemap.xml") {   // (Dec 7) for search engines on the new address: the pages people search for - every county and ZIP code
-      const urls = ["/", "/news", "/prices", "/data", ...DATA_FILES.map(f => "/data/" + slugOf(f.name)), "/help", ...GUIDES.map(g => "/help/" + g.slug), "/about", "/alerts", "/reliability", "/ready", "/weekly", "/agents", ...COUNTIES.flatMap(c => [`/county/${c.slug}`, `/history/county/${c.slug}`]), ...TOWNS.map(x => `/town/${x.slug}`),
+      const urls = ["/", "/news", "/prices", "/data", ...DATA_FILES.map(f => "/data/" + slugOf(f.name)), "/help", ...GUIDES.map(g => "/help/" + g.slug), "/about", "/alerts", "/reliability", "/ready", "/agents", ...COUNTIES.flatMap(c => [`/county/${c.slug}`, `/history/county/${c.slug}`]), ...TOWNS.map(x => `/town/${x.slug}`),
         ...[...new Set(Object.values(ZIPS_BY_COUNTY).flat().map(z => z[0]))].sort().flatMap(z => /^20[05]\d\d$/.test(z) ? [`/zip/${z}`] : [`/zip/${z}`, `/history/${z}`]), "/county/dc"];   // (Dec 14) the District: no history pages until its readings build up
       return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `<url><loc>${SITE}${u}</loc></url>`).join("\n")}\n</urlset>\n`,
         { headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=86400" } });

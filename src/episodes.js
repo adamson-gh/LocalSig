@@ -69,7 +69,11 @@ export async function publishShort(env, b, now = Date.now()) {
 export async function latestShort(env) {
   try { return await env.DB.prepare("SELECT day, published, video_id, title FROM daily_short ORDER BY day DESC LIMIT 1").first(); } catch (e) { return null; }
 }
+// (Dec 27, owner: "remove the weekly and daily video from the site because it's stale") no video shows anywhere on the site;
+// the episodes stay in the database, and Morty's publish door still works if videos come back one day
+export const VIDEOS_ON = false;
 export function shortHtml(s, now = Date.now()) {
+  if (!VIDEOS_ON) return "";
   // (Dec 12, owner: "it uses 60% of the left side screen so looks unprepared" -> "Yes" to a slim card + a centered player) one row like
   // the other bands: a small drawn tile, why it's worth watching today, and Watch. Watch opens the Short centered over the page at its
   // own tall shape (the privacy-enhanced player, loaded only then); Esc, the X or the backdrop closes it. No YouTube image on the page.
@@ -98,7 +102,7 @@ m.addEventListener("click",function(e){if(e.target===m||e.target.className==="c"
 // pulls focus from the outage map) a slim card like the daily Short's, Watch opens the wide player over the page (privacy-
 // enhanced, loaded only then), and "Past episodes" goes to /weekly. Shown whenever there's an episode with a video.
 export function weeklyCardHtml(origin, ep) {
-  if (!ep || !ep.video_id) return "";
+  if (!VIDEOS_ON || !ep || !ep.video_id) return "";
   const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const day = /^\d{4}-\d\d-\d\d$/.test(ep.day || "") ? `Week of ${MON[+ep.day.slice(5, 7) - 1]} ${+ep.day.slice(8, 10)}` : "";
   const title = String(ep.title || "").replace(/\s*[|·-]\s*Local Signals.*$/i, "").trim();

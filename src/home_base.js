@@ -292,7 +292,9 @@ const telOf = p => String(p).split(/[;(]/)[0].replace(/[A-Z]/gi, ch => "22233344
 export function actions({ origin, zip, cos, alerts, out, quiet = !out }) {   // (Dec 16, owner) quiet: no homes out here - only then "Out at home, but nothing on the map?"
   const rep = `<details class="hb-dd${out ? " pri" : ""}"><summary>Report an outage</summary><div class="hb-pop">${cos.length ? `${cos.length > 1 ? `<p class="src" style="margin:0 0 4px">Yours is the one on your bill.</p>` : ""}${cos.map(c => `<div class="hb-co"><b>${esc(c.name)}</b><span><a href="tel:${telOf(c.phone)}">Call ${esc(c.phone.split(/;/)[0])}</a>${c.map ? `<a href="${esc(c.map)}" target="_blank" rel="noopener">Report online</a>` : ""}</span></div>`).join("")}`
     : `<p style="margin:0">Call the power company on your bill.</p>`}${quiet ? `<p style="margin:8px 0 0"><a href="${origin}/help/just-me${zip ? "?zip=" + esc(zip) : ""}">Out at home, but nothing on the map?</a></p>` : ""}</div></details>`;
-  const al = `<details class="hb-dd"><summary>Get alerts</summary><div class="hb-pop">${alerts}</div></details>`;
+  // (Dec 27, owner: "yes start" - alerts are how people come back without anyone selling) power on: the alert sign-up is the main
+  // button and says what it does; an outage here: Report stays the main one
+  const al = `<details class="hb-dd${out ? "" : " pri"}"><summary>${out ? "Get alerts" : "Alert me when the power goes out"}</summary><div class="hb-pop">${alerts}</div></details>`;
   return `<div class="hb-acts">${rep}${al}</div>`;
 }
 

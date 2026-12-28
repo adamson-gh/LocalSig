@@ -37,5 +37,8 @@ check("/prices: the sentence, a chart, the table, the source", /<title>Maryland 
   && /<td>September 2026<\/td><td class="num">19.3¢<\/td><td class="num">17.9¢<\/td>/.test(pg) && /eia\.gov/.test(pg), pg.slice(pg.indexOf("<main"), pg.indexOf("<main") + 600));
 const empty = await (await W.fetch(new Request("https://localsig.test/prices"), {}, { waitUntil: () => {} }, async () => new Response("{}"))).text();
 check("/prices with nothing saved says so", /No prices saved yet/.test(empty));
+// (Dec 27) an HTML page instead of JSON: the error names the status and the page's title
+{ let msg = ""; try { await collectPrices({ DB, EIA_KEY: "made-up" }, { fetcher: async () => new Response("<HTML><HEAD><TITLE>Access Denied</TITLE></HEAD></HTML>", { status: 403, headers: { "content-type": "text/html" } }) }); } catch (e) { msg = e.message; }
+  check("an HTML answer is reported as what it was", /^EIA answered 403 text\/html Access Denied$/.test(msg), msg); }
 console.log(`${pass}/${pass + fail} pass`);
 if (fail) { console.log("PRICE TESTS FAILED"); process.exit(1); }

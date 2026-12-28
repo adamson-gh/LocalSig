@@ -1,4 +1,9 @@
 # Changelog
+## 0.46.0 - 2026-12-27
+- Videos off (owner: "remove the weekly and daily video from the site because it's stale"): no Short card, no weekly episode card or link, and /weekly sends visitors to the home page. The episodes stay in the database; Morty's publish door still works if videos come back.
+- Alerts first (owner: "yes start"): while a ZIP has power, the banner's main button is "Alert me when the power goes out". During an outage, Report an outage stays the main button.
+- Electricity prices: since Dec 18 EIA has answered the site with an HTML page instead of data. The collector now records what came back (status and page title) so the cause can be fixed.
+
 ## 0.45.1 - 2026-12-27
 - The old workers.dev address is gone (owner: "Yes, take it out" - it carried the owner's account name): Cloudflare no longer serves it, the code no longer knows it, and the README, Dockerfile, bench and tests point at localsignals.org. Old links to it stop working; everything lives at localsignals.org.
 
