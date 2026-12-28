@@ -3,7 +3,7 @@
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import W from "../src/worker.js";
-import { outreachCheck, pitchText, DAILY } from "../src/outreach.js";
+import { outreachCheck, pitchText, communityText, DAILY } from "../src/outreach.js";
 let pass = 0, fail = 0;
 const check = (name, ok, got) => { if (ok) pass++; else { fail++; console.log("  FAIL", name, got === undefined ? "" : String(typeof got === "string" ? got : JSON.stringify(got)).slice(0, 400)); } };
 const sql = new DatabaseSync(":memory:"); sql.exec(readFileSync(new URL("../schema.sql", import.meta.url), "utf-8"));
@@ -48,5 +48,13 @@ check("the pitch text without a 'why' reads fine", !/undefined/.test(pitchText({
   const id = sql.prepare("SELECT id FROM outreach WHERE email = 'skip@example.com'").get().id;
   check("skip: the owner takes one off before it's emailed; a sent one can't be skipped", (await own("/outreach/skip", { id })).status === 200 && sql.prepare("SELECT status FROM outreach WHERE id = ?").get(id).status === "skipped"
     && (await own("/outreach/skip", { id: sql.prepare("SELECT id FROM outreach WHERE status = 'sent2'").get().id })).status === 400); }
+
+// (Dec 28) community outreach: the free card, the place's history when known, at most one follow-up, the no-thanks link and postal line
+{ const row = { kind: "community", business: "Made-up Hills HOA", county: "montgomery", zip: "20850", token: "c".repeat(32) };
+  const a = communityText(row, "https://x", "PO Box 1", false, "Sam", { n: 42, since: "December 2026", typical: "2 hours" });
+  check("community pitch: the card, the history, preview for the ZIP, no-thanks and postal", /free power-outage card for Made-up Hills HOA residents/.test(a.subject) && /For 20850, it shows 42 outages since December 2026, usually over within about 2 hours\./.test(a.text) && /https:\/\/x\/embed\?zip=20850/.test(a.text) && /outreach\/stop\/c{32}/.test(a.text) && /PO Box 1/.test(a.text) && !/sponsor|\$49/.test(a.text));
+  const b = communityText({ ...row, zip: null }, "https://x", "PO Box 1", false, "", null);
+  check("community pitch without history or ZIP reads fine", !/undefined|null|it shows/.test(b.text) && /x\/embed\n/.test(b.text));
+  check("community follow-up says it's the last note", /last note from me/.test(communityText(row, "https://x", "PO Box 1", true).text)); }
 console.log(fail ? `TESTS FAILED: ${fail} failed, ${pass} passed` : `test_outreach ok (${pass})`);
 if (fail) process.exit(1);

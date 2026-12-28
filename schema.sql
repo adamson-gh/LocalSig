@@ -189,7 +189,9 @@ CREATE TABLE IF NOT EXISTS outreach (
   status TEXT NOT NULL,          -- proposed / approved / sent1 / sent2 / signed / optout
   token TEXT NOT NULL,           -- the no-thanks link's token
   sent1 TEXT,
-  sent2 TEXT
+  sent2 TEXT,
+  kind TEXT DEFAULT 'installer',  -- (Dec 28) installer / community (HOAs and civic associations: a free card, not a sponsor spot)
+  zip TEXT                        -- (Dec 28) a community's ZIP, for the history its pitch quotes
 );
 -- (Dec 14, owner: "Go" - add DC) the District's readings, every 15 minutes from DC GIS's Pepco layer, kept for DC history later.
 -- dc_time: one row per reading (the total out, the source's own stamp); dc_zip: ZIPs with customers out in that reading.

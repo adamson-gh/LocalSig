@@ -1600,7 +1600,7 @@ ${EPISODE_JS}`, null, { desc: eps.length ? `Local Signals Weekly, ${md(eps[0].da
       const key = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
       if (!env.STATS_KEY || key !== env.STATS_KEY) return json({ error: "not allowed" }, 403);
       if (!env.DB) return json({ error: "no database bound" }, 500);
-      if (path === "/outreach/list") return json({ on: outreachOn(env), rows: (await env.DB.prepare("SELECT id, ts, county, business, email, website, why, status, sent1, sent2 FROM outreach ORDER BY ts DESC LIMIT 300").all()).results || [] });
+      if (path === "/outreach/list") return json({ on: outreachOn(env), rows: (await env.DB.prepare("SELECT id, ts, county, business, email, website, why, status, sent1, sent2, kind, zip FROM outreach ORDER BY ts DESC LIMIT 300").all()).results || [] });
       if (path === "/outreach/approve") return json(await approveOutreach(env));
       if (path === "/outreach/skip") { let b = {}; try { b = JSON.parse((await request.text()).slice(0, 200)); } catch (e) {} const r = await skipOutreach(env, b.id); return json(r, r.error ? 400 : 200); }
       let b = {};
