@@ -3,7 +3,7 @@
 import { DatabaseSync } from "node:sqlite";
 import { readFileSync } from "node:fs";
 import W from "../src/worker.js";
-import { parsePrices, priceTrend, priceLine, collectPrices, priceUrl } from "../src/prices.js";
+import { parsePrices, priceTrend, priceLine, collectPrices, priceUrl, PRICES_COLLECT } from "../src/prices.js";
 import { newsItem } from "../src/news.js";
 let pass = 0, fail = 0;
 const check = (name, ok, got) => { if (ok) pass++; else { fail++; console.log("  FAIL", name, got === undefined ? "" : String(got).slice(0, 400)); } };
@@ -40,5 +40,6 @@ check("/prices with nothing saved says so", /No prices saved yet/.test(empty));
 // (Dec 27) an HTML page instead of JSON: the error names the status and the page's title
 { let msg = ""; try { await collectPrices({ DB, EIA_KEY: "made-up" }, { fetcher: async () => new Response("<HTML><HEAD><TITLE>Access Denied</TITLE></HEAD></HTML>", { status: 403, headers: { "content-type": "text/html" } }) }); } catch (e) { msg = e.message; }
   check("an HTML answer is reported as what it was", /^EIA answered 403 text\/html Access Denied$/.test(msg), msg); }
+check("(Dec 28) the daily price pull is retired", PRICES_COLLECT === false);
 console.log(`${pass}/${pass + fail} pass`);
 if (fail) { console.log("PRICE TESTS FAILED"); process.exit(1); }

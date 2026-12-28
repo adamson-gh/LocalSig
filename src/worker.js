@@ -25,7 +25,7 @@ import { recordDay } from "./nuggets.js";
 import { ZIPS_BY_COUNTY, DC_ZIPS } from "./zipcounty.js";
 import { TOWNS, townBySlug, townOfZip, townsInCounty, AKA, akaZip } from "./towns.js";
 import { newsData, newsHtml } from "./news.js";
-import { collectPrices, priceRows, pricesBody } from "./prices.js";
+import { collectPrices, priceRows, pricesBody, PRICES_COLLECT } from "./prices.js";
 import { FILES as DATA_FILES, fileRows, toCsv, toJson, catalogBody, datasetBody, bySlug, slugOf, statsOf } from "./data.js";
 import { isOn as emailOn, emailSignup, emailConfirm, emailStop, emailCheck, emailChange, emailMine, placesParam } from "./email_alerts.js";
 import { GUIDES, guideBody, helpHub, COUNTY_LINES } from "./help.js";
@@ -1415,7 +1415,7 @@ const handler = {
       if (env && env.DB) ctx.waitUntil(frostCheck(env).catch(e => env.DB.prepare("INSERT INTO collector_runs (ts, name, status, detail) VALUES (?, 'frost', 'error', ?)")
         .bind(new Date().toISOString().slice(0, 19) + "Z", String(e && e.message || e).slice(0, 200)).run().catch(() => null)));
       // (Dec 9, owner: "yes yes") Maryland's monthly electricity price from EIA, once a day at 11 UTC (src/prices.js)
-      if (env && env.DB && env.EIA_KEY)   // ...and the first hour after the key is set, while the table is still empty
+      if (PRICES_COLLECT && env && env.DB && env.EIA_KEY)   // ...and the first hour after the key is set, while the table is still empty (Dec 28: retired)
         ctx.waitUntil((async () => (new Date(event && event.scheduledTime || Date.now()).getUTCHours() === 11 || !(await env.DB.prepare("SELECT 1 x FROM energy_price LIMIT 1").first()))
           ? collectPrices(env, { fetcher: fetcher || fetch }) : null)().catch(e => env.DB.prepare("INSERT INTO collector_runs (ts, name, status, detail) VALUES (?, 'prices', 'error', ?)")
           .bind(new Date().toISOString().slice(0, 19) + "Z", String(e && e.message || e).slice(0, 200)).run().catch(() => null)));   // (Dec 9) quote requests are kept 90 days, then deleted

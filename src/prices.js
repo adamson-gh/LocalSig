@@ -14,6 +14,9 @@ export function parsePrices(j) {
   return ((j && j.response && j.response.data) || []).map(r => ({ month: String(r.period || ""), area: String(r.stateid || ""), cents: Number(r.price) }))
     .filter(r => /^\d{4}-\d\d$/.test(r.month) && (r.area === "MD" || r.area === "US") && Number.isFinite(r.cents) && r.cents > 0);
 }
+// (Dec 28, owner: "Yes" - retire it) since Dec 18 EIA answers this site's host with "Access Denied" (the owner's PC still gets data).
+// The page keeps the last prices saved, with their month; no daily attempt, no health warning.
+export const PRICES_COLLECT = false;
 export async function collectPrices(env, { fetcher } = {}) {
   if (!env || !env.DB) return { status: "no database" };
   if (!env.EIA_KEY) return { status: "no key" };

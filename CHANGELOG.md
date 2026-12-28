@@ -1,4 +1,7 @@
 # Changelog
+## 0.46.1 - 2026-12-28
+- Electricity prices retired (owner: "Yes"): EIA answers this site's host with Access Denied since Dec 18. The prices page keeps the last months saved; no daily attempt and no health warning.
+
 ## 0.46.0 - 2026-12-27
 - Videos off (owner: "remove the weekly and daily video from the site because it's stale"): no Short card, no weekly episode card or link, and /weekly sends visitors to the home page. The episodes stay in the database; Morty's publish door still works if videos come back.
 - Alerts first (owner: "yes start"): while a ZIP has power, the banner's main button is "Alert me when the power goes out". During an outage, Report an outage stays the main button.

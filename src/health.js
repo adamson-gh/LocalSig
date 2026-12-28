@@ -49,7 +49,7 @@ export async function healthFacts(env) {
   const runs = {};
   for (const n of ["water", "river", "forecast", "prices", "dc"]) runs[n] = (await one("SELECT max(ts) t FROM collector_runs WHERE name = ? AND status = 'ok'", n)).t || null;
   const facts = { last_reading: (await one("SELECT max(ts_utc) t FROM outage_time")).t || null, reliability_computed: (await one("SELECT max(computed) t FROM reliability")).t || null, runs,
-    prices_on: !!env.EIA_KEY, email_errors_24h: (await one("SELECT count(*) n FROM collector_runs WHERE name = 'email' AND status = 'error' AND ts >= ?", new Date(Date.now() - 864e5).toISOString())).n || 0,
+    prices_on: false,   // (Dec 28) prices retired - EIA blocks this host email_errors_24h: (await one("SELECT count(*) n FROM collector_runs WHERE name = 'email' AND status = 'error' AND ts >= ?", new Date(Date.now() - 864e5).toISOString())).n || 0,
     email_subs: (await one("SELECT count(*) n FROM email_subs")).n || 0, sponsors_waiting: (await one("SELECT count(*) n FROM sponsor_requests WHERE status = 'pending'")).n ?? null, outreach_waiting: (await one("SELECT count(*) n FROM outreach WHERE status = 'proposed'")).n ?? null, alert_subs: (await one("SELECT count(*) n FROM alert_subs")).n || 0, calls_rows: (await one("SELECT count(*) n FROM calls")).n || 0, errors: await errorFacts(env) };
   facts.dc_why = (await one("SELECT detail d FROM collector_runs WHERE name = 'dc' AND status <> 'ok' ORDER BY ts DESC LIMIT 1")).d || "";
   facts.query_errors = failed.n; facts.query_error = failed.first;
