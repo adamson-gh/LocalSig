@@ -6,6 +6,7 @@ import { findCounty } from "./counties.js";
 import { send } from "./push.js";
 import { isZip } from "./history.js";
 import { hm } from "./hours.js";
+import { restoreFor } from "./reliability.js";
 
 export const MAX_PLACES = 5, MAX_SUBS = 2000, HOUR_MS = 36e5;
 // (Dec 6, owner: "make it 25+ out for alerts ... everyone's alerts") a ZIP counts as out at 25 or more customers - one house or a
@@ -107,22 +108,35 @@ export async function unsubscribe(env, endpoint) {
   return { ok: true };
 }
 
+/** (Dec 28, owner: "go #1" - alerts worth coming back for) a "Power out" alert for a ZIP also says how long outages like this one
+ *  have lasted there - only Local Signals can say it, from its own history. The same guide as the ZIP page; nothing when the
+ *  history is too thin (fewer than RESTORE_MIN past outages of that size). memo: one lookup per place per run. */
+export async function withHistory(env, p, now, message, nowMs, memo = new Map(), lookup = restoreFor) {
+  if (!message || !/^Power out/.test(message.title) || p.kind !== "zip" || !now || !env || !env.DB) return message;
+  const k = p.key + ":" + now.n;
+  if (!memo.has(k)) memo.set(k, await lookup(env, p.key, nowMs, { out: now.n, elapsed: 0, busy: 0 }).catch(() => null));
+  const e = memo.get(k);
+  if (!e || !(Number(e.typical) > 0)) return message;
+  const where = e.scope === "zip" ? "here" : "in Maryland";
+  return { ...message, body: `${message.body} Outages like this ${where} were usually over within about ${hm(e.typical)}.` };
+}
+
 /** Every 15 minutes: compare each watched place with the live feed; send what changed. -> counts. */
 export async function check(env, snap, { origin = "https://localsignals.org", sender = send, nowMs = Date.now() } = {}) {
   const out = { subs: 0, sent: 0, gone: 0, failed: 0 };
   if (!env || !env.DB || !env.VAPID_JWK) return { ...out, skipped: "no database or key" };
-  const subs = (await env.DB.prepare("SELECT id, endpoint, p256dh, auth, places, state FROM alert_subs").all()).results || [];
+  const subs = (await env.DB.prepare("SELECT id, endpoint, p256dh, auth, places, state FROM alert_subs").all()).results || [], memo = new Map();
   for (const s of subs) {
     out.subs++;
     let state, places;
     try { state = JSON.parse(s.state || "{}"); places = JSON.parse(s.places || "[]"); } catch (e) { continue; }
     let changed = false, gone = false;
     for (const p of places) {
-      const k = p.kind + ":" + p.key, r = step(p, state[k] || null, status(p, snap), nowMs, origin);
+      const now = status(p, snap), k = p.kind + ":" + p.key, r = step(p, state[k] || null, now, nowMs, origin);
       if (JSON.stringify(r.state) !== JSON.stringify(state[k] || null)) { changed = true; if (r.state) state[k] = r.state; else delete state[k]; }
       if (r.message && !gone) {
         try {
-          const code = await sender(s, r.message, env.VAPID_JWK);
+          const code = await sender(s, await withHistory(env, p, now, r.message, nowMs, memo), env.VAPID_JWK);
           if (code === 404 || code === 410) gone = true; else if (code >= 200 && code < 300) out.sent++; else out.failed++;
         } catch (e) { out.failed++; }
       }

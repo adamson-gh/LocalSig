@@ -1,4 +1,10 @@
 # Changelog
+## 0.48.0 - 2026-12-28
+- Community outreach (owner: "yes to rule"): HOAs and civic associations can be offered a free outage card for their residents - the same approve-in-Morty, one pitch and at most one follow-up, no-thanks link and postal line as installer outreach. The pitch quotes the place's own outage history when the archive has it. Only addresses an association publishes for itself are used.
+
+## 0.47.0 - 2026-12-28
+- Alerts worth coming back for (owner: "go #1"): a "Power out" alert for a ZIP - phone or email - now says how long outages like it have lasted there (or across Maryland when the ZIP's own history is thin), the same guide as the ZIP page. Nothing is added when there are too few past outages to go on.
+
 ## 0.46.1 - 2026-12-28
 - Electricity prices retired (owner: "Yes"): EIA answers this site's host with Access Denied since Dec 18. The prices page keeps the last months saved; no daily attempt and no health warning.
 

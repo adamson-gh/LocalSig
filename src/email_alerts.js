@@ -2,7 +2,7 @@
 // and one when it's back, a one-tap unsubscribe that deletes the address, and nothing kept but the address and the places.")
 // The same on/off logic as the phone alerts (alerts.js step), so both always agree; the "still out after an hour" step is kept in the
 // state but not emailed. Sent through Resend (env.RESEND_KEY, a Worker secret the owner sets); without it, email alerts are off.
-import { place, status, step, MAX_PLACES } from "./alerts.js";
+import { place, status, step, MAX_PLACES, withHistory } from "./alerts.js";
 import { companiesOf } from "./home_steps.js";
 import { COUNTY_LINES } from "./help.js";
 import { ZIPS_BY_COUNTY } from "./zipcounty.js";
@@ -139,14 +139,15 @@ export function stepsFor(title, origin, county = "") {
 export async function emailCheck(env, snap, { origin = "https://localsignals.org", sender = send, nowMs = Date.now() } = {}) {
   const out = { subs: 0, sent: 0, failed: 0 };
   if (!isOn(env)) return { ...out, skipped: "off" };
-  const subs = (await env.DB.prepare("SELECT id, email, places, state, token FROM email_subs WHERE confirmed = 1").all()).results || [];
+  const subs = (await env.DB.prepare("SELECT id, email, places, state, token FROM email_subs WHERE confirmed = 1").all()).results || [], memo = new Map();
   for (const s of subs) {
     out.subs++;
     let state, places;
     try { state = JSON.parse(s.state || "{}"); places = JSON.parse(s.places || "[]"); } catch (e) { continue; }
     let changed = false;
     for (const p of places) {
-      const k = p.kind + ":" + p.key, r = step(p, state[k] || null, status(p, snap), nowMs, origin);
+      const now = status(p, snap), k = p.kind + ":" + p.key, r0 = step(p, state[k] || null, now, nowMs, origin);
+      const r = r0.message ? { ...r0, message: await withHistory(env, p, now, r0.message, nowMs, memo) } : r0;   // (Dec 28) how long these usually last
       if (JSON.stringify(r.state) !== JSON.stringify(state[k] || null)) { changed = true; if (r.state) state[k] = r.state; else delete state[k]; }
       if (r.message && !/^Still out/.test(r.message.title)) {
         const unsub = `${origin}/alerts/email/stop?t=${s.token}`;
