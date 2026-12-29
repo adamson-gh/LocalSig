@@ -106,3 +106,25 @@ export async function updateSky(env, { fetcher = fetch, now = Date.now() } = {})
   await env.DB.prepare("INSERT INTO collector_runs (ts, name, status, detail) VALUES (?, 'sky', ?, ?)").bind(iso(now), failed ? (done ? "partial" : "error") : "ok", JSON.stringify(res)).run().catch(() => null);
   return res;
 }
+
+
+// (Dec 29, owner: "yes" to ice amounts on the county pages - winter now) the most ice forecast for a county today or the next two
+// Maryland days, from the newest reading of each day (recorded every 6 hours since Dec 6). null when under 0.01 inch.
+export async function iceAhead(env, county, now = Date.now()) {
+  try {
+    const d0 = mdDay(now), d2 = mdDay(now + 2 * 864e5);
+    const rows = (await env.DB.prepare("SELECT day, ice_in FROM forecast_day f WHERE county = ? AND day >= ? AND day <= ? AND issued = (SELECT MAX(issued) FROM forecast_day g WHERE g.county = f.county AND g.day = f.day)")
+      .bind(county, d0, d2).all()).results || [];
+    return iceTop(rows, d0);
+  } catch (e) { return null; }
+}
+/** Pure: rows {day, ice_in} -> {day, ice_in, today} for the iciest day (the earliest on a tie), or null under 0.01 inch. */
+export function iceTop(rows, today) {
+  let best = null;
+  for (const r of rows || []) {
+    const v = Number(r.ice_in);
+    if (!Number.isFinite(v) || v < 0.01) continue;
+    if (!best || v > best.ice_in || (v === best.ice_in && r.day < best.day)) best = { day: r.day, ice_in: v };
+  }
+  return best ? { ...best, today: best.day === today } : null;
+}

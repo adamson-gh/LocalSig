@@ -31,7 +31,7 @@ import { isOn as emailOn, emailSignup, emailConfirm, emailStop, emailCheck, emai
 import { GUIDES, guideBody, helpHub, COUNTY_LINES } from "./help.js";
 import { health } from "./health.js";
 import { quiet, flush, crash, browser as browserError, BROWSER_JS } from "./errors.js";   // (Dec 11, owner: "yes proceed") errors we can see
-import { updateForecast, updateSky } from "./forecast.js";
+import { updateForecast, updateSky, iceAhead } from "./forecast.js";
 import { HB_CSS, banner as hbBanner, side as hbSide, badge as hbBadge, badgeText as hbBadgeText, around as hbAround, aroundSet as hbAroundSet, areaLine as hbAreaLine, groupLine as hbGroupLine, areaSvg as hbAreaSvg, wxKind, stateWx, homeSide, actions as hbActions } from "./home_base.js";
 // (Dec 15, ship 2) the home-base pieces a town or county page shares with the ZIP page: weather feel, banner, "Around" card, side panel
 // (Dec 16) a water notice or a grid alert becomes its own alert in the Be ready card, with what to do
@@ -53,7 +53,7 @@ function hbGroup(origin, { slug, kicker, name, zips, snap, x, out, badgeHtml, ti
   const a = zipsDown ? null : hbAroundSet(zips, zz => { const r0 = forZip(zz, snap); return r0 ? r0.out : 0; });
   const top = h1 => hbBanner({ kind, kicker, h1, badgeHtml, sky, share, actions: acts, updated: updatedLine(snap, slug === "dc") });
   const around = a ? `<section class="hb-card hb-in" style="animation-delay:.04s"><div class="hb-h">${esc(title)}</div>${hbAreaSvg(a, slug, origin, ZIP_FEW)}<p style="margin:10px 0 0;font-size:15px">${esc(hbGroupLine(a, name))}</p><div class="hb-leg"><span><i style="background:#22A06B"></i>Power on</span><span><i style="background:#F59E0B"></i>Some homes out</span><span><i style="background:#CBD5E1"></i>Nearby, not in ${esc(name)}</span><span>Tap a dot for that ZIP</span></div></section>` : "";
-  const side = hbSide({ origin, kind, place: name, sky, low, warn, out, zip: "", howto: out > 0 ? { url: `${origin}/help/long-outage`, title: "A long outage: where to go" } : { url: `${origin}/help/just-me`, title: "Power out, but the map shows nothing?" }, short: x.short ? shortHtml(x.short) : "", rows, water, extra: brExtra(sig), shareUrl });
+  const side = hbSide({ origin, kind, place: name, sky, low, warn, out, zip: "", ice: x.ice || null, howto: out > 0 ? { url: `${origin}/help/long-outage`, title: "A long outage: where to go" } : { url: `${origin}/help/just-me`, title: "Power out, but the map shows nothing?" }, short: x.short ? shortHtml(x.short) : "", rows, water, extra: brExtra(sig), shareUrl });
   return { top, around, side, sideM: side.replace('class="hb-side hb-side-d"', 'class="hb-side hb-side-m"'), css: `<style>${HB_CSS}</style>` };
 }
 // (Dec 6, Glama build: "Cannot find package 'qrcode-generator'") loaded only when a printable record is made - the stdio
@@ -771,7 +771,7 @@ ${warm ? row("Warming centers and shelters", esc(warm).replace(/\b(\d-)?\d{3}-\d
 <p class="src" style="margin:0 0 10px">${esc(sp.line)}</p><p style="margin:0;display:flex;gap:12px;flex-wrap:wrap;font-size:15px"><a href="tel:${esc(String(sp.phone).replace(/[^\d]/g, ""))}" rel="sponsored" data-id="sponsor-${esc(slug)}-call" style="font-weight:700">Call ${esc(sp.phone)}</a><a href="${esc(sp.url)}" target="_blank" rel="sponsored noopener" data-id="sponsor-${esc(slug)}-site">Visit their site</a></p>`);
   })();
   const hbSideHtml = hbSide({ origin, kind: hbK, place: hbPlace, sky: hbSky, low: Number.isFinite(x.low) ? x.low : null, warn: hbWarn, out: zErr ? 0 : z.out, zip: z.zip,
-    rows: hbRowsHtml, water: x.river, extra: brExtra(sig), shareUrl: `${origin}/zip/${z.zip}`, power: false,   // (Dec 16, owner) the power steps are in "Here's what you can do"
+    rows: hbRowsHtml, water: x.river, extra: brExtra(sig), shareUrl: `${origin}/zip/${z.zip}`, power: false, ice: x.ice || null,   // (Dec 16, owner) the power steps are in "Here's what you can do"
     howto: null,   // (Dec 16, owner: "Remove how to ... from zip code page")
     short: x.short ? shortHtml(x.short) : "" });
   return page(origin, `${aka ? aka + (place ? " (" + place + ")" : "") + ", MD " : place ? place + (/^20[05]\d\d$/.test(z.zip) ? ", DC " : ", MD ") : "ZIP "}${z.zip} power outage today - ${UPD} - Local Signals`, `${hbTop.replace("%%H1%%", `<h1 class="zh">${zip}${aka ? " · " + esc(aka) : place ? " · " + esc(place) : ""}</h1>`)}<style>${HB_CSS}.hb-grid .status .bar{display:none}.hb-grid .status{border-width:1px!important;border-radius:14px}</style><div class="hb-grid"><div>${hbAroundHtml}${hbSideHtml.replace('class="hb-side hb-side-d"', 'class="hb-side hb-side-m"')}${aka && place ? `<p class="sub" style="margin:-4px 0 6px">Postal name: ${esc(place)}</p>` : ""}
@@ -840,7 +840,8 @@ async function hbData(env, ctx, origin, slug, withLow) {
   const sky = slug ? await cachedJson(ctx, `${origin}/__sky/${slug}`, async () => { try { return await env.DB.prepare("SELECT temp_f, sky_pct, wx, hour FROM sky_hour WHERE county = ? ORDER BY hour DESC LIMIT 1").bind(slug).first(); } catch (e) { return null; } }).catch(() => null) : null;
   const short0 = await cachedJson(ctx, `${origin}/__short`, async () => await latestShort(env)).catch(() => null);
   const low = withLow && slug ? await cachedJson(ctx, `${origin}/__low/${slug}`, async () => ({ v: await tonightLow(env, slug) }), 900).then(v => v && Number.isFinite(v.v) ? v.v : null).catch(() => null) : null;
-  return { sky, short: short0, low };
+  const ice = slug ? await cachedJson(ctx, `${origin}/__ice/${slug}`, async () => ({ v: await iceAhead(env, slug) }), 900).then(v => v && v.v).catch(() => null) : null;   // (Dec 29)
+  return { sky, short: short0, low, ice };
 }
 async function cachedJson(ctx, key, make, maxAge = 900) {   // (Dec 4) the slow parts of the ZIP page (history, reliability) are kept 15 minutes at the edge
   const c = typeof caches !== "undefined" && caches.default;
@@ -2004,7 +2005,8 @@ ${EPISODE_JS}`, null, { desc: eps.length ? `Local Signals Weekly, ${md(eps[0].da
       const shortV = env && env.DB ? await cachedJson(ctx, `${origin}/__short`, async () => await latestShort(env)).catch(() => null) : null;
       // (Dec 17, owner: "sell space along the right side") the county's approved sponsor - shown only while the ZIP has power
       const sponsor = r.out === 0 && pl.county && env && env.DB ? await cachedJson(ctx, `${origin}/__sponsor/${pl.county.slug}`, async () => ({ v: await approvedSponsor(env, pl.county.slug) }), 300).then(x => x && x.v).catch(() => null) : null;
-      return zipPage(origin, r, s, { county: pl.county, place: pl.place, cr: pl.county ? forCounty(pl.county.slug, s) : null, ...more, river, restore, help, low, sky, short: shortV, email: emailOn(env), sponsor });
+      const ice = pl.county && env && env.DB ? await cachedJson(ctx, `${origin}/__ice/${pl.county.slug}`, async () => ({ v: await iceAhead(env, pl.county.slug) }), 900).then(x => x && x.v).catch(() => null) : null;   // (Dec 29)
+      return zipPage(origin, r, s, { county: pl.county, place: pl.place, cr: pl.county ? forCounty(pl.county.slug, s) : null, ...more, river, restore, help, low, sky, short: shortV, email: emailOn(env), sponsor, ice });
     }
     // (Dec 5, the D1 read limit) crawlers stay off the pages that read the most: records, the API, MCP
     if (path === "/robots.txt") return new Response("User-agent: *\nDisallow: /evidence\nDisallow: /data/files/\nDisallow: /widget/\nDisallow: /weekly/\nDisallow: /api/\nDisallow: /mcp\nDisallow: /reliability/rebuild\nDisallow: /access/list\nDisallow: /owner/\nDisallow: /health/report\nSitemap: " + SITE + "/sitemap.xml\n",

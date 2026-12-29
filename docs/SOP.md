@@ -437,6 +437,12 @@ numbers or anything that puts products ahead of free help. Current: B = a "Maryl
 Maryland only in the page description and the map banner (owner's pick). Read it after a week of nights: the md_only
 questions (not_maryland, bad_zip) per mode.
 
+- **Ice in the forecast (Dec 29, owner: "yes").** The Be ready card (county, town and ZIP pages) shows the most ice the National
+  Weather Service forecasts for the county today or the next two Maryland days (forecast_day.ice_in, newest reading per day -
+  src/forecast.js iceAhead, kept 15 minutes at the edge). Under 0.01 inch: nothing. A glaze (under 0.1): slick steps and roads; about
+  0.1 inch: scattered outages possible; 0.25 inch and up: heavy ice, outages can last a day or more. Each level has its own steps
+  (src/home_base.js ICE), in the site's voice: what to do first, no dash before a number (test/test_ice.mjs).
+
 ## 4. When something breaks
 
 | What you see | Usually | Who |

@@ -212,6 +212,26 @@ const FREEZE = {
   "hard freeze": ["Let a faucet on an outside wall drip overnight.", "Open sink cabinets so warm air reaches the pipes.", "Shut off and drain outdoor faucets and hoses."],
   freeze: ["Drain and store garden hoses.", "Bring in potted plants that can't take a freeze."],
 };
+// (Dec 29, owner: "yes") ice in the forecast (forecast.iceAhead): one Be ready alert, its steps sized to the amount. Ice this thick is
+// what weighs down branches and lines: a glaze makes walks and roads slick; a tenth of an inch can bring scattered outages; a quarter
+// inch and up often brings down trees and lines.
+export const ICE = [
+  { at: 0.25, name: "Heavy ice", fy: "Ice this thick often brings down trees and power lines, and outages can last a day or more.",
+    s: ["Charge phones, power banks and any backup battery tonight.", "Plan where you'll stay warm if the power goes out: a heat pump stops without it.",
+      "Stay far from downed lines and call your power company or 911.", "Check on neighbors who live alone."] },
+  { at: 0.1, name: "Ice", fy: "Ice this thick weighs down branches and power lines, so scattered outages are possible. Steps and roads will be slick.",
+    s: ["Charge phones and power banks.", "Salt or sand your steps and walk before it starts.", "Park away from trees and power lines if you can."] },
+  { at: 0.01, name: "A glaze of ice", fy: "Even a thin glaze makes steps, walks and roads slick.",
+    s: ["Salt or sand your steps and walk before it starts.", "Leave extra time, or wait to drive until the roads are treated.", "Walk with short steps on anything that looks wet."] },
+];
+const iceAmt = v => v < 0.05 ? "a thin glaze" : `about ${(Math.round(v * 10) / 10).toFixed(1)} inch`;
+const iceDay = ice => ice.today ? "today" : new Date(ice.day + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "long", timeZone: "UTC" });
+/** The Be ready alert for forecast ice, or null. ice: {day, ice_in, today} from forecast.iceAhead. */
+export function iceAlert(ice) {
+  if (!ice || !(ice.ice_in >= 0.01)) return null;
+  const b = ICE.find(x => ice.ice_in >= x.at);
+  return { type: "Weather", t: `${b.name} in the forecast · ${iceAmt(ice.ice_in)} ${iceDay(ice)}`, fy: b.fy, s: b.s };
+}
 export const BR_CSS = `.br-hd{display:flex;justify-content:space-between;align-items:center;margin:0 0 10px}.br-hd .hb-h{margin:0}
 .br-sh{min-height:36px;padding:0 10px;background:transparent;color:var(--link);border:1px solid var(--line);border-radius:8px;font-size:14px;font-weight:600}.br-sh:hover{background:var(--band)}
 .br{padding:10px}.br-in{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
@@ -225,7 +245,7 @@ export const BR_CSS = `.br-hd{display:flex;justify-content:space-between;align-i
 .br-q{display:flex;align-items:center;gap:12px;margin:0 0 4px}
 .br-ok{border-top:1px solid var(--line);margin-top:6px}.br-ok>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:48px;font-size:15px;color:var(--mute);font-weight:400}
 .br-ok>summary::-webkit-details-marker{display:none}.br-ok>summary::after{content:"+";font-size:22px;color:var(--link)}.br-ok[open]>summary::after{content:"\u2212"}`;
-export function side({ origin, kind, place, sky, low, warn, out, zip, howto, short, cls = "hb-side-d", rows = "", water = null, extra = [], shareUrl = "", power = true }) {
+export function side({ origin, kind, place, sky, low, warn, out, zip, howto, short, cls = "hb-side-d", rows = "", water = null, extra = [], shareUrl = "", power = true, ice = null }) {
   const W = WX[kind] || WX.clear, temp = sky && Number.isFinite(sky.temp_f) ? `${Math.round(sky.temp_f)}°` : "", words = skyWords(sky) || "";
   const al = [];
   // (Dec 16, owner: "these two sections look duplicative") on a ZIP page the "Here's what you can do" card has the power steps: power=false
@@ -233,6 +253,7 @@ export function side({ origin, kind, place, sky, low, warn, out, zip, howto, sho
   if (warn) al.push({ type: "Weather", t: warn, fy: WHY_WX[kind] || "The National Weather Service expects weather that can affect power or travel here.", s: READY[kind] || READY_CALM });
   const fl = frostOf(Number.isFinite(low) ? low : null);
   if (FREEZE[fl]) al.push({ type: "Home systems", t: `${fl === "hard freeze" ? "Hard freeze" : "Freeze"} tonight · low ${Math.round(low)}°F`, fy: FREEZE_WHY[fl], s: FREEZE[fl] });
+  const ia = iceAlert(ice); if (ia) al.push(ia);   // (Dec 29) forecast ice, after the weather warning and the freeze
   const rv = riverBrief(water); if (rv) al.push({ type: "Water supply", t: rv.title, fy: rv.fy, s: rv.steps });
   for (const e of extra) al.push(e);
   const box = a => `<div class="br-al${a.cls ? " " + a.cls : ""}"><p class="br-tg">${esc(a.type || "Alert")}</p><p class="br-tt">${a.link ? `<a href="${esc(a.link)}" rel="noopener" style="color:inherit">${esc(a.t)}</a>` : esc(a.t)}</p>${a.fy ? `<p class="br-fy"><b>For you:</b> ${esc(a.fy)}</p>` : ""}<ul class="br-st">${a.s.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>`;

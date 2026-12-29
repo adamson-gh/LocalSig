@@ -1,4 +1,7 @@
 # Changelog
+## 0.49.0 - 2026-12-29
+- Ice in the forecast (owner: "yes"): the county, town and ZIP pages' Be ready card shows forecast ice for today and the next two days, from the National Weather Service readings recorded every 6 hours since Dec 6 (they weren't shown before). Three levels, each with steps: a glaze (slick steps and roads), about a tenth of an inch (scattered outages possible), a quarter inch and up (outages can last a day or more). src/forecast.js iceAhead/iceTop, src/home_base.js iceAlert; test/test_ice.mjs.
+
 ## 0.48.1 - 2026-12-29
 - Health check quieter (owner: "Go ahead"): "Object Not Found Matching Id ..." reports come from a mail program's link scanner opening the page, not from visitors or the site, so they're no longer counted as browser script errors.
 
