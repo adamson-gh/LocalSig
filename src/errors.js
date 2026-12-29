@@ -32,6 +32,10 @@ export const pending = () => buf.length;
 export async function crash(env, path, e) {
   try { await record(env, { kind: "crash", place: path, name: (e && e.name) || "Error", msg: e && e.message }); } catch (x) { /* the visitor already has the error page */ }
 }
+// (Dec 29, owner's screenshot: "5 browser script errors - Object Not Found Matching Id:2, MethodName:update") that message comes from
+// a mail program's link scanner opening the page to check a link, not from a visitor and not from this site's code - it isn't counted.
+export const NOT_OURS = [/Object Not Found Matching Id:\s*\d+,\s*MethodName:/i];
+export const notOurs = m => NOT_OURS.some(re => re.test(String(m || "")));
 /** POST /e from the page script: {m, p, l}. Always 204; capped per day. */
 export async function browser(request, env, now = new Date()) {
   const done = new Response(null, { status: 204 });
@@ -41,6 +45,7 @@ export async function browser(request, env, now = new Date()) {
     const day = now.toISOString().slice(0, 10);
     const used = (await env.DB.prepare("SELECT coalesce(sum(n), 0) n FROM site_errors WHERE day = ? AND kind = 'browser'").bind(day).first()) || {};
     if ((used.n || 0) >= BROWSER_DAY_CAP) return done;
+    if (notOurs(b.m)) return done;
     const m = String(b.m || ""), name = (m.match(/^(?:Uncaught )?(\w*Error)\b/) || [])[1] || "Error";
     await record(env, { kind: "browser", place: b.p, name, msg: m + (b.l ? ` (line ${+b.l || 0})` : "") }, now);
   } catch (e) { /* a bad report is dropped */ }

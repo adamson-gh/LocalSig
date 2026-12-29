@@ -1,4 +1,7 @@
 # Changelog
+## 0.48.1 - 2026-12-29
+- Health check quieter (owner: "Go ahead"): "Object Not Found Matching Id ..." reports come from a mail program's link scanner opening the page, not from visitors or the site, so they're no longer counted as browser script errors.
+
 ## 0.48.0 - 2026-12-28
 - Community outreach (owner: "yes to rule"): HOAs and civic associations can be offered a free outage card for their residents - the same approve-in-Morty, one pitch and at most one follow-up, no-thanks link and postal line as installer outreach. The pitch quotes the place's own outage history when the archive has it. Only addresses an association publishes for itself are used.
 

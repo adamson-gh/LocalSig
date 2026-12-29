@@ -453,6 +453,8 @@ day + kind + page + error, with a count. Only the page, the error's name and its
 - **Page crash:** a page that throws. The visitor gets a plain "Something went wrong" page instead of Cloudflare's.
 - **Browser script error:** a script on the page that fails in the visitor's browser (the Dec 10 dead layer buttons were one). A small
   script first in every page's head reports it to `/e`; at most 5 per page view, and 500 a day for everyone together.
+  Messages that come from outside the site are dropped (`NOT_OURS` in src/errors.js) - e.g. a mail program's link scanner's
+  "Object Not Found Matching Id" (Dec 29).
 - **Part left off a page:** a quiet fallback (outage help, water history, the water line, QR codes) - the page still works without it.
 `/health/report` flags each kind whenever it happened in the last day, with the top few. Morty's nightly check passes that on, and the
 morning readout says it. Nothing is sent to anyone else.
