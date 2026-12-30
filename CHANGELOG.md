@@ -1,4 +1,7 @@
 # Changelog
+## 0.50.0 - 2026-12-29
+- Grid warnings from PJM's official emergency postings (owner: "Add grid warnings"), in place of its news blog: read every 15 minutes and kept. For Maryland's areas, five kinds become a Be ready alert with plain words and steps - a hot or cold weather heads-up, the grid may run short, emergency steps under way, rolling outages possible, rolling outages under way - naming the utility areas (BGE, Pepco, SMECO, Delmarva Power, Potomac Edison) when only some are affected. src/grid_ep.js, migrations_2026-12-29_grid_posts.sql; test/test_grid_ep.mjs.
+
 ## 0.49.0 - 2026-12-29
 - Ice in the forecast (owner: "yes"): the county, town and ZIP pages' Be ready card shows forecast ice for today and the next two days, from the National Weather Service readings recorded every 6 hours since Dec 6 (they weren't shown before). Three levels, each with steps: a glaze (slick steps and roads), about a tenth of an inch (scattered outages possible), a quarter inch and up (outages can last a day or more). src/forecast.js iceAhead/iceTop, src/home_base.js iceAlert; test/test_ice.mjs.
 

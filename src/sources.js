@@ -159,7 +159,7 @@ export function parseGrid(xml, now = new Date()) {
 export const SOURCE_TIMEOUT_MS = 6000;
 // (Dec 8, owner's screenshot: every county "?" at 2:07 PM) when the live feed fails and no last good copy is at hand, `fallback`
 // can supply the source's data in its own shape (the worker builds it from the latest stored reading); it is marked stale with its time
-export async function fetchAll(fetcher = fetch, { timeoutMs = SOURCE_TIMEOUT_MS, lastGood = null, fallback = {}, appToken = "", dc = null } = {}) {
+export async function fetchAll(fetcher = fetch, { timeoutMs = SOURCE_TIMEOUT_MS, lastGood = null, fallback = {}, appToken = "", dc = null, ep = null } = {}) {
   const UA = { "User-Agent": "Local Signals (public Maryland signals)", "Accept": "application/json, application/geo+json, text/xml, text/html, */*" };
   const get = async (k, as) => {
     let timer;
@@ -181,12 +181,14 @@ export async function fetchAll(fetcher = fetch, { timeoutMs = SOURCE_TIMEOUT_MS,
       return { error: err };
     } finally { clearTimeout(timer); }
   };
-  const [o, z, w, wa, g, dcr] = await Promise.all([get("outages", "json"), get("zips", "json"), get("weather", "json"), get("water", "text"), get("grid", "text"),
+  const [o, z, w, wa, g, dcr, epr] = await Promise.all([get("outages", "json"), get("zips", "json"), get("weather", "json"), get("water", "text"), get("grid", "text"),
     // (Dec 21) the site passes its own DC reader (src/dc.js): the stored reading for pages, the live read for the 15-minute job
-    dc ? Promise.resolve().then(dc).catch(e => ({ error: String((e && e.message) || e).slice(0, 60) })) : get("dc", "json")]);
+    dc ? Promise.resolve().then(dc).catch(e => ({ error: String((e && e.message) || e).slice(0, 60) })) : get("dc", "json"),
+    // (Dec 29) PJM's official emergency postings, from the site's own record (src/grid_ep.js) - only when the caller passes its reader
+    ep ? Promise.resolve().then(ep).then(v => ({ v })).catch(e => ({ error: String((e && e.message) || e).slice(0, 60) })) : null]);
   const safe = (r, fn) => { if (r.error) return { error: r.error }; try { return { v: fn(r.data), ...(r.stale_at ? { stale_at: r.stale_at } : {}) }; } catch (e) { return { error: "unreadable" }; } };
   const snap = { outages: safe(o, parseOutages), zips: safe(z, parseZips), weather: safe(w, parseWeather), water: safe(wa, parseWater), grid: safe(g, parseGrid),
-           dc: dc ? dcr : safe(dcr, parseDc), fetched: eastern(new Date()) };
+           dc: dc ? dcr : safe(dcr, parseDc), ...(epr ? { ep: epr } : {}), fetched: eastern(new Date()) };
   // (Dec 14) the District rides along: its ZIPs beside Maryland's, its total as the "dc" area. If DC can't be read, Maryland is untouched.
   // (Dec 21) old DC numbers stay on DC's own pages, marked with their age - never mixed in with live ones (nearby ZIPs, /api/outages)
   if (snap.dc.v && !snap.dc.stale_at && !snap.dc.frozen_at) {

@@ -443,6 +443,18 @@ questions (not_maryland, bad_zip) per mode.
   0.1 inch: scattered outages possible; 0.25 inch and up: heavy ice, outages can last a day or more. Each level has its own steps
   (src/home_base.js ICE), in the site's voice: what to do first, no dash before a number (test/test_ice.mjs).
 
+- **Grid warnings from PJM's official postings (Dec 29, owner: "Add grid warnings").** src/grid_ep.js, table grid_posts
+  (migrations_2026-12-29_grid_posts.sql). Every 15 minutes the worker reads PJM Emergency Procedures' public posting pages
+  (viewposting.jsf?id=N; ids run in order with no gaps): the ids after the last one kept, at most 12 a run, stopping at the first
+  unused id, then re-reads the Maryland ones still running (PJM ends some early). Every posting is kept; md = 1 marks a kind that
+  reaches Maryland homes: a region-wide posting (PJM-RTO, MIDATL, MAD) or a Maryland zone (BGE, PEPCO, SMECO, DPL, FE-AP).
+  Logged in collector_runs as 'grid'. Five kinds become one Be ready alert each (worst first): hot or cold weather alert (minor,
+  a heads-up), the grid may run short (Max Gen / Load Management Alert, EEA1: notable), emergency steps under way (load
+  management, voltage reduction: notable), rolling outages possible (Manual Load Dump Warning, EEA3: major), rolling outages
+  under way (Manual Load Dump Action, Load Shed Directive: major). Local transmission notices, special notices and local load
+  relief are left out. A posting shows from 36 hours before it starts until it ends. Pages read it with the snapshot (fetchAll's
+  `ep` reader); without the record (MCP over stdio, tests) the old PJM Inside Lines headline check still runs. Alerting (push,
+  email) is unchanged. Tests: test/test_grid_ep.mjs (a real posting page's markup).
 ## 4. When something breaks
 
 | What you see | Usually | Who |

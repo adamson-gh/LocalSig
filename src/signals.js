@@ -3,6 +3,7 @@
 import { COUNTIES, findCounty } from "./counties.js";
 import { SRC, when } from "./sources.js";
 import { dcOld, ageOf } from "./dc.js";
+import { gridAlerts, EP } from "./grid_ep.js";
 
 const fmt = n => Number(n || 0).toLocaleString("en-US");
 
@@ -90,10 +91,18 @@ export function forCounty(q, snap) {
       sig.push({ kind: "water", level: "ok", text: "No WSSC Water notices.", what_to_do: "", source: SRC.water.name, link: SRC.water.page, as_of: "" });
     if (snap.water.error) sig.push({ kind: "water", level: "unknown", text: "WSSC Water's notices couldn't be read right now.", what_to_do: "", source: SRC.water.name, link: SRC.water.page, as_of: "" });
   }
+  // (Dec 29, owner: "Add grid warnings") PJM's official postings when the site's record is at hand; its news blog otherwise
+  if (snap.ep && snap.ep.v) {
+    for (const g of gridAlerts(snap.ep.v.posts).slice(0, 2))
+      sig.push({ kind: "grid", level: g.level, text: `PJM (the regional grid): ${g.t}.`, what_to_do: g.s.join(" "), fy: g.fy, steps: g.s, title: g.t, source: EP.name, link: g.link, as_of: g.start || "" });
+    if (!sig.some(s => s.kind === "grid"))
+      sig.push({ kind: "grid", level: "ok", text: "No grid alerts from PJM right now - outages here are local (lines and equipment), not a strained grid.", what_to_do: "", source: EP.name, link: EP.page, as_of: "" });
+  } else {
   for (const g of (snap.grid.v || []).slice(0, 2))
     sig.push({ kind: "grid", level: "notable", text: `PJM (the regional grid): "${g.title}" (${when(g.at, true)}).`, what_to_do: ADVICE.grid, source: SRC.grid.name, link: g.url, as_of: g.at });
   if (!snap.grid.error && !(snap.grid.v || []).length)
     sig.push({ kind: "grid", level: "ok", text: "No grid alerts from PJM in the last 3 days - outages here are local (lines and equipment), not a strained grid.", what_to_do: "", source: SRC.grid.name, link: SRC.grid.page, as_of: "" });
+  }
   const rank = { major: 3, notable: 2, minor: 1, ok: 0, unknown: 0 };
   sig.sort((a, b) => rank[b.level] - rank[a.level]);
   const top = Math.max(0, ...sig.map(s => rank[s.level]));

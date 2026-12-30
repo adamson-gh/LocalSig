@@ -32,6 +32,7 @@ import { GUIDES, guideBody, helpHub, COUNTY_LINES } from "./help.js";
 import { health } from "./health.js";
 import { quiet, flush, crash, browser as browserError, BROWSER_JS } from "./errors.js";   // (Dec 11, owner: "yes proceed") errors we can see
 import { updateForecast, updateSky, iceAhead } from "./forecast.js";
+import { pollGrid, readGrid } from "./grid_ep.js";
 import { HB_CSS, banner as hbBanner, side as hbSide, badge as hbBadge, badgeText as hbBadgeText, around as hbAround, aroundSet as hbAroundSet, areaLine as hbAreaLine, groupLine as hbGroupLine, areaSvg as hbAreaSvg, wxKind, stateWx, homeSide, actions as hbActions } from "./home_base.js";
 // (Dec 15, ship 2) the home-base pieces a town or county page shares with the ZIP page: weather feel, banner, "Around" card, side panel
 // (Dec 16) a water notice or a grid alert becomes its own alert in the Be ready card, with what to do
@@ -39,7 +40,8 @@ const brBad = s0 => s0 && s0.level !== "ok" && s0.level !== "unknown";
 function brExtra(sig) {
   const out = [], w = sig.find(s0 => s0.kind === "water"), g = sig.find(s0 => s0.kind === "grid");
   if (brBad(w)) out.push({ type: "Water supply", t: short(w.text.replace(/^WSSC Water: /, ""), 90), fy: "WSSC has a notice for customers in this area - it may ask you to cut back on water or boil it before drinking. Homes on a well aren't affected.", s: ["Read WSSC's notice for your street.", "Keep some drinking water on hand."], link: w.link });
-  if (brBad(g)) out.push({ type: "Power", t: short(g.text.replace(/ - outages here are local.*$/, ""), 90), fy: "The regional grid is under strain. That can mean calls to save power and, rarely, short planned outages.", s: ["Hold off on big appliances until it passes.", "Charge phones now."] });
+  if (brBad(g)) out.push(g.fy ? { type: "Power grid", t: short(g.title, 90), fy: g.fy, s: g.steps, link: g.link }   // (Dec 29) PJM's official postings: words and steps by kind
+    : { type: "Power", t: short(g.text.replace(/ - outages here are local.*$/, ""), 90), fy: "The regional grid is under strain. That can mean calls to save power and, rarely, short planned outages.", s: ["Hold off on big appliances until it passes.", "Charge phones now."] });
   return out;
 }
 function hbGroup(origin, { slug, kicker, name, zips, snap, x, out, badgeHtml, title, share = "", acts = "", rows = "", water = null, shareUrl = "" }) {
@@ -1343,7 +1345,7 @@ function aboutPage(origin, snap) {
 <div class="card"><b>Water notices</b>: WSSC Water's live notices (Montgomery and Prince George's). <a href="${SRC.water.page}">wsscwater.com/news</a></div>
 <div class="card"><b>Water main break heads-up</b>: the Potomac's water temperature near Washington, DC (USGS gauge 01646500, public domain), read every 6 hours. WSSC Water says water main breaks rise a few days after the river hits a new low for the season (since Oct 1); when it does, Montgomery and Prince George's pages say so for 5 days. Local Signals' own break records check how often that holds. <a href="https://waterdata.usgs.gov/monitoring-location/USGS-01646500/">USGS gauge</a></div>
 <div class="card"><b>Water main breaks</b>: WSSC Water's public map of reported water main breaks and leaks (Montgomery and Prince George's), read every 30 minutes since Dec 6, 2026. WSSC shows only what's open and about 4 weeks of finished repairs; Local Signals keeps the history - each work order's ZIP code, kind (main break or leak) and when it was reported and fixed. Never the address, and none of the names or account numbers in WSSC's data. WSSC states no license for the map; if WSSC objects, Local Signals will stop. <a href="${WSSC_MAP}">WSSC's map</a></div>
-<div class="card"><b>Grid alerts</b>: PJM, the regional grid operator: hot and cold weather alerts, maximum generation, load management. <a href="${SRC.grid.page}">PJM Inside Lines</a></div>
+<div class="card"><b>Grid alerts</b>: PJM, the regional grid operator: its official emergency postings for Maryland's areas (hot and cold weather alerts, power running short, calls to cut use, rolling outages), read every 15 minutes since Dec 29, 2026, each kept. <a href="https://emergencyprocedures.pjm.com/">PJM Emergency Procedures</a></div>
 <p><b>Be ready:</b> <a href="${origin}/ready">how much backup power would you need?</a></p>
 <h2>Support</h2>
 <p>Local Signals is independent and free. If it helped you, you can <a href="${SUPPORT_URL}">chip in on Buy Me a Coffee</a> toward hosting and new features. Buy Me a Coffee handles the payment; Local Signals never sees it. Local Signals isn't a charity, so gifts aren't tax-deductible.</p>
@@ -1394,6 +1396,9 @@ const handler = {
     // (Dec 4) every 15 minutes: outage alerts from the live feed; at :17 each hour: the archive pull (src/archive.js)
     if (event && event.cron === "*/15 * * * *") {
       ctx.waitUntil(fetchAll(fetcher || fetch, { appToken: env && env.SOCRATA_TOKEN || "", dc: () => collectDc(env, { fetcher: fetcher || fetch }) }).then(async snap => { await alertCheck(env, snap); await emailCheck(env, snap).catch(() => null); }));   // (Dec 9) and by email
+      // (Dec 29, owner: "Add grid warnings") PJM's official emergency postings, every 15 minutes (src/grid_ep.js)
+      if (env && env.DB) ctx.waitUntil(pollGrid(env, { fetcher: fetcher || fetch }).then(r => env.DB.prepare("INSERT INTO collector_runs (ts, name, status, detail) VALUES (?, 'grid', 'ok', ?)").bind(new Date().toISOString().slice(0, 19) + "Z", JSON.stringify(r)).run())
+        .catch(e => env.DB.prepare("INSERT INTO collector_runs (ts, name, status, detail) VALUES (?, 'grid', 'error', ?)").bind(new Date().toISOString().slice(0, 19) + "Z", String(e && e.message || e).slice(0, 200)).run().catch(() => null)));
       // (Dec 6, owner: "yes") WSSC's break map, every 30 minutes
       if (new Date(event.scheduledTime || Date.now()).getUTCMinutes() % 30 < 15 && env && env.DB)
         ctx.waitUntil(collectWater(env, { fetcher: fetcher || fetch }).catch(e => env.DB.prepare("INSERT INTO collector_runs (ts, name, status, detail) VALUES (?, 'water', 'error', ?)")
@@ -1458,7 +1463,7 @@ const handler = {
     // (Dec 8) the snapshot is kept at the edge for a minute (most page views read it instantly), and each source's last good
     // copy for an hour - a slow feed falls back to it after SOURCE_TIMEOUT_MS instead of holding the page (sources.js)
     const snapFn = async () => (snap = snap || (fetcher ? await fetchAll(fetcher, { timeoutMs: 6000 }) :
-      await cachedJson(ctx, `${origin}/__snap`, () => fetchAll(fetch, { lastGood: lastGoodStore(origin, ctx), fallback: archiveFallback(env), appToken: env && env.SOCRATA_TOKEN || "", dc: () => env && env.DB ? readDc(env) : liveDc() }),
+      await cachedJson(ctx, `${origin}/__snap`, () => fetchAll(fetch, { lastGood: lastGoodStore(origin, ctx), fallback: archiveFallback(env), appToken: env && env.SOCRATA_TOKEN || "", dc: () => env && env.DB ? readDc(env) : liveDc(), ep: env && env.DB ? () => readGrid(env) : null }),
         v => v.outages && (v.outages.error || v.outages.stale_at) ? 10 : 60)));
     const latestEp = async () => env && env.DB ? cachedJson(ctx, `${origin}/__ep`, async () => ({ v: (await episodes(env, 1))[0] || null }), 900).then(x => x && x.v ? { day: x.v.day, video_id: x.v.video_id || null, title: x.v.title || "" } : null).catch(() => null) : null;   // (Dec 11) for epLine; (Dec 12) the home page's weekly card
     if (path === "/e" && request.method === "POST") return browserError(request, env);   // (Dec 11) browser script errors - errors.js
