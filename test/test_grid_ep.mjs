@@ -52,14 +52,18 @@ const rows = new Map(); const runs = [];
 const env = { DB: { prepare: sql => ({ bind: (...a) => ({ run: async () => { if (/INSERT OR REPLACE INTO grid_posts/.test(sql)) rows.set(a[0], { id: a[0], type: a[1], start_at: a[3], end_at: a[4], regions: a[5], md: a[7] }); return {}; },
   all: async () => ({ results: [...rows.values()].filter(r => r.md === 1 && (!r.end_at || r.end_at >= a[0])).sort((x, y) => y.id - x.id) }) }),
   first: async () => (/MAX\(id\)/.test(sql) ? { m: rows.size ? Math.max(...rows.keys()) : null } : null) }) } };
-const pages = { [EP_START + 1]: page(EP_START + 1, "Hot Weather Alert", "07.08.2030 00:00", "07.08.2030 23:59", ["MIDATL"]), [EP_START + 2]: page(EP_START + 2, "Special Notice", "07.08.2030 08:00", "07.08.2030 09:00", ["PJM-RTO"]) };
+const pages = { [EP_START]: page(EP_START, "Post Contingency Local Load Relief Warning", "12.14.2026 10:05", "12.16.2026 11:31", ["AEP", "AMPT"]), [EP_START + 1]: page(EP_START + 1, "Hot Weather Alert", "07.08.2030 00:00", "07.08.2030 23:59", ["MIDATL"]), [EP_START + 2]: page(EP_START + 2, "Special Notice", "07.08.2030 08:00", "07.08.2030 09:00", ["PJM-RTO"]) };
 const asked = [];
 const fetcher = async u => { const id = +/id=(\d+)/.exec(u)[1]; asked.push(id); return { ok: true, text: async () => pages[id] || MISSING }; };
 const r1 = await pollGrid(env, { fetcher, now });
-check("poll: starts after the last posting on Dec 29, keeps both, stops at the first unused id", r1.added === 2 && rows.size === 2 && asked.slice(0, 3).join() === [EP_START + 1, EP_START + 2, EP_START + 3].join() && rows.get(EP_START + 1).md === 1 && rows.get(EP_START + 2).md === 0, { r1, asked });
+check("poll: starts after the last posting on Dec 29, keeps both, stops at the first unused id", r1.added === 2 && rows.size === 2 && asked.slice(0, 4).join() === [EP_START, EP_START + 1, EP_START + 2, EP_START + 3].join() && rows.get(EP_START + 1).md === 1 && rows.get(EP_START + 2).md === 0, { r1, asked });
 pages[EP_START + 1] = page(EP_START + 1, "Hot Weather Alert", "07.08.2030 00:00", "07.08.2030 10:00", ["MIDATL"]);   // PJM ended it early
 asked.length = 0;
 const r2 = await pollGrid(env, { fetcher, now });
-check("poll: the next run carries on from the last id and re-reads the running one", r2.added === 0 && asked[0] === EP_START + 3 && asked.includes(EP_START + 1) && rows.get(EP_START + 1).end_at === "2030-07-08T10:00", { r2, asked });
+check("poll: the next run carries on from the last id and re-reads the running one", r2.added === 0 && asked[0] === EP_START + 2 && asked[1] === EP_START + 3 && asked.includes(EP_START + 1) && rows.get(EP_START + 1).end_at === "2030-07-08T10:00", { r2, asked });
 
+// a page PJM serves that isn't a posting (a block page, a redesign): the known posting doesn't parse -> the run fails loudly
+const env2 = { DB: { prepare: sql => ({ bind: () => ({ run: async () => ({}), all: async () => ({ results: [] }) }), first: async () => ({ m: null }) }) } };
+let threw = ""; try { await pollGrid(env2, { fetcher: async () => ({ ok: true, text: async () => "<html>Access denied</html>" }), now }); } catch (e) { threw = e.message; }
+check("poll: an unreadable known posting is an error, not 'nothing new'", /unreadable/.test(threw), threw);
 console.log(bad ? `${bad} FAILED, ${ok} passed` : `all ${ok} passed`); process.exit(bad ? 1 : 0);

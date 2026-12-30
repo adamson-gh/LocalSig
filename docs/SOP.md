@@ -448,7 +448,8 @@ questions (not_maryland, bad_zip) per mode.
   (viewposting.jsf?id=N; ids run in order with no gaps): the ids after the last one kept, at most 12 a run, stopping at the first
   unused id, then re-reads the Maryland ones still running (PJM ends some early). Every posting is kept; md = 1 marks a kind that
   reaches Maryland homes: a region-wide posting (PJM-RTO, MIDATL, MAD) or a Maryland zone (BGE, PEPCO, SMECO, DPL, FE-AP).
-  Logged in collector_runs as 'grid'. Five kinds become one Be ready alert each (worst first): hot or cold weather alert (minor,
+  Logged in collector_runs as 'grid'; each run first re-reads the last known posting, so a page PJM serves that isn't a posting is an
+  error there, never a quiet "nothing new" (0.51.1). Five kinds become one Be ready alert each (worst first): hot or cold weather alert (minor,
   a heads-up), the grid may run short (Max Gen / Load Management Alert, EEA1: notable), emergency steps under way (load
   management, voltage reduction: notable), rolling outages possible (Manual Load Dump Warning, EEA3: major), rolling outages
   under way (Manual Load Dump Action, Load Shed Directive: major). Local transmission notices, special notices and local load

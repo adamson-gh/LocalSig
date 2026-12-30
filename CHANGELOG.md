@@ -1,4 +1,7 @@
 # Changelog
+## 0.51.1 - 2026-12-29
+- Grid warnings can't fail quietly: each 15-minute run first re-reads the last known PJM posting; if it doesn't parse (a block page, a redesign), the run is logged as an error instead of "nothing new". Found checking the first live runs (2 ok, 0 new - right, since PJM's last posting was Dec 14, but a refused page would have looked the same). test/test_grid_ep.mjs.
+
 ## 0.51.0 - 2026-12-29
 - The outage plan made personal, free (owner: "Shouldn't we provide that walkthrough on the site for free then they can print it out" -> "Yes"): Be ready gains "5. Make it yours" - what runs on electricity at home (heat pump, water heater, stove, well pump, sump pump, medical equipment), where the breaker panel and water shut-off are, who checks on whom, an out-of-area contact, a meeting place and a radio channel. Kept in the browser only, never sent. The saved sheet (now step 6) adds My home and My people when filled in, and always what grid warnings mean and what to do when the power comes back. Print prints the sheet alone. src/ready.js MINE_HOME; test/test_ready.mjs.
 

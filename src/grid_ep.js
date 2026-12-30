@@ -92,6 +92,9 @@ export async function pollGrid(env, { fetcher = fetch, now = Date.now() } = {}) 
   const UA = { "User-Agent": "Local Signals (public Maryland signals)" };
   const get = async id => { const r = await fetcher(EP.post(id), { headers: UA }); if (!r.ok) throw new Error("HTTP " + r.status); return parsePosting(await r.text(), id); };
   const last = ((await env.DB.prepare("SELECT MAX(id) AS m FROM grid_posts").first()) || {}).m || EP_START;
+  // (Dec 29, check of the first live runs) "no new posting" and "PJM sent us a page we can't read" looked the same. The last known
+  // posting always exists, so it is read first: if it doesn't parse, the run is an error (collector_runs), not a quiet "nothing new".
+  if (!(await get(last))) throw new Error(`PJM posting ${last} unreadable - the page may have changed or refused the request`);
   let added = 0, id = last + 1;
   for (; id <= last + EP_PROBE; id++) {
     const p = await get(id); if (!p) break;
