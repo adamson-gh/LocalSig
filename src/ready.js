@@ -104,6 +104,8 @@ export function basicsRows(kind) {
     ["Phones", "Charge tonight. In an outage your car charges them: outside, never in a closed garage."], warm,
     ["Medical devices", "If someone at home depends on one, register with your power company as a medical-needs customer."]];
 }
+// (Dec 29) what runs on electricity, for "Make it yours" - an all-electric home loses all of these at once
+export const MINE_HOME = [["mh_hp", "Heat pump (heat and air)"], ["mh_wh", "Water heater"], ["mh_st", "Stove and oven"], ["mh_wp", "Well pump"], ["mh_sp", "Sump pump"], ["mh_md", "Medical equipment"]];
 export function readyBody({ origin, zip, place, typical, esc, longest, outNow = 0, county = "", countyName = "", low = null, sponsor = null, kohler = "", kind = "clear", sky = null }) {
   const ls = lengths(typical), first = ls[0].h;
   const where = zip ? `ZIP ${esc(zip)}${place ? " (" + esc(place) + ")" : ""}` : "";
@@ -128,6 +130,9 @@ ${good.length ? `<div class="hb-card hb-in" style="animation-delay:.16s"><div cl
   return `${top}<style>${HB_CSS}.bs-row{display:flex;gap:14px;padding:14px 0;border-top:1px solid var(--line)}.bs-row b{display:block;font-size:16px}.bs-row span{font-size:15px;color:var(--soft);line-height:1.5}
 .sp-t{white-space:pre-wrap;font:15px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--band);border-radius:10px;padding:14px;max-height:340px;overflow:auto;margin:0 0 12px}.sp-b{display:flex;flex-wrap:wrap;gap:8px}.sp-b button{min-height:48px;padding:0 18px;border-radius:10px;font-weight:700;font-size:16px;background:#14213D;color:#fff;border:0}.sp-b .sp-2{background:var(--bg);color:var(--ink);border:1.5px solid var(--line)}@media print{body.pp *{visibility:hidden}body.pp #save,body.pp #save *{visibility:visible}body.pp #save{position:absolute;left:0;top:0;width:100%;border:0}body.pp .sp-t{max-height:none;overflow:visible;background:none}}.chips{gap:8px}.chips button{border-radius:999px;border:1.5px solid var(--line);color:var(--ink);font-weight:600;font-size:15px;padding:0 16px;min-height:44px;background:var(--bg)}.chips button:hover{border-color:var(--link)}
 .chips button[aria-pressed=true]{background:#14213D;border-color:#14213D;color:#fff}
+.mk{display:flex;flex-wrap:wrap;gap:8px 18px}.mk label{display:flex;gap:8px;align-items:center;font-size:16px;min-height:40px}.mk input{width:20px;height:20px}
+.mf{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}.mf label{display:block;font-size:15px;font-weight:600}.mf input{display:block;width:100%;box-sizing:border-box;min-height:44px;margin-top:4px;padding:0 12px;border:1.5px solid var(--line);border-radius:10px;font-size:16px;background:var(--bg);color:var(--ink)}
+@media print{body.pp main *{visibility:hidden}body.pp #pt,body.pp #pt *{visibility:visible}body.pp #pt{position:absolute;left:0;top:0;max-height:none;overflow:visible;background:none;font-size:11pt}}
 .fr{border:0;background:var(--band);border-radius:14px}.fr-h{background:none;color:var(--ink);padding:16px 16px 2px}.fr-h p{color:var(--soft);font-size:12px;letter-spacing:.08em;opacity:1}.fr-h h2{color:var(--ink);font-size:19px}
 .fr-i{background:var(--bg);border:0;border-radius:12px}.fr-t span{text-transform:none;letter-spacing:0;font-weight:600;border-radius:999px;padding:3px 10px}.fr-c{border:1.5px solid var(--line);color:var(--ink);border-radius:999px;font-weight:600;padding:0 14px}.fr-c:hover{border-color:var(--link);background:transparent}.seeplan{background:#14213D;color:#fff;border-radius:10px;font-weight:700}.hb-grid .card{border-radius:14px;border:1px solid var(--line)}
 .fits .tile .mst.mst.mst.mst{grid-template-columns:repeat(4,minmax(0,1fr))}.fits .tile .mst.mst.mst.mst dd{white-space:normal;overflow-wrap:anywhere}@media (max-width:560px){.fits .tile .mst.mst.mst.mst{grid-template-columns:repeat(2,minmax(0,1fr))}.fits .tile .mst.mst.mst.mst div+div{border-left:0}.fits .tile .mst.mst.mst.mst div:nth-child(even){border-left:1px solid var(--line)}.fits .tile .mst.mst.mst.mst div:nth-child(n+3){border-top:1px solid var(--line)}}</style>
@@ -149,7 +154,18 @@ ${fitsHtml(esc, PRODUCTS.filter(p => p.kind !== "home"), county, sponsor, kohler
 <p class="src need-s" aria-live="polite">You'd need about <b id="wh"></b> of battery: <b id="sz"></b>. Wh means watt-hours, how much energy a battery holds.</p>
 <p class="src" id="rn"></p>
 <p class="src">${esc(PAID_NOTE)}${hasAmazon(PRODUCTS) ? " " + esc(ASSOCIATE_NOTE) : ""}</p></div>
-<section class="card left sp" id="save"><p><b>5. Save your plan</b></p><p class="src" style="margin:0 0 10px">The whole picture on one sheet: what to do before and during an outage, what you'd keep running, your backup power, and who to call. Save it to Notes or send it to your family.</p>
+<!-- (Dec 29, owner: "Shouldn't we provide that walkthrough on the site for free then they can print it out" -> "Yes") the plan made
+   personal: the home, the people, and (on the sheet) grid warnings and when it comes back. Kept in this browser only - never sent. -->
+<section class="card left mine" id="mine"><p><b>5. Make it yours</b> <span class="src">Optional. What you type stays on this device - it's never sent to us.</span></p>
+<p style="margin:12px 0 6px"><b>Your home.</b> <span class="src">What runs on electricity here?</span></p>
+<div class="mk">${MINE_HOME.map(([id, t]) => `<label><input type="checkbox" id="${id}"> ${esc(t)}</label>`).join("")}</div>
+<div class="mf"><label>Breaker panel is<input id="mh_panel" maxlength="80" placeholder="e.g. hall closet, downstairs"></label><label>Water shut-off is<input id="mh_shut" maxlength="80" placeholder="e.g. under the kitchen sink"></label></div>
+<p style="margin:16px 0 6px"><b>Your people.</b> <span class="src">Who checks on whom, and where you meet.</span></p>
+<div class="mf"><label>Checks on us<input id="pp1" maxlength="80" placeholder="Name and phone"></label><label>We check on<input id="pp2" maxlength="80" placeholder="e.g. Mrs. Lee next door"></label>
+<label>Out-of-area contact<input id="pp_out" maxlength="80" placeholder="Someone far away everyone can call"></label><label>If we split up, we meet at<input id="pp_meet" maxlength="80" placeholder="e.g. the library on Main St"></label>
+<label>Radio channel <span class="src">(if you use radios)</span><input id="pp_radio" maxlength="40" placeholder="e.g. FRS channel 3"></label></div>
+<p class="src" style="margin:10px 0 0">Your sheet below adds what grid warnings mean and what to do when the power comes back.</p></section>
+<section class="card left sp" id="save"><p><b>6. Save your plan</b></p><p class="src" style="margin:0 0 10px">The whole picture on one sheet: what to do before and during an outage, what you'd keep running, your backup power, and who to call. Save it to Notes or send it to your family.</p>
 <div class="sp-t" id="pt"></div><div class="sp-b noprint"><button type="button" id="ps">Save or share my plan</button><button type="button" id="pc" class="sp-2">Copy</button><button type="button" id="pp" class="sp-2">Print</button></div><p class="src noprint" id="pm" role="status" aria-live="polite"></p></section>
 </div>${side}</div>
 <script>(function(){var H=${first};function on(b){return b.getAttribute('aria-pressed')==='true'}
@@ -167,8 +183,17 @@ case'cpap':return['need','Tell your power company someone relies on it (free).'+
 case'blanket':return['need',(LOW!==null?'Low tonight '+LOW+'\u00b0F. ':'')+'The efficient way to stay warm on a battery. Too cold? Dial <a href="tel:211">211</a> for a warming center.'];
 case'sump':return['need',nt||''];}return['need','']}
 var CHIP={free:'Free option',opt:'Battery optional',need:'Needs battery'};
+var MK='ls-myplan',MIDS=${JSON.stringify(MINE_HOME.map(m => m[0]))},TIDS=['mh_panel','mh_shut','pp1','pp2','pp_out','pp_meet','pp_radio'],HN=${JSON.stringify(Object.fromEntries(MINE_HOME))};
+function V(id){var e=document.getElementById(id);return e?(e.type==='checkbox'?e.checked:(e.value||'').trim()):''}
+function keep(){try{var o={};MIDS.concat(TIDS).forEach(function(id){o[id]=V(id)});localStorage.setItem(MK,JSON.stringify(o))}catch(e){}}
+(function(){var o={};try{o=JSON.parse(localStorage.getItem(MK)||'{}')||{}}catch(e){}MIDS.concat(TIDS).forEach(function(id){var e=document.getElementById(id);if(!e)return;if(o[id]!=null){if(e.type==='checkbox')e.checked=!!o[id];else e.value=o[id]}e.addEventListener(e.type==='checkbox'?'change':'input',function(){keep();plan()})})})();
 function planText(){var L2=[],x=function(t){L2.push(t)},sel=[];document.querySelectorAll('#dev button').forEach(function(b){if(on(b))sel.push(b)});
 x('MY POWER OUTAGE PLAN'+(PD.where?' - '+PD.where:''));if(PD.typ)x('Outages here usually last about '+PD.typ+'.');x('');
+var hs=MIDS.filter(V),pn=V('mh_panel'),sh=V('mh_shut');if(hs.length||pn||sh){x('MY HOME');if(hs.length)x('- Runs on electricity: '+hs.map(function(i){return HN[i].toLowerCase()}).join(', ')+'.');
+if(V('mh_hp'))x('- No heat or air conditioning in an outage: follow the stay warm or stay cool steps below.');if(V('mh_wh'))x('- An electric water heater keeps its water warm for a while. Use it sparingly.');
+if(V('mh_st'))x('- No stove: keep food that needs no cooking. Never cook indoors on a grill or camp stove.');if(V('mh_wp'))x('- No water from the well: keep a few jugs of water, about a gallon a person a day.');
+if(V('mh_sp'))x('- The sump pump stops: in a storm, watch the basement.');if(V('mh_md'))x('- Medical equipment: register with the power company as a medical-needs customer, and keep a backup plan.');
+if(pn)x('- Breaker panel: '+pn+'.');if(sh)x('- Water shut-off: '+sh+'.');x('')}
 x('BEFORE AN OUTAGE');x('- Charge phones and power banks. Know where the flashlights are.');x('- Keep the freezer full: a full one stays frozen about 2 days.');
 x('- Anyone at home on medical equipment? Register with the power company as a medical-needs customer.');x('- Get an alert when it goes out and when it comes back: '+PD.alerts);x('');
 x('WHEN THE POWER GOES OUT');x('- Report it to my power company'+(PD.cos.length?' (numbers below)':'')+'. Every home that reports helps crews find it.');
@@ -177,10 +202,15 @@ x('- Phones: charge in the car (outside, never in a closed garage) or at a libra
 x(PD.heat?'- Stay cool: drink water, close the blinds. Dial 211 for a cooling center.':'- Stay warm: one room, doors closed, layers. Never run a generator, grill or camp stove indoors or in the garage. Too cold? Dial 211 for a warming center.');
 x('- Unplug the TV and computer (power can come back with a surge). Leave one lamp on so you know when it is back.');
 x('- Live status for this ZIP: '+PD.live);x('- If it runs long, where to go: '+PD.long);x('');
+x('GRID WARNINGS (from PJM, the regional grid, shown on Local Signals)');x('- Hot or cold weather alert: a heads-up. Charge up; run the dryer and dishwasher outside about 4 to 9 PM.');
+x('- The grid may run short, or emergency steps under way: hold off on the dryer, dishwasher and car charging. Charge phones.');x('- Rolling outages possible or under way: charge everything now, fill a few jugs of water, keep the fridge shut.');x('');
+x('WHEN THE POWER COMES BACK');x('- Turn big appliances back on one at a time.');x('- Check the food: anything in the fridge above 40°F for over 2 hours goes. When in doubt, throw it out.');
+x('- Check the thermostat and heat pump, and reset clocks.');x('- Neighbors back on and you are not? Report it again.');x('');
 if(sel.length){x('WHAT I WOULD KEEP RUNNING (planning for '+L(H)+')');sel.forEach(function(b){var v=verdict(b.dataset.id,H,b.dataset.note);x('- '+b.textContent+': '+CHIP[v[0]].toLowerCase()+'. '+v[1].replace(/<[^>]+>/g,'').replace(/\\s+/g,' ').trim())});x('')}
 x('BACKUP POWER');var wh=(document.getElementById('wh')||{}).textContent||'',sz=(document.getElementById('sz')||{}).textContent||'',best=document.querySelector('#fits .tile.best');
 if(wh&&wh!=='-'){x('- I would need about '+wh+': '+sz+'.');if(best){var nm=best.querySelector('.pn'),kd=best.querySelector('.kind'),li=[].map.call(best.querySelectorAll('.mck li'),function(l){return l.textContent.replace(/\\byour\\b/g,'my')});x('- Best fit: '+(nm?nm.textContent.trim():'')+(kd?' ('+kd.textContent.trim().toLowerCase()+')':'')+(li.length?'. '+li.join('. ')+'.':'.'))}}
 else x('- None needed: the free ways cover what I picked.');x('');
+var p1=V('pp1'),p2=V('pp2'),po=V('pp_out'),pm=V('pp_meet'),pr=V('pp_radio');if(p1||p2||po||pm||pr){x('MY PEOPLE');if(p1)x('- Checks on us: '+p1);if(p2)x('- We check on: '+p2);if(po)x('- Out-of-area contact: '+po);if(pm)x('- If we split up, we meet at: '+pm);if(pr)x('- Radio: '+pr);x('')}
 x('WHO TO CALL');PD.cos.forEach(function(c){x('- '+c[0]+' (outages): '+c[1])});x('- 211: warming or cooling centers and local help');x('- 911: emergencies, or a downed power line');x('');
 x('My plan on Local Signals: '+PD.page);return L2.join('\\n')}
 function plan(){var t=document.getElementById('pt');if(t)t.textContent=planText()}

@@ -1,4 +1,7 @@
 # Changelog
+## 0.51.0 - 2026-12-29
+- The outage plan made personal, free (owner: "Shouldn't we provide that walkthrough on the site for free then they can print it out" -> "Yes"): Be ready gains "5. Make it yours" - what runs on electricity at home (heat pump, water heater, stove, well pump, sump pump, medical equipment), where the breaker panel and water shut-off are, who checks on whom, an out-of-area contact, a meeting place and a radio channel. Kept in the browser only, never sent. The saved sheet (now step 6) adds My home and My people when filled in, and always what grid warnings mean and what to do when the power comes back. Print prints the sheet alone. src/ready.js MINE_HOME; test/test_ready.mjs.
+
 ## 0.50.0 - 2026-12-29
 - Grid warnings from PJM's official emergency postings (owner: "Add grid warnings"), in place of its news blog: read every 15 minutes and kept. For Maryland's areas, five kinds become a Be ready alert with plain words and steps - a hot or cold weather heads-up, the grid may run short, emergency steps under way, rolling outages possible, rolling outages under way - naming the utility areas (BGE, Pepco, SMECO, Delmarva Power, Potomac Edison) when only some are affected. src/grid_ep.js, migrations_2026-12-29_grid_posts.sql; test/test_grid_ep.mjs.
 

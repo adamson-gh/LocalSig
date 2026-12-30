@@ -15,7 +15,7 @@ check("a long typical outage doesn't duplicate a preset", lengths(30).map(o => o
 check("fridge, phones and Wi-Fi start picked", DEVICES.filter(d => d.on).map(d => d.id).join() === "fridge,phones,wifi");
 const get = async p => (await W.fetch(new Request("https://localsig.test" + p), {}, { waitUntil: () => {} }, async () => new Response("{}"))).text();
 const r = await get("/ready?zip=20850");
-check("/ready answers with the two steps and no typed numbers", /2\. How long might the power be out\?/.test(r) && /1\. What needs to stay on\?/.test(r) && r.indexOf("1. What needs to stay on?") < r.indexOf("2. How long might the power be out?") && /class="seeplan" href="#free">See my plan/.test(r) && !/<input/.test(r.split("<main")[1].split('id="quote"')[0]));
+check("/ready answers with the two steps and no typed numbers", /2\. How long might the power be out\?/.test(r) && /1\. What needs to stay on\?/.test(r) && r.indexOf("1. What needs to stay on?") < r.indexOf("2. How long might the power be out?") && /class="seeplan" href="#free">See my plan/.test(r) && !/<input/.test(r.split("<main")[1].split('id="quote"')[0].replace(/<section class="card left mine"[\s\S]*?<\/section>/, "")));   // (Dec 29) Make it yours' own fill-ins aside: words, never numbers to type
 // (Dec 11, owner) Good to know keeps medical devices and carbon monoxide; the estimates and heaters-and-pumps bullets are gone
 check("notes: medical devices, carbon monoxide", !/Space heaters/.test(r) && !/These are estimates/.test(r) && /medical-needs customer/.test(r) && /carbon monoxide/.test(r));
 check("no back link and no tonight card (Dec 15, owner)", !/Back to ZIP 20850/.test(r) && !/Tonight in /.test(r));
@@ -123,7 +123,11 @@ check("About links to it", /href="https:\/\/localsig\.test\/ready">how much back
 { const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const b = readyBody({ origin: "https://x.test", zip: "20852", place: "Rockville", typical: 32, esc, longest: null, county: "montgomery" });
   const js = b.split("<script>").pop().split("</script>")[0];
-  check("5. Save your plan: the sheet, Save or share / Copy / Print, the county's power companies with numbers in it", /5\. Save your plan/.test(b) && /id="ps">Save or share my plan/.test(b) && /id="pp"[^>]*>Print/.test(b) && /"cos":\[\["Pepco","1-877-737-2662"\]/.test(b) && /WHO TO CALL/.test(js) && (() => { try { new Function(js); return true; } catch { return false; } })());
+  check("6. Save your plan: the sheet, Save or share / Copy / Print, the county's power companies with numbers in it", /6\. Save your plan/.test(b) && /id="ps">Save or share my plan/.test(b) && /id="pp"[^>]*>Print/.test(b) && /"cos":\[\["Pepco","1-877-737-2662"\]/.test(b) && /WHO TO CALL/.test(js) && (() => { try { new Function(js); return true; } catch { return false; } })());
+  // (Dec 29, owner: "provide that walkthrough on the site for free then they can print it out") Make it yours: home, people; the sheet adds grid warnings and the return
+  check("5. Make it yours: the home checkboxes and the people fields, said to stay on this device", /5\. Make it yours/.test(b) && /never sent to us/.test(b) && /id="mh_hp"/.test(b) && /id="mh_wp"/.test(b) && /id="pp_meet"/.test(b) && /id="pp_radio"/.test(b) && b.indexOf('id="mine"') < b.indexOf('id="save"'));
+  check("the sheet: my home and my people when filled in, grid warnings and when it comes back always", /MY HOME/.test(js) && /MY PEOPLE/.test(js) && /GRID WARNINGS/.test(js) && /WHEN THE POWER COMES BACK/.test(js) && /40\u00b0F|40°F/.test(js) && /localStorage/.test(js));
+  check("Print prints the sheet alone", /body\.pp #pt/.test(b));
   check("the free list is shorter: no 'Left out of your battery size' on every line", !/Left out of your battery size/.test(b) && /3\. What you can cover for free/.test(b)); }
 console.log(fail ? `${fail} failed, ${pass} passed` : `all ${pass} passed`);
 if (fail) process.exit(1);

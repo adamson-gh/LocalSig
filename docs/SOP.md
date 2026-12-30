@@ -455,6 +455,13 @@ questions (not_maryland, bad_zip) per mode.
   relief are left out. A posting shows from 36 hours before it starts until it ends. Pages read it with the snapshot (fetchAll's
   `ep` reader); without the record (MCP over stdio, tests) the old PJM Inside Lines headline check still runs. Alerting (push,
   email) is unchanged. Tests: test/test_grid_ep.mjs (a real posting page's markup).
+- **The outage plan, made personal (Dec 29, owner: "Shouldn't we provide that walkthrough on the site for free then they can print
+  it out" -> "Yes").** Decided instead of selling a fill-in outage plan: the walkthrough is free on Be ready (/ready). "5. Make it
+  yours" (src/ready.js MINE_HOME): the home's electric loads, breaker panel and water shut-off, who checks on whom, an out-of-area
+  contact, a meeting place, a radio channel. Kept in localStorage ('ls-myplan') on the visitor's device, never sent (the page says
+  so). The sheet (6. Save your plan) adds MY HOME and MY PEOPLE when filled, and always GRID WARNINGS (the five PJM levels in three
+  lines, matching src/grid_ep.js) and WHEN THE POWER COMES BACK (FoodSafety.gov's 40°F / 2 hours rule). Print (body.pp) prints the
+  sheet alone. Money stays where the selling rules put it: the labeled backup-power picks after the free answer, and sponsors.
 ## 4. When something breaks
 
 | What you see | Usually | Who |
