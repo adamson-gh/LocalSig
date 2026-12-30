@@ -32,6 +32,7 @@ import { GUIDES, guideBody, helpHub, COUNTY_LINES } from "./help.js";
 import { health } from "./health.js";
 import { quiet, flush, crash, browser as browserError, BROWSER_JS } from "./errors.js";   // (Dec 11, owner: "yes proceed") errors we can see
 import { updateForecast, updateSky, iceAhead } from "./forecast.js";
+import { updateFlood, floodAhead } from "./flood.js";   // (Dec 30, owner: "Yes - minor flood stage or higher forecast in the next 3 days")
 import { pollGrid, readGrid } from "./grid_ep.js";
 import { HB_CSS, banner as hbBanner, side as hbSide, badge as hbBadge, badgeText as hbBadgeText, around as hbAround, aroundSet as hbAroundSet, areaLine as hbAreaLine, groupLine as hbGroupLine, areaSvg as hbAreaSvg, wxKind, stateWx, homeSide, actions as hbActions } from "./home_base.js";
 // (Dec 15, ship 2) the home-base pieces a town or county page shares with the ZIP page: weather feel, banner, "Around" card, side panel
@@ -55,7 +56,7 @@ function hbGroup(origin, { slug, kicker, name, zips, snap, x, out, badgeHtml, ti
   const a = zipsDown ? null : hbAroundSet(zips, zz => { const r0 = forZip(zz, snap); return r0 ? r0.out : 0; });
   const top = h1 => hbBanner({ kind, kicker, h1, badgeHtml, sky, share, actions: acts, updated: updatedLine(snap, slug === "dc") });
   const around = a ? `<section class="hb-card hb-in" style="animation-delay:.04s"><div class="hb-h">${esc(title)}</div>${hbAreaSvg(a, slug, origin, ZIP_FEW)}<p style="margin:10px 0 0;font-size:15px">${esc(hbGroupLine(a, name))}</p><div class="hb-leg"><span><i style="background:#22A06B"></i>Power on</span><span><i style="background:#F59E0B"></i>Some homes out</span><span><i style="background:#CBD5E1"></i>Nearby, not in ${esc(name)}</span><span>Tap a dot for that ZIP</span></div></section>` : "";
-  const side = hbSide({ origin, kind, place: name, sky, low, warn, out, zip: "", ice: x.ice || null, howto: out > 0 ? { url: `${origin}/help/long-outage`, title: "A long outage: where to go" } : { url: `${origin}/help/just-me`, title: "Power out, but the map shows nothing?" }, short: x.short ? shortHtml(x.short) : "", rows, water, extra: brExtra(sig), shareUrl });
+  const side = hbSide({ origin, kind, place: name, sky, low, warn, out, zip: "", ice: x.ice || null, flood: x.flood || null, howto: out > 0 ? { url: `${origin}/help/long-outage`, title: "A long outage: where to go" } : { url: `${origin}/help/just-me`, title: "Power out, but the map shows nothing?" }, short: x.short ? shortHtml(x.short) : "", rows, water, extra: brExtra(sig), shareUrl });
   return { top, around, side, sideM: side.replace('class="hb-side hb-side-d"', 'class="hb-side hb-side-m"'), css: `<style>${HB_CSS}</style>` };
 }
 // (Dec 6, Glama build: "Cannot find package 'qrcode-generator'") loaded only when a printable record is made - the stdio
@@ -773,7 +774,7 @@ ${warm ? row("Warming centers and shelters", esc(warm).replace(/\b(\d-)?\d{3}-\d
 <p class="src" style="margin:0 0 10px">${esc(sp.line)}</p><p style="margin:0;display:flex;gap:12px;flex-wrap:wrap;font-size:15px"><a href="tel:${esc(String(sp.phone).replace(/[^\d]/g, ""))}" rel="sponsored" data-id="sponsor-${esc(slug)}-call" style="font-weight:700">Call ${esc(sp.phone)}</a><a href="${esc(sp.url)}" target="_blank" rel="sponsored noopener" data-id="sponsor-${esc(slug)}-site">Visit their site</a></p>`);
   })();
   const hbSideHtml = hbSide({ origin, kind: hbK, place: hbPlace, sky: hbSky, low: Number.isFinite(x.low) ? x.low : null, warn: hbWarn, out: zErr ? 0 : z.out, zip: z.zip,
-    rows: hbRowsHtml, water: x.river, extra: brExtra(sig), shareUrl: `${origin}/zip/${z.zip}`, power: false, ice: x.ice || null,   // (Dec 16, owner) the power steps are in "Here's what you can do"
+    rows: hbRowsHtml, water: x.river, extra: brExtra(sig), shareUrl: `${origin}/zip/${z.zip}`, power: false, ice: x.ice || null, flood: x.flood || null,   // (Dec 16, owner) the power steps are in "Here's what you can do"
     howto: null,   // (Dec 16, owner: "Remove how to ... from zip code page")
     short: x.short ? shortHtml(x.short) : "" });
   return page(origin, `${aka ? aka + (place ? " (" + place + ")" : "") + ", MD " : place ? place + (/^20[05]\d\d$/.test(z.zip) ? ", DC " : ", MD ") : "ZIP "}${z.zip} power outage today - ${UPD} - Local Signals`, `${hbTop.replace("%%H1%%", `<h1 class="zh">${zip}${aka ? " · " + esc(aka) : place ? " · " + esc(place) : ""}</h1>`)}<style>${HB_CSS}.hb-grid .status .bar{display:none}.hb-grid .status{border-width:1px!important;border-radius:14px}</style><div class="hb-grid"><div>${hbAroundHtml}${hbSideHtml.replace('class="hb-side hb-side-d"', 'class="hb-side hb-side-m"')}${aka && place ? `<p class="sub" style="margin:-4px 0 6px">Postal name: ${esc(place)}</p>` : ""}
@@ -843,7 +844,8 @@ async function hbData(env, ctx, origin, slug, withLow) {
   const short0 = await cachedJson(ctx, `${origin}/__short`, async () => await latestShort(env)).catch(() => null);
   const low = withLow && slug ? await cachedJson(ctx, `${origin}/__low/${slug}`, async () => ({ v: await tonightLow(env, slug) }), 900).then(v => v && Number.isFinite(v.v) ? v.v : null).catch(() => null) : null;
   const ice = slug ? await cachedJson(ctx, `${origin}/__ice/${slug}`, async () => ({ v: await iceAhead(env, slug) }), 900).then(v => v && v.v).catch(() => null) : null;   // (Dec 29)
-  return { sky, short: short0, low, ice };
+  const flood = slug ? await cachedJson(ctx, `${origin}/__flood/${slug}`, async () => ({ v: await floodAhead(env, slug) }), 900).then(v => v && v.v).catch(() => null) : null;   // (Dec 30)
+  return { sky, short: short0, low, ice, flood };
 }
 async function cachedJson(ctx, key, make, maxAge = 900) {   // (Dec 4) the slow parts of the ZIP page (history, reliability) are kept 15 minutes at the edge
   const c = typeof caches !== "undefined" && caches.default;
@@ -1342,6 +1344,7 @@ function aboutPage(origin, snap) {
 <div class="card"><b>Power outages</b>: ${esc(SRC.outages.name)}. The utilities send their numbers every 15 minutes; counties and ZIP codes. <a href="${SRC.outages.page}">State outage map</a>. Data: State of Maryland.</div>
 <div class="card"><b>Washington, DC power outages</b>: Pepco's outages by ZIP code, published by DC GIS and read every 15 minutes. If DC's feed stops, the last good numbers stay up with their age. ${esc(SRC.dc.credit)}. To report an outage, call Pepco: <a href="tel:18777372662">1-877-737-2662</a>.</div>
 <div class="card"><b>Weather alerts</b>: National Weather Service warnings, watches and advisories, by county. <a href="https://www.weather.gov/">weather.gov</a></div>
+<div class="card"><b>Flood heads-up</b>: NOAA National Water Prediction Service river forecasts (public domain), read every 6 hours. When a Maryland river gauge is forecast to reach minor flood stage or higher within the next 3 days, its county's pages show which river, when and how high, with what to do; it goes away when the forecast drops. <a href="https://water.noaa.gov/">water.noaa.gov</a></div>
 <div class="card"><b>Water notices</b>: WSSC Water's live notices (Montgomery and Prince George's). <a href="${SRC.water.page}">wsscwater.com/news</a></div>
 <div class="card"><b>Water main break heads-up</b>: the Potomac's water temperature near Washington, DC (USGS gauge 01646500, public domain), read every 6 hours. WSSC Water says water main breaks rise a few days after the river hits a new low for the season (since Oct 1); when it does, Montgomery and Prince George's pages say so for 5 days. Local Signals' own break records check how often that holds. <a href="https://waterdata.usgs.gov/monitoring-location/USGS-01646500/">USGS gauge</a></div>
 <div class="card"><b>Water main breaks</b>: WSSC Water's public map of reported water main breaks and leaks (Montgomery and Prince George's), read every 30 minutes since Dec 6, 2026. WSSC shows only what's open and about 4 weeks of finished repairs; Local Signals keeps the history - each work order's ZIP code, kind (main break or leak) and when it was reported and fixed. Never the address, and none of the names or account numbers in WSSC's data. WSSC states no license for the map; if WSSC objects, Local Signals will stop. <a href="${WSSC_MAP}">WSSC's map</a></div>
@@ -1429,6 +1432,11 @@ const handler = {
       if (env && env.DB)
         ctx.waitUntil((async () => (new Date(event && event.scheduledTime || Date.now()).getUTCHours() % 6 === 1 || !(await env.DB.prepare("SELECT 1 x FROM river_day LIMIT 1").first()))
           ? updateRiver(env, { fetcher: fetcher || fetch }) : null)().catch(e => env.DB.prepare("INSERT INTO collector_runs (ts, name, status, detail) VALUES (?, 'river', 'error', ?)")
+          .bind(new Date().toISOString().slice(0, 19) + "Z", String(e && e.message || e).slice(0, 200)).run().catch(() => null)));
+      // (Dec 30, owner: "Yes - minor flood stage or higher forecast in the next 3 days") NOAA's river forecasts every 6 hours (src/flood.js)
+      if (env && env.DB)
+        ctx.waitUntil((async () => (new Date(event && event.scheduledTime || Date.now()).getUTCHours() % 6 === 5 || !(await env.DB.prepare("SELECT 1 x FROM collector_runs WHERE name = 'flood' LIMIT 1").first()))
+          ? updateFlood(env, { fetcher: fetcher || fetch }) : null)().catch(e => env.DB.prepare("INSERT INTO collector_runs (ts, name, status, detail) VALUES (?, 'flood', 'error', ?)")
           .bind(new Date().toISOString().slice(0, 19) + "Z", String(e && e.message || e).slice(0, 200)).run().catch(() => null)));
       // (Dec 6, owner: "start forecast recording") each county's forecast gusts, ice and snow every 6 hours, kept for later (src/forecast.js)
       if (env && env.DB)
@@ -2011,7 +2019,8 @@ ${EPISODE_JS}`, null, { desc: eps.length ? `Local Signals Weekly, ${md(eps[0].da
       // (Dec 17, owner: "sell space along the right side") the county's approved sponsor - shown only while the ZIP has power
       const sponsor = r.out === 0 && pl.county && env && env.DB ? await cachedJson(ctx, `${origin}/__sponsor/${pl.county.slug}`, async () => ({ v: await approvedSponsor(env, pl.county.slug) }), 300).then(x => x && x.v).catch(() => null) : null;
       const ice = pl.county && env && env.DB ? await cachedJson(ctx, `${origin}/__ice/${pl.county.slug}`, async () => ({ v: await iceAhead(env, pl.county.slug) }), 900).then(x => x && x.v).catch(() => null) : null;   // (Dec 29)
-      return zipPage(origin, r, s, { county: pl.county, place: pl.place, cr: pl.county ? forCounty(pl.county.slug, s) : null, ...more, river, restore, help, low, sky, short: shortV, email: emailOn(env), sponsor, ice });
+      const flood = pl.county && env && env.DB ? await cachedJson(ctx, `${origin}/__flood/${pl.county.slug}`, async () => ({ v: await floodAhead(env, pl.county.slug) }), 900).then(x => x && x.v).catch(() => null) : null;   // (Dec 30)
+      return zipPage(origin, r, s, { county: pl.county, place: pl.place, cr: pl.county ? forCounty(pl.county.slug, s) : null, ...more, river, restore, help, low, sky, short: shortV, email: emailOn(env), sponsor, ice, flood });
     }
     // (Dec 5, the D1 read limit) crawlers stay off the pages that read the most: records, the API, MCP
     if (path === "/robots.txt") return new Response("User-agent: *\nDisallow: /evidence\nDisallow: /data/files/\nDisallow: /widget/\nDisallow: /weekly/\nDisallow: /api/\nDisallow: /mcp\nDisallow: /reliability/rebuild\nDisallow: /access/list\nDisallow: /owner/\nDisallow: /health/report\nSitemap: " + SITE + "/sitemap.xml\n",

@@ -1,4 +1,7 @@
 # Changelog
+## 0.52.0 - 2026-12-30
+- Flood heads-up (owner: "Yes - minor flood stage or higher forecast in the next 3 days"): every 6 hours Local Signals reads NOAA's river forecasts; when a Maryland river gauge is forecast to reach minor flood stage or higher within 3 days, that county's pages show a Flooding alert on the Be ready card - which river, how high, when, and what to do. It goes away when the forecast drops. NWS flood warnings still show as before; this comes days earlier. src/flood.js, migrations_2026-12-30_flood.sql; test/test_flood.mjs.
+
 ## 0.51.2 - 2026-12-30
 - Browser extensions' own errors (runtime.sendMessage, extension scripts, "Extension context invalidated") no longer count as site errors - one made the health card say Local Signals needed a look.
 

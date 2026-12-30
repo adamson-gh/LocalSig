@@ -443,6 +443,15 @@ questions (not_maryland, bad_zip) per mode.
   0.1 inch: scattered outages possible; 0.25 inch and up: heavy ice, outages can last a day or more. Each level has its own steps
   (src/home_base.js ICE), in the site's voice: what to do first, no dash before a number (test/test_ice.mjs).
 
+- **Flood heads-up (Dec 30, owner: "Yes - minor flood stage or higher forecast in the next 3 days").** Every 6 hours (hourly cron,
+  UTC hour % 6 == 5, or the first run) src/flood.js reads NOAA's National Water Prediction Service gauge list for a box around
+  Maryland (one request), keeps Maryland gauges whose highest forecast (status.forecast) is minor, moderate or major flood stage with
+  its crest in the next 72 hours (or up to 6 hours past), and replaces table flood_ahead whole - so a dropped forecast goes away at the
+  next read. County names are matched with findCounty. The Be ready card on that county's county, town and ZIP pages shows one
+  "Flooding" alert (the worst category, then the soonest; "N more river gauges" when there are more): which river, how high, when,
+  and two steps (never drive or walk through water on a road; move cars and things out of low spots). An answer with no Maryland
+  gauges is logged as an error in collector_runs (name 'flood'), never a quiet "nothing ahead". Action stage is not shown (owner's
+  rule). Small first: a review card in Morty a week after it ships. test/test_flood.mjs.
 - **Grid warnings from PJM's official postings (Dec 29, owner: "Add grid warnings").** src/grid_ep.js, table grid_posts
   (migrations_2026-12-29_grid_posts.sql). Every 15 minutes the worker reads PJM Emergency Procedures' public posting pages
   (viewposting.jsf?id=N; ids run in order with no gaps): the ids after the last one kept, at most 12 a run, stopping at the first

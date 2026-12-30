@@ -6,6 +6,7 @@ import { MD_PATHS, DC_PATH } from "./mdmap.js";
 import { ZIP_XY } from "./zipcounty.js";
 import { frostOf } from "./layers.js";
 import { riverBrief } from "./river.js";
+import { floodAlert } from "./flood.js";
 
 const esc = x => String(x == null ? "" : x).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const fmt = n => Number(n || 0).toLocaleString("en-US");
@@ -245,7 +246,7 @@ export const BR_CSS = `.br-hd{display:flex;justify-content:space-between;align-i
 .br-q{display:flex;align-items:center;gap:12px;margin:0 0 4px}
 .br-ok{border-top:1px solid var(--line);margin-top:6px}.br-ok>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:48px;font-size:15px;color:var(--mute);font-weight:400}
 .br-ok>summary::-webkit-details-marker{display:none}.br-ok>summary::after{content:"+";font-size:22px;color:var(--link)}.br-ok[open]>summary::after{content:"\u2212"}`;
-export function side({ origin, kind, place, sky, low, warn, out, zip, howto, short, cls = "hb-side-d", rows = "", water = null, extra = [], shareUrl = "", power = true, ice = null }) {
+export function side({ origin, kind, place, sky, low, warn, out, zip, howto, short, cls = "hb-side-d", rows = "", water = null, extra = [], shareUrl = "", power = true, ice = null, flood = null }) {
   const W = WX[kind] || WX.clear, temp = sky && Number.isFinite(sky.temp_f) ? `${Math.round(sky.temp_f)}°` : "", words = skyWords(sky) || "";
   const al = [];
   // (Dec 16, owner: "these two sections look duplicative") on a ZIP page the "Here's what you can do" card has the power steps: power=false
@@ -254,6 +255,7 @@ export function side({ origin, kind, place, sky, low, warn, out, zip, howto, sho
   const fl = frostOf(Number.isFinite(low) ? low : null);
   if (FREEZE[fl]) al.push({ type: "Home systems", t: `${fl === "hard freeze" ? "Hard freeze" : "Freeze"} tonight · low ${Math.round(low)}°F`, fy: FREEZE_WHY[fl], s: FREEZE[fl] });
   const ia = iceAlert(ice); if (ia) al.push(ia);   // (Dec 29) forecast ice, after the weather warning and the freeze
+  const fa = floodAlert(flood); if (fa) al.push(fa);   // (Dec 30) a river forecast to reach flood stage within 3 days (src/flood.js)
   const rv = riverBrief(water); if (rv) al.push({ type: "Water supply", t: rv.title, fy: rv.fy, s: rv.steps });
   for (const e of extra) al.push(e);
   const box = a => `<div class="br-al${a.cls ? " " + a.cls : ""}"><p class="br-tg">${esc(a.type || "Alert")}</p><p class="br-tt">${a.link ? `<a href="${esc(a.link)}" rel="noopener" style="color:inherit">${esc(a.t)}</a>` : esc(a.t)}</p>${a.fy ? `<p class="br-fy"><b>For you:</b> ${esc(a.fy)}</p>` : ""}<ul class="br-st">${a.s.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>`;
