@@ -34,7 +34,10 @@ export async function crash(env, path, e) {
 }
 // (Dec 29, owner's screenshot: "5 browser script errors - Object Not Found Matching Id:2, MethodName:update") that message comes from
 // a mail program's link scanner opening the page to check a link, not from a visitor and not from this site's code - it isn't counted.
-export const NOT_OURS = [/Object Not Found Matching Id:\s*\d+,\s*MethodName:/i];
+// (Dec 30, owner's screenshot: "Invalid call to runtime.sendMessage(). Tab not found.") that is a browser extension talking to
+// itself (runtime.sendMessage, chrome-extension:// / moz-extension:// / safari-web-extension:// scripts), not this site's code.
+export const NOT_OURS = [/Object Not Found Matching Id:\s*\d+,\s*MethodName:/i, /\bruntime\.(?:sendMessage|connect)\b/i,
+  /\b(?:chrome|moz|safari-web)-extension:\/\//i, /\bExtension context invalidated\b/i];
 export const notOurs = m => NOT_OURS.some(re => re.test(String(m || "")));
 /** POST /e from the page script: {m, p, l}. Always 204; capped per day. */
 export async function browser(request, env, now = new Date()) {

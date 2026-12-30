@@ -1,4 +1,7 @@
 # Changelog
+## 0.51.2 - 2026-12-30
+- Browser extensions' own errors (runtime.sendMessage, extension scripts, "Extension context invalidated") no longer count as site errors - one made the health card say Local Signals needed a look.
+
 ## 0.51.1 - 2026-12-29
 - Grid warnings can't fail quietly: each 15-minute run first re-reads the last known PJM posting; if it doesn't parse (a block page, a redesign), the run is logged as an error instead of "nothing new". Found checking the first live runs (2 ok, 0 new - right, since PJM's last posting was Dec 14, but a refused page would have looked the same). test/test_grid_ep.mjs.
 

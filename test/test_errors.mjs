@@ -28,6 +28,8 @@ check("a browser report is kept: page, error name, message, line - nothing else"
 check("junk in a report is dropped quietly", (await E.browser(new Request("https://ls.test/e", { method: "POST", body: "not json" }), env)).status === 204);
 const before = db.rows.size;
 await E.browser(post({ m: "Error promise: Object Not Found Matching Id:2, MethodName:update, ParamCount:4", p: "/" }), env);
+check("a browser extension's own errors aren't counted", E.notOurs("Error promise: Invalid call to runtime.sendMessage(). Tab not found.")
+  && E.notOurs("at chrome-extension://abc/content.js:1") && E.notOurs("Extension context invalidated.") && !E.notOurs("TypeError: map is undefined"));
 check("a mail link scanner's 'Object Not Found Matching Id' isn't counted", db.rows.size === before && E.notOurs("Object Not Found Matching Id:7, MethodName:get") && !E.notOurs("TypeError: x is undefined"));
 const capDb = fakeDB(); capDb.rows.set("x", { day: new Date().toISOString().slice(0, 10), kind: "browser", place: "/", name: "Error", msg: "m", n: E.BROWSER_DAY_CAP });
 await E.browser(post({ m: "TypeError: x", p: "/a" }), { DB: capDb });

@@ -490,3 +490,5 @@ morning readout says it. Nothing is sent to anyone else.
 
 ## Old workers.dev address: turned off (Dec 27)
 - Owner: "publish the Local Signals change that turns off the old workers.dev address". workers_dev = false in wrangler.toml, OLD_HOST and the moved-app note removed. Anything that still used the old address has to use localsignals.org. Don't turn workers_dev back on.
+
+- (Dec 30) Not our errors: `errors.js NOT_OURS` drops mail link scanners and browser extensions talking to themselves (runtime.sendMessage, *-extension:// scripts). Add a pattern there when a health card blames the site for something an extension or app injected.
