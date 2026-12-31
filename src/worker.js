@@ -91,6 +91,7 @@ import { zipCardData, cardHtml, streakOf } from "./zipcard.js";
 import { zipCardSvg } from "./zipsvg.js";
 import { homePriceLine } from "./price_watch.js";   // (Dec 12) the electricity prices line on the home page
 import { homeStepsHtml, shareTextOf, companiesOf, foodTimes2 } from "./home_steps.js";   // (Dec 12) "Here's what you can do" during an outage   // (Dec 12) the card as a link-preview picture   // (Dec 12, owner: "yes") streak + report card on ZIP pages
+import { savePost, meToo, board as sayitBoard, held as sayitHeld, review as sayitReview, sayitBody, heldBody as sayitHeldBody } from "./sayit.js";   // (Dec 30, owner: "Say it!") anonymous grievances by ZIP
 
 export const VERSION = "0.7.7";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
@@ -1952,6 +1953,31 @@ ${EPISODE_JS}`, null, { desc: eps.length ? `Local Signals Weekly, ${md(eps[0].da
       const id = (await request.text()).slice(0, 40);
       if (PRODUCTS.some(p => p.id === id) || ESSENTIALS.some(p => p.id === id || (p.extra && p.extra.id === id)) || sponsorIds().includes(id) || /^sponsor-[a-z-]{2,30}-(call|site)$/.test(id) || id === "kohler-quote") log({ kind: "click", tool: id });   // (Dec 13) the Kohler dealer quote   // (Dec 13) any county's sponsor
       return new Response(null, { status: 204 });
+    }
+    // (Dec 30, owner: "Say it!" -> "just go forward now") anonymous grievances by ZIP (src/sayit.js, docs/SAYIT.md).
+    // Unlisted until he opens it up: no menu link, not indexed, never cached. Nothing about who posted is read or logged.
+    if (path === "/sayit" || path === "/sayit/metoo" || path === "/sayit/held") {
+      const fresh = r => { const h = new Headers(r.headers); h.set("cache-control", "no-store"); h.set("x-robots-tag", "noindex"); return new Response(r.body, { status: r.status, headers: h }); };
+      const sp = (body) => fresh(page(origin, "Say it - Local Signals", body, null, { desc: "Say what's wrong where you live, without your name. Every one is counted, ZIP by ZIP." }));
+      if (path === "/sayit/metoo" && request.method === "POST") {
+        const r = await meToo(env, (await request.text()).slice(0, 20).trim()).catch(() => ({ error: "unknown" }));
+        return json(r, r.error ? 400 : 200);
+      }
+      if (path === "/sayit/held") {
+        if (!(await isOwner(request, env))) return notFound(origin, `<h1>Not found</h1><p><a href="${origin}/">Local Signals home</a></p>`);
+        if (request.method === "POST") { const f = await request.formData(); await sayitReview(env, String(f.get("id") || ""), String(f.get("act") || "")); return Response.redirect(origin + "/sayit/held", 303); }
+        return sp(sayitHeldBody({ esc, origin, rows: await sayitHeld(env) }));
+      }
+      if (request.method === "POST") {
+        const f = await request.formData().catch(() => null), b = f ? { zip: f.get("zip"), topic: f.get("topic"), text: f.get("text"), letgo: f.get("letgo") } : {};
+        const r = await savePost(env, b).catch(() => ({ error: "Not saved - try again in a minute." }));
+        const data = await sayitBoard(env, r.ok ? String(b.zip) : "").catch(() => ({ posts: [], counts: [], total: 0 }));
+        if (r.crisis) return sp(sayitBody({ esc, origin, data, crisis: true }));
+        if (r.error) return sp(sayitBody({ esc, origin, data, msg: r.error, zip: String(b.zip || "") }));
+        return sp(sayitBody({ esc, origin, data, said: { zip: String(b.zip), topic: String(b.topic), state: r.state, similar: r.similar } }));
+      }
+      const zq = (url.searchParams.get("zip") || "").trim();
+      return sp(sayitBody({ esc, origin, data: await sayitBoard(env, zq).catch(() => ({ posts: [], counts: [], total: 0 })), zip: /^2[01]\d{3}$/.test(zq) ? zq : "" }));
     }
     if (path === "/survey" && request.method === "POST") {   // (Dec 6, owner: "yes") the one-tap question - anonymous
       let b = {};
