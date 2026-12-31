@@ -1,4 +1,6 @@
 # Changelog
+## 0.55.0 - 2026-12-31
+- One plain line on Maryland ZIP pages (under More for the ZIP) and at the bottom of Say it! points to Citizens Count's open issue on electric bills and data centers (owner tapped "build the Local Signals line" once the issue was open). Never on DC ZIP pages. The link carries from=ls so Citizens Count can count visits from it. One place to change or remove it: src/civic.js. test/test_civic.mjs.
 ## 0.54.1 - 2026-12-31
 - The Back link has no arrow, like the rest of the site.
 ## 0.54.0 - 2026-12-30

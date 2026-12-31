@@ -1,6 +1,7 @@
 // Local Signals - public Maryland signals: power outages, weather alerts, water notices and grid alerts by county, with what to do.
 // Doors: MCP (POST /mcp, Streamable HTTP, stateless JSON responses), a plain JSON API (/api/...), and pages for people.
 // Public data only; nothing about the person asking is stored.
+import { ccLine } from "./civic.js";
 import { updateRiver, riverStatus, riverCard } from "./river.js";
 import { collectWater, waterHistory, WATER_COUNTIES, WSSC_MAP, countyOfZip as countyOfZipW } from "./water.js";
 import { FAVICON_SVG, FAVICON_ICO, APPLE_TOUCH } from "./icons.js";
@@ -816,6 +817,7 @@ ${recent.length ? `<table><tr><th>Started</th><th>Lasted</th><th style="text-ali
 <h2 style="margin-bottom:0">More for ${zip}</h2>
 <a class="act" rel="nofollow" href="${origin}/evidence?for=${zip}">${SVGI.doc}<span><b>Need proof of an outage?</b><small>A printable record for a claim or complaint</small></span></a>
 <a class="act" href="${origin}/alerts">${SVGI.bell}<span><b>Know when your fridge and Wi-Fi lose power</b><small>An alert when it goes out, and when it's back</small></span></a>
+${inDc ? "" : ccLine(esc) /* (Dec 31, owner) Maryland ZIPs only: the Citizens Count issue (src/civic.js) */}
 ${zipBox(origin, "Check another ZIP code", "ZIP, town or county", "box-zip")}
 <p class="src">Source: <a href="${esc(z.link)}" rel="noopener">${esc(z.source)}</a>. Counts are by ZIP code, not any one address.</p>${colHtml ? `<div class="hb-side-m" style="margin-top:18px">${colHtml}</div>` /* (Dec 17, owner: "Not seeing new ad on phone") the right column is hidden on a phone, so its card goes at the foot of the page there */ : ""}</div>${colHtml ? hbSideHtml.replace(/<\/aside>\s*$/, colHtml + "</aside>").replace('<aside class="hb-side hb-side-d">', '<aside class="hb-side hb-side-d" style="align-self:stretch">') : hbSideHtml}</div>`, snap, { wide: true, dc: inDc, desc: `${shareText} ${evergreen(place ? `${place}, ${inDc ? "DC" : "MD"} ${z.zip}` : `ZIP ${z.zip}`, c ? [c.slug] : [])}`, url: `${origin}/zip/${z.zip}`, image: card ? `${origin}/og/zip/${z.zip}.png?v=${Math.floor(Date.now() / 18e5)}` : null });
 }

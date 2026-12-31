@@ -1,3 +1,4 @@
+import { ccLine } from "./civic.js";
 // (Dec 30, 2026, owner: "I'd like a place people feel comfortable sharing anonymously their grief. Say it!" -> grievances,
 // "i want the zip and a summary of the issue available for the public to see" -> "only flagged ones" wait for him ->
 // topics and neutral starters -> "feels good to do" -> "just go forward now"). The record: docs/SAYIT.md.
@@ -181,6 +182,7 @@ ${top}
 <h2 style="margin-top:34px">${data.zip ? `What ${esc(data.zip)} is saying` : "What people are saying"}</h2>
 ${counts}${posts || `<p class="si-fine">Nothing here yet. Be the first to say it.</p>`}
 ${data.zip ? `<p><a href="${origin}/sayit">Everywhere in Maryland</a></p>` : ""}
+${ccLine(esc)}
 </div>
 <script>(function(){var f=document.getElementById("si-form"),ta=document.getElementById("si-text");
 document.querySelectorAll(".si-starts button").forEach(function(b){b.addEventListener("click",function(){if(!ta)return;var s=b.getAttribute("data-s")+" ";if(!ta.value.trim())ta.value=s;else if(ta.value.indexOf(s.trim())!==0)ta.value=s+ta.value;ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length)})});

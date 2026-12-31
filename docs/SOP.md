@@ -501,3 +501,6 @@ morning readout says it. Nothing is sent to anyone else.
 - Owner: "publish the Local Signals change that turns off the old workers.dev address". workers_dev = false in wrangler.toml, OLD_HOST and the moved-app note removed. Anything that still used the old address has to use localsignals.org. Don't turn workers_dev back on.
 
 - (Dec 30) Not our errors: `errors.js NOT_OURS` drops mail link scanners and browser extensions talking to themselves (runtime.sendMessage, *-extension:// scripts). Add a pattern there when a health card blames the site for something an extension or app injected.
+
+## Citizens Count line (Dec 31)
+- Owner: "Yes, one line on Maryland pages and Say it!", then "I opened it - build the Local Signals line". One plain line on Maryland ZIP pages and Say it! links to the open Citizens Count issue (electric bills and data centers), with from=ls so Citizens Count counts visits from it. Never on DC ZIP pages. It is a civic pointer, not an ad: it follows the voice rules (plain, impartial, no pressure) and takes no side on the issue. To change or remove it, edit or null CC_ISSUE in `src/civic.js` (tested in `test/test_civic.mjs`).
