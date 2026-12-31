@@ -75,7 +75,7 @@ import { readSponsor, saveSponsor, approvedSponsor, takenCounties, decideSponsor
 import { moved, originFor, SITE, PRINT_HOST } from "./domain.js";
 // (Dec 7, owner: "Should we have some sort of back button?") the Home Screen app has no browser bar, so a Back button shows there
 // only - not in a browser, not on the home page, not on paper. It goes back a page, or home when there's nothing to go back to.
-const BACK_BTN = `<p class="noprint" id="bk" hidden style="margin:0 0 8px"><a href="/" style="display:inline-block;padding:8px 0;font-weight:600;text-decoration:none" onclick="if(history.length>1){history.back();return false}">&#8592; Back</a></p>
+const BACK_BTN = `<p class="noprint" id="bk" hidden style="margin:0 0 8px"><a href="/" style="display:inline-block;padding:8px 0;font-weight:600;text-decoration:none" onclick="if(history.length>1){history.back();return false}">Back</a></p>
 <script>(function(){var i=/iPad|iPhone|iPod/.test(navigator.userAgent),s=i?navigator.standalone===true:!!(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);if(s&&location.pathname!=='/'){document.getElementById('bk').hidden=false}
 // (Dec 7, owner: "Can we refresh the page on a downward pull of the screen?") Safari has pull-to-refresh; the Home Screen app doesn't
 if(s){var y0=null,pull=0,ind=document.createElement('div');ind.id='ptr';ind.setAttribute('aria-hidden','true');ind.style.cssText='position:fixed;left:0;right:0;top:0;text-align:center;font:600 14px/1 system-ui;color:var(--link);padding:10px;transform:translateY(-100%);transition:transform .15s;z-index:9';document.body.appendChild(ind);

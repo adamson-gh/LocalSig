@@ -1,4 +1,6 @@
 # Changelog
+## 0.54.1 - 2026-12-31
+- The Back link has no arrow, like the rest of the site.
 ## 0.54.0 - 2026-12-30
 - Search box and alert examples use a Baltimore ZIP and town.
 - Cleaner look: labels in normal case instead of all capitals, commas instead of dot separators, no arrows on links.
