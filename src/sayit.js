@@ -142,22 +142,22 @@ const CRISIS_HTML = `<div class="si-crisis" role="alert"><h2>It sounds like you'
 <p>You don't have to carry it alone. Call or text <a href="tel:988"><b>988</b></a> - the Suicide and Crisis Lifeline, free, any time. Or chat at <a href="https://988lifeline.org/chat/" rel="noopener">988lifeline.org</a>.</p>
 <p>If you're in danger right now, call <a href="tel:911">911</a>.</p><p class="si-fine">What you wrote wasn't posted or kept.</p></div>`;
 
-export const SAYIT_CSS = `.si{max-width:640px;margin:0 auto}.si h1{font-size:clamp(34px,6vw,52px);letter-spacing:-.02em;margin:8px 0 6px}.si-lede{font-size:18px;color:var(--muted,#555);margin:0 0 22px}
-.si-form{display:grid;gap:14px;background:var(--card,#fff);border:1px solid var(--line,#e5e5e5);border-radius:20px;padding:18px}
-.si-form label{display:grid;gap:6px;font-weight:600}.si-form input,.si-form textarea{font:inherit;padding:12px 14px;border:1px solid var(--line,#d4d4d4);border-radius:12px;background:var(--bg,#fff);color:inherit}
+export const SAYIT_CSS = `.si{max-width:640px;margin:0 auto}.si h1{font-size:clamp(34px,6vw,52px);letter-spacing:-.02em;margin:8px 0 6px}.si-lede{font-size:18px;color:var(--soft,#3d4551);margin:0 0 22px}
+.si-form{display:grid;gap:14px;background:var(--bg,#fff);border:1px solid var(--line,#dfe1e2);border-radius:20px;padding:18px}
+.si-form label{display:grid;gap:6px;font-weight:600;color:var(--ink,#1b1b1b)}.si-form legend{color:var(--ink,#1b1b1b)}.si-form input,.si-form textarea{font:inherit;padding:12px 14px;border:1px solid var(--line,#dfe1e2);border-radius:12px;background:var(--bg,#fff);color:inherit}
 .si-form textarea{min-height:120px;resize:vertical;font-size:17px;line-height:1.45}.si-topics,.si-starts{display:flex;flex-wrap:wrap;gap:8px}
-.si-topics label{font-weight:500;display:inline-flex;gap:0}.si-topics input{position:absolute;opacity:0;pointer-events:none}.si-topics span,.si-starts button{display:inline-block;padding:8px 14px;border:1px solid var(--line,#d4d4d4);border-radius:999px;cursor:pointer;font:inherit;background:transparent;color:inherit}
-.si-topics input:checked+span{background:var(--ink,#111);color:var(--bg,#fff);border-color:var(--ink,#111)}.si-topics input:focus-visible+span{outline:2px solid currentColor;outline-offset:2px}
-.si-starts button{font-size:14px;color:var(--muted,#555)}.si-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.si-go{font:inherit;font-weight:700;font-size:18px;padding:12px 28px;border-radius:999px;border:0;background:var(--ink,#111);color:var(--bg,#fff);cursor:pointer}
-.si-letgo{font-weight:500!important;display:flex!important;grid-template-columns:none;align-items:center;gap:8px!important}.si-letgo input{width:20px;height:20px;margin:0}
-.si-fine{font-size:14px;color:var(--muted,#666)}.si-err{color:#b42318;font-weight:600;margin:0}
+.si-topics label{font-weight:500;display:inline-flex;gap:0}.si-topics input{position:absolute;opacity:0;pointer-events:none}.si-topics span,.si-starts button{color:var(--ink,#1b1b1b)!important;display:inline-block;padding:8px 14px;border:1px solid var(--line,#dfe1e2);border-radius:999px;cursor:pointer;font:inherit;background:transparent;color:inherit}
+.si-topics input:checked+span{background:var(--accent,#1a4480);color:#fff!important;border-color:var(--accent,#1a4480)}.si-topics input:focus-visible+span{outline:2px solid currentColor;outline-offset:2px}
+.si-starts button{font-size:14px}.si-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.si-go{font:inherit;font-weight:700;font-size:18px;padding:12px 28px;border-radius:999px;border:0;background:var(--accent,#1a4480);color:#fff;cursor:pointer}
+.si-letgo{font-weight:500!important;display:flex!important;grid-template-columns:none;align-items:center;gap:8px!important}.si-letgo input{width:20px;height:20px;margin:0;accent-color:var(--accent,#1a4480)}
+.si-fine{font-size:14px;color:var(--mute,#565c65)}.si-err{color:var(--bad,#b50909);font-weight:600;margin:0}
 .si-said{text-align:center;padding:40px 18px}.si-said h2{font-size:32px;margin:0 0 8px}.si-said p{font-size:18px;margin:6px 0}
 .si-fly{position:fixed;z-index:50;pointer-events:none;font-size:17px;line-height:1.45;color:inherit;transition:transform 1.6s cubic-bezier(.2,.7,.2,1),opacity 1.6s ease;will-change:transform,opacity}
-.si-crisis{border:1px solid var(--line,#e5e5e5);border-radius:20px;padding:18px;background:var(--card,#fff)}.si-crisis h2{margin-top:0}
-.si-counts{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 18px}.si-counts span{padding:6px 12px;border-radius:999px;background:var(--soft,#f2f2f2);font-size:14px}
-.si-post{border-top:1px solid var(--line,#e5e5e5);padding:14px 0}.si-post p{margin:0 0 8px;font-size:17px;line-height:1.45}.si-meta{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--muted,#666)}
-.si-me{font:inherit;font-size:14px;padding:4px 12px;border-radius:999px;border:1px solid var(--line,#d4d4d4);background:transparent;color:inherit;cursor:pointer;transition:background .4s}
+.si-crisis{border:1px solid var(--line,#dfe1e2);border-radius:20px;padding:18px;background:var(--bg,#fff)}.si-crisis h2{margin-top:0}
+.si-counts{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 18px}.si-counts span{padding:6px 12px;border-radius:999px;background:var(--band,#f0f0f0);font-size:14px}
+.si-post{border-top:1px solid var(--line,#dfe1e2);padding:14px 0}.si-post p{margin:0 0 8px;font-size:17px;line-height:1.45}.si-meta{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--mute,#565c65)}
+.si-me{font:inherit;font-size:14px;padding:4px 12px;border-radius:999px;border:1px solid var(--line,#dfe1e2);background:transparent;color:inherit;cursor:pointer;transition:background .4s}
 .si-me[aria-pressed="true"]{background:#fde68a;border-color:#f59e0b;color:#111}
 @media (prefers-reduced-motion:reduce){.si-fly{transition:none}}`;
 

@@ -1,4 +1,7 @@
 # Changelog
+## 0.4.1 - 2026-12-30
+- Say it! follows the site's light and dark themes: the form, topics and buttons use Local Signals' own colors, so nothing turns white-on-white in dark mode.
+
 ## 0.52.0 - 2026-12-30
 - Flood heads-up (owner: "Yes - minor flood stage or higher forecast in the next 3 days"): every 6 hours Local Signals reads NOAA's river forecasts; when a Maryland river gauge is forecast to reach minor flood stage or higher within 3 days, that county's pages show a Flooding alert on the Be ready card - which river, how high, when, and what to do. It goes away when the forecast drops. NWS flood warnings still show as before; this comes days earlier. src/flood.js, migrations_2026-12-30_flood.sql; test/test_flood.mjs.
 
