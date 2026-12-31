@@ -64,4 +64,19 @@ assert.ok(/class="si-me"/.test(page) && !/·/.test(page), "Me too buttons; no do
 assert.ok(/988/.test(sayitBody({ esc, origin: "https://x", data: await board(env), crisis: true })), "crisis: the 988 line");
 const said = sayitBody({ esc, origin: "https://x", data: await board(env), said: { zip: "21201", topic: "housing", state: "public", similar: 4 } });
 assert.ok(/Said\./.test(said) && /4<\/b> other people/.test(said), "after: Said, and how many others");
+
+// (Dec 30 21:59, owner: "Open it up") in the menu, in the sitemap, indexed - but the held list and Me too stay out of search
+{ const W = (await import("../src/worker.js")).default, NAV_OF = (await import("../src/worker.js")).NAV_OF, ctx = { waitUntil: () => {} };
+  const get = async (u, m = "GET") => W.fetch(new Request("https://ls.test" + u, { method: m }), {}, ctx);
+  const rb = await (await get("/robots.txt")).text(), sm = await (await get("/sitemap.xml")).text();
+  assert.ok(/Disallow: \/sayit\/held/.test(rb) && /Disallow: \/sayit\/metoo/.test(rb) && !/Disallow: \/sayit\n/.test(rb), "robots: board open, held and metoo closed");
+  assert.ok(/\/sayit<\/loc>/.test(sm) && !/sayit\/held/.test(sm), "sitemap lists the board only");
+  const bd = await get("/sayit");
+  assert.equal(bd.headers.get("x-robots-tag"), null, "the board can be indexed");
+  assert.equal(bd.headers.get("cache-control"), "no-store", "still never cached");
+  const html = await bd.text();
+  assert.ok(/<nav><a [^>]*>Map<\/a><a [^>]*>Alerts<\/a><a href="[^"]*\/sayit"[^>]*>Say it!<\/a>/.test(html), "Say it! in the top menu");
+  assert.ok(/<b>For you<\/b>[^]*?\/sayit">Say it!<\/a><\/div>/.test(html), "and in the footer");
+  assert.equal(NAV_OF("/sayit"), "/sayit", "the menu marks it when you're on it");
+}
 console.log("test_sayit ok");

@@ -1,4 +1,7 @@
 # Changelog
+## 0.53.0 - 2026-12-30
+- Say it! is open (owner tapped "Open it up"): a Say it! link in the top menu and under For you at the bottom of every page, /sayit in the sitemap, and the board can be found by search engines. The held list and Me too stay out of search (robots.txt and noindex), and the page is still never cached. (Numbering: 0.4.0 and 0.4.1 below were Say it! releases that should have followed 0.52.0; this one continues from 0.52.0.) test/test_sayit.mjs.
+
 ## 0.4.1 - 2026-12-30
 - Say it! follows the site's light and dark themes: the form, topics and buttons use Local Signals' own colors, so nothing turns white-on-white in dark mode.
 

@@ -394,10 +394,10 @@ function page(origin, title, body, snap, meta = {}) {
   const desc = meta.desc || "Power outages, weather alerts, water notices, and grid alerts for any Maryland ZIP code or county – and what to do about each.", ogt = meta.title || title.replace(/ - Local Signals.*$/, "");
   return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="impact-site-verification" value="41c51b1c-8e54-49ec-8da0-a7804bf295c2"><!-- Impact-Site-Verification: 41c51b1c-8e54-49ec-8da0-a7804bf295c2 -->${BROWSER_JS}${THEME_JS}<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <title>${esc(title)}</title><link rel="manifest" href="${origin}/manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#1a4480"><meta name="description" content="${esc(desc)}"><meta property="og:site_name" content="Local Signals"><meta property="og:type" content="website"><meta property="og:title" content="${esc(ogt)}"><meta property="og:description" content="${esc(desc)}">${meta.url ? `<meta property="og:url" content="${esc(meta.url)}">` : ""}${meta.image ? `<meta property="og:image" content="${esc(meta.image)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">` : `<meta property="og:image" content="${origin}/apple-touch-icon.png">`}<meta name="twitter:card" content="summary"><style>${CSS}</style></head><body>
-<header><div class="in${meta.wide ? " wide" : ""}"><a class="mark" href="${origin}/">${GLYPH}<span>Local Signals</span></a><nav><a href="${origin}/">Map</a><a href="${origin}/alerts">Alerts</a><a href="${origin}/evidence">Records</a><a href="${origin}/about">About</a><a href="${origin}/agents">For agents</a></nav>${searchBar(origin, meta.hint)}</div></header>
+<header><div class="in${meta.wide ? " wide" : ""}"><a class="mark" href="${origin}/">${GLYPH}<span>Local Signals</span></a><nav><a href="${origin}/">Map</a><a href="${origin}/alerts">Alerts</a><a href="${origin}/sayit">Say it!</a><a href="${origin}/evidence">Records</a><a href="${origin}/about">About</a><a href="${origin}/agents">For agents</a></nav>${searchBar(origin, meta.hint)}</div></header>
 <main class="in${meta.wide ? " wide" : ""}">${BACK_BTN}${meta.dc ? dcNotice(snap) : ""}${!meta.dc && snap && snap.outages && snap.outages.stale_at ? `<p class="stale" role="status" style="background:var(--warnbg);border-radius:8px;padding:10px 14px">The state's live outage feed isn't answering right now. Outage numbers here are from its last reading, ${esc(when(snap.outages.stale_at))}.</p>` : ""}${(() => { const fz = meta.dc ? "" : frozenSince(snap); return fz ? `<p class="stale" role="status" style="background:var(--warnbg);border-radius:8px;padding:10px 14px">The state's outage numbers haven't changed since ${esc(when(fz))}, so they may be out of date. If your power is out, report it to your power company.</p>` : ""; })()}${dashes(body)}</main><footer><div class="in${meta.wide ? " wide" : ""}">
 <!-- (Dec 9, owner: "The bottom of this page just all blends together") the links in three groups people can scan, then the small print -->
-<nav class="fcols" aria-label="More from Local Signals"><div><b>For you</b><a href="${origin}/alerts">Outage alerts</a><a href="${origin}/help">Help</a><a href="${origin}/ready">Outage plan</a></div>
+<nav class="fcols" aria-label="More from Local Signals"><div><b>For you</b><a href="${origin}/alerts">Outage alerts</a><a href="${origin}/help">Help</a><a href="${origin}/ready">Outage plan</a><a href="${origin}/sayit">Say it!</a></div>
 <div><b>The data</b><a href="${origin}/reliability">Reliability by county</a><a href="${origin}/evidence">Outage records</a><a href="${origin}/prices">Electricity prices</a><a href="${origin}/data">Free data</a><a href="${origin}/news">The Local Signal</a></div>
 <div><b>Share it</b><a href="${origin}/embed">Put it on your site</a><a href="${origin}/agents">For developers and AI agents</a><a href="${origin}/about">About the data</a><a href="${SUPPORT_URL}">Support Local Signals</a></div></nav>
 <p class="thm noprint" role="group" aria-label="Appearance">Appearance: <button type="button" data-t="auto">Auto</button><button type="button" data-t="light">Light</button><button type="button" data-t="dark">Dark</button></p>
@@ -1376,7 +1376,7 @@ export function seenScript(row) {
 // the path, no query (?ref=, ?zip= on /ready, the old workers.dev host and the print host all point at the same page)
 // (Dec 14, a tester via the owner) the menu shows where you are: the link for the current section is bold and underlined,
 // and carries aria-current="page" for screen readers
-export const NAV_OF = path => path === "/" ? "/" : ["/alerts", "/evidence", "/about", "/agents"].find(p => path === p || path.startsWith(p + "/")) || null;
+export const NAV_OF = path => path === "/" ? "/" : ["/alerts", "/sayit", "/evidence", "/about", "/agents"].find(p => path === p || path.startsWith(p + "/")) || null;
 export function markNav(html, path) {
   const cur = NAV_OF(path); if (!cur) return html;
   return html.replace(/<nav>[\s\S]*?<\/nav>/, nav => nav.replace(new RegExp(`(<a href="[^"]*?${cur === "/" ? "/" : cur.replace(/\//g, "\\/")}")>`), '$1 aria-current="page">'));
@@ -1955,9 +1955,10 @@ ${EPISODE_JS}`, null, { desc: eps.length ? `Local Signals Weekly, ${md(eps[0].da
       return new Response(null, { status: 204 });
     }
     // (Dec 30, owner: "Say it!" -> "just go forward now") anonymous grievances by ZIP (src/sayit.js, docs/SAYIT.md).
-    // Unlisted until he opens it up: no menu link, not indexed, never cached. Nothing about who posted is read or logged.
+    // (Dec 30 21:59, owner tapped "Open it up") in the menu and indexed: only the plain board (GET /sayit) - the held list, Me too and
+    // post results stay noindex. Never cached. Nothing about who posted is read or logged.
     if (path === "/sayit" || path === "/sayit/metoo" || path === "/sayit/held") {
-      const fresh = r => { const h = new Headers(r.headers); h.set("cache-control", "no-store"); h.set("x-robots-tag", "noindex"); return new Response(r.body, { status: r.status, headers: h }); };
+      const fresh = r => { const h = new Headers(r.headers); h.set("cache-control", "no-store"); if (!(path === "/sayit" && request.method === "GET")) h.set("x-robots-tag", "noindex"); return new Response(r.body, { status: r.status, headers: h }); };
       const sp = (body) => fresh(page(origin, "Say it - Local Signals", body, null, { desc: "Say what's wrong where you live, without your name. Every one is counted, ZIP by ZIP." }));
       if (path === "/sayit/metoo" && request.method === "POST") {
         const r = await meToo(env, (await request.text()).slice(0, 20).trim()).catch(() => ({ error: "unknown" }));
@@ -2000,7 +2001,7 @@ ${EPISODE_JS}`, null, { desc: eps.length ? `Local Signals Weekly, ${md(eps[0].da
         { wide: true, desc: "Make a free outage plan: pick what you'd keep running, see the free ways first, then what battery or generator size would cover the rest.", url: `${origin}/ready${zr ? "?zip=" + zr : ""}` });
     }
     if (path === "/sitemap.xml") {   // (Dec 7) for search engines on the new address: the pages people search for - every county and ZIP code
-      const urls = ["/", "/news", "/prices", "/data", ...DATA_FILES.map(f => "/data/" + slugOf(f.name)), "/help", ...GUIDES.map(g => "/help/" + g.slug), "/about", "/alerts", "/reliability", "/ready", "/agents", ...COUNTIES.flatMap(c => [`/county/${c.slug}`, `/history/county/${c.slug}`]), ...TOWNS.map(x => `/town/${x.slug}`),
+      const urls = ["/", "/news", "/prices", "/data", ...DATA_FILES.map(f => "/data/" + slugOf(f.name)), "/help", ...GUIDES.map(g => "/help/" + g.slug), "/about", "/alerts", "/reliability", "/ready", "/sayit", "/agents", ...COUNTIES.flatMap(c => [`/county/${c.slug}`, `/history/county/${c.slug}`]), ...TOWNS.map(x => `/town/${x.slug}`),
         ...[...new Set(Object.values(ZIPS_BY_COUNTY).flat().map(z => z[0]))].sort().flatMap(z => /^20[05]\d\d$/.test(z) ? [`/zip/${z}`] : [`/zip/${z}`, `/history/${z}`]), "/county/dc"];   // (Dec 14) the District: no history pages until its readings build up
       return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `<url><loc>${SITE}${u}</loc></url>`).join("\n")}\n</urlset>\n`,
         { headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=86400" } });
@@ -2049,7 +2050,7 @@ ${EPISODE_JS}`, null, { desc: eps.length ? `Local Signals Weekly, ${md(eps[0].da
       return zipPage(origin, r, s, { county: pl.county, place: pl.place, cr: pl.county ? forCounty(pl.county.slug, s) : null, ...more, river, restore, help, low, sky, short: shortV, email: emailOn(env), sponsor, ice, flood });
     }
     // (Dec 5, the D1 read limit) crawlers stay off the pages that read the most: records, the API, MCP
-    if (path === "/robots.txt") return new Response("User-agent: *\nDisallow: /evidence\nDisallow: /data/files/\nDisallow: /widget/\nDisallow: /weekly/\nDisallow: /api/\nDisallow: /mcp\nDisallow: /reliability/rebuild\nDisallow: /access/list\nDisallow: /owner/\nDisallow: /health/report\nSitemap: " + SITE + "/sitemap.xml\n",
+    if (path === "/robots.txt") return new Response("User-agent: *\nDisallow: /evidence\nDisallow: /data/files/\nDisallow: /widget/\nDisallow: /weekly/\nDisallow: /api/\nDisallow: /mcp\nDisallow: /reliability/rebuild\nDisallow: /access/list\nDisallow: /owner/\nDisallow: /health/report\nDisallow: /sayit/held\nDisallow: /sayit/metoo\nSitemap: " + SITE + "/sitemap.xml\n",
       { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "public, max-age=86400" } });
     // (Dec 6, owner: "localsig need an icon on its browser tab")
     if (path === "/favicon.svg") return new Response(FAVICON_SVG, { headers: { "content-type": "image/svg+xml", "cache-control": "public, max-age=604800" } });

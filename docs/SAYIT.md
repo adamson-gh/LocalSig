@@ -3,6 +3,7 @@
 Started Dec 30, 2026. Part of the owner's agenda: "find out the people's needs as a prior stage to finding solutions to our society."
 
 ## What he asked for (his words)
+- "Open up Say it! - add it to the Local Signals menu and let search engines find it?" -> "Open it up" (Dec 30 21:59).
 - "I'd like a place people feel comfortable sharing anonymously their grief. Say it!" -> grievances, not loss.
 - "i want the zip and a summary of the issue available for the public to see."
 - Moderation: "only flagged ones" wait for him; everything else goes up at once.
@@ -24,4 +25,6 @@ Care Opinion (reads before publishing, de-identifies, no public comments), FixMy
 
 ## Status and next steps
 - 0.4.0: live but unlisted (no menu link, noindex) so the owner can try it first. Opening it up = add the menu link and allow indexing.
+- 0.53.0 (Dec 30, owner tapped "Open it up"): open. Say it! is in the top menu and the footer (For you), /sayit is in the sitemap and can be indexed; /sayit/held and /sayit/metoo stay disallowed in robots.txt and noindex, and post results are noindex. Undo: take the two menu links and the sitemap entry out.
+- Review card "Say it!, one week in" comes up Jan 7.
 - Later ideas, not built: AI summaries (monthly cost), a monthly count by ZIP for local officials, volunteer readers, topics grown from "Something else".
