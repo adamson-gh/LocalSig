@@ -30,8 +30,8 @@ const a = gridAlerts([mk(20, "Hot Weather Alert", ["MIDATL"], "2030-07-08T00:00"
   mk(22, "Pre-Emergency Load Mgmt Reduction Action", ["BGE", "PEPCO"], "2030-07-08T14:00", "2030-07-08T21:00"),
   mk(23, "Maximum Generation Emergency/Load Management Alert-Capacity Emergency-NERC EEA 1", ["PJM-RTO"], "2030-07-07T00:00", "2030-07-07T23:59")], now);
 check("alerts: worst first, one per kind, ended ones dropped", a.length === 2 && a[0].kind === "steps" && a[1].kind === "weather", a);
-check("alerts: plain words, the areas named, when it starts", a[0].t === "Grid emergency steps under way · BGE and Pepco areas · from today 2 PM" && a[0].level === "notable" && a[0].s.length === 3, a[0]);
-check("alerts: a region-wide one names no area and says when it ends", a[1].t === "Hot weather alert for the grid · until the end of today" && a[1].level === "minor", a[1]);
+check("alerts: plain words, the areas named, when it starts", a[0].t === "Grid emergency steps under way, BGE and Pepco areas, from today 2 PM" && a[0].level === "notable" && a[0].s.length === 3, a[0]);
+check("alerts: a region-wide one names no area and says when it ends", a[1].t === "Hot weather alert for the grid, until the end of today" && a[1].level === "minor", a[1]);
 const shed = gridAlerts([mk(30, "Manual Load Dump Action - Capacity Emergency - NERC EEA 3Potential PAI", ["PJM-RTO"], "2030-07-08T11:00", "")], now);
 check("alerts: rolling outages are major, with fridge and phone steps", shed[0] && shed[0].level === "major" && shed[0].t.startsWith("Rolling outages under way") && /fridge/.test(shed[0].s.join(" ")), shed);
 check("alerts: one starting more than 36 hours out waits", gridAlerts([mk(31, "Cold Weather Alert", ["PJM-RTO"], "2030-07-10T06:00", "2030-07-10T23:59")], now).length === 0);
@@ -41,7 +41,7 @@ check("alerts: tomorrow's reads 'from tomorrow'", /from tomorrow 6 AM/.test((gri
 const base = { outages: { v: { counties: {}, total: { out: 0, served: 1 } } }, zips: { v: {} }, weather: { v: [] }, water: { v: [] }, grid: { v: [{ title: "Hot weather alert issued", url: "https://insidelines.pjm.com/x", at: "2030-07-08 09:00" }] }, dc: {}, fetched: "2030-07-08 12:00" };
 const withEp = forCounty("montgomery", { ...base, ep: { v: { posts: [mk(40, "Pre-Emergency Load Mgmt Reduction Action", ["PEPCO"], "2020-01-01T00:00", "2099-01-01T00:00")] } } });
 const g = withEp && withEp.signals.find(s => s.kind === "grid");
-check("county: the official posting is the grid signal, with its steps and link", g && g.level === "notable" && /Grid emergency steps under way · Pepco area/.test(g.text) && g.steps.length === 3 && /viewposting\.jsf\?id=40/.test(g.link) && !withEp.signals.some(s => /insidelines/.test(s.link || "")), withEp && withEp.signals);
+check("county: the official posting is the grid signal, with its steps and link", g && g.level === "notable" && /Grid emergency steps under way, Pepco area/.test(g.text) && g.steps.length === 3 && /viewposting\.jsf\?id=40/.test(g.link) && !withEp.signals.some(s => /insidelines/.test(s.link || "")), withEp && withEp.signals);
 const none = forCounty("montgomery", { ...base, ep: { v: { posts: [] } } }).signals.find(s => s.kind === "grid");
 check("county: no posting in force -> ok, with no blog headline", none && none.level === "ok" && /No grid alerts from PJM right now/.test(none.text), none);
 const old = forCounty("montgomery", base).signals.find(s => s.kind === "grid");

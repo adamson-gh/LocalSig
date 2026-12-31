@@ -5,7 +5,7 @@ const W = 1200, H = 630;
 const x = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const F = `font-family="Public Sans"`;
 export function zipCardSvg({ zip, place = "", stk, pct = null, hasRank = false, out = 0, when = "" }) {
-  const title = `ZIP ${zip}${place ? " · " + place : ""}`;
+  const title = `ZIP ${zip}${place ? ", " + place : ""}`;
   const mid = [];
   if (out > 0) {
     mid.push(`<text x="64" y="300" ${F} font-weight="800" font-size="104" fill="#b50909">Power's out</text>`,

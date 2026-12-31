@@ -69,7 +69,7 @@ const j2 = await (await get("/evidence/21201" + q + "&format=json")).json();
 check("same dates, same readings -> same fingerprint", j2.fingerprint.value === j.fingerprint.value);
 const pg = await (await get("/evidence/21201" + q)).text();
 check("page: title, summary, outages, gaps, source, fingerprint, citation, limits, print button",
-  pg.includes("Power outage record · ZIP 21201") && pg.includes("<h2>Outages</h2>") && pg.includes("<h2>Gaps</h2>") && pg.includes("<h2>Source</h2>") && pg.includes(j.fingerprint.value) &&
+  pg.includes("Power outage record, ZIP 21201") && pg.includes("<h2>Outages</h2>") && pg.includes("<h2>Gaps</h2>") && pg.includes("<h2>Source</h2>") && pg.includes(j.fingerprint.value) &&
   pg.includes("How to cite") && pg.includes("not an official record") && pg.includes("print()") && pg.includes("@media print"), pg.slice(0, 200));
 check("page: today in range is said plainly", pg.includes("This range includes today"));
 const cj = await (await get("/evidence/county/montgomery" + q + "&format=json")).json();

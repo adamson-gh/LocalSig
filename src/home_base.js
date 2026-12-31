@@ -80,8 +80,8 @@ export function badge(out, err, few) {
   const b = (bg, ink, dot, t) => `<span class="hb-badge" style="background:${bg};color:${ink}"><span style="background:${dot}"></span>${t}</span>`;
   if (err) return b("#E5E7EB", "#1F2937", "#6B7280", "Can't read outage numbers right now");
   if (!out) return b("#DCFCE7", "#14532D", "#16A34A", "Power is on");
-  if (out < few) return b("#FEF3C7", "#78350F", "#D97706", `A few homes out · ${n4(out)}`);
-  return b("#FEE2E2", "#7F1D1D", "#DC2626", `Power is out · ${fmt(out)} ${out === 1 ? "home" : "homes"}`);
+  if (out < few) return b("#FEF3C7", "#78350F", "#D97706", `A few homes out, ${n4(out)}`);
+  return b("#FEE2E2", "#7F1D1D", "#DC2626", `Power is out, ${fmt(out)} ${out === 1 ? "home" : "homes"}`);
 }
 
 /** Nearby ZIP codes on the map around `zip`: [{zip, x, y, out, me}] inside the view box, and the box. */
@@ -119,13 +119,20 @@ export function badgeText(kind, text) {
   return `<span class="hb-badge" style="background:${c[0]};color:${c[1]}"><span style="background:${c[2]}"></span>${esc(text)}</span>`;
 }
 export function areaLine(a) {
+  // (Dec 30, owner: "Yes - only when nearby ZIPs really have outages") a ZIP with 1-4 homes out is one home or one street, not the
+  // neighborhood: only ZIP codes with a group out (5+) count as "nearby are out"; the rest are "a home or two here and there".
   if (!a) return "";
-  const me = a.pts.find(p => p.me), others = a.pts.filter(p => !p.me), hit = others.filter(p => p.out > 0), total = a.pts.reduce((s, p) => s + p.out, 0);
-  const tot = (a.pts.some(p => p.out === 4) ? "up to " : "") + fmt(total);
-  if (me && me.out > 0) return hit.length ? `It's not just you: your ZIP and ${hit.length} nearby ${hit.length === 1 ? "is" : "are"} out, ${tot} homes in all.`
-    : "Just your ZIP so far: the ZIP codes around you have power.";
-  return hit.length ? `${hit.length} of ${others.length} nearby ZIP codes ${hit.length === 1 ? "has" : "have"} homes out (${tot} in all). Yours is fine.`
-    : `Power is on all around you: no outages in the ${others.length} nearby ZIP codes.`;
+  const GROUP = 5, me = a.pts.find(p => p.me), others = a.pts.filter(p => !p.me);
+  const real = others.filter(p => p.out >= GROUP), few = others.filter(p => p.out > 0 && p.out < GROUP);
+  const sum = xs => xs.reduce((s, p) => s + p.out, 0);
+  if (me && me.out > 0) {
+    if (real.length) return `It's not just you: your ZIP and ${real.length} nearby ${real.length === 1 ? "is" : "are"} out, ${me.out === 4 ? "up to " : ""}${fmt(me.out + sum(real))} homes in all.`;
+    if (few.length) return "Mostly just your ZIP: around you it's only a home or two out here and there.";
+    return "Just your ZIP so far: the ZIP codes around you have power.";
+  }
+  if (real.length) return `${real.length} of ${others.length} nearby ZIP codes ${real.length === 1 ? "has" : "have"} a group of homes out (${fmt(sum(real))} in all). Yours is fine.`;
+  if (few.length) return "Power is on around you, apart from a home or two here and there.";
+  return `Power is on all around you: no outages in the ${others.length} nearby ZIP codes.`;
 }
 export function areaSvg(a, county, origin, few) {
   if (!a) return "";
@@ -135,12 +142,12 @@ export function areaSvg(a, county, origin, few) {
   const dot = a.group ? p => {   // a town's or county's own ZIPs stand out; the ones around it are small and grey
     const fill = !p.me ? "#CBD5E1" : p.out >= few ? "#DC2626" : p.out > 0 ? "#F59E0B" : "#22A06B";
     const right = p.x > x0 + w * 0.68, t = `${p.zip}: ${p.out > 0 ? n4(p.out) + " out" : "power on"}`;
-    const lab = p.me && p.out > 0 ? `${p.zip} · ${n4(p.out)} out` : "";
+    const lab = p.me && p.out > 0 ? `${p.zip}, ${n4(p.out)} out` : "";
     return `<a href="${origin}/zip/${p.zip}" aria-label="${esc(t)}">${p.me && p.out > 0 ? `<circle cx="${p.x}" cy="${p.y}" r="${1.9 * k}" fill="${p.out >= few ? "rgba(220,38,38,.22)" : "rgba(245,158,11,.25)"}"/>` : ""}<circle cx="${p.x}" cy="${p.y}" r="${(p.me ? 1.05 : 0.7) * k}" fill="${fill}" stroke="#FFFFFF" stroke-width="${0.3 * k}"><title>${esc(t)}</title></circle>${lab ? `<text x="${right ? p.x - 1.6 * k : p.x + 1.6 * k}" y="${p.y + 0.6 * k}"${right ? ' text-anchor="end"' : ""} font-size="${1.55 * k}" font-weight="600" fill="#0F172A">${esc(lab)}</text>` : ""}</a>`;
   } : p => {
     const fill = p.me ? (p.out >= few ? "#DC2626" : "#14213D") : p.out > 0 ? "#F59E0B" : "#22A06B";
     const right = p.x > x0 + w * 0.68, tx = right ? p.x - (p.me ? 2.2 : 1.6) * k : p.x + (p.me ? 2.2 : 1.6) * k;
-    const lab = p.me ? `You · ${p.zip}${p.out > 0 ? " · " + n4(p.out) + " out" : ""}` : p.out > 0 ? `${p.zip} · ${n4(p.out)} out` : "";
+    const lab = p.me ? `You, ${p.zip}${p.out > 0 ? ", " + n4(p.out) + " out" : ""}` : p.out > 0 ? `${p.zip}, ${n4(p.out)} out` : "";
     const ring = p.me ? `<circle cx="${p.x}" cy="${p.y}" r="${2.8 * k}" fill="${p.out >= few ? "rgba(220,38,38,.22)" : "rgba(20,33,61,.16)"}"/>` : p.out > 0 ? `<circle cx="${p.x}" cy="${p.y}" r="${1.9 * k}" fill="rgba(245,158,11,.25)"/>` : "";
     const t = `${p.zip}: ${p.out > 0 ? n4(p.out) + " out" : "power on"}`;
     const body = `${ring}<circle cx="${p.x}" cy="${p.y}" r="${(p.me ? 1.35 : 0.95) * k}" fill="${fill}" stroke="#FFFFFF" stroke-width="${0.3 * k}"><title>${esc(t)}</title></circle>${lab ? `<text x="${tx}" y="${p.y + 0.6 * k}"${right ? ' text-anchor="end"' : ""} font-size="${(p.me ? 2 : 1.55) * k}" font-weight="${p.me ? 700 : 600}" fill="#0F172A">${esc(lab)}</text>` : ""}`;
@@ -153,7 +160,7 @@ export function areaSvg(a, county, origin, few) {
 export const HB_CSS = `.wide{max-width:1180px}
 .hb{border-radius:16px;color:#fff;padding:22px 24px;position:relative;overflow:hidden;margin:12px 0 18px;transition:background-color .9s ease}
 .hb-bg{position:absolute;right:-16px;top:-26px;opacity:.2}.hb>*:not(.hb-bg){position:relative}
-.hb-k{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#C9D3E6}
+.hb-k{font-size:12px;font-weight:600;letter-spacing:0;text-transform:none;color:#C9D3E6}
 .hb h1{color:#fff;margin:4px 0 0;font-size:34px;line-height:1.15}.hb h1.zh{color:#fff;margin:4px 0 0;font-size:34px}.hb h1.zh .zh-t{color:#C9D3E6}
 .hb-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:12px}
 .hb-badge{display:inline-flex;align-items:center;gap:7px;font-size:15px;font-weight:700;padding:6px 12px;border-radius:999px}.hb-badge>span{width:9px;height:9px;border-radius:50%}
@@ -166,7 +173,7 @@ export const HB_CSS = `.wide{max-width:1180px}
 .hb-grid{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:24px;align-items:start}
 .hb-side-m{display:none}@media (max-width:900px){.hb-grid{grid-template-columns:minmax(0,1fr)}.hb-side-d{display:none}.hb-side-m{display:block}}
 .hb-card{border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 16px;background:var(--bg)}
-.hb-h{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);margin:0 0 8px}
+.hb-h{font-size:12px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--soft);margin:0 0 8px}
 .hb-map{width:100%;height:auto;aspect-ratio:9/5;display:block;background:#F8FAFC;border-radius:10px}@media (max-width:600px){.hb-map{aspect-ratio:1/1}}
 .hb-leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin-top:8px}.hb-leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 .hb-side .hb-card{background:var(--band,#F6F7F9);border:0}.hb-rows{margin-top:10px}.hb-rows>div{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:14px}.hb-side .card{margin:0 0 16px}
@@ -176,7 +183,7 @@ export const HB_CSS = `.wide{max-width:1180px}
 @keyframes hbping{0%{box-shadow:0 0 0 0 rgba(245,158,11,.55)}100%{box-shadow:0 0 0 10px rgba(245,158,11,0)}}.hb-hot{animation:hbping 1.8s ease-out 3}
 @media (prefers-reduced-motion:reduce){.hb-in,.hb-hot{animation:none}.hb{transition:none}}`;
 
-// (Dec 24, owner's screenshot: a snowflake next to "58° · Rain") the small icon by the temperature shows the sky right now;
+// (Dec 24, owner's screenshot: a snowflake next to "58°, Rain") the small icon by the temperature shows the sky right now;
 // the big background one keeps the page's weather (a winter advisory still feels like snow)
 const SKY_KIND = { Snow: "snow", Rain: "rain", Fog: "cloudy", Cloudy: "cloudy", "Partly cloudy": "cloudy" };
 const skyNow = (sky, kind) => { const w = skyWords(sky); if (/thunder/i.test(String((sky && sky.wx) || ""))) return "storm"; if (w === "Clear") { const h = +new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour: "numeric", hourCycle: "h23" }).format(new Date()); return h < 6 || h >= 17 ? "night" : "clear"; } return SKY_KIND[w] || kind; };
@@ -186,7 +193,7 @@ export function banner({ kind, kicker, kickerHtml = "", h1, badgeHtml, sky, upda
   const W = WX[kind] || WX.clear, sw = sky && (Number.isFinite(sky.temp_f) || skyWords(sky));
   return `<section class="hb" style="background:${W.band}">${wxIcon(kind, 150, W.tint, "hb-bg")}
 <div class="hb-k">${kickerHtml || esc(kicker)}</div>${h1}
-<div class="hb-row">${badgeHtml}${sw ? `<span class="hb-wx">${wxIcon(skyNow(sky, kind), 22, W.tint)}${Number.isFinite(sky.temp_f) ? Math.round(sky.temp_f) + "°" : ""}${Number.isFinite(sky.temp_f) && skyWords(sky) ? " · " : ""}${esc(skyWords(sky))}</span>` : ""}<span class="hb-up">${esc(updated)}</span></div>${actions}${share ? `<div class="hb-share">${share}</div>` : ""}</section>`;
+<div class="hb-row">${badgeHtml}${sw ? `<span class="hb-wx">${wxIcon(skyNow(sky, kind), 22, W.tint)}${Number.isFinite(sky.temp_f) ? Math.round(sky.temp_f) + "°" : ""}${Number.isFinite(sky.temp_f) && skyWords(sky) ? ", " : ""}${esc(skyWords(sky))}</span>` : ""}<span class="hb-up">${esc(updated)}</span></div>${actions}${share ? `<div class="hb-share">${share}</div>` : ""}</section>`;
 }
 
 /** The side panel. */
@@ -231,12 +238,12 @@ const iceDay = ice => ice.today ? "today" : new Date(ice.day + "T12:00:00Z").toL
 export function iceAlert(ice) {
   if (!ice || !(ice.ice_in >= 0.01)) return null;
   const b = ICE.find(x => ice.ice_in >= x.at);
-  return { type: "Weather", t: `${b.name} in the forecast · ${iceAmt(ice.ice_in)} ${iceDay(ice)}`, fy: b.fy, s: b.s };
+  return { type: "Weather", t: `${b.name} in the forecast, ${iceAmt(ice.ice_in)} ${iceDay(ice)}`, fy: b.fy, s: b.s };
 }
 export const BR_CSS = `.br-hd{display:flex;justify-content:space-between;align-items:center;margin:0 0 10px}.br-hd .hb-h{margin:0}
 .br-sh{min-height:36px;padding:0 10px;background:transparent;color:var(--link);border:1px solid var(--line);border-radius:8px;font-size:14px;font-weight:600}.br-sh:hover{background:var(--band)}
 .br{padding:10px}.br-in{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
-.br-al{margin:0 0 4px}.br-tg{display:flex;align-items:center;gap:7px;margin:0 0 2px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--warn)}.br-tg::before{content:"";width:8px;height:8px;border-radius:50%;background:#D97706}
+.br-al{margin:0 0 4px}.br-tg{display:flex;align-items:center;gap:7px;margin:0 0 2px;font-size:12px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--warn)}.br-tg::before{content:"";width:8px;height:8px;border-radius:50%;background:#D97706}
 .br-al.out .br-tg{color:var(--bad)}.br-al.out .br-tg::before{background:#DC2626}
 .br-tt{margin:0 0 6px;font-size:17px;font-weight:700;line-height:1.3}
 .br-fy{margin:0 0 8px;background:var(--warnbg);border-radius:8px;padding:8px 10px;font-size:15px;line-height:1.45}.br-al.out .br-fy{background:var(--badbg)}
@@ -250,10 +257,10 @@ export function side({ origin, kind, place, sky, low, warn, out, zip, howto, sho
   const W = WX[kind] || WX.clear, temp = sky && Number.isFinite(sky.temp_f) ? `${Math.round(sky.temp_f)}°` : "", words = skyWords(sky) || "";
   const al = [];
   // (Dec 16, owner: "these two sections look duplicative") on a ZIP page the "Here's what you can do" card has the power steps: power=false
-  if (out > 0 && power) al.push({ type: "Power", t: `Power is out here · ${out.toLocaleString("en-US")} ${out === 1 ? "home" : "homes"}`, fy: "If your home is one of them, report it: power companies use reports to find where to send crews. A closed fridge keeps food cold about 4 hours.", s: steps(kind, true), cls: "out" });
+  if (out > 0 && power) al.push({ type: "Power", t: `Power is out here, ${out.toLocaleString("en-US")} ${out === 1 ? "home" : "homes"}`, fy: "If your home is one of them, report it: power companies use reports to find where to send crews. A closed fridge keeps food cold about 4 hours.", s: steps(kind, true), cls: "out" });
   if (warn) al.push({ type: "Weather", t: warn, fy: WHY_WX[kind] || "The National Weather Service expects weather that can affect power or travel here.", s: READY[kind] || READY_CALM });
   const fl = frostOf(Number.isFinite(low) ? low : null);
-  if (FREEZE[fl]) al.push({ type: "Home systems", t: `${fl === "hard freeze" ? "Hard freeze" : "Freeze"} tonight · low ${Math.round(low)}°F`, fy: FREEZE_WHY[fl], s: FREEZE[fl] });
+  if (FREEZE[fl]) al.push({ type: "Home systems", t: `${fl === "hard freeze" ? "Hard freeze" : "Freeze"} tonight, low ${Math.round(low)}°F`, fy: FREEZE_WHY[fl], s: FREEZE[fl] });
   const ia = iceAlert(ice); if (ia) al.push(ia);   // (Dec 29) forecast ice, after the weather warning and the freeze
   const fa = floodAlert(flood); if (fa) al.push(fa);   // (Dec 30) a river forecast to reach flood stage within 3 days (src/flood.js)
   const rv = riverBrief(water); if (rv) al.push({ type: "Water supply", t: rv.title, fy: rv.fy, s: rv.steps });
@@ -264,12 +271,12 @@ export function side({ origin, kind, place, sky, low, warn, out, zip, howto, sho
   const icon = wxIcon(kind, 34, W.ink, "wx-ink").replace("<svg ", `<svg style="--wxd:${W.tint}" `);
   // (Dec 16) when a check can't be read, never say "nothing to watch" or "all normal"
   const blind = /Can(&#39;|')t tell/.test(rows);
-  const quiet = blind ? `<div class="br-q">${icon}<div>${temp ? `<div style="font-size:22px;font-weight:700">${temp}</div>` : ""}<div style="font-size:15px;color:var(--mute)">Some checks can't be read right now. If the weather looks bad, check the National Weather Service.</div></div></div>` : `<div class="br-q">${icon}<div>${temp ? `<div style="font-size:22px;font-weight:700">${temp}</div>` : ""}<div style="font-size:15px;color:var(--mute)">${esc(words ? words + " · " : "")}nothing to watch tonight</div></div></div>`;
+  const quiet = blind ? `<div class="br-q">${icon}<div>${temp ? `<div style="font-size:22px;font-weight:700">${temp}</div>` : ""}<div style="font-size:15px;color:var(--mute)">Some checks can't be read right now. If the weather looks bad, check the National Weather Service.</div></div></div>` : `<div class="br-q">${icon}<div>${temp ? `<div style="font-size:22px;font-weight:700">${temp}</div>` : ""}<div style="font-size:15px;color:var(--mute)">${esc(words ? words + ", " : "")}nothing to watch tonight</div></div></div>`;
   const okLine = al.length ? "All checks: weather, water, grid" : blind ? "Weather, water, grid: some can't be read" : "Weather, water, grid all normal";   // (Dec 16, owner) the temperature is in the banner
-  const card = `<div class="hb-card hb-in br" style="animation-delay:.05s"><style>${BR_CSS}</style><div class="br-in"><div class="br-hd"><div class="hb-h">${out > 0 ? "While the power is out" : "Be ready"}${place ? " · " + esc(place) : ""}</div>${share}</div>
+  const card = `<div class="hb-card hb-in br" style="animation-delay:.05s"><style>${BR_CSS}</style><div class="br-in"><div class="br-hd"><div class="hb-h">${out > 0 ? "While the power is out" : "Be ready"}${place ? ", " + esc(place) : ""}</div>${share}</div>
 ${al.length ? al.map(box).join('<div class="br-sep"></div>') : quiet}
-${rows ? `<details class="br-ok"><summary>${esc(okLine)}</summary><div class="hb-rows">${rows}</div><div class="src" style="margin-top:8px">National Weather Service · WSSC · PJM</div></details>` : ""}
-<p style="margin:10px 0 0"><a href="${origin}/ready${zip ? "?zip=" + esc(zip) : ""}" style="font-weight:600">Make your outage plan →</a></p></div></div>`;
+${rows ? `<details class="br-ok"><summary>${esc(okLine)}</summary><div class="hb-rows">${rows}</div><div class="src" style="margin-top:8px">National Weather Service, WSSC, PJM</div></details>` : ""}
+<p style="margin:10px 0 0"><a href="${origin}/ready${zip ? "?zip=" + esc(zip) : ""}" style="font-weight:600">Make your outage plan</a></p></div></div>`;
   return `<aside class="hb-side ${cls}">${card}
 ${howto ? `<div class="hb-card hb-in" style="animation-delay:.19s"><div class="src" style="margin:0">How-to</div><a href="${esc(howto.url)}" style="font-size:16px;font-weight:600">${esc(howto.title)}</a></div>` : ""}
 ${short ? `<div class="hb-in" style="animation-delay:.26s">${short}</div>` : ""}</aside>`;
@@ -305,7 +312,7 @@ export function homeSide({ origin, wx, top, asOf = "", cls = "hb-side-d" }) {
   return `<aside class="hb-side ${cls}">
 ${top.length ? `<div class="hb-card hb-in" style="animation-delay:.1s"><div class="hb-h">Hardest hit by power outages</div><div class="src" style="margin:-4px 0 6px">Counties with the most homes out right now${asOf ? ", as of " + esc(asOf) : ""}</div>${top.map(r => `<a href="${origin}/county/${esc(r.slug)}" style="display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line);text-decoration:none;color:inherit"><span><b>${esc(r.name)}</b><br><span class="src" style="margin:0">${esc(r.percent)}% of homes</span></span><span style="text-align:right"><b style="font-size:18px;font-variant-numeric:tabular-nums">${fmt(r.out)}</b><br><span class="src" style="margin:0">out now</span></span></a>`).join("")}</div>` : ""}
 <div class="hb-card hb-in" style="animation-delay:.15s"><div class="hb-h">Be ready tonight</div>${st.map((t, i) => `<div class="hb-step"><b>${i + 1}</b><span>${esc(t)}</span></div>`).join("")}
-<p style="margin:12px 0 0"><a href="${origin}/ready" style="font-weight:600">Make your outage plan →</a></p></div>
+<p style="margin:12px 0 0"><a href="${origin}/ready" style="font-weight:600">Make your outage plan</a></p></div>
 </aside>`;
 }
 

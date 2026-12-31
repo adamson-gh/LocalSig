@@ -6,7 +6,7 @@ const check = (name, ok, got) => { if (ok) pass++; else { fail++; console.log(" 
 const squares = Array.from({ length: 30 }, (_, i) => ({ out: i === 9, before: i < 2 }));
 const a = zipCardSvg({ zip: "20874", place: "Germantown", stk: { days: 4, record: 18, squares }, pct: 57, hasRank: true, when: "Checked Dec 12, 2:35 PM" });
 check("1200x630", /width="1200" height="630"/.test(a));
-check("title, streak, record", a.includes("ZIP 20874 · Germantown") && a.includes(">4 days<") && a.includes("without a power outage") && a.includes("Record here: 18 days"));
+check("title, streak, record", a.includes("ZIP 20874, Germantown") && a.includes(">4 days<") && a.includes("without a power outage") && a.includes("Record here: 18 days"));
 check("30 squares, colored", (a.match(/height="34"/g) || []).length === 30 && a.includes("#c05600") && a.includes("#dfe1e2"));
 check("rank box", a.includes("About the middle") && a.includes(">57%</tspan> of ZIPs had more"));
 check("address and time", a.includes("localsignals.org/zip/20874") && a.includes("Checked Dec 12"));

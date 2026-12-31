@@ -78,7 +78,7 @@ check("a stuck Maryland feed is still noticed while DC's moves", frozenSince(liv
   for (const p of ["/county/dc", "/zip/20011"]) { const h = (await pageOf(oz, p)).replace(/<script[^]*?<\/script>/g, "");
     check(`${p}, an old zero: never 'power is on' or 'no outages reported'`, !/No outages reported|Power is on (all|across)|No, no customers|No ZIP code here has an outage/i.test(h) && /can(&#39;|')t (be )?read/i.test(h), (h.match(/No outages reported|Power is on (all|across)|No, no customers|No ZIP code here has an outage/i) || ["no can't-read line"])[0]); }
   const c = await pageOf(l, "/county/dc"), m = await pageOf(l, "/zip/21201"), a = await pageOf(l, "/about"), h = await pageOf(o, "/");
-  check("current: no notice, one row naming three ZIPs counted once, share of customers", !/class="stale"[^>]*>DC/.test(c) && /58 homes out · 0\.02% of customers/.test(c) && !/82/.test((c.match(/\d+ customers without power across/) || [""])[0]), (c.match(/[^>]*homes out[^<]*/) || [""])[0]);
+  check("current: no notice, one row naming three ZIPs counted once, share of customers", !/class="stale"[^>]*>DC/.test(c) && /58 homes out, 0\.02% of customers/.test(c) && !/82/.test((c.match(/\d+ customers without power across/) || [""])[0]), (c.match(/[^>]*homes out[^<]*/) || [""])[0]);
   check("the credit and the Pepco note on every page and About", [c, m, a].every(x => x.includes("Data retrieved from Open Data DC catalog (https://opendata.dc.gov)") && /To report an outage(?: in DC)?, call Pepco/.test(x)));
   check("a Maryland page carries no DC notice", !/DC's outage feed isn't/.test(await pageOf(o, "/zip/21201")));
   check("home: DC's row says how old it is", /3 hours old: <\/small>/.test(h));

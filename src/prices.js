@@ -84,5 +84,5 @@ ${ticks.map(c => `<line x1="${L}" x2="${W - 8}" y1="${y(c)}" y2="${y(c)}" stroke
 <h2 style="margin-top:22px">More detail</h2>${more}
 <details class="pw-more"><summary><span>Month by month<small>Maryland and U.S. prices, last 24 months</small></span></summary><div><table><tr><th>Month</th><th>Maryland</th><th>U.S.</th></tr>${months.slice().reverse().map(m => `<tr><td>${esc(monthName(m))}</td><td class="num">${Number.isFinite(val("MD", m)) ? c1(val("MD", m)) + "¢" : "-"}</td><td class="num">${Number.isFinite(val("US", m)) ? c1(val("US", m)) + "¢" : "-"}</td></tr>`).join("")}</table></div></details>
 ${solarQuoteHtml(esc)}
-<p class="src">Average price homes paid per kilowatt-hour, everything on the bill divided by the electricity used. Source: <a href="${esc(PRICE_SRC.page)}" rel="noopener">${esc(PRICE_SRC.name)}</a>, about two months behind; checked once a day. <a href="${origin}/news">The Local Signal</a> · <a href="${origin}/help/bill">Help with your electric bill</a></p>`;
+<p class="src">Average price homes paid per kilowatt-hour, everything on the bill divided by the electricity used. Source: <a href="${esc(PRICE_SRC.page)}" rel="noopener">${esc(PRICE_SRC.name)}</a>, about two months behind; checked once a day. <a href="${origin}/news">The Local Signal</a>, <a href="${origin}/help/bill">Help with your electric bill</a></p>`;
 }

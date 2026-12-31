@@ -176,7 +176,7 @@ export async function runHistory(name, args, env, fetcher) {
     const t = `Outage record for ${d.label}, ${r.from} to ${r.to} (Maryland dates): ${s.outages} outage${s.outages === 1 ? "" : "s"} (${d.outage_means}), ${hrs(s.hours_out)} in all` +
       (s.outages ? `; longest ${hrs(s.longest.hours)} from ${mdWhen(s.longest.start)}; most customers out at once ${s.worst.outages}.` : ".") +
       `${d.before_archive ? ` Local Signals' archive began ${mdWhen(d.before_archive.archive_began)}; no readings before then.` : ""} Readings: ${d.readings} of ${d.expected_readings} expected (${d.coverage_pct}%)${d.gaps.count ? `, ${d.gaps.count} gap${d.gaps.count === 1 ? "" : "s"} (${hrs(d.gaps.hours)}) with no reading` : ""}.` +
-      ` Fingerprint (SHA-256 of the CSV): ${d.fingerprint.value}. Page: ${d.links.page} · CSV: ${d.links.csv}. Cite as: ${d.citation}` +
+      ` Fingerprint (SHA-256 of the CSV): ${d.fingerprint.value}. Page: ${d.links.page}, CSV: ${d.links.csv}. Cite as: ${d.citation}` +
       ` Limits: utility-reported data for the whole area, not any one address; not an official certification.`;
     return { text: t, data: d };
   }
@@ -318,7 +318,7 @@ ${DARK_CSS}
 .mark{display:flex;align-items:center;gap:8px;color:var(--ink);text-decoration:none;font-weight:800;font-size:19px;letter-spacing:-.01em}nav{display:flex;flex-wrap:wrap;gap:4px 14px}nav a{color:var(--soft);font-size:14px;text-decoration:none}nav a:hover{text-decoration:underline}nav a[aria-current="page"]{color:var(--ink,#1b1b1b);font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
 h1{font-size:28px;line-height:1.15;font-weight:800;margin:22px 0 6px}h2{font-size:20px;font-weight:800;margin:28px 0 8px}.sub{color:var(--mute);margin:0 0 16px}
 .card{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:12px 14px;margin:12px 0}
-.lvl{display:inline-block;font-size:11px;font-weight:700;padding:1px 6px;border-radius:3px;margin-right:6px;text-transform:uppercase;letter-spacing:.04em;vertical-align:1px}
+.lvl{display:inline-block;font-size:11px;font-weight:700;padding:1px 6px;border-radius:3px;margin-right:6px;text-transform:none;letter-spacing:0;vertical-align:1px}
 .ok{background:var(--okbg);color:var(--ok)}.notable,.minor{background:var(--warnbg);color:var(--warn)}.major{background:var(--badbg);color:var(--bad)}.unknown{background:var(--band);color:var(--mute)}
 .todo{margin:8px 0 0}.src{font-size:13px;color:var(--mute);margin-top:6px}.src a{color:var(--soft)}.num{font-variant-numeric:tabular-nums}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{padding:8px 10px 8px 0;border-bottom:1px solid var(--line);text-align:left;font-size:15px;vertical-align:top}th{font-size:13px;font-weight:600;color:var(--mute);border-bottom:2px solid var(--ink)}
@@ -327,14 +327,14 @@ input,select{font:inherit;font-size:17px;padding:9px 12px;border:1px solid var(-
 button{font:inherit;font-weight:700;min-height:44px;padding:0 18px;border:0;border-radius:4px;background:var(--accent);color:#fff;cursor:pointer}button:hover{background:var(--accentd)}.sv-opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.rec{font-size:13px;margin-left:6px;white-space:nowrap}button.share{background:transparent;color:var(--link);border:2px solid var(--link)}button.share:hover{background:var(--accent);color:#fff}
 code{overflow-wrap:anywhere;font-size:14px}summary{cursor:pointer;font-weight:700;color:var(--link);min-height:32px}.more-d{border-top:1px solid var(--line);margin:8px 0}.more-d>summary{list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:48px}.more-d>summary::-webkit-details-marker{display:none}.more-d>summary::after{content:"+";font-size:22px}.more-d[open]>summary::after{content:"−"}details.card p{margin:8px 0 0}
 ul.steps,ul.utl{margin:4px 0 8px;padding-left:22px}ol.roomy{margin:12px 0;padding-left:26px}ol.roomy>li{margin:0 0 16px;padding-left:4px;line-height:1.5}ol.roomy>li>b:first-child{display:block;font-size:17px;margin-bottom:2px}ul.steps li,ul.utl li{margin:3px 0}ul.utl{font-size:15px}
-.zh-t{display:block;font-size:17px;font-weight:600;color:var(--mute);letter-spacing:0;margin-top:2px}.nowl{font-size:17px;margin:4px 0 8px}.status{border:2px solid;border-radius:6px;overflow:hidden;margin:14px 0}.status .bar{color:#fff;font-weight:700;padding:10px 14px;display:flex;gap:8px;align-items:center}.shi{margin-left:auto;background:none;border:0;padding:0;min-width:44px;min-height:32px;display:inline-flex;align-items:center;justify-content:flex-end;gap:4px;cursor:pointer;color:#fff;font:inherit;font-size:13px}.shi span{display:none}.shi[data-done] span{display:inline}.shi[data-done] svg{display:none}.status .body{padding:12px 14px}.status .body p{margin:6px 0 0}.zh{font-size:34px;letter-spacing:-.01em;line-height:1.1}.zs .bar{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}.zs .big{font-size:48px}.zs-h{font-size:32px;font-weight:800;line-height:1.1;margin:2px 0 0!important}.zs-a{font-size:15px;color:var(--soft)}
+.zh-t{display:block;font-size:17px;font-weight:600;color:var(--mute);letter-spacing:0;margin-top:2px}.nowl{font-size:17px;margin:4px 0 8px}.status{border:2px solid;border-radius:6px;overflow:hidden;margin:14px 0}.status .bar{color:#fff;font-weight:700;padding:10px 14px;display:flex;gap:8px;align-items:center}.shi{margin-left:auto;background:none;border:0;padding:0;min-width:44px;min-height:32px;display:inline-flex;align-items:center;justify-content:flex-end;gap:4px;cursor:pointer;color:#fff;font:inherit;font-size:13px}.shi span{display:none}.shi[data-done] span{display:inline}.shi[data-done] svg{display:none}.status .body{padding:12px 14px}.status .body p{margin:6px 0 0}.zh{font-size:34px;letter-spacing:-.01em;line-height:1.1}.zs .bar{font-size:13px;font-weight:800;letter-spacing:0;text-transform:none}.zs .big{font-size:48px}.zs-h{font-size:32px;font-weight:800;line-height:1.1;margin:2px 0 0!important}.zs-a{font-size:15px;color:var(--soft)}
 .big{font-size:36px;font-weight:800;line-height:1;margin:0!important}.rows div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:9px 0;font-size:15px}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.stats div{padding:10px 8px}.stats div+div{border-left:1px solid var(--line)}.stats b{display:block;font-size:24px;font-weight:800}.stats span{font-size:13px;color:var(--soft)}
 .rank{height:10px;background:var(--line);border-radius:5px;margin-top:8px;overflow:hidden}.rank i{display:block;height:100%;background:var(--accent)}.ends{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:4px}
 .act{display:flex;align-items:center;gap:12px;min-height:64px;padding:12px 14px;border:1px solid #a9aeb1;border-radius:6px;text-decoration:none;color:var(--ink);margin:10px 0}.act b{display:block;font-size:16px}.act small{font-size:14px;color:var(--soft)}.act:hover{border-color:var(--accent)}.rdy{display:block;margin:14px 0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg);color:var(--ink);text-decoration:none}.rdy:hover{border-color:var(--accent)}.rdy-pic{display:flex;justify-content:space-around;align-items:center;background:#162e51;padding:16px 18px}.rdy-t{display:flex;flex-direction:column;gap:8px;padding:14px 18px 16px}.rdy-t b{font-size:20px;line-height:1.25}.rdy-t small{font-size:15px;color:var(--mute)}.rdy-more{display:none}.rdy-go{display:block;text-align:center;font-weight:700;font-size:16px;color:#fff;background:#00703c;border-radius:8px;padding:12px 14px;margin-top:2px}
 .early{display:inline-block;background:#ffbe2e;color:#1b1b1b;font-weight:700;font-size:11px;padding:1px 6px;border-radius:3px;letter-spacing:.04em}
 .thm{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 14px;font-size:14px}.thm button{min-height:36px;padding:0 12px;border:1px solid var(--mute);border-radius:18px;background:transparent;color:var(--ink);font-weight:600}.thm button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}footer{background:var(--band);color:var(--soft);font-size:13px;margin-top:32px;padding:20px 0 32px}footer a{color:var(--soft)}footer p{margin:0 0 6px}
-.fcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px 24px;margin:0 0 18px}.fcols b{display:block;color:var(--ink);font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px}
+.fcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px 24px;margin:0 0 18px}.fcols b{display:block;color:var(--ink);font-size:12px;font-weight:800;text-transform:none;letter-spacing:0;margin-bottom:4px}
 .fcols a{display:block;color:var(--link);font-size:15px;font-weight:600;padding:6px 0;text-decoration:none}.fcols a:hover{text-decoration:underline}.fsrc{border-top:1px solid #c9ccd0;padding-top:12px;font-size:12.5px}.fsrc code{font-size:12px}`;
 const GLYPH = `<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" fill="none" stroke="#1a4480" stroke-width="2" stroke-linecap="round"><path d="M3 15h3l2-8 3 12 2-7 2 3h4"/></svg>`;
 // (Dec 13, owner: "more of an action step with a badge or image resembling energy strength or preparedness") the Be ready step on the
@@ -351,7 +351,7 @@ function readyAct(origin, zip) {
     `<span class="rdy-t"><b>Ready for the next outage?</b><small>Pick what you'd keep running (fridge, phones, Wi-Fi) and see the free ways first.</small>` +
     // (Dec 16, owner: "big gaps ... do that professionally") on a computer, beside "stacks up", the card shows what the plan covers instead of a stretched banner
     `<span class="rdy-more" aria-hidden="true"><span class="rdy-mk">Your plan covers</span>${RDY_MORE.map(([k, v]) => `<span class="rdy-mi"><i>${k}</i>${v}</span>`).join("")}</span>` +
-    `<span class="rdy-go">Make my outage plan · 2 min</span></span></a>`;
+    `<span class="rdy-go">Make my outage plan, 2 min</span></span></a>`;
 }
 const SVGI = {
   bolt: `<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>`,
@@ -382,7 +382,7 @@ function notFound(origin, body, snap = null) {
 // the banner's time: (Dec 21) a DC page names its last good reading when that is old, not the time the page was made
 function updatedLine(snap, dc) {
   const old = dc ? dcOld(snap) : "";
-  return old ? `Last good reading ${when(old)}` : snap.fetched ? `Updated ${when(snap.fetched).replace(/^\w{3} \w{3} \d{1,2}, /, "")} · every 15 min` : "";
+  return old ? `Last good reading ${when(old)}` : snap.fetched ? `Updated ${when(snap.fetched).replace(/^\w{3} \w{3} \d{1,2}, /, "")}, every 15 min` : "";
 }
 // (Dec 21) DC's pages: when its feed isn't answering or has stopped moving, the last good numbers stay up with their age
 function dcNotice(snap) {
@@ -403,7 +403,7 @@ function page(origin, title, body, snap, meta = {}) {
 <p class="thm noprint" role="group" aria-label="Appearance">Appearance: <button type="button" data-t="auto">Auto</button><button type="button" data-t="light">Light</button><button type="button" data-t="dark">Dark</button></p>
 <script>(function(){var p=document.querySelector(".thm");if(!p)return;function cur(){try{return localStorage.getItem("theme")||"auto"}catch(e){return"auto"}}function show(){var c=cur();p.querySelectorAll("button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.t===c?"true":"false")})}
 p.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var t=b.dataset.t;try{t==="auto"?localStorage.removeItem("theme"):localStorage.setItem("theme",t)}catch(x){}if(t==="auto")delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t;show()});show()})()</script>
-<div class="fsrc"><p>${snap ? "Checked " + esc(when(snap.fetched)) + " (Maryland time). " : ""}Outage counts come from the utilities through the State of Maryland, every 15 minutes; Local Signals keeps every reading. ${esc(SRC.outages.credit)}. Weather: National Weather Service.</p><p>Washington, DC outage counts: ${esc(SRC.dc.credit)}. To report an outage in DC, call Pepco: <a href="tel:18777372662">1-877-737-2662</a>.</p><p>Public data only. Nothing about you is kept, unless you sign up for access or alerts, or ask for a quote.</p><p>For programs: <a href="${origin}/api/signals?county=montgomery">/api/signals?county=montgomery</a> · <a href="${origin}/api/zip?zip=21201">/api/zip?zip=21201</a> · MCP <code>${origin}/mcp</code></p><p>Local Signals ${VERSION} · independent and free</p></div></div></footer></body></html>`,
+<div class="fsrc"><p>${snap ? "Checked " + esc(when(snap.fetched)) + " (Maryland time). " : ""}Outage counts come from the utilities through the State of Maryland, every 15 minutes; Local Signals keeps every reading. ${esc(SRC.outages.credit)}. Weather: National Weather Service.</p><p>Washington, DC outage counts: ${esc(SRC.dc.credit)}. To report an outage in DC, call Pepco: <a href="tel:18777372662">1-877-737-2662</a>.</p><p>Public data only. Nothing about you is kept, unless you sign up for access or alerts, or ask for a quote.</p><p>For programs: <a href="${origin}/api/signals?county=montgomery">/api/signals?county=montgomery</a>, <a href="${origin}/api/zip?zip=21201">/api/zip?zip=21201</a>, MCP <code>${origin}/mcp</code></p><p>Local Signals ${VERSION}, independent and free</p></div></div></footer></body></html>`,
     { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=120" } });
 }
 // (Nov 27) what to do once your own power is out, and where to report it (the power company is on the bill)
@@ -415,7 +415,7 @@ const outBlock = (title = "If your power is out") => { const st = outSteps(), li
   return `${title ? `<p class="todo"><b>${esc(title)}:</b></p>` : ""}${title ? `<ul class="steps">${li(st.slice(0, 3))}</ul>${st.length > 3 ? `<details class="more-d"><summary>All ${st.length} steps</summary><ul class="steps" start="4">${li(st.slice(3))}</ul></details>` : ""}
 <details class="more-d"><summary>Report it: power company numbers</summary>${cos}</details>` : `<ul class="steps">${li(st)}</ul>
 ${cos}`}
-<p class="src">Not sure which? List: <a href="https://psc.maryland.gov/?p=219">Maryland PSC</a>. Advice: <a href="https://www.ready.gov/power-outages">ready.gov</a>. <a href="/help/just-me">Out at home but not on the map?</a> · <a href="/help/long-outage">A long outage: where to go</a></p>`; };
+<p class="src">Not sure which? List: <a href="https://psc.maryland.gov/?p=219">Maryland PSC</a>. Advice: <a href="https://www.ready.gov/power-outages">ready.gov</a>. <a href="/help/just-me">Out at home but not on the map?</a>, <a href="/help/long-outage">A long outage: where to go</a></p>`; };
 const lvl = l => `<span class="lvl ${esc(l)}">${esc({ ok: "normal", notable: "notable", major: "major", minor: "minor", unknown: "unknown" }[l] || l)}</span>`;
 
 // (Dec 5, owner: "Build county map") the counties shaded by the share of customers out - one blue, light to dark; the site's
@@ -472,7 +472,7 @@ const short = (t, n) => t.length <= n ? t : t.slice(0, n).replace(/\s+\S*$/, "")
 // (Dec 11, owner, after watching his wife try the site on a laptop: she played with the map layers, never saw the ZIP search in the
 // header, then had fun checking ZIP after ZIP once shown it - "go with 1 and 2") a big ZIP box under the map, and on each ZIP page the
 // county's other ZIP codes with their status right now (4 - "a few is fine", so the search still matters), plus a box to check another
-const zipBox = (origin, label, ph = "e.g. 20874", from = "box") => `<form class="zb noprint" role="search" action="${origin}/zip" method="get" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0;padding:14px 16px;background:var(--tint);border:1px solid var(--tintline);border-radius:8px"><input type="hidden" name="from" value="${from}"><label for="zb-in" style="flex:1 1 100%;font-weight:700;font-size:17px">${label}</label><input id="zb-in" name="zip" inputmode="numeric" autocomplete="postal-code" required placeholder="${ph}" aria-label="ZIP code, town or county" style="flex:1 1 180px;font:inherit;font-size:18px;padding:10px 12px;border:2px solid var(--link);border-radius:6px;min-height:48px;box-sizing:border-box"><button style="font:inherit;font-weight:700;font-size:17px;background:#1a4480;color:#fff;border:0;border-radius:6px;padding:10px 20px;min-height:48px;cursor:pointer">Check</button></form>`;
+const zipBox = (origin, label, ph = "e.g. 21201", from = "box") => `<form class="zb noprint" role="search" action="${origin}/zip" method="get" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0;padding:14px 16px;background:var(--tint);border:1px solid var(--tintline);border-radius:8px"><input type="hidden" name="from" value="${from}"><label for="zb-in" style="flex:1 1 100%;font-weight:700;font-size:17px">${label}</label><input id="zb-in" name="zip" inputmode="numeric" autocomplete="postal-code" required placeholder="${ph}" aria-label="ZIP code, town or county" style="flex:1 1 180px;font:inherit;font-size:18px;padding:10px 12px;border:2px solid var(--link);border-radius:6px;min-height:48px;box-sizing:border-box"><button style="font:inherit;font-weight:700;font-size:17px;background:#1a4480;color:#fff;border:0;border-radius:6px;padding:10px 20px;min-height:48px;cursor:pointer">Check</button></form>`;
 // the 4 ZIP codes nearest by number in the same county - the tiles and the report card's "next door" bars use the same ones
 function nearPick(z, county) {
   if (!county) return [];
@@ -493,7 +493,7 @@ const epLine = (origin, ep, now = Date.now()) => VIDEOS_ON && ep && ep.day && (n
   ? `<p class="src" style="font-size:15px"><a href="${origin}/weekly#w${ep.day}" style="font-weight:700">\u25B6 This week in Maryland outages: the one-minute episode</a></p>` : "";
 // (Dec 15) the home page's lower sections in the Weather Desk look: rounded quiet cards, navy buttons, level pills
 const HL_CSS = `.hl .hb-card{margin:0 0 16px}.hl .hb-card p{margin:0;line-height:1.5;font-size:15px}
-.hl-co{padding:16px 16px 12px}.hl-all{margin-top:6px}.hl-all>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;min-height:48px;font-weight:700;color:var(--link)}.hl-all>summary::-webkit-details-marker{display:none}.hl-all>summary::after{content:"+";font-size:22px}.hl-all[open]>summary::after{content:"−"}.hl-t th{border-bottom:1px solid var(--line);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}.hl-t td{border-bottom:1px solid var(--line);padding:10px 10px 10px 0}.hl-t tr:last-child td{border-bottom:0}
+.hl-co{padding:16px 16px 12px}.hl-all{margin-top:6px}.hl-all>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;min-height:48px;font-weight:700;color:var(--link)}.hl-all>summary::-webkit-details-marker{display:none}.hl-all>summary::after{content:"+";font-size:22px}.hl-all[open]>summary::after{content:"−"}.hl-t th{border-bottom:1px solid var(--line);font-size:12px;letter-spacing:0;text-transform:none;color:var(--soft)}.hl-t td{border-bottom:1px solid var(--line);padding:10px 10px 10px 0}.hl-t tr:last-child td{border-bottom:0}
 .hl-t td:first-child a{font-weight:700;text-decoration:none}.hl-t td:first-child a:hover{text-decoration:underline}.hl-t .dc-row td{border-top:1px dashed var(--line)}
 .hl .lvl{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:700;background:#ECFDF5;color:#065F46;border:0}.hl .lvl.minor,.hl .lvl.notable{background:#FEF3C7;color:#92400E}.hl .lvl.major{background:#FEE2E2;color:#991B1B}.hl .lvl.unknown{background:var(--band);color:var(--soft)}
 .hl-pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}.hl-pair .hb-card{background:var(--band);border:0}@media (max-width:640px){.hl-pair{grid-template-columns:1fr;gap:0}.hl-t td,.hl-t th{font-size:14px}}
@@ -526,10 +526,10 @@ function homePage(origin, snap, news = null, ab = "", ep = null, dshort = null, 
   const known = rows.filter(r => r.out !== null && r.out !== undefined), tOut = known.reduce((a, r) => a + Number(r.out || 0), 0);
   const tPct = (() => { const o = snap.outages && snap.outages.v; const cust = o ? known.reduce((a, r) => a + (Number(o[r.slug] && o[r.slug].customers) || 0), 0) : 0; return cust ? tOut / cust * 100 : null; })();
   const hTop = known.filter(r => r.out > 0).sort((a, b) => b.out - a.out).slice(0, 3);
-  const hBadge = !known.length ? hbBadgeText("unknown", "Can't read outage numbers right now") : tPct === null || tPct < 0.5 ? hbBadgeText("ok", tOut ? `Normal · ${tPct === null ? "" : tPct.toFixed(2) + "% of Maryland"}`.replace(/ · $/, "") : "No outages reported")
+  const hBadge = !known.length ? hbBadgeText("unknown", "Can't read outage numbers right now") : tPct === null || tPct < 0.5 ? hbBadgeText("ok", tOut ? `Normal, ${tPct === null ? "" : tPct.toFixed(2) + "% of Maryland"}`.replace(/, $/, "") : "No outages reported")
     : hbBadgeText(tPct < 2 ? "warn" : "bad", `${tPct.toFixed(2)}% of Maryland`);
-  const hTopHtml = hbBanner({ kind: hWx.kind, kicker: "Maryland power · right now", h1: `<div style="font-size:30px;font-weight:800;letter-spacing:-.01em;margin-top:4px;line-height:1.15">${known.length ? `${fmtN(tOut)} ${tOut === 1 ? "home" : "homes"} without power` : "Maryland power right now"}</div>`,
-    badgeHtml: hBadge + (hWx.hero ? `<a class="hb-wx" href="${origin}/alerts">${esc(hWx.hero)}</a>` : ""), sky: null, updated: snap.fetched ? `Updated ${when(snap.fetched).replace(/^\w{3} \w{3} \d{1,2}, /, "")} · every 15 min` : "" });
+  const hTopHtml = hbBanner({ kind: hWx.kind, kicker: "Maryland power, right now", h1: `<div style="font-size:30px;font-weight:800;letter-spacing:-.01em;margin-top:4px;line-height:1.15">${known.length ? `${fmtN(tOut)} ${tOut === 1 ? "home" : "homes"} without power` : "Maryland power right now"}</div>`,
+    badgeHtml: hBadge + (hWx.hero ? `<a class="hb-wx" href="${origin}/alerts">${esc(hWx.hero)}</a>` : ""), sky: null, updated: snap.fetched ? `Updated ${when(snap.fetched).replace(/^\w{3} \w{3} \d{1,2}, /, "")}, every 15 min` : "" });
   const hAsOf = snap.fetched ? when(snap.fetched).replace(/^\w{3} \w{3} \d{1,2}, /, "") : "";
   const hSide = homeSide({ origin, wx: hWx, top: hTop, asOf: hAsOf });
   // (Dec 15, owner: "swap locations with last 24 hour blurb and ZIP Code search box below it") the replay's "Last 24 hours" text
@@ -540,25 +540,28 @@ function homePage(origin, snap, news = null, ab = "", ep = null, dshort = null, 
   return page(origin, "Maryland Power Outage Map, Live by ZIP Code - Local Signals", `${hTopHtml}<style>${HB_CSS}</style><div class="hb-grid"><div><!-- (Dec 11, owner: "adjust the size of heading and turn it into a banner along the top of the map") the heading is the map's banner -->
 <!-- (Dec 9, owner: "yes") the map is the centre of the home page: right under the heading; the search is the menu box on every page -->
 ${hSum ? hMap.replace(hSum, "") : hMap}${ab === "b" ? `<p class="src">Maryland only - other states aren't covered.</p>` : ""}
-${zipBox(origin, "Your ZIP code: power now, how reliable it's been, alerts", "e.g. 20874", "box-home")}${hSum.replace('style="margin:-7px 0 29px"', 'style="margin:4px 0 18px"')}${hSide.replace('class="hb-side hb-side-d"', 'class="hb-side hb-side-m"')}
+${zipBox(origin, "Your ZIP code: power now, how reliable it's been, alerts", "e.g. 21201", "box-home")}${hSum.replace('style="margin:-7px 0 29px"', 'style="margin:4px 0 18px"')}${hSide.replace('class="hb-side hb-side-d"', 'class="hb-side hb-side-m"')}
 <div class="hl"><style>${HL_CSS}</style><!-- (Dec 15, owner: "update the entire remaining lower sections of the map page") the Weather Desk look -->
 ${shortHtml(dshort)}${ep && ep.video_id ? "" : epLine(origin, ep)}
-<section class="hb-card hl-co"><div class="hb-h">Counties · power right now</div>${(() => {
+<section class="hb-card hl-co"><div class="hb-h">Counties, power right now</div>${(() => {
   // (Dec 15, owner: "we don't have to by default show all the data ... you can expand to see more") the five counties with the
   // most homes out (or an alert) show; all 24 and DC open with a tap
   const d = forCounty("dc", snap), pw = d && d.signals.find(x => x.kind === "power");
   const all = rows.map(r => ({ slug: r.slug, name: r.name, percent: r.percent, out: r.out, level: r.level })).concat(pw ? [{ slug: "dc", name: "Washington, DC", percent: pw.percent, out: pw.out, level: pw.level, dc: true }] : []);
   const tr = r => `<tr${r.dc ? ' class="dc-row"' : ""}><td><a href="${origin}/county/${r.slug}">${esc(r.name)}</a></td><td class="num">${r.dc && dcOld(snap) ? `<small>${esc(ageOf(dcOld(snap)))} old: </small>` : ""}${r.percent == null ? "?" : esc(r.percent) + "% (" + esc(Number(r.out).toLocaleString("en-US")) + ")"} ${lvl(r.level)}</td><td>${alerts(r.slug)}</td></tr>`;
   const head = `<tr><th>County</th><th>Without power</th><th>Weather &amp; water alerts</th></tr>`;
-  const top5 = all.slice().sort((x, y) => (Number(y.out) || 0) - (Number(x.out) || 0) || (alerts(y.slug) !== "none") - (alerts(x.slug) !== "none")).slice(0, 5);
+  // (Dec 30, owner: "Find why the DC feed stopped and fix it") DC's feed still answers every 15 minutes, but Pepco's own time stamp in
+  // it stopped moving on Dec 23 - the numbers are a week old at the source. Old numbers stay out of the top five next to live ones;
+  // DC is still in the full list with its age.
+  const top5 = all.filter(r => !(r.dc && dcOld(snap))).sort((x, y) => (Number(y.out) || 0) - (Number(x.out) || 0) || (alerts(y.slug) !== "none") - (alerts(x.slug) !== "none")).slice(0, 5);
   return `<table class="hl-t">${head}${top5.map(tr).join("")}</table>
 <details class="hl-all"><summary>Show all ${rows.length} counties${pw ? " and DC" : ""}</summary><table class="hl-t">${head}${all.map(tr).join("")}</table></details>`; })()}
-<p class="src" style="margin:10px 0 0">Tap a county for its towns and ZIP codes${hAsOf ? ` · as of ${esc(hAsOf)}` : ""}.</p></section>
+<p class="src" style="margin:10px 0 0">Tap a county for its towns and ZIP codes${hAsOf ? `, as of ${esc(hAsOf)}` : ""}.</p></section>
 ${hPrice ? `<div class="hl-pair"><div class="hb-card"><div class="hb-h">Electricity prices</div><p>${hPrice.replace(/^<p[^>]*><b>Electricity prices:<\/b>\s*/, "").replace(/<\/p>\s*$/, "")}</p></div></div>` : ""}
 ${weeklyCardHtml(origin, ep)}<!-- (Dec 12, owner: the weekly episode below the county list, tap to play, past episodes linked) -->
 ${newsHtml(origin, news, esc)}
 </div></div>${hSide}</div>
-`, snap, { wide: true, hint: "20874 or Germantown" });
+`, snap, { wide: true, hint: "21201 or Baltimore" });
 }
 // (Dec 9, owner: "start with #1" - organic traffic) titles and descriptions read like what people search during an outage
 // ("Germantown, MD power outage"); the power companies are named only where the service areas are clear (CARD_UTILS)
@@ -567,7 +570,7 @@ const andList = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " a
 const evergreen = (where, slugs) => { const u = utilsOf(slugs);
   return `Live power outage numbers for ${where}${u.length ? " from " + andList(u) : ""}, how long outages here usually last, and what to do.`; };
 const townsLine = (origin, slug) => { const ts = townsInCounty(slug);
-  return ts.length ? `<p class="src">Towns: ${ts.map(x => `<a href="${origin}/town/${x.slug}">${esc(x.name)}</a>`).join(" · ")}</p>` : ""; };
+  return ts.length ? `<p class="src">Towns: ${ts.map(x => `<a href="${origin}/town/${x.slug}">${esc(x.name)}</a>`).join(", ")}</p>` : ""; };
 /** Pure: the snapshot -> places with at least `min` customers out: a town (its ZIPs added up) or a ZIP outside the towns, biggest first. */
 export function outagePlaces(snap, origin, counties = [], min = 100) {
   const v = (snap.zips && snap.zips.v) || {}, inC = slug => !counties.length || counties.includes(slug), out = [];
@@ -601,7 +604,7 @@ export function whereTo(q) {
 }
 export // (Dec 9, owner: "yes both") in the status box: the alert sign-up, bolder when the power is out - the moment people want it most
 // (Dec 11, owner: "not sure we want the 'Out at your home, but not here?' on an outage; even if it's a small one") only when nothing is out
-const alertLine = (origin, zips, out, county = "", anyOut = false) => (out ? `<p style="font-size:15px;margin:10px 0 0"><a href="${origin}/help/long-outage${county ? "?county=" + county : ""}">If it runs long: where to go</a> · <a href="${origin}/help/medical">medical equipment</a></p>`
+const alertLine = (origin, zips, out, county = "", anyOut = false) => (out ? `<p style="font-size:15px;margin:10px 0 0"><a href="${origin}/help/long-outage${county ? "?county=" + county : ""}">If it runs long: where to go</a>, <a href="${origin}/help/medical">medical equipment</a></p>`
   : anyOut ? "" : `<p style="font-size:15px;margin:10px 0 0"><a href="${origin}/help/just-me${zips.length === 1 ? "?zip=" + zips[0] : ""}">Out at your home?</a></p>`) + `<p style="font-size:15px;margin:10px 0 0"><a href="${origin}/alerts?places=${zips.join(",")}" style="${out ? "font-weight:800" : "font-weight:600"}">${out ? "Get an alert when it's back, and the next time it goes out" : "Get an alert if your fridge, freezer or Wi-Fi loses power here"}</a></p>`;
 export const NOT_FOUND_MSG = "That isn't a Maryland ZIP code, county or town we know. Maryland ZIP codes start 206 to 219; counties look like Montgomery or Baltimore City.";
 // a town that spans several ZIP codes: every ZIP's count on one page, each linked to its own page
@@ -619,13 +622,13 @@ export function townPage(origin, town, snap, x = {}) {
     ? `${cust(total)} without power across ${outZ} of ${town.name}'s ${rows.length} ZIP codes.`
     : `No customers reported without power in any of ${town.name}'s ${rows.length} ZIP codes right now.`;
   // (Dec 14, owner: "yes") titles and headings match how people search ("power outage gaithersburg md today update" - Search Console)
-  const nowLine = NOW_TOWNS.has(town.slug) && !err ? `<p class="nowl"><b>Right now in ${esc(town.name)}:</b> ${total > 0 ? `${cust(total)} without power` : "no customers reported without power"} · as of ${esc(when(snap.fetched).replace(/^\w{3} \w{3} \d{1,2}, /, ""))}</p>` : "";
-  const hb = hbGroup(origin, { slug: slugs[0] || "", kicker: `Your area · ${town.counties.map(c => c.name).join(" · ")}`, name: town.name, zips: town.zips, snap, x, out: err || total < 1000 ? 0 : total,   // a town-wide page: "what to do while out" only in a major outage
+  const nowLine = NOW_TOWNS.has(town.slug) && !err ? `<p class="nowl"><b>Right now in ${esc(town.name)}:</b> ${total > 0 ? `${cust(total)} without power` : "no customers reported without power"}, as of ${esc(when(snap.fetched).replace(/^\w{3} \w{3} \d{1,2}, /, ""))}</p>` : "";
+  const hb = hbGroup(origin, { slug: slugs[0] || "", kicker: `Your area, ${town.counties.map(c => c.name).join(", ")}`, name: town.name, zips: town.zips, snap, x, out: err || total < 1000 ? 0 : total,   // a town-wide page: "what to do while out" only in a major outage
     badgeHtml: err ? hbBadgeText("unknown", "Can't read outage numbers right now") : total === 0 ? hbBadgeText("ok", "Power is on") : hbBadgeText(total >= 1000 ? "bad" : "warn", `${total === 4 ? "1 to 4" : fmtN(total)} ${total === 1 ? "home" : "homes"} without power`),
     title: `Around ${town.name}`, share: shareIcon(`${where}: ${line}`, `${origin}/town/${town.slug}`),
     acts: hbActions({ origin, zip: "", cos: (() => { const seen = new Set(); return slugs.flatMap(s0 => companiesOf(s0)).filter(c0 => !seen.has(c0.name) && seen.add(c0.name)); })(), alerts: `<p style="font-size:15px;margin:0"><a href="${origin}/alerts?places=${town.zips.join(",")}" style="font-weight:600">Get an alert when the power goes out in ${esc(town.name)}</a></p>`, out: total >= 1000 }) });
   return page(origin, `${where} power outage today - ${UPD} - Local Signals`, `${hb.top(`<h1>${esc(town.name)}, MD power outage today</h1>`)}${hb.css}<div class="hb-grid"><div>${hb.around}${hb.sideM}${nowLine}
-<p class="sub">${town.counties.map(c => `<a href="${origin}/county/${c.slug}">${esc(c.name)}</a>`).join(" · ")} · checked ${esc(when(snap.fetched))} · ${UPD}</p>
+<p class="sub">${town.counties.map(c => `<a href="${origin}/county/${c.slug}">${esc(c.name)}</a>`).join(", ")}, checked ${esc(when(snap.fetched))}, ${UPD}</p>
 <section class="status" style="border-color:${st[0]}"><div class="bar" style="background:${st[0]}">${st[1]}${st[2]}${shareIcon(`${where}: ${line}`, `${origin}/town/${town.slug}`)}</div><div class="body">
 ${total > 0 ? `<p class="big num">${num4(total)} <span style="font-size:16px;font-weight:600">${total === 1 ? "customer" : "customers"} out</span></p>` : ""}<p>${esc(line)}</p>${alertLine(origin, town.zips.slice(0, 5), total >= ZIP_FEW, slugs[0] || "", total > 0)}</div></section>
 ${shareButton(`${where}: ${line}`, `${origin}/town/${town.slug}`)}
@@ -644,12 +647,12 @@ function countyPage(origin, r, snap, river = null, low = null, ep = null, x = {}
   // (Dec 15, owner: "is it supposed to be normal when that many are out?") no "Normal" label: the count and the county's share, amber
   // as soon as any ZIP has a real outage (25+), red at the county's "act now"
   const hot = czips.some(zp => ((forZip(zp, snap) || {}).out || 0) >= ZIP_FEW), cpct = co && Number.isFinite(+co.percent) ? +co.percent : null;
-  const cline = `${fmtN(cout)} ${cout === 1 ? "home" : "homes"} out${cpct !== null ? ` · ${cpct < 0.01 ? "under 0.01" : cpct}% of ${r.county.dc ? "customers" : "the county"}` : ""}`;
+  const cline = `${fmtN(cout)} ${cout === 1 ? "home" : "homes"} out${cpct !== null ? `, ${cpct < 0.01 ? "under 0.01" : cpct}% of ${r.county.dc ? "customers" : "the county"}` : ""}`;
   // (Dec 15, owner: the ZIP page's principles on the county page) share in the corner, Report an outage and Get alerts in the banner,
   // the weather / frost / water / grid rows and the water main heads-up in the side panel's weather card
   const csig = r.signals, crow = (label, s0, okWord) => !s0 ? "" : `<div><span>${label}</span><span style="text-align:right">${s0.level === "ok" ? `<b style="color:var(--ok)">${okWord}</b>` : s0.level === "unknown" ? `<span style="color:var(--mute)">Can't tell</span>` : `<a href="${esc(s0.link)}" rel="noopener" style="color:var(--warn);font-weight:700">${esc(short(s0.text.replace(/^WSSC Water: /, ""), 70))}</a>`}</span></div>`;
   const crows = `${crow("Weather alerts", csig.find(s0 => s0.kind === "weather"), "None")}${frostLine(low) ? `<div><span>${nightOf(mdDay(Date.now()))}</span><span style="text-align:right">${esc(frostLine(low))}</span></div>` : ""}${crow("Water (WSSC)", csig.find(s0 => s0.kind === "water"), "None")}${crow("Grid (PJM)", csig.find(s0 => s0.kind === "grid"), "Normal")}`;
-  const hb = hbGroup(origin, { slug: r.county.slug, kicker: r.county.dc ? "Your area · Washington, DC" : "Your area · Maryland", name: r.county.name, zips: czips, snap, x: { ...x, low }, out: r.status === "act now" ? cout : 0,
+  const hb = hbGroup(origin, { slug: r.county.slug, kicker: r.county.dc ? "Your area, Washington, DC" : "Your area, Maryland", name: r.county.name, zips: czips, snap, x: { ...x, low }, out: r.status === "act now" ? cout : 0,
     badgeHtml: !co ? hbBadgeText("unknown", "Can't read outage numbers right now") : cout === 0 ? hbBadgeText("ok", "No outages reported") : hbBadgeText(r.status === "act now" ? "bad" : hot || r.status !== "all clear" ? "warn" : "ok", cline),
     title: `ZIP codes in ${r.county.name}`, share: shareIcon(`${r.county.name}: ${r.answer}`, `${origin}/county/${r.county.slug}`),
     acts: hbActions({ origin, zip: "", cos: companiesOf(r.county.slug), alerts: `<p style="font-size:15px;margin:0"><a href="${origin}/alerts" style="font-weight:600">Get an alert when the power goes out at your ZIP code</a></p>`, out: r.status === "act now" }),
@@ -734,7 +737,7 @@ function zipPage(origin, z, snap, x = {}) {
   const hbK = wxKind(hbSky, Number.isFinite(x.low) ? x.low : null, hbWarn, hbHour);
   const hbA = zErr ? null : hbAround(z.zip, zz => { const r0 = forZip(zz, snap); return r0 ? r0.out : 0; });   // (Dec 16) feed down: no all-green map
   const hbPlace = aka || place;
-  const hbAlerts = `${z.out > 0 ? alertLine(origin, [z.zip], z.out >= ZIP_FEW, c ? c.slug : "", true).replace(/<p[^>]*><a href="[^"]*\/help\/long-outage[^"]*">[^<]*<\/a> · <a[^>]*>medical equipment<\/a><\/p>/, "").replace(/<p style="font-size:15px;margin:10px 0 0">/, '<p style="font-size:15px;margin:0">')   /* (Dec 17, owner: "where to go shouldn't be under alerts") it's in "Here's what you can do" */ : `<p style="font-size:15px;margin:0"><a href="${origin}/alerts?places=${z.zip}" style="font-weight:600">Get an alert if your fridge, freezer or Wi-Fi loses power here</a></p>`}${x.email ? zipEmailBox(z.zip) : ""}`;
+  const hbAlerts = `${z.out > 0 ? alertLine(origin, [z.zip], z.out >= ZIP_FEW, c ? c.slug : "", true).replace(/<p[^>]*><a href="[^"]*\/help\/long-outage[^"]*">[^<]*<\/a>, <a[^>]*>medical equipment<\/a><\/p>/, "").replace(/<p style="font-size:15px;margin:10px 0 0">/, '<p style="font-size:15px;margin:0">')   /* (Dec 17, owner: "where to go shouldn't be under alerts") it's in "Here's what you can do" */ : `<p style="font-size:15px;margin:0"><a href="${origin}/alerts?places=${z.zip}" style="font-weight:600">Get an alert if your fridge, freezer or Wi-Fi loses power here</a></p>`}${x.email ? zipEmailBox(z.zip) : ""}`;
   // (Dec 17, owner: "make the out since time and unofficial estimated time of return be more prominent") two big tiles in the banner
   const etaHtml = (() => {
     const start = z.out > 0 ? Date.parse((x.help && x.help.since) || (ongoing && ongoing.start) || "") : NaN;
@@ -744,13 +747,13 @@ function zipPage(origin, z, snap, x = {}) {
     let back = ["No estimate yet", "Your power company's outage map may have one"];
     if (x.restore && Number(x.restore.typical) > 0) {
       const end = Math.round((start + x.restore.typical * 36e5) / 9e5) * 9e5;
-      back = end > nowMs + 3e5 ? ["Around " + t(end), "Unofficial · from past outages like this"] : ["Any time now", "Already longer than most outages like this"];
+      back = end > nowMs + 3e5 ? ["Around " + t(end), "Unofficial, from past outages like this"] : ["Any time now", "Already longer than most outages like this"];
     }
-    return `<style>.hb-eta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0 2px}.hb-eta>div{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:10px 14px}.hb-eta span{display:block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#DCE3EF}.hb-eta b{display:block;font-size:26px;line-height:1.15;color:#fff;margin:2px 0}.hb-eta small{display:block;font-size:13px;line-height:1.35;color:#DCE3EF}@media (max-width:380px){.hb-eta b{font-size:22px}}</style>
+    return `<style>.hb-eta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0 2px}.hb-eta>div{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:10px 14px}.hb-eta span{display:block;font-size:12px;font-weight:700;letter-spacing:0;text-transform:none;color:#DCE3EF}.hb-eta b{display:block;font-size:26px;line-height:1.15;color:#fff;margin:2px 0}.hb-eta small{display:block;font-size:13px;line-height:1.35;color:#DCE3EF}@media (max-width:380px){.hb-eta b{font-size:22px}}</style>
 <div class="hb-eta" role="group" aria-label="Out since and likely back"><div><span>Out since</span><b>${esc(t(start))}</b><small>${esc(dur(ago))} ago</small></div><div><span>Likely back</span><b>${esc(back[0])}</b><small>${esc(back[1])}</small></div></div>`;
   })();
-  const hbTop = hbBanner({ kind: hbK, kicker: c ? `Your area · ${c.name}` : "Your area",
-    kickerHtml: `Your area${c ? ` · <a href="${origin}/county/${c.slug}" style="color:inherit">${esc(c.name)}</a>` : ""}${town ? ` · <a href="${origin}/town/${town.slug}" style="color:inherit">All of ${esc(town.name)}</a>` : ""}`, h1: "%%H1%%", badgeHtml: hbBadge(z.out, zErr, ZIP_FEW), sky: hbSky,
+  const hbTop = hbBanner({ kind: hbK, kicker: c ? `Your area, ${c.name}` : "Your area",
+    kickerHtml: `Your area${c ? `, <a href="${origin}/county/${c.slug}" style="color:inherit">${esc(c.name)}</a>` : ""}${town ? `, <a href="${origin}/town/${town.slug}" style="color:inherit">All of ${esc(town.name)}</a>` : ""}`, h1: "%%H1%%", badgeHtml: hbBadge(z.out, zErr, ZIP_FEW), sky: hbSky,
     share: shareIcon(shareText, `${origin}/zip/${z.zip}`), actions: etaHtml + hbActions({ origin, zip: z.zip, cos: companiesOf(c ? c.slug : ""), alerts: hbAlerts, out: z.out >= ZIP_FEW, quiet: !(z.out > 0) }),
     updated: updatedLine(snap, inDc) });
   const hbAroundHtml = hbA && hbA.pts.length > 1 ? `<section class="hb-card hb-in" style="animation-delay:.04s"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap"><div class="hb-h" style="margin:0">Around you</div><span class="src" style="margin:0">Is it just you, or the neighborhood?</span></div>
@@ -763,28 +766,28 @@ ${hbAreaSvg(hbA, c ? c.slug : "", origin, ZIP_FEW)}<p style="margin:10px 0 0;fon
     if (z.out > 0) {
       const cos = companiesOf(slug), warm = COUNTY_LINES[slug];
       const row = (k, v) => `<div style="padding:9px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.45"><b style="display:block">${k}</b>${v}</div>`;
-      return box(`<div class="hb-h">Who to call</div>${cos.map(co => row(esc(co.name) + " outages", tel(co.phone) + (co.map ? ` · <a href="${esc(co.map)}" rel="noopener">report online</a>` : ""))).join("")}
+      return box(`<div class="hb-h">Who to call</div>${cos.map(co => row(esc(co.name) + " outages", tel(co.phone) + (co.map ? `, <a href="${esc(co.map)}" rel="noopener">report online</a>` : ""))).join("")}
 ${warm ? row("Warming centers and shelters", esc(warm).replace(/\b(\d-)?\d{3}-\d{3}-\d{4}\b|\b311\b/g, m => tel(m))) : ""}${row("Local help, any time", tel("211"))}${row("Emergency or a downed line", tel("911") + " - stay well away from it")}`, "position:sticky;top:12px;z-index:1;background:var(--bg)");   // last in the column: it follows the reader down without covering the cards above
     }
     const sp = x.sponsor || (slug && SPONSORS[slug]);
     // (Dec 17, owner: "Yes" - market the website and job system on Local Signals) a county with no sponsor shows the owner's own
     // business-system ad in the empty spot, labeled Ad; a paying sponsor always takes the spot instead
-    if (!sp) return box(`<div class="hb-h">For local businesses</div><p style="margin:2px 0 2px;font-size:17px"><span style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);border:1px solid var(--line);border-radius:4px;padding:1px 5px;margin-right:6px;vertical-align:2px">Ad</span><b>Run a one-person service business?</b></p>
-<p class="src" style="margin:0 0 10px">Get a website that takes requests, sends quotes customers accept online and books jobs from your open hours - set up for you.</p><p style="margin:0;font-size:15px"><a href="https://transferstationb.com/?ref=localsignals" rel="noopener" data-id="house-tsb-${esc(slug || "md")}" style="font-weight:700">See how it works →</a></p>`);
-    return box(`<div class="hb-h">Installer in ${esc(c.name)}</div><p style="margin:2px 0 2px;font-size:17px"><span style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);border:1px solid var(--line);border-radius:4px;padding:1px 5px;margin-right:6px">Sponsored</span><b>${esc(sp.name)}</b></p>
+    if (!sp) return box(`<div class="hb-h">For local businesses</div><p style="margin:2px 0 2px;font-size:17px"><span style="font-size:11px;font-weight:700;text-transform:none;color:var(--soft);border:1px solid var(--line);border-radius:4px;padding:1px 5px;margin-right:6px;vertical-align:2px">Ad</span><b>Run a one-person service business?</b></p>
+<p class="src" style="margin:0 0 10px">Get a website that takes requests, sends quotes customers accept online and books jobs from your open hours - set up for you.</p><p style="margin:0;font-size:15px"><a href="https://transferstationb.com/?ref=localsignals" rel="noopener" data-id="house-tsb-${esc(slug || "md")}" style="font-weight:700">See how it works</a></p>`);
+    return box(`<div class="hb-h">Installer in ${esc(c.name)}</div><p style="margin:2px 0 2px;font-size:17px"><span style="font-size:11px;font-weight:700;text-transform:none;color:var(--soft);border:1px solid var(--line);border-radius:4px;padding:1px 5px;margin-right:6px">Sponsored</span><b>${esc(sp.name)}</b></p>
 <p class="src" style="margin:0 0 10px">${esc(sp.line)}</p><p style="margin:0;display:flex;gap:12px;flex-wrap:wrap;font-size:15px"><a href="tel:${esc(String(sp.phone).replace(/[^\d]/g, ""))}" rel="sponsored" data-id="sponsor-${esc(slug)}-call" style="font-weight:700">Call ${esc(sp.phone)}</a><a href="${esc(sp.url)}" target="_blank" rel="sponsored noopener" data-id="sponsor-${esc(slug)}-site">Visit their site</a></p>`);
   })();
   const hbSideHtml = hbSide({ origin, kind: hbK, place: hbPlace, sky: hbSky, low: Number.isFinite(x.low) ? x.low : null, warn: hbWarn, out: zErr ? 0 : z.out, zip: z.zip,
     rows: hbRowsHtml, water: x.river, extra: brExtra(sig), shareUrl: `${origin}/zip/${z.zip}`, power: false, ice: x.ice || null, flood: x.flood || null,   // (Dec 16, owner) the power steps are in "Here's what you can do"
     howto: null,   // (Dec 16, owner: "Remove how to ... from zip code page")
     short: x.short ? shortHtml(x.short) : "" });
-  return page(origin, `${aka ? aka + (place ? " (" + place + ")" : "") + ", MD " : place ? place + (/^20[05]\d\d$/.test(z.zip) ? ", DC " : ", MD ") : "ZIP "}${z.zip} power outage today - ${UPD} - Local Signals`, `${hbTop.replace("%%H1%%", `<h1 class="zh">${zip}${aka ? " · " + esc(aka) : place ? " · " + esc(place) : ""}</h1>`)}<style>${HB_CSS}.hb-grid .status .bar{display:none}.hb-grid .status{border-width:1px!important;border-radius:14px}</style><div class="hb-grid"><div>${hbAroundHtml}${hbSideHtml.replace('class="hb-side hb-side-d"', 'class="hb-side hb-side-m"')}${aka && place ? `<p class="sub" style="margin:-4px 0 6px">Postal name: ${esc(place)}</p>` : ""}
+  return page(origin, `${aka ? aka + (place ? " (" + place + ")" : "") + ", MD " : place ? place + (/^20[05]\d\d$/.test(z.zip) ? ", DC " : ", MD ") : "ZIP "}${z.zip} power outage today - ${UPD} - Local Signals`, `${hbTop.replace("%%H1%%", `<h1 class="zh">${zip}${aka ? ", " + esc(aka) : place ? ", " + esc(place) : ""}</h1>`)}<style>${HB_CSS}.hb-grid .status .bar{display:none}.hb-grid .status{border-width:1px!important;border-radius:14px}</style><div class="hb-grid"><div>${hbAroundHtml}${hbSideHtml.replace('class="hb-side hb-side-d"', 'class="hb-side hb-side-m"')}${aka && place ? `<p class="sub" style="margin:-4px 0 6px">Postal name: ${esc(place)}</p>` : ""}
 ${z.out === 0 && !zErr ? "" /* (Dec 15, owner: "yes") power on: the alert sign-ups live in the banner's Get alerts button */ : `<section class="status zs" style="border-color:${st[0]}"><div class="bar" style="background:${st[0]}">${st[1]}${st[2]}${shareIcon(shareText, `${origin}/zip/${z.zip}`)}</div><div class="body">
 ${"" /* (Dec 15, owner: "yes") during an outage the banner shows the count; this box keeps since when, the estimate and what to do */}
 <p class="zs-a">${esc(z.out > 0 ? z.answer.replace(/ as of [^.]*\.$/, ".") : z.answer)}${ongoing && !etaHtml ? (x.help && x.help.since && x.help.since !== ongoing.start ? ` Most of it out since about ${esc(mdWhen(x.help.since).replace(/^\w{3} \d{1,2}, \d{4}, /, ""))}; a few since ${esc(mdWhen(ongoing.start).replace(/^\w{3} \d{1,2}, \d{4}, /, ""))}.` : ` Out since about ${esc(mdWhen(ongoing.start).replace(/^\w{3} \d{1,2}, \d{4}, /, ""))}.`) : ""}</p>
 ${few ? `<p style="font-size:15px">Probably one home or one street, not the whole area. If it's yours, report it to your power company.</p>` : ""}
 ${z.out > 0 && x.restore ? `<p style="font-size:15px">${etaHtml ? restoreShort(x.restore) : restoreLine(x.restore, x.county)}</p>` : ""}
-${z.out >= ZIP_FEW && !etaHtml ? `<p style="font-size:15px;margin:10px 0 0"><a href="${origin}/help/long-outage${c ? "?county=" + c.slug : ""}">If it runs long: where to go</a> · <a href="${origin}/help/medical">medical equipment</a></p>` : ""}${"" /* (Dec 17, owner) the since time and estimate are in the banner, the links in "Here's what you can do" */}</div></section>`}
+${z.out >= ZIP_FEW && !etaHtml ? `<p style="font-size:15px;margin:10px 0 0"><a href="${origin}/help/long-outage${c ? "?county=" + c.slug : ""}">If it runs long: where to go</a>, <a href="${origin}/help/medical">medical equipment</a></p>` : ""}${"" /* (Dec 17, owner) the since time and estimate are in the banner, the links in "Here's what you can do" */}</div></section>`}
 ${"" /* (Dec 15, owner's printout) the weather / frost / water / grid rows and the water main heads-up moved into the side panel's weather card */}${z.out > 0 ? homeCard : (card || shareButton(shareText, `${origin}/zip/${z.zip}`) + readyAct(origin, zip)) /* (Dec 13, owner) Be ready between the streak card and "How NNNNN stacks up" (inside the card); without a card, after Share */}
 ${nearbyZips(origin, z, snap, c, !!card)}
 ${(() => { const recentOut = !!(h && h.recent && h.recent[0] && Date.now() - Date.parse(h.recent[0].end) < 864e5);
@@ -937,10 +940,10 @@ const left = h => h <= 0 ? "" : hm(h, { floor: true });
 export function foodClock(start, now = Date.now()) {
   const h = (now - Date.parse(start)) / 36e5;
   if (!(h >= 0)) return "";
-  const fr = h < 4 ? [h < 3 ? "ok" : "warn", `${left(4 - h)} left`, "safe about 4 hours in all · keep the door shut"]
+  const fr = h < 4 ? [h < 3 ? "ok" : "warn", `${left(4 - h)} left`, "safe about 4 hours in all, keep the door shut"]
     : ["bad", "Past 4 hours", "throw out meat, poultry, fish, eggs, milk and leftovers"];
-  const fz = h < 24 ? ["ok", `${left(48 - h)} left`, `if full · ${left(24 - h)} if half full · keep it shut`]
-    : h < 48 ? ["warn", `${left(48 - h)} left`, "if full · a half-full one is past 24 hours"]
+  const fz = h < 24 ? ["ok", `${left(48 - h)} left`, `if full, ${left(24 - h)} if half full, keep it shut`]
+    : h < 48 ? ["warn", `${left(48 - h)} left`, "if full, a half-full one is past 24 hours"]
     : ["bad", "Past 48 hours", "refreeze or cook only what still has ice crystals or is 40°F or colder"];
   const tile = (name, [cls, big, small]) => `<div class="${cls}"><span>${name}</span><b>${big}</b><small>${small}</small></div>`;
   return `<div class="card"><b>Food clock</b> <span class="src">counting from ${esc(h < 12 ? mdWhen(start).replace(/^\w{3} \d{1,2}, \d{4}, /, "") : mdWhen(start).replace(/, \d{4},/, ","))}, when power went out for most of this ZIP</span>
@@ -992,7 +995,7 @@ export function widgetHtml(origin, r, pl, rel, look = {}, ctx = {}) {
     : r.out > 0 ? ["few", "A few homes out nearby", `${fmtN(r.out)} ${r.out === 1 ? "customer" : "customers"} right now`]
     : ["on", "Power is ON", "No reported outages nearby"];
   const utils = (CARD_UTILS[slug] || []).filter(telOf);
-  const calls = utils.length ? utils.map(n => `<a href="${telOf(n)}">${esc(n)}</a>`).join(" · ") : `<a href="${page}" target="_blank" rel="noopener">your utility's number</a>`;
+  const calls = utils.length ? utils.map(n => `<a href="${telOf(n)}">${esc(n)}</a>`).join(", ") : `<a href="${page}" target="_blank" rel="noopener">your utility's number</a>`;
   const report = state[0] === "on" ? "" : `<div class="rep">${state[0] === "few" ? "Out at your home? " : ""}Report it: ${calls}${utils.length && state[0] === "out" ? ` <span class="m">(tap to call)</span>` : ""}</div>`;
   const quietReport = state[0] === "on" ? `<details class="qr"><summary>Out at your home? Report it</summary><div class="nums">${calls}${utils.length ? ` <span class="m">(tap to call)</span>` : ""}</div></details>` : "";
   const label = d && d.early ? (rel.days < 60 ? "Recent weeks" : `Last ${Math.floor(rel.days / 30)} months`) : "Past year", n = d ? Math.round(d.outages) : 0, pk = rel && Number(rel.peak) ? fmtN(rel.peak) : "";
@@ -1031,7 +1034,7 @@ ${look.border || look.accent || look.font || look.style ? "" : `@media (prefers-
 <div class="t"><a href="${page}" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>${title}</a><span>LIVE</span></div>
 <div class="s ${state[0]}" role="status"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO}</svg><div>${state[1]}<small>${state[2]}</small></div></div>
 ${report}<div class="tip">${tip}</div>
-<div class="f"><span>${quietReport}${past}${past && at ? " · " : ""}${at ? `<span class="nw">${past ? at : "Checked " + at}</span>` : ""}</span><a href="${page}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 12h4l3-7 4 14 3-7h6"/></svg>Local Signals</a></div>
+<div class="f"><span>${quietReport}${past}${past && at ? ", " : ""}${at ? `<span class="nw">${past ? at : "Checked " + at}</span>` : ""}</span><a href="${page}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 12h4l3-7 4 14 3-7h6"/></svg>Local Signals</a></div>
 </div></body></html>`;
 }
 // (Dec 9, owner: "the put it on your site page would have several for people to choose from") a gallery of looks, each a live preview
@@ -1098,11 +1101,11 @@ function waterSection(origin, w) {
 function historyPage(origin, h, rel = null, w = null) {
   if (!h) return page(origin, "Outage history - Local Signals", `<h1>Outage history</h1><!--LIVE--><p class="sub">The archive isn't available right now - try again later.</p>`, null);
   const z = esc(h.zip);
-  if (!h.readings) return page(origin, `ZIP ${h.zip} outage history - Local Signals`, `<h1>Power outage history · ZIP ${z}</h1><!--LIVE-->
+  if (!h.readings) return page(origin, `ZIP ${h.zip} outage history - Local Signals`, `<h1>Power outage history, ZIP ${z}</h1><!--LIVE-->
 <p class="sub">No readings kept yet - the archive is just starting. It adds a reading every 15 minutes.</p>${waterSection(origin, w)}${signupCard(origin, h.zip)}`, null);
   const young = h.days < 60;
   const stat = (big, small) => `<div class="card" style="flex:1 1 150px;margin:0"><div style="font-size:24px;font-weight:700">${big}</div><div class="src" style="margin:0">${small}</div></div>`;
-  return page(origin, `ZIP ${h.zip} power outage history - Local Signals`, `<h1>Power outage history · ZIP ${z}</h1><!--LIVE-->
+  return page(origin, `ZIP ${h.zip} power outage history - Local Signals`, `<h1>Power outage history, ZIP ${z}</h1><!--LIVE-->
 <p class="sub">Since ${esc(mdDate(h.from))} - ${fmtN(h.days)} days of readings, every 15 minutes. The state's own feed keeps about 3 weeks; Local Signals keeps every reading.</p>
 ${relCard(origin, rel, "ZIP codes")}
 ${proofCard(`${origin}/evidence?for=${h.zip}`)}
@@ -1118,14 +1121,14 @@ ${h.recent.length ? `<h2>Recent outages</h2><table><tr><th>Started</th><th>Laste
 ${young ? `<p class="sub" style="margin-top:12px"><b>The history is new.</b> It grows every hour - storms and seasons show up as it fills in.</p>` : ""}
 ${waterSection(origin, w)}
 ${signupCard(origin, h.zip)}
-<p class="src">An outage here is a stretch of readings with any customers out in this ZIP, as the utilities reported them to the state. <a rel="nofollow" href="${origin}/evidence/${z}">Printable outage record</a> (with source and fingerprint) · JSON: <a href="${origin}/api/history?zip=${z}">/api/history?zip=${z}</a> · <a href="${origin}/zip?zip=${z}">Right now in ${z}</a></p>`, null);
+<p class="src">An outage here is a stretch of readings with any customers out in this ZIP, as the utilities reported them to the state. <a rel="nofollow" href="${origin}/evidence/${z}">Printable outage record</a> (with source and fingerprint), JSON: <a href="${origin}/api/history?zip=${z}">/api/history?zip=${z}</a>, <a href="${origin}/zip?zip=${z}">Right now in ${z}</a></p>`, null);
 }
 function countyHistoryPage(origin, h, zips = [], rel = null, w = null) {
   if (!h) return page(origin, "Outage history - Local Signals", `<h1>Outage history</h1><!--LIVE--><p class="sub">The archive isn't available right now - try again later.</p>`, null);
   const n = esc(h.name), stat = (big, small) => `<div class="card" style="flex:1 1 150px;margin:0"><div style="font-size:24px;font-weight:700">${big}</div><div class="src" style="margin:0">${small}</div></div>`;
-  if (!h.readings) return page(origin, `${h.name} outage history - Local Signals`, `<h1>Power outage history · ${n}</h1><!--LIVE--><p class="sub">No readings kept yet - the archive adds one every 15 minutes.</p>${waterSection(origin, w)}
+  if (!h.readings) return page(origin, `${h.name} outage history - Local Signals`, `<h1>Power outage history, ${n}</h1><!--LIVE--><p class="sub">No readings kept yet - the archive adds one every 15 minutes.</p>${waterSection(origin, w)}
 ${signupCard(origin, "")}`, null);
-  return page(origin, `${h.name} power outage history - Local Signals`, `<h1>Power outage history · ${n}</h1><!--LIVE-->
+  return page(origin, `${h.name} power outage history - Local Signals`, `<h1>Power outage history, ${n}</h1><!--LIVE-->
 <p class="sub">Since ${esc(mdDate(h.from))} - ${fmtN(h.days)} days of readings, every 15 minutes, for ${fmtN(h.customers)} customers. An outage here means 1% of the county's customers or 1,000 customers out, or more; a few out somewhere is normal.</p>
 ${relCard(origin, rel, "counties")}
 ${proofCard(`${origin}/evidence?for=county/${h.county}`)}
@@ -1142,7 +1145,7 @@ ${h.days < 60 ? `<p class="sub" style="margin-top:12px"><b>The history is new.</
 ${zipTable(origin, h, zips)}
 <div class="card"><form class="recform" action="${origin}/history" method="get"><label>A ZIP code in ${n} <input name="zip" inputmode="numeric" pattern="2[01][0-9]{3}" placeholder="ZIP" required></label><button>Show its history</button></form></div>
 ${signupCard(origin, "")}
-<p class="src"><a rel="nofollow" href="${origin}/evidence/county/${esc(h.county)}">Printable outage record</a> (with source and fingerprint) · JSON: <a href="${origin}/api/history?county=${esc(h.county)}">/api/history?county=${esc(h.county)}</a> · <a href="${origin}/county/${esc(h.county)}">Right now in ${n}</a></p>`, null);
+<p class="src"><a rel="nofollow" href="${origin}/evidence/county/${esc(h.county)}">Printable outage record</a> (with source and fingerprint), JSON: <a href="${origin}/api/history?county=${esc(h.county)}">/api/history?county=${esc(h.county)}</a>, <a href="${origin}/county/${esc(h.county)}">Right now in ${n}</a></p>`, null);
 }
 // (Dec 4, owner: "Yes") the county's ZIP codes, hardest-hit first - a town spans several ZIPs, so they sit side by side here
 function zipTable(origin, h, zips) {
@@ -1165,7 +1168,7 @@ function relCard(origin, r, what) {
   const d = describe(r, what);
   if (!d) return "";
   return `<div class="card"><b>Reliability</b>${d.early ? ` <span class="lvl notable">early</span>` : ""}
-<p style="margin:6px 0 0">${fmtN(d.outages)} significant outage${d.outages === 1 ? "" : "s"} · ${esc(hrsText(d.hours))} with one${r.outages ? ` · a typical one lasts ${esc(hrsText(d.typical))}` : ""} <span class="src">(${esc(d.span)})</span></p>${d.small ? `<p class="src" style="margin:6px 0 0">Plus ${fmtN(d.small)} small ${d.small === 1 ? "outage" : "outages"}, likely one home or one street each - in the table below, not in the rank.</p>` : ""}
+<p style="margin:6px 0 0">${fmtN(d.outages)} significant outage${d.outages === 1 ? "" : "s"}, ${esc(hrsText(d.hours))} with one${r.outages ? `, a typical one lasts ${esc(hrsText(d.typical))}` : ""} <span class="src">(${esc(d.span)})</span></p>${d.small ? `<p class="src" style="margin:6px 0 0">Plus ${fmtN(d.small)} small ${d.small === 1 ? "outage" : "outages"}, likely one home or one street each - in the table below, not in the rank.</p>` : ""}
 <p style="margin:6px 0 0">${esc(rankText(r.better_hours_pct, r.hours, what))}; ${esc(rankShort(r.better_outages_pct, r.outages))}.</p>
 <p class="src">${d.early ? `${EARLY_NOTE} ` : ""}These are plain counts compared with other places, not a score. Worked out once a day with likely stale reports left out, so it can differ a little from the live numbers below. <a href="${origin}/reliability">How places compare</a></p></div>`;
 }
@@ -1208,13 +1211,13 @@ function evidencePage(origin, d) {
   const oneLink = e => { const a = mdDay(Date.parse(e.start)), b = mdDay(Date.parse(e.end));
     return a === d.range.from && b === d.range.to ? "" : ` <a class="noprint src" href="${esc(base)}?from=${a}&amp;to=${b}">record for this outage</a>`; };
   const shareText = `Power outage record for ${d.label}, ${mdDate(d.range.from + "T12:00:00Z")} to ${mdDate(d.range.to + "T12:00:00Z")}: ${fmtN(s.outages)} outage${s.outages === 1 ? "" : "s"}, ${dur(s.hours_out)} with an outage.`;
-  return page(origin, `Power outage record · ${d.label} · ${mdDate(d.range.from + "T12:00:00Z")} to ${mdDate(d.range.to + "T12:00:00Z")} - Local Signals`, `${EV_CSS}
-<h1>Power outage record · ${L}</h1>
-<p class="sub">${esc(mdDate(d.range.from + "T12:00:00Z"))} to ${esc(mdDate(d.range.to + "T12:00:00Z"))} (Maryland time, both days included) · Record <b>${esc(d.id)}</b> · made ${esc(mdWhen(d.generated))}</p>
+  return page(origin, `Power outage record, ${d.label}, ${mdDate(d.range.from + "T12:00:00Z")} to ${mdDate(d.range.to + "T12:00:00Z")} - Local Signals`, `${EV_CSS}
+<h1>Power outage record, ${L}</h1>
+<p class="sub">${esc(mdDate(d.range.from + "T12:00:00Z"))} to ${esc(mdDate(d.range.to + "T12:00:00Z"))} (Maryland time, both days included), Record <b>${esc(d.id)}</b>, made ${esc(mdWhen(d.generated))}</p>
 <div class="printonly qr">${qrSvg(d.links.page)}<span>Scan to open this record online and check it: the same record number (${esc(d.id)}) and fingerprint mean it hasn't been changed.</span></div>
 <div class="printonly"><h2>Filled in by the person using this record</h2><table class="fill"><tr><th>Name</th><td></td></tr><tr><th>Address</th><td></td></tr><tr><th>Power company and account or outage report number</th><td></td></tr><tr><th>What happened (food lost, work missed...)</th><td></td></tr></table>
 <p class="src">Local Signals shows outages for a whole ZIP code or county, not one address - the power company's outage report number ties it to yours.</p></div>
-<p class="noprint"><button type="button" id="pb" onclick="(b=>{const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&amp;&amp;navigator.maxTouchPoints>1),app=navigator.standalone===true||(window.matchMedia&amp;&amp;matchMedia('(display-mode: standalone)').matches);if(ios&amp;&amp;app&amp;&amp;location.hostname!=='${PRINT_HOST}'){location.href='https://${PRINT_HOST}'+location.pathname+location.search}else print()})(this)">Print or save as PDF</button> <button type="button" class="share" data-text="${esc(shareText)}" data-url="${esc(d.links.page)}" onclick="(async b=>{const x={title:'Local Signals',text:b.dataset.text,url:b.dataset.url};try{if(navigator.share){await navigator.share(x);return}await navigator.clipboard.writeText(x.text+' '+x.url);b.textContent='Link copied'}catch(e){if(e&&e.name!=='AbortError'){b.textContent='Copy failed - use the address bar'}}})(this)">Share</button> &nbsp; <a rel="nofollow noopener" target="_blank" href="${esc(d.links.csv)}">Download the readings (CSV)</a> · <a rel="nofollow noopener" target="_blank" href="${esc(d.links.json)}">JSON</a> · <a href="${origin}/evidence">Another record</a></p>
+<p class="noprint"><button type="button" id="pb" onclick="(b=>{const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&amp;&amp;navigator.maxTouchPoints>1),app=navigator.standalone===true||(window.matchMedia&amp;&amp;matchMedia('(display-mode: standalone)').matches);if(ios&amp;&amp;app&amp;&amp;location.hostname!=='${PRINT_HOST}'){location.href='https://${PRINT_HOST}'+location.pathname+location.search}else print()})(this)">Print or save as PDF</button> <button type="button" class="share" data-text="${esc(shareText)}" data-url="${esc(d.links.page)}" onclick="(async b=>{const x={title:'Local Signals',text:b.dataset.text,url:b.dataset.url};try{if(navigator.share){await navigator.share(x);return}await navigator.clipboard.writeText(x.text+' '+x.url);b.textContent='Link copied'}catch(e){if(e&&e.name!=='AbortError'){b.textContent='Copy failed - use the address bar'}}})(this)">Share</button> &nbsp; <a rel="nofollow noopener" target="_blank" href="${esc(d.links.csv)}">Download the readings (CSV)</a>, <a rel="nofollow noopener" target="_blank" href="${esc(d.links.json)}">JSON</a>, <a href="${origin}/evidence">Another record</a></p>
 <div id="pn" class="noprint card" style="display:none"><b>To print:</b> tap the <b>Share icon</b> in the bar at the bottom of your screen (the square with an arrow), then <b>Print</b> (or <b>Save to Files</b> for a PDF). Tap <b>X</b> at the top to go back to Local Signals.</div>
 <script>if(location.hostname==='${PRINT_HOST}'&&(/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))){var n=document.getElementById('pn'),pb=document.getElementById('pb');n.style.display='block';n.style.borderLeft='4px solid #14213D';if(pb)pb.style.display='none'}</script>
 ${live ? `<p class="sub"><b>This range includes today</b>, so the record changes as new readings arrive. A record for past days stays the same${d.range.from <= yday ? ` - for an insurance claim or other proof, use <a href="${esc(base)}?from=${d.range.from}&amp;to=${yday}">this record through ${esc(mdDate(yday + "T12:00:00Z"))}</a>` : ""}.</p>` : ""}
@@ -1226,13 +1229,13 @@ ${row("Most customers out at once", s.worst && s.worst.outages ? `${fmtN(s.worst
 ${row("Readings", `${fmtN(d.readings)} of ${fmtN(d.expected_readings)} expected, one every 15 minutes (${esc(d.coverage_pct)}%)`)}
 ${d.before_archive ? row("Before the archive", `Local Signals' archive began ${esc(mdWhen(d.before_archive.archive_began))} - this record has no readings for the ${esc(dur(d.before_archive.hours))} before that`) : ""}
 ${row("Gaps with no reading", d.gaps.count ? `${fmtN(d.gaps.count)} gap${d.gaps.count === 1 ? "" : "s"}, ${dur(d.gaps.hours)} in all (listed below)` : "none")}
-${row("First and last reading", d.first_reading ? `${esc(mdWhen(d.first_reading))} · ${esc(mdWhen(d.last_reading))}` : "none in this range")}
+${row("First and last reading", d.first_reading ? `${esc(mdWhen(d.first_reading))}, ${esc(mdWhen(d.last_reading))}` : "none in this range")}
 </table>
 <h2>Outages</h2>${outs.length ? `<table><tr><th>Started (first reading out)</th><th>Last reading out</th><th>Lasted, about</th><th>Most out</th></tr>${outs.map(e => `<tr><td>${esc(noYr(e.start))}${oneLink(e)}</td><td>${esc(noYr(e.end))}</td><td style="white-space:nowrap">${dur(e.hours)}${staleTag(e)}</td><td>${fmtN(e.peak)}${county ? " (" + esc(e.peak_percent) + "%)" : ""}</td></tr>`).join("")}</table>${staleNote(outs)}${d.outages.length > outs.length ? `<p class="src">The latest ${outs.length} of ${fmtN(d.outages.length)} are shown; the CSV has every reading.</p>` : ""}` : `<p class="sub">No outages in the readings for this range.</p>`}
 ${d.gaps.count ? `<h2>Gaps</h2><p class="src">No reading was kept for these stretches, so this record says nothing about them either way.</p><table><tr><th>From</th><th>To</th><th>Length</th></tr>${d.gaps.list.map(g => `<tr><td>${esc(noYr(g.from))}</td><td>${esc(noYr(g.to))}</td><td>${dur(g.hours)}</td></tr>`).join("")}</table>` : ""}
 <h2>Source</h2><div class="card"><p style="margin:0">${esc(d.source.name)}, published by the State of Maryland: <a href="${esc(d.source.page)}">${esc(d.source.page)}</a>. Data from ${esc(d.source.data_from)}; the utilities report their outage counts to the State.</p><p class="src">${esc(d.source.archive)} ${esc(d.source.credit)}.</p></div>
 <h2>Fingerprint</h2><div class="card"><p style="margin:0">SHA-256 of the CSV download, byte for byte:</p><p class="fp">${esc(d.fingerprint.value)}</p>
-<p class="src">To check a downloaded copy: Windows <code>certutil -hashfile file.csv SHA256</code> · Mac or Linux <code>shasum -a 256 file.csv</code>. The same value means the readings are unchanged.</p></div>
+<p class="src">To check a downloaded copy: Windows <code>certutil -hashfile file.csv SHA256</code>, Mac or Linux <code>shasum -a 256 file.csv</code>. The same value means the readings are unchanged.</p></div>
 <h2>How to cite</h2><div class="card cite">${esc(d.citation)}</div>
 <h2>What this record does and doesn't show</h2><ul class="steps">${d.limits.map(t => `<li>${esc(t)}</li>`).join("")}</ul>`, null, { desc: shareText, url: d.links.page });
 }
@@ -1264,8 +1267,8 @@ function alertsPage(origin, env) {
 .al-go{font:inherit;font-weight:700;font-size:17px;background:#1a4480;color:#fff;border:0;border-radius:6px;padding:10px 20px;min-height:48px;cursor:pointer;margin-top:10px}</style>`;
   const body = `${css}<h1>Power outage alerts</h1>
 <p class="sub">Know the moment your fridge, freezer or home office loses power, and when it's back. Even when you're not home.</p>
-<div class="al-demo" aria-label="An example of the alerts"><div class="nt"><span class="ic" aria-hidden="true">!</span><div><b>Power out - ZIP 20874</b><small>340 customers without power in ZIP 20874.</small></div><i>6:12 PM</i></div>
-<div class="nt"><span class="ic" aria-hidden="true">&#10003;</span><div><b>Power back - ZIP 20874</b><small>Out about 2 hours.</small></div><i>8:27 PM</i></div></div>
+<div class="al-demo" aria-label="An example of the alerts"><div class="nt"><span class="ic" aria-hidden="true">!</span><div><b>Power out - ZIP 21201</b><small>340 customers without power in ZIP 21201.</small></div><i>6:12 PM</i></div>
+<div class="nt"><span class="ic" aria-hidden="true">&#10003;</span><div><b>Power back - ZIP 21201</b><small>Out about 2 hours.</small></div><i>8:27 PM</i></div></div>
 <p class="src" style="margin-top:-6px">An example. One when it goes out, one if it's still out after an hour, one when it's back.</p>
 <h2>Who it's for</h2>
 <ul class="al-who"><li><span aria-hidden="true">1</span><div>Food in a fridge or deep freezer: know when the clock starts, and keep the doors shut.</div></li>
@@ -1273,11 +1276,11 @@ function alertsPage(origin, env) {
 <li><span aria-hidden="true">3</span><div>You're away, and something at home needs power - a sump pump, pets.</div></li>
 <li><span aria-hidden="true">4</span><div>A parent or relative who lives alone, a rental or a second home.</div></li>
 <li><span aria-hidden="true">5</span><div>Someone at home depends on medical equipment.</div></li></ul>
-${on || em ? `<div class="al-box"><label for="al-places">Your ZIP code or county (up to ${MAX_PLACES})</label><input id="al-places" placeholder="e.g. 20874, Montgomery" autocomplete="postal-code">
+${on || em ? `<div class="al-box"><label for="al-places">Your ZIP code or county (up to ${MAX_PLACES})</label><input id="al-places" placeholder="e.g. 21201, Baltimore City" autocomplete="postal-code">
 <div class="al-how" role="group" aria-label="How to tell you">${on ? `<button type="button" id="how-phone" aria-pressed="true">Phone notification</button>` : ""}${em ? `<button type="button" id="how-email" aria-pressed="${on ? "false" : "true"}">Email</button>` : ""}</div>
 ${on ? `<div id="al-phone"><div id="al-ios" style="display:none"><b>On iPhone, one step first:</b><ul class="steps"><li>Open this page in <b>Safari</b>, tap the Share button, then <b>Add to Home Screen</b>.</li><li>Open <b>Local Signals</b> from your Home Screen and come back to this page.</li></ul><p class="src">iPhones only let a site send notifications once it's on the Home Screen (iOS 16.4 or newer). Or choose Email.</p></div>
 <div id="al-form"><button class="al-go" id="al-go">Alert me on this phone</button></div><p id="al-msg" class="src" style="margin-top:8px" role="status"></p>
-<div id="al-now" style="display:none;margin-top:8px"><b>Watching:</b> <span id="al-list"></span> · <a href="#" id="al-stop">Stop alerts</a></div></div>` : ""}
+<div id="al-now" style="display:none;margin-top:8px"><b>Watching:</b> <span id="al-list"></span>, <a href="#" id="al-stop">Stop alerts</a></div></div>` : ""}
 ${em ? `<div id="al-email"${on ? ' style="display:none"' : ""}><form id="em-form"><label for="em-addr" style="font-weight:700">Your email</label><input id="em-addr" type="email" autocomplete="email" required><input id="em-web" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true"><button class="al-go">Email me</button></form>
 <p id="em-msg" class="src" style="margin-top:8px" role="status"></p></div>` : ""}
 <p class="src" style="margin:12px 0 0">Stop anytime. Local Signals keeps only your phone's notification address or your email, and the places you picked - nothing else, never shared.</p></div>
@@ -1290,7 +1293,7 @@ fetch("/alerts/email",{method:"POST",headers:{"content-type":"application/json"}
 ${on ? `<script>${PAGE_JS(origin, publicKey(env.VAPID_JWK))}</script>` : ""}` : `<div class="card">Alerts aren't switched on yet - check back soon.</div>`}
 ${em ? `<details class="card" id="frost" style="margin-top:22px"><summary><b>For gardeners: a frost heads-up</b></summary><p>One email the afternoon before the first frost of fall, and before any late spring frost (a night of 36°F or colder after a week or more without one) - not every cold winter night. Each says how cold and what to cover or bring in.</p>
 <form id="fr-form"><label style="flex:1 1 220px">Your email <input id="fr-addr" type="email" autocomplete="email" required style="width:100%"></label>
-<label style="flex:1 1 220px">ZIP codes or counties <input id="fr-places" required style="width:100%" placeholder="e.g. 20874, Montgomery"></label><input id="fr-web" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true"><button>Email me before frost</button></form>
+<label style="flex:1 1 220px">ZIP codes or counties <input id="fr-places" required style="width:100%" placeholder="e.g. 21201, Baltimore City"></label><input id="fr-web" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true"><button>Email me before frost</button></form>
 <p id="fr-msg" class="src" style="margin-top:8px" role="status"></p></details>
 <script>(function(){if(location.hash==="#frost")document.getElementById("frost").open=true;var f=document.getElementById("fr-form"),m=document.getElementById("fr-msg");f.addEventListener("submit",function(e){e.preventDefault();m.textContent="Saving...";
 fetch("/alerts/frost",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({email:document.getElementById("fr-addr").value,places:document.getElementById("fr-places").value,website:document.getElementById("fr-web").value})})
@@ -1304,7 +1307,7 @@ function historyAsk(origin, zip) {
   return page(origin, "Outage history - Local Signals", `<h1>Power outage history</h1><p class="sub">How often a Maryland ZIP code loses power, and for how long.</p>
 ${zip ? `<p class="sub">"${esc(zip)}" isn't a Maryland ZIP code - they start 206-219.</p>` : ""}
 <div class="card"><form class="recform" action="${origin}/history" method="get"><label>ZIP code <input name="zip" inputmode="numeric" pattern="2[01][0-9]{3}" placeholder="21201" required></label><button>Show history</button></form></div>
-<h2>By county</h2><p>${COUNTIES.map(c => `<a href="${origin}/history/county/${c.slug}">${esc(c.name)}</a>`).join(" · ")}</p>`, null);
+<h2>By county</h2><p>${COUNTIES.map(c => `<a href="${origin}/history/county/${c.slug}">${esc(c.name)}</a>`).join(", ")}</p>`, null);
 }
 function accessPage(origin, zip, error, code = 200, thanks = false) {
   const body = thanks ? `<h1>Thanks</h1><p class="sub">We'll let you know when the full history is available. Your email is used only for that.</p><p><a href="${origin}/">Back to Maryland</a></p>`
@@ -1337,7 +1340,7 @@ function agentsPage(origin, snap) {
 <a href="${origin}/api/counties">/api/counties</a> - every county's share without power<br>
 <a href="${origin}/api/outages?county=montgomery&min=100">/api/outages?county=montgomery&amp;min=100</a> - places with at least that many out, towns added up<br>
 <a href="${origin}/data">/data</a> - free CSV downloads<br>Times are Maryland time (America/New_York), written YYYY-MM-DDTHH:MM.</div>
-<h2>Pages</h2><div class="card"><code>/county/&lt;name&gt;</code> (e.g. <a href="${origin}/county/prince-georges">/county/prince-georges</a>) · <code>/zip?zip=&lt;zip&gt;</code> · a plain-text summary for agents: <a href="${origin}/llms.txt">llms.txt</a></div>${COPY_JS}`, snap);
+<h2>Pages</h2><div class="card"><code>/county/&lt;name&gt;</code> (e.g. <a href="${origin}/county/prince-georges">/county/prince-georges</a>), <code>/zip?zip=&lt;zip&gt;</code>, a plain-text summary for agents: <a href="${origin}/llms.txt">llms.txt</a></div>${COPY_JS}`, snap);
 }
 function aboutPage(origin, snap) {
   return page(origin, "About Local Signals", `<h1>About &amp; sources</h1>
@@ -1358,7 +1361,7 @@ function aboutPage(origin, snap) {
 <p>The advice is general - follow your utility's and emergency officials' instructions first. In an emergency call 911.</p>
 <p>Privacy: Local Signals counts what was asked - which county, which tool or page, which kind of agent - never who. No IP addresses, no accounts, and a ZIP code is kept only as its first 3 digits. A page view counts once your browser has shown the page for 2 seconds (it sends the page's kind and place, nothing else). To count how many different people visit, your browser remembers on your own device the last day it was counted, and the first view each day says only "new" or "back" - nothing that tells us who you are. Two exceptions, both optional: the <a href="${origin}/access">get access</a> form keeps the email you give it, only to reply to you; <a href="${origin}/alerts">outage alerts</a> keep your phone's notification address and the places you picked, only to send the alerts - "Stop alerts" deletes them.</p>`, snap);
 }
-const llms = origin => `# Local Signals - Local Outage Guidance\n> Local outage guidance for a Maryland county or ZIP code: power outages, weather alerts, water notices and grid alerts right now - each with what to do, its source and link. Public data, Maryland only.\n\n## For agents\n- MCP (Streamable HTTP, no key): ${origin}/mcp - tools: get_signals(county), get_zip(zip), list_counties(), get_advice(event), get_zip_history(zip), get_county_history(county), get_outage_record(zip or county, from, to)\n- JSON: ${origin}/api/signals?county=montgomery · ${origin}/api/zip?zip=21201 · ${origin}/api/counties · ${origin}/api/history?zip=21201 · ${origin}/api/history?county=montgomery\n- Pages: ${origin}/county/<slug> (e.g. ${origin}/county/prince-georges) · ${origin}/zip?zip=21201 · outage history: ${origin}/history/21201, ${origin}/history/county/montgomery · reliability compared: ${origin}/reliability (JSON ${origin}/api/reliability?zip=21201) · citable outage records (page, CSV, JSON): ${origin}/evidence/21201?from=YYYY-MM-DD&to=YYYY-MM-DD&format=csv|json\n\n## Counties\n${COUNTIES.map(c => `- ${c.name}: ${origin}/county/${c.slug}`).join("\n")}\n`;
+const llms = origin => `# Local Signals - Local Outage Guidance\n> Local outage guidance for a Maryland county or ZIP code: power outages, weather alerts, water notices and grid alerts right now - each with what to do, its source and link. Public data, Maryland only.\n\n## For agents\n- MCP (Streamable HTTP, no key): ${origin}/mcp - tools: get_signals(county), get_zip(zip), list_counties(), get_advice(event), get_zip_history(zip), get_county_history(county), get_outage_record(zip or county, from, to)\n- JSON: ${origin}/api/signals?county=montgomery, ${origin}/api/zip?zip=21201, ${origin}/api/counties, ${origin}/api/history?zip=21201, ${origin}/api/history?county=montgomery\n- Pages: ${origin}/county/<slug> (e.g. ${origin}/county/prince-georges), ${origin}/zip?zip=21201, outage history: ${origin}/history/21201, ${origin}/history/county/montgomery, reliability compared: ${origin}/reliability (JSON ${origin}/api/reliability?zip=21201), citable outage records (page, CSV, JSON): ${origin}/evidence/21201?from=YYYY-MM-DD&to=YYYY-MM-DD&format=csv|json\n\n## Counties\n${COUNTIES.map(c => `- ${c.name}: ${origin}/county/${c.slug}`).join("\n")}\n`;
 
 // (Dec 9, owner: "yes") every logged page gets a small script: once the page has been visible for 2 seconds, the browser sends
 // /api/seen with the page's kind and place. That's the real page view; a fetch that never runs the page is something automatic.
@@ -1704,7 +1707,7 @@ ${EPISODE_JS}`, null, { desc: eps.length ? `Local Signals Weekly, ${md(eps[0].da
     // happens from the subscriber's own email; stopping: a page with a Stop button (mail scanners open links), and the one-click POST
     // that Gmail and Yahoo send (RFC 8058) acts at once
     const tok = url.searchParams.get("t") || "";
-    const mineLinks = t => `<p><a href="${origin}/alerts/email/manage?t=${esc(t)}">Change your places</a> · <a href="${origin}/alerts/email/stop?t=${esc(t)}">Stop email alerts</a></p>`;
+    const mineLinks = t => `<p><a href="${origin}/alerts/email/manage?t=${esc(t)}">Change your places</a>, <a href="${origin}/alerts/email/stop?t=${esc(t)}">Stop email alerts</a></p>`;
     if (path === "/alerts/email/confirm") {
       const ps = await emailConfirm(env, tok, await snapFn()).catch(() => null);
       return noStore(page(origin, "Email alerts - Local Signals", ps ? `<h1>You're set</h1><p class="sub">You'll get an email when the power goes out - and one when it's back - in:</p><ul class="steps">${ps.map(p => `<li><b>${esc(p.label)}</b></li>`).join("")}</ul><p>Each email says what to do and has these links too.</p>${mineLinks(tok)}<p><a href="${origin}/">Local Signals home</a></p>`

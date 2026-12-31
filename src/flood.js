@@ -79,7 +79,7 @@ const ftText = f => f.stage === null ? "" : `${Math.round(f.stage * 10) / 10} ${
 export function floodAlert(f, now = Date.now()) {
   if (!f || !CATS.includes(f.cat)) return null;
   const when = dayWord(f.at, now), high = ftText(f);
-  return { type: "Flooding", t: `${WORD[f.cat]} forecast · ${f.name}, ${when}`,
+  return { type: "Flooding", t: `${WORD[f.cat]} forecast, ${f.name}, ${when}`,
     fy: `NOAA forecasts the ${f.name} to reach ${f.cat} flood stage${high ? ` (${high})` : ""} ${when === "today" || when === "tomorrow" ? when : "on " + when}.${f.more > 0 ? ` ${f.more} more river ${f.more === 1 ? "gauge" : "gauges"} in this county too.` : ""} Low roads and yards near the river can flood.`,
     s: ["Never drive or walk through water on a road - turn around and find another way.", "Move cars and anything you need out of low spots near the river before then."] };
 }

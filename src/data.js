@@ -88,8 +88,8 @@ export function catalogBody(origin, esc, stats = {}) {
   return `${DATA_CSS}<h1>Free data</h1>
 <p class="sub">Maryland power outages by ZIP code and county, from the State's outage readings every 15 minutes. Free to use under <a href="${LICENSE.url}" rel="noopener">${LICENSE.name}</a>: credit "${esc(LICENSE.credit)}". Updated daily.</p>
 <div class="dsgrid">${FILES.map(f => { const s = stats[f.name], m = META[f.name] || {};
-  return `<a class="ds" href="${origin}/data/${slugOf(f.name)}"><b>${esc(f.title)}</b><p>${esc(m.short || f.about)}</p><p class="meta">${esc(m.freq || "")}${s ? ` · ${rowsWord(s.rows)}` : ""} · CSV, JSON</p></a>`; }).join("")}
-<a class="ds paid" href="${origin}/access"><b>The full history</b><p>Every 15-minute reading for every Maryland ZIP code since November 12, 2026, and every outage event and daily figure beyond 30 days - in the same columns as the sample.</p><p class="meta">Ask for access · free for reporters and nonprofits</p></a></div>
+  return `<a class="ds" href="${origin}/data/${slugOf(f.name)}"><b>${esc(f.title)}</b><p>${esc(m.short || f.about)}</p><p class="meta">${esc(m.freq || "")}${s ? `, ${rowsWord(s.rows)}` : ""}, CSV, JSON</p></a>`; }).join("")}
+<a class="ds paid" href="${origin}/access"><b>The full history</b><p>Every 15-minute reading for every Maryland ZIP code since November 12, 2026, and every outage event and daily figure beyond 30 days - in the same columns as the sample.</p><p class="meta">Ask for access, free for reporters and nonprofits</p></a></div>
 <p class="src">One ZIP code's history and a printable outage record are always free on its own page. Outage numbers: State of Maryland (MDEM, DoIT), as the utilities report them; prices: U.S. Energy Information Administration. Every file: <a href="${origin}/data/files/reliability_zip.csv">/data/files/&lt;name&gt;.csv</a> or <code>.json</code>.</p>`;
 }
 
@@ -101,7 +101,7 @@ export function datasetBody(origin, esc, f, rows, now = Date.now()) {
   return `${DATA_CSS}<p class="src"><a href="${origin}/data">Free data</a> › ${esc(f.title)}</p>
 <h1>${esc(f.title)}</h1>
 <p class="sub">${esc(f.about)}</p>
-<div class="card"><dl class="facts">${fact("Who it's for", esc(m.who || ""))}${fact("Updated", esc(m.freq || "") + (s ? ` · this copy ${esc(DAY(new Date(now).toISOString()))}` : ""))}${fact("Rows", s ? s.rows.toLocaleString("en-US") : "")}${fact("Covers", esc(rangeLine(s) || (m.range ? "" : "the archive, since Nov 12, 2026")))}${fact("Columns", String(f.cols.length))}${fact("Source", f.name === "electricity_prices" ? "U.S. Energy Information Administration (public domain)" : "State of Maryland outage readings (MDEM, DoIT), kept by Local Signals")}${fact("License", `<a href="${LICENSE.url}" rel="noopener">${LICENSE.name}</a> - credit "${esc(LICENSE.credit)}"`)}</dl></div>
+<div class="card"><dl class="facts">${fact("Who it's for", esc(m.who || ""))}${fact("Updated", esc(m.freq || "") + (s ? `, this copy ${esc(DAY(new Date(now).toISOString()))}` : ""))}${fact("Rows", s ? s.rows.toLocaleString("en-US") : "")}${fact("Covers", esc(rangeLine(s) || (m.range ? "" : "the archive, since Nov 12, 2026")))}${fact("Columns", String(f.cols.length))}${fact("Source", f.name === "electricity_prices" ? "U.S. Energy Information Administration (public domain)" : "State of Maryland outage readings (MDEM, DoIT), kept by Local Signals")}${fact("License", `<a href="${LICENSE.url}" rel="noopener">${LICENSE.name}</a> - credit "${esc(LICENSE.credit)}"`)}</dl></div>
 <h2>Download</h2>
 <div class="dl"><a class="main" href="${origin}/data/files/${f.name}.csv" download>CSV</a><a class="alt" href="${origin}/data/files/${f.name}.json">JSON</a></div>
 <p class="src api">For programs: <code>${esc(origin)}/data/files/${f.name}.json</code> - no key, rebuilt once a day.</p>

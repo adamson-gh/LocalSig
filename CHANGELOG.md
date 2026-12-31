@@ -1,4 +1,11 @@
 # Changelog
+## 0.54.0 - 2026-12-30
+- Search box and alert examples use a Baltimore ZIP and town.
+- Cleaner look: labels in normal case instead of all capitals, commas instead of dot separators, no arrows on links.
+- "It's not just you" only when nearby ZIP codes have a group of homes out (5+); a home or two here and there is said as that.
+- Washington, DC: Pepco's time stamp in DC's feed stopped moving on Dec 23, so its week-old numbers stay out of the home page's top five (still listed with their age).
+- The Local Signal: the ZIP with the most outage hours "had outages adding up to" them - several outages, not one.
+
 ## 0.53.0 - 2026-12-30
 - Say it! is open (owner tapped "Open it up"): a Say it! link in the top menu and under For you at the bottom of every page, /sayit in the sitemap, and the board can be found by search engines. The held list and Me too stay out of search (robots.txt and noindex), and the page is still never cached. (Numbering: 0.4.0 and 0.4.1 below were Say it! releases that should have followed 0.52.0; this one continues from 0.52.0.) test/test_sayit.mjs.
 

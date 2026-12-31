@@ -73,8 +73,8 @@ export function gridAlerts(posts, now = Date.now()) {
   for (const { p, k } of live) {
     if (seen.has(k.key)) continue; seen.add(k.key);
     const zones = [...new Set((p.regions || []).map(zoneOf).filter(Boolean).map(z => MD_ZONE[z]))];
-    const area = (p.regions || []).some(r => MD_WIDE.test(r)) || !zones.length ? "" : ` · ${zones.join(" and ")} area${zones.length > 1 ? "s" : ""}`;
-    const starts = p.start && p.start > n ? ` · from ${dayWord(p.start, n)}` : p.end ? ` · until ${dayWord(p.end, n)}` : "";
+    const area = (p.regions || []).some(r => MD_WIDE.test(r)) || !zones.length ? "" : `, ${zones.join(" and ")} area${zones.length > 1 ? "s" : ""}`;
+    const starts = p.start && p.start > n ? `, from ${dayWord(p.start, n)}` : p.end ? `, until ${dayWord(p.end, n)}` : "";
     out.push({ level: k.lvl, kind: k.key, t: k.t(/^Hot/.test(p.type) ? "Hot" : "Cold") + area + starts, fy: k.fy, s: k.s, link: EP.post(p.id), id: p.id, start: p.start, end: p.end });
   }
   return out;

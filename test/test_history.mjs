@@ -39,7 +39,7 @@ check("ZIP check: Maryland only", isZip("21201") && isZip("20601") && !isZip("20
 
 const get = async (path, init) => W.fetch(new Request("https://ls.test" + path, init), env, { waitUntil: () => {} }, async () => new Response("[]"));
 let r = await get("/history/21201"), body = await r.text();
-check("history page: title, numbers, chart, sign-up", r.status === 200 && body.includes("Power outage history · ZIP 21201") && body.includes("<svg") && body.includes('action="https://ls.test/access"') && body.includes(">4<"), body.slice(0, 200));
+check("history page: title, numbers, chart, sign-up", r.status === 200 && body.includes("Power outage history, ZIP 21201") && body.includes("<svg") && body.includes('action="https://ls.test/access"') && body.includes(">4<"), body.slice(0, 200));
 check("history page: says it's new and credits the state", body.includes("The history is new") && body.includes("State of Maryland"));
 check("no doubled dot in the footer when there's no live check", !body.includes("· ·"));
 sql.prepare("INSERT INTO outage_zip (ts_utc, zip, outages) VALUES (?, '21224', 1)").run(T[20]);
@@ -88,7 +88,7 @@ check("county: typical reading 300 out, customers 400,000", ch.typical_out === 3
 check("county: the state's 'Prince Georges' matches prince-georges", (await countyHistory(env, findCounty("prince-georges"))).readings === T.length);
 check("county: no rows -> zeros", countySummary("x", "X", []).readings === 0);
 let cp = await (await get("/history/county/montgomery")).text();
-check("county history page: title, stats, chart, ZIP box, sign-up", cp.includes("Power outage history · Montgomery County") && cp.includes("<svg") && cp.includes("A ZIP code in Montgomery County") && cp.includes("Request access") && cp.includes("(2.3%)"), cp.slice(0, 200));
+check("county history page: title, stats, chart, ZIP box, sign-up", cp.includes("Power outage history, Montgomery County") && cp.includes("<svg") && cp.includes("A ZIP code in Montgomery County") && cp.includes("Request access") && cp.includes("(2.3%)"), cp.slice(0, 200));
 check("unknown county -> the ask page with county links", (await (await get("/history/county/narnia")).text()).includes("By county"));
 const cj = await (await get("/api/history?county=montgomery")).json();
 check("county JSON: the summary and what 'outage' means", cj.outages === 2 && /1%/.test(cj.outage_means), cj);

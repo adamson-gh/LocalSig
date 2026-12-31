@@ -77,7 +77,7 @@ for(var k in paths){var p=paths[k];
  else if(mode==="rel"){var h=D.rel?D.rel.by[k]:null;h=(h===undefined&&D.rel)?0:h;p.style.fill="";p.setAttribute("fill",step(REL,h));ttl(k,NAMES[k]+": "+(h===null||h===undefined?"no reading":h+" hours without power in notable outages, "+D.rel.period));}
  else{var c=D.cold?D.cold.by[k]:null,f=step(COLD,c);p.setAttribute("fill",f.indexOf("var(")===0?"#f0f0f0":f);p.style.fill=f;ttl(k,NAMES[k]+": "+(c===null||c===undefined?"no forecast":(c<=28?"hard freeze":c<=32?"freeze":c<=36?"frost possible":"no frost")+" "+(D.cold.night||"tonight")+" (low "+c+"°F)"));}
  var a=on.alerts&&D.alerts[k];p.setAttribute("stroke",a?(a.level==="warning"?"#b50909":a.level==="watch"?"#c05600":"#565c65"):"#fff");p.setAttribute("stroke-width",a?3:1.2);
- if(a){var e=p.querySelector("title");if(e)e.textContent+=" · Weather "+a.level+": "+a.text;}}
+ if(a){var e=p.querySelector("title");if(e)e.textContent+=", Weather "+a.level+": "+a.text;}}
  if(on.alerts){var n=0;for(var j in paths)if(D.alerts[j]){svg.appendChild(paths[j].parentNode);n++;}}
  var cl=svg.querySelector(".cl");if(cl)svg.appendChild(cl);   // (Dec 12, owner: a county name vanished under the weather-alert outline) names stay on top
  var old=svg.querySelectorAll(".ly-w");old.forEach(function(x){x.remove();});

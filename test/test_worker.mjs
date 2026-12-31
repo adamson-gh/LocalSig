@@ -38,7 +38,7 @@ check("a quiet county still has the power-out advice, folded away", /<details cl
 check("pages write times one way, Maryland time, no UTC or raw stamps", /[Cc]hecked \w{3} \w{3} \d{1,2}, \d{1,2}:\d\d [AP]M \(Maryland time\)/.test(mc) && !/UTC|\d{4}-\d\d-\d\dT/.test(mc.replace(/href="[^"]*"/g, "")), mc.match(/checked[^·]*/));
 // (Nov 28) agents that only read pages answer from the home page: Maryland only, each county's weather/water alerts, the grid line
 // (Dec 11, owner) the heading says Maryland now; "Maryland only" stays in the page description
-check("home: says Maryland, lists a county's weather alert in the table, no grid card (Dec 16, owner)", /class="map-banner">MARYLAND POWER OUTAGE MAP/.test(home) && /any Maryland ZIP code/.test(home) && /Montgomery[\s\S]{0,400}Wind Advisory/.test(home) && !/The grid · PJM, the whole region/.test(home), home.slice(0, 600));
+check("home: says Maryland, lists a county's weather alert in the table, no grid card (Dec 16, owner)", /class="map-banner">MARYLAND POWER OUTAGE MAP/.test(home) && /any Maryland ZIP code/.test(home) && /Montgomery[\s\S]{0,400}Wind Advisory/.test(home) && !/The grid, PJM, the whole region/.test(home), home.slice(0, 600));
 check("canonical: the clean localsignals.org address, no query (Dec 10)", /<link rel="canonical" href="https:\/\/localsignals\.org\/">/.test(home) && /<link rel="canonical" href="https:\/\/localsignals\.org\/ready">/.test(await (await call("/ready?zip=20850&ref=x")).text()));
 const ag = await call("/agents");
 const agt = await ag.text();
@@ -108,7 +108,7 @@ check("every source down: still answers, saying what couldn't be read (never 'al
   check("community names: one ZIP each, none a town page already", new Set(Object.values(AKA)).size === Object.keys(AKA).length && !Object.values(AKA).some(n => TOWNS.some(t => t.name === n)));
   const h = await (await call("/zip/21122")).text();
   check("ZIP page: a share arrow in the status bar, labeled for screen readers", /<div class="bar"[^]*?class="shi noprint" aria-label="Share"[^]*?<\/div><div class="body">/.test(h));
-  check("ZIP page: the community in the title and heading, the postal name under it", /<title>Pasadena \(/.test(h) && /· Pasadena<\/h1>/.test(h) && /Postal name:/.test(h) && /Pasadena \\(21122\\)|Pasadena/.test(h), (h.match(/<title>[^<]*/) || [""])[0]); }
+  check("ZIP page: the community in the title and heading, the postal name under it", /<title>Pasadena \(/.test(h) && /, Pasadena<\/h1>/.test(h) && /Postal name:/.test(h) && /Pasadena \\(21122\\)|Pasadena/.test(h), (h.match(/<title>[^<]*/) || [""])[0]); }
 
 // (Dec 14, owner: "Go" - add DC) the District beside Maryland: its ZIPs live, a District page, search finds it, credit to Open Data DC
 { down = false; const { whereTo } = await import("../src/worker.js"); const { parseDc } = await import("../src/sources.js");

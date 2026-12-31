@@ -190,6 +190,6 @@ document.querySelectorAll(".si-me").forEach(function(b){var id=b.getAttribute("d
 }
 
 export function heldBody({ esc, origin, rows }) {
-  return `<h1>Say it - waiting for you</h1><p>${rows.length} held. Publish puts it up as written; Remove deletes it for good.</p>` + rows.map(r => `<div style="border-top:1px solid #ddd;padding:12px 0"><p style="margin:0 0 6px">${esc(r.text)}</p><p style="margin:0 0 8px;color:#666;font-size:14px">${esc(r.zip)} · ${esc(TOPIC[r.topic] || "")} · ${esc(r.day)} · held: ${esc(r.why)}</p>
+  return `<h1>Say it - waiting for you</h1><p>${rows.length} held. Publish puts it up as written; Remove deletes it for good.</p>` + rows.map(r => `<div style="border-top:1px solid #ddd;padding:12px 0"><p style="margin:0 0 6px">${esc(r.text)}</p><p style="margin:0 0 8px;color:#666;font-size:14px">${esc(r.zip)}, ${esc(TOPIC[r.topic] || "")}, ${esc(r.day)}, held: ${esc(r.why)}</p>
 <form method="post" action="${origin}/sayit/held" style="display:inline"><input type="hidden" name="id" value="${esc(r.id)}"><button name="act" value="publish">Publish</button> <button name="act" value="remove">Remove</button></form></div>`).join("") + `<p><a href="${origin}/sayit">Say it</a></p>`;
 }
