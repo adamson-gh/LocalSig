@@ -363,8 +363,21 @@ const SVGI = {
 };
 // (Dec 8, owner's iPhone screenshots: "Two taps -no need", "home battery -ask") on the phone the spaced hyphen drew tight to the
 // next word. Shown text gets an en dash instead (" – "); scripts, styles and tags are left as they are.
+// (Dec 31, owner: "no AI tells" - a spaced dash between two thoughts is one) the en dash became a colon: "Power out: ZIP 21201",
+// "Keep both doors shut: every opening costs cold". A sentence that already has a colon gets a comma instead, so none reads
+// "where to go: warming: cooling". A sentence starts over at a full stop or a block tag (p, li, div, td, h1-h6, br).
+const BLOCK_TAG = /^<\/?(?:p|li|div|td|th|h[1-6]|br|section|article|header|footer|main|ul|ol|table|tr)\b/i;
 export function dashes(html) {
-  return String(html).split(/(<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<[^>]*>)/).map((part, i) => i % 2 ? part : part.replace(/ - /g, " \u2013 ")).join("");
+  let ctx = "";
+  return String(html).split(/(<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<[^>]*>)/).map((part, i) => {
+    if (i % 2) { if (BLOCK_TAG.test(part)) ctx = ""; return part; }
+    const out = part.replace(/ [-\u2013\u2014] (?=\S)/g, (m, at, str) => {
+      const before = (ctx + str.slice(0, at)).split(/[.!?]\s/).pop();
+      return /:/.test(before) ? ", " : ": ";
+    });
+    ctx = (ctx + out).split(/[.!?]\s/).pop();
+    return out;
+  }).join("");
 }
 const noStore = r => { r.headers.set("cache-control", "no-store"); return r; };   // (Dec 9) personal pages are never cached
 // (Dec 9, owner: "yes", twice) the same small search box under the menu on every page, home included (its hint shows a town works too), so another ZIP is one step away; it scrolls away normally

@@ -99,7 +99,7 @@ const dn = await (await call("/api/signals?county=montgomery")).json();
 check("every source down: still answers, saying what couldn't be read (never 'all clear')", dn.status === "can't tell" && /couldn't read power and weather and water data/.test(dn.answer), dn);
 // (Dec 11) agent A/B: ?ab=b adds the variant's "Maryland only" line under the map; the live page and any other value don't
 { const g = async q => await (await W.fetch(new Request("https://localsig.example.workers.dev/" + q), {}, { waitUntil() {} })).text();
-  const rx = /Maryland only . other states/;
+  const rx = /Maryland only(?: .|:) other states/;
   check("A/B: variant B only with ?ab=b", !rx.test(await g("")) && rx.test(await g("?ab=b")) && !rx.test(await g("?ab=x"))); }
 
 // (Dec 13, owner: "go" - town pages) community names on their ZIP's page, found by the search boxes

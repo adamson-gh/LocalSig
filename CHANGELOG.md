@@ -1,4 +1,6 @@
 # Changelog
+## 0.56.1 - 2026-12-31
+- No spaced dashes in what people read: where a sentence joined two thoughts with a dash it now uses a colon ("Power out: ZIP 21201", "Keep both doors shut: every opening costs cold"), or a comma when the sentence already has a colon. Page titles keep theirs.
 ## 0.56.0 - 2026-12-31
 - Say it reads like a public service: "Report a local problem", a plain description of how reports are used, Topic, Describe the problem, Send report; "Loneliness and isolation" and "Other" as topics; no exclamation mark in the menu.
 ## 0.55.0 - 2026-12-31
