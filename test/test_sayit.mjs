@@ -59,11 +59,11 @@ assert.ok(await review(env, h2.id, "remove")); assert.ok(!rows.find(r => r.id ==
 
 const esc = x => String(x ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const page = sayitBody({ esc, origin: "https://x", data: await board(env) });
-assert.ok(/name="zip"/.test(page) && /name="topic"/.test(page) && /data-s="It's hard to"/.test(page) && /Just let it go/.test(page), "the form: ZIP, topics, starters, let it go");
+assert.ok(/name="zip"/.test(page) && /name="topic"/.test(page) && /data-s="It's hard to"/.test(page) && /Count it only/.test(page), "the form: ZIP, topics, starters, let it go");
 assert.ok(/class="si-me"/.test(page) && !/·/.test(page), "Me too buttons; no dot separators");
 assert.ok(/988/.test(sayitBody({ esc, origin: "https://x", data: await board(env), crisis: true })), "crisis: the 988 line");
 const said = sayitBody({ esc, origin: "https://x", data: await board(env), said: { zip: "21201", topic: "housing", state: "public", similar: 4 } });
-assert.ok(/Said\./.test(said) && /4<\/b> other people/.test(said), "after: Said, and how many others");
+assert.ok(/Report received\./.test(said) && /4<\/b> other people/.test(said), "after: Report received, and how many others");
 
 // (Dec 30 21:59, owner: "Open it up") in the menu, in the sitemap, indexed - but the held list and Me too stay out of search
 { const W = (await import("../src/worker.js")).default, NAV_OF = (await import("../src/worker.js")).NAV_OF, ctx = { waitUntil: () => {} };
@@ -75,8 +75,8 @@ assert.ok(/Said\./.test(said) && /4<\/b> other people/.test(said), "after: Said,
   assert.equal(bd.headers.get("x-robots-tag"), null, "the board can be indexed");
   assert.equal(bd.headers.get("cache-control"), "no-store", "still never cached");
   const html = await bd.text();
-  assert.ok(/<nav><a [^>]*>Map<\/a><a [^>]*>Alerts<\/a><a href="[^"]*\/sayit"[^>]*>Say it!<\/a>/.test(html), "Say it! in the top menu");
-  assert.ok(/<b>For you<\/b>[^]*?\/sayit">Say it!<\/a><\/div>/.test(html), "and in the footer");
+  assert.ok(/<nav><a [^>]*>Map<\/a><a [^>]*>Alerts<\/a><a href="[^"]*\/sayit"[^>]*>Say it<\/a>/.test(html), "Say it in the top menu");
+  assert.ok(/<b>For you<\/b>[^]*?\/sayit">Say it<\/a><\/div>/.test(html), "and in the footer");
   assert.equal(NAV_OF("/sayit"), "/sayit", "the menu marks it when you're on it");
 }
 console.log("test_sayit ok");

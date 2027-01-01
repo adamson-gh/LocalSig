@@ -11,7 +11,7 @@ import { ccLine } from "./civic.js";
 export const TOPICS = [
   ["housing", "Housing and rent"], ["cost", "Cost of living"], ["jobs", "Jobs and pay"], ["childcare", "Childcare"],
   ["health", "Health care"], ["transport", "Getting around"], ["safety", "Safety"], ["schools", "Schools"],
-  ["government", "Government and services"], ["alone", "Feeling alone"], ["other", "Something else"],
+  ["government", "Government and services"], ["alone", "Loneliness and isolation"], ["other", "Other"],
 ];
 export const TOPIC = Object.fromEntries(TOPICS);
 export const STARTERS = ["It's hard to", "I can't afford", "I keep running into", "Nobody helps with", "I wish someone would fix"];
@@ -167,20 +167,20 @@ export function sayitBody({ esc, origin, data, msg = "", crisis = false, said = 
   const counts = data.counts.length ? `<div class="si-counts" aria-label="What people said, by topic">${data.counts.map(c => `<span>${esc(t[c.topic] || c.topic)}: ${c.n}</span>`).join("")}</div>` : "";
   const posts = data.posts.map(p => `<div class="si-post"><p>${esc(p.text)}</p><div class="si-meta"><span>${esc(p.zip)}</span><span>${esc(t[p.topic] || "")}</span><span>${esc(p.day)}</span>${p.removed ? `<span>(${esc(p.removed)} removed)</span>` : ""}<button type="button" class="si-me" data-id="${esc(p.id)}" aria-pressed="false">Me too${p.metoo ? " (" + p.metoo + ")" : ""}</button></div></div>`).join("");
   const top = crisis ? CRISIS_HTML
-    : said ? `<div class="si-said" role="status"><h2>Said.</h2><p>It's out there now.</p>${said.state === "held" ? `<p class="si-fine">It goes up once it's looked over.</p>` : ""}${said.similar > 0 ? `<p>In ${esc(said.zip)}, <b>${said.similar}</b> other ${said.similar === 1 ? "person" : "people"} said something about ${esc((t[said.topic] || "this").toLowerCase())} too.</p>` : `<p>You're the first in ${esc(said.zip)} to say this. You won't be the last.</p>`}<p><a href="${origin}/sayit?zip=${esc(said.zip)}">See what ${esc(said.zip)} is saying</a></p></div>`
+    : said ? `<div class="si-said" role="status"><h2>Report received.</h2><p>Thank you. It has been counted.</p>${said.state === "held" ? `<p class="si-fine">It goes up once it's looked over.</p>` : ""}${said.similar > 0 ? `<p>In ${esc(said.zip)}, <b>${said.similar}</b> other ${said.similar === 1 ? "person" : "people"} said something about ${esc((t[said.topic] || "this").toLowerCase())} too.</p>` : `<p>You're the first in ${esc(said.zip)} to say this. You won't be the last.</p>`}<p><a href="${origin}/sayit?zip=${esc(said.zip)}">See what ${esc(said.zip)} is saying</a></p></div>`
     : `<form class="si-form" method="post" action="${origin}/sayit" id="si-form">
 ${msg ? `<p class="si-err" role="alert">${esc(msg)}</p>` : ""}
 <label>Your ZIP code<input name="zip" inputmode="numeric" autocomplete="postal-code" maxlength="5" pattern="2[01][0-9]{3}" required value="${esc(zip)}"></label>
-<fieldset style="border:0;padding:0;margin:0"><legend style="font-weight:600;margin-bottom:8px">What's it about?</legend><div class="si-topics">${TOPICS.map(([k, l]) => `<label><input type="radio" name="topic" value="${k}" required><span>${esc(l)}</span></label>`).join("")}</div></fieldset>
-<label for="si-text">Say it</label>
+<fieldset style="border:0;padding:0;margin:0"><legend style="font-weight:600;margin-bottom:8px">Topic</legend><div class="si-topics">${TOPICS.map(([k, l]) => `<label><input type="radio" name="topic" value="${k}" required><span>${esc(l)}</span></label>`).join("")}</div></fieldset>
+<label for="si-text">Describe the problem</label>
 <div class="si-starts" aria-label="Ways to start">${STARTERS.map(s => `<button type="button" data-s="${esc(s)}">${esc(s)}...</button>`).join("")}</div>
 <textarea id="si-text" name="text" maxlength="${MAX_LEN}" required placeholder="What's wrong, in your own words. Keep names out of it."></textarea>
-<div class="si-row"><label class="si-letgo"><input type="checkbox" name="letgo" value="1"> Just let it go - count it, don't post my words</label><button class="si-go">Say it</button></div>
+<div class="si-row"><label class="si-letgo"><input type="checkbox" name="letgo" value="1"> Count it only - don't publish my words</label><button class="si-go">Send report</button></div>
 <p class="si-fine">No account, no email, nothing that says who you are. Names, phone numbers and addresses are taken out before anything shows.</p></form>`;
-  return `<style>${SAYIT_CSS}</style><div class="si"><h1>Say it.</h1><p class="si-lede">What's wrong where you live? Say it here, without your name. Every one is counted, so the people who can fix things can see what's hard - ZIP by ZIP.</p>
+  return `<style>${SAYIT_CSS}</style><div class="si"><h1>Report a local problem</h1><p class="si-lede">Tell us what's hard where you live. Reports are anonymous and counted by ZIP code, so local officials and organizations can see where help is needed.</p>
 ${top}
-<h2 style="margin-top:34px">${data.zip ? `What ${esc(data.zip)} is saying` : "What people are saying"}</h2>
-${counts}${posts || `<p class="si-fine">Nothing here yet. Be the first to say it.</p>`}
+<h2 style="margin-top:34px">${data.zip ? `What ${esc(data.zip)} is reporting` : "What people are reporting"}</h2>
+${counts}${posts || `<p class="si-fine">No reports yet.</p>`}
 ${data.zip ? `<p><a href="${origin}/sayit">Everywhere in Maryland</a></p>` : ""}
 ${ccLine(esc)}
 </div>

@@ -1,4 +1,6 @@
 # Changelog
+## 0.56.0 - 2026-12-31
+- Say it reads like a public service: "Report a local problem", a plain description of how reports are used, Topic, Describe the problem, Send report; "Loneliness and isolation" and "Other" as topics; no exclamation mark in the menu.
 ## 0.55.0 - 2026-12-31
 - One plain line on Maryland ZIP pages (under More for the ZIP) and at the bottom of Say it! points to Citizens Count's open issue on electric bills and data centers (owner tapped "build the Local Signals line" once the issue was open). Never on DC ZIP pages. The link carries from=ls so Citizens Count can count visits from it. One place to change or remove it: src/civic.js. test/test_civic.mjs.
 ## 0.54.1 - 2026-12-31
